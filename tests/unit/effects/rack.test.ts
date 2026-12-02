@@ -15,7 +15,7 @@ import {
   nodesOfType,
   stagesBetween,
 } from './fake-web-audio';
-import { AudioRack } from './rack';
+import { AudioRack } from '@/effects/rack';
 
 vi.mock('@/utils/log', () => ({ warn: vi.fn() }));
 
