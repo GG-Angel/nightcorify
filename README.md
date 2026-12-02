@@ -6,6 +6,8 @@ Real-time nightcore, slowed, and reverb for the audio and video in your browser 
 
 </div>
 
+Nightcorify uses the published SoundTouchJS phase vocoder for pitch and Tone.js for tape, delay, and reverb. A preset change briefly fades to unshifted audio while the pitch processor adjusts.
+
 ## Installation
 
 You must have Node.js 22.18 or later.
@@ -50,7 +52,7 @@ For an older version of macOS, set the macOS deployment target of the two Xcode 
 | `npm run build` | checks the types and builds the Chrome, Firefox, and Safari extensions       |
 | `npm test`      | checks the three builds and runs the extension in a temporary Chrome profile |
 
-Run `npm run build` before `npm test`. The tests use an installed, current Google Chrome. The tests use generated audio and do not use external services.
+Run `npm run build` before `npm test`. The tests use an installed, current Google Chrome. They use generated audio to check for pops and gaps during preset changes. They do not use external services.
 
 ## Privacy
 

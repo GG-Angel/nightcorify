@@ -5,7 +5,11 @@ import { processorPath } from './src/effects/processor-path';
 
 const minVersions = { chrome: 120, firefox: 128, safari: 17 };
 const licenses = {
-  'SoundTouchJS.txt': '@soundtouchjs/worklet-base/LICENSE',
+  'SoundTouchJS.txt': '@soundtouchjs/phase-vocoder-worklet/LICENSE',
+  'Tone.js.txt': 'tone/LICENSE.md',
+  'standardized-audio-context.txt': 'standardized-audio-context/LICENSE',
+  'automation-events.txt': 'automation-events/LICENSE',
+  'babel-runtime.txt': '@babel/runtime/LICENSE',
   'valibot.txt': 'valibot/LICENSE.md',
   'auto-animate.txt': '@formkit/auto-animate/LICENSE',
 };
@@ -44,6 +48,10 @@ export default defineConfig({
   hooks: {
     'build:publicAssets': (_, files) => {
       files.push(
+        {
+          absoluteSrc: fileURLToPath(import.meta.resolve('@soundtouchjs/phase-vocoder-worklet/processor')),
+          relativeDest: processorPath,
+        },
         ...Object.entries(licenses).map(([name, file]) => ({
           absoluteSrc: fileURLToPath(new URL(`./node_modules/${file}`, import.meta.url)),
           relativeDest: `licenses/${name}`,

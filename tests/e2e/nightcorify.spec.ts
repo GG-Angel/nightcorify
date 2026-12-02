@@ -38,6 +38,8 @@ interface MediaTab {
 interface Meter {
   read: () => Promise<MeterReading | null>;
   expectPeak: (hz: number) => Promise<void>;
+  startTracking: () => Promise<void>;
+  stopTracking: () => Promise<{ gapMs: number; step: number }>;
 }
 
 const test = base.extend<{
@@ -141,6 +143,32 @@ const test = base.extend<{
               time: analyser.context.currentTime,
             };
           });
+          let timer: ReturnType<typeof setInterval>;
+          let gapMs = 0;
+          let step = 0;
+          Reflect.set(globalThis, Symbol.for('nightcorify.testTransitions'), (start: boolean) => {
+            if (!start) {
+              clearInterval(timer);
+              return { gapMs, step };
+            }
+            if (!analyser) throw new Error('No audio to track.');
+            gapMs = 0;
+            step = 0;
+            const node = analyser;
+            const pcm = new Float32Array(node.fftSize);
+            const startedAt = node.context.currentTime;
+            timer = setInterval(() => {
+              node.getFloatTimeDomainData(pcm);
+              let silent = 0;
+              const from = pcm.length - Math.floor((node.context.currentTime - startedAt) * node.context.sampleRate);
+              for (let i = Math.max(1, from); i < pcm.length; i++) {
+                silent = Math.abs(pcm[i]!) < 0.001 ? silent + 1 : 0;
+                gapMs = Math.max(gapMs, (silent * 1000) / node.context.sampleRate);
+                step = Math.max(step, Math.abs(pcm[i]! - pcm[i - 1]!));
+              }
+            }, 25);
+            return { gapMs, step };
+          });
         },
       });
     }, mediaTab.tabId);
@@ -159,7 +187,27 @@ const test = base.extend<{
           return reading && reading.rms > 0.02 ? Math.abs(reading.peakHz - hz) : Infinity;
         })
         .toBeLessThan(9);
-    await use({ read, expectPeak });
+    const track = (start: boolean) =>
+      popup.evaluate(
+        async ({ id, start }): Promise<{ gapMs: number; step: number }> => {
+          const [injection] = await chrome.scripting.executeScript({
+            target: { tabId: id },
+            func: (start: boolean) => Reflect.get(globalThis, Symbol.for('nightcorify.testTransitions'))(start),
+            args: [start],
+          });
+          if (!injection?.result) throw new Error('No transition measurements.');
+          return injection.result;
+        },
+        { id: mediaTab.tabId, start },
+      );
+    await use({
+      read,
+      expectPeak,
+      startTracking: async () => {
+        await track(true);
+      },
+      stopTracking: () => track(false),
+    });
   },
 });
 
@@ -457,6 +505,33 @@ test.describe('effect chain order', () => {
 });
 
 test.describe('audio', () => {
+  test('switching presets keeps the playing tone free of pops and gaps', async ({ popup, meter }) => {
+    await pickPreset(popup, 'Slowed');
+    await meter.expectPeak(toneHz * 2 ** (-3 / 12));
+    for (const [preset, hz] of [
+      ['Ultra slowed', toneHz * 2 ** (-6 / 12)],
+      ['Daycore', toneHz * 2 ** (-4 / 12)],
+      ['Nostalgic', toneHz * 2 ** (-2 / 12)],
+      ['Nightcore', toneHz * 2 ** (4 / 12)],
+    ] as const) {
+      await meter.startTracking();
+      await pickPreset(popup, preset);
+      await meter.expectPeak(hz);
+      const { gapMs, step } = await meter.stopTracking();
+      expect.soft(gapMs, `${preset} gap (ms)`).toBeLessThan(20);
+      expect.soft(step, `${preset} sample jump`).toBeLessThan(0.18);
+    }
+
+    await meter.startTracking();
+    for (const preset of ['Slowed', 'Nightcore', 'Daycore', 'Hyper nightcore', 'Ultra slowed']) {
+      await pickPreset(popup, preset);
+    }
+    await meter.expectPeak(toneHz * 2 ** (-6 / 12));
+    const { gapMs, step } = await meter.stopTracking();
+    expect.soft(gapMs, 'rapid switches gap (ms)').toBeLessThan(20);
+    expect.soft(step, 'rapid switches sample jump').toBeLessThan(0.18);
+  });
+
   test('independent pitch shifts the tone down at the preset speed', async ({ mediaTab, popup, meter }) => {
     await pickPreset(popup, 'Slowed');
     const pitch = popup.getByRole('slider', { name: 'Pitch' });

@@ -9,7 +9,7 @@ import { warn } from '@/utils/log';
 export default defineUnlistedScript(() => {
   const installed = Symbol.for('nightcorify.player');
   if (Reflect.has(globalThis, installed)) return;
-  const player = new Player(browser.runtime.getURL(`/${processorPath}`));
+  const player = new Player(new URL(processorPath, browser.runtime.getURL('/')).href);
 
   browser.runtime.onMessage.addListener((message: unknown, sender, respond) => {
     if (sender.id !== browser.runtime.id) return;

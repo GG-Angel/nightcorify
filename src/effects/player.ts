@@ -61,21 +61,21 @@ export class Player {
     const { settings } = this.mix;
     const speed = media.playbackRate;
     const { nativePitch, shifterSemitones } = planPitch(speed, settings.pitch);
-    const phase = this.routeAudio(media, speed, shifterSemitones, shouldResumeAudio);
-    const shifted = phase === 'live' && shifterSemitones !== null;
-    media.preservesPitch = !shifted && nativePitch === 0;
-    return { ...this.mix, phase, actual: { speed, pitch: shifted ? settings.pitch : nativePitch } };
+    const routed = this.rack?.hasSource(media) || effects.some((effect) => isEffectOn(effect, settings));
+    const pitch = routed ? settings.pitch : shifterSemitones;
+    const phase = this.routeAudio(media, pitch, shouldResumeAudio);
+    const shifted = phase === 'live' && pitch !== null;
+    media.preservesPitch = shifted || phase === 'loading' || nativePitch === 0;
+    return {
+      ...this.mix,
+      phase,
+      actual: { speed, pitch: shifted ? settings.pitch : media.preservesPitch ? 0 : nativePitch },
+    };
   }
 
-  private routeAudio(
-    media: HTMLMediaElement,
-    speed: number,
-    shifterSemitones: number | null,
-    shouldResumeAudio: boolean,
-  ): Phase {
+  private routeAudio(media: HTMLMediaElement, shifterSemitones: number | null, shouldResumeAudio: boolean): Phase {
     const { settings } = this.mix;
-    const hasEffectOn = effects.some((effect) => isEffectOn(effect, settings));
-    if (shifterSemitones === null && !hasEffectOn) {
+    if (shifterSemitones === null) {
       this.rack?.bypass();
       return 'live';
     }
@@ -89,7 +89,7 @@ export class Player {
         this.update();
       });
       if (shouldResumeAudio) this.rack.resume();
-      return this.rack.apply(media, speed, shifterSemitones, settings);
+      return this.rack.apply(media, shifterSemitones, settings);
     } catch (error) {
       this.unroutableMedia.add(media);
       this.rack?.bypass();
