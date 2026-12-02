@@ -1,14 +1,12 @@
-import { createRequire } from 'node:module';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type UserManifest } from 'wxt';
 import { processorPath } from './src/effects/processor-path';
 
-const require = createRequire(import.meta.url);
 const minVersions = { chrome: 120, firefox: 128, safari: 17 };
 // Licenses of the code bundled into the extension (tslib is 0BSD and needs none).
 const licenses = {
-  'SoundTouchJS.txt': '@soundtouchjs/audio-worklet/LICENSE',
+  'SoundTouchJS.txt': '@soundtouchjs/worklet-base/LICENSE',
   'Tone.js.txt': 'tone/LICENSE.md',
   'standardized-audio-context.txt': 'standardized-audio-context/LICENSE',
   'automation-events.txt': 'automation-events/LICENSE',
@@ -46,15 +44,11 @@ export default defineConfig({
   },
   vite: () => ({ plugins: [tailwindcss()], build: { target: Object.entries(minVersions).map(([name, version]) => `${name}${version}`) } }),
   hooks: {
-    'prepare:publicPaths': (_, paths) => { paths.push(processorPath); },
     'build:publicAssets': (_, files) => {
-      files.push(
-        { absoluteSrc: require.resolve('@soundtouchjs/audio-worklet/processor'), relativeDest: processorPath },
-        ...Object.entries(licenses).map(([name, file]) => ({
-          absoluteSrc: fileURLToPath(new URL(`./node_modules/${file}`, import.meta.url)),
-          relativeDest: `licenses/${name}`,
-        })),
-      );
+      files.push(...Object.entries(licenses).map(([name, file]) => ({
+        absoluteSrc: fileURLToPath(new URL(`./node_modules/${file}`, import.meta.url)),
+        relativeDest: `licenses/${name}`,
+      })));
     },
   },
 });

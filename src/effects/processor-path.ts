@@ -1,1 +1,1 @@
-export const processorPath = 'audio/soundtouch-processor.js';
+export const processorPath = 'soundtouch-processor.js';

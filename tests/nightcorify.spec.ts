@@ -28,8 +28,8 @@ test('all browser builds contain the player, worklet, popup, and icon', async ()
     const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8'));
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
-    expect(manifest.web_accessible_resources[0].resources).toContain('audio/soundtouch-processor.js');
-    await Promise.all(['player.js', 'audio/soundtouch-processor.js', 'neko.png', 'miku.png', 'fonts/sunnexo-45.otf', manifest.action.default_popup, manifest.icons['128']]
+    expect(manifest.web_accessible_resources[0].resources).toContain('soundtouch-processor.js');
+    await Promise.all(['player.js', 'soundtouch-processor.js', 'neko.png', 'miku.png', 'fonts/sunnexo-45.otf', manifest.action.default_popup, manifest.icons['128']]
       .map((file) => access(resolve(root, file))));
   }
 });
