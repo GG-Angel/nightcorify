@@ -6,6 +6,7 @@ import {
   effectUnits,
   powerButton,
   presetLabel,
+  presetLabelClip,
   presetPicker,
   saveButton,
   sliders,
@@ -85,16 +86,21 @@ function renderPresetPicker(settings: Settings) {
 
 const marqueePixelsPerSecond = 25;
 const marqueePauseMs = 3000;
+const marqueeFadePx = 12;
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 // A name too long to fit scrolls to its end and back, pausing at each end.
 // Also fires once the pixel font loads, which changes the label's width.
 new ResizeObserver(() => {
-  for (const animation of presetLabel.getAnimations()) animation.cancel();
-  const overflow = presetLabel.offsetWidth - (presetLabel.parentElement?.clientWidth ?? 0);
+  for (const animation of [...presetLabel.getAnimations(), ...presetLabelClip.getAnimations()]) animation.cancel();
+  const overflow = presetLabel.offsetWidth - presetLabelClip.clientWidth;
+  const fade = `${marqueeFadePx}px`;
+  // A clipped name fades out at the cut edge instead of stopping mid-glyph.
+  presetLabelClip.style.setProperty('--fade-right', overflow > 0 ? fade : '0px');
   if (overflow <= 0 || prefersReducedMotion.matches) return;
   // Each alternating pass holds half a pause at both ends, so every turnaround waits a full pause.
   const passMs = (overflow / marqueePixelsPerSecond) * 1000 + marqueePauseMs;
   const hold = marqueePauseMs / 2 / passMs;
+  const timing = { duration: passMs, iterations: Infinity, direction: 'alternate' } as const;
   const end = `${-overflow}px`;
   presetLabel.animate(
     [
@@ -103,7 +109,20 @@ new ResizeObserver(() => {
       { translate: end, offset: 1 - hold },
       { translate: end, offset: 1 },
     ],
-    { duration: passMs, iterations: Infinity, direction: 'alternate' },
+    timing,
+  );
+  // An edge fades once text has scrolled past it, and stops fading as the name's end arrives there.
+  const fadeTurn = hold + (1 - 2 * hold) * Math.min(marqueeFadePx / overflow, 0.5);
+  presetLabelClip.animate(
+    [
+      { '--fade-left': '0px', '--fade-right': fade, offset: 0 },
+      { '--fade-left': '0px', '--fade-right': fade, offset: hold },
+      { '--fade-left': fade, '--fade-right': fade, offset: fadeTurn },
+      { '--fade-left': fade, '--fade-right': fade, offset: 1 - fadeTurn },
+      { '--fade-left': fade, '--fade-right': '0px', offset: 1 - hold },
+      { '--fade-left': fade, '--fade-right': '0px', offset: 1 },
+    ],
+    timing,
   );
 }).observe(presetLabel);
 
