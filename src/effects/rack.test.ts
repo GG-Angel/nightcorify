@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { initSettings, type Settings } from '../settings';
-import { warn } from '../log';
+import { initSettings, type Settings } from '@/utils/settings';
+import { warn } from '@/utils/log';
 import {
   fakeAudio,
   FakeAudioContext,
@@ -17,7 +17,7 @@ import {
 } from './fake-web-audio';
 import { AudioRack } from './rack';
 
-vi.mock('../log', () => ({ warn: vi.fn() }));
+vi.mock('@/utils/log', () => ({ warn: vi.fn() }));
 
 const processorUrl = 'chrome-extension://nightcorify/effect-processors.js';
 const reverbOn = { reverb: 30 };

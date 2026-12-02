@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { initSettings, type Settings } from '../../settings';
+import { initSettings, type Settings } from '@/utils/settings';
 import { PresetLibrary } from './presets';
 
 const { get, set } = vi.hoisted(() => ({

@@ -1,10 +1,10 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
-import { Player } from '../effects/player';
-import { processorPath } from '../effects/processor-path';
-import { CommandSchema } from '../settings';
-import { warn } from '../log';
+import { Player } from '@/effects/player';
+import { processorPath } from '@/effects/processor-path';
+import { CommandSchema } from '@/utils/settings';
+import { warn } from '@/utils/log';
 
 export default defineUnlistedScript(() => {
   const installed = Symbol.for('nightcorify.player');

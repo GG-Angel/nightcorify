@@ -1,5 +1,5 @@
-import { effects, isEffectOn, type Effect, type Phase, type Settings } from '../settings';
-import { warn } from '../log';
+import { effects, isEffectOn, type Effect, type Phase, type Settings } from '@/utils/settings';
+import { warn } from '@/utils/log';
 
 type WorkletModule = 'idle' | 'loading' | 'ready' | 'error';
 

@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { warn } from '../../log';
-import { initSettings, presets, settingKeys, SettingsSchema, type Settings } from '../../settings';
+import { warn } from '@/utils/log';
+import { initSettings, presets, settingKeys, SettingsSchema, type Settings } from '@/utils/settings';
 
 const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), SettingsSchema);
 const haveSameSettings = (a: Settings | undefined, b: Settings) =>

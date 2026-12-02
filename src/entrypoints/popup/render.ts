@@ -1,4 +1,4 @@
-import { isEffectOn, presets, type Effect, type Mix, type PlayerState, type Settings } from '../../settings';
+import { isEffectOn, presets, type Effect, type Mix, type PlayerState, type Settings } from '@/utils/settings';
 import {
   builtinPresetGroup,
   deleteButton,

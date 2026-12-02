@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { PlayerStateSchema, type Command, type PlayerState } from '../../settings';
+import { PlayerStateSchema, type Command, type PlayerState } from '@/utils/settings';
 
 export async function injectPlayerIntoActiveTab() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });

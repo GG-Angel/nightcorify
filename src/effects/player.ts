@@ -1,6 +1,6 @@
-import { defaultMix, effects, isEffectOn, type Mix, type Phase, type PlayerState } from '../settings';
+import { defaultMix, effects, isEffectOn, type Mix, type Phase, type PlayerState } from '@/utils/settings';
 import { AudioRack } from './rack';
-import { warn } from '../log';
+import { warn } from '@/utils/log';
 import { canRouteAudio, markEncrypted, Playback } from './playback';
 
 const mediaEvents = ['play', 'pause', 'ended', 'loadedmetadata', 'emptied', 'ratechange', 'encrypted'];

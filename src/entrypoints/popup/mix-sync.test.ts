@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { defaultMix, type Command, type PlayerState } from '../../settings';
+import { defaultMix, type Command, type PlayerState } from '@/utils/settings';
 import { createMixSync } from './mix-sync';
 
 const initialState: PlayerState = { ...defaultMix, phase: 'off' };

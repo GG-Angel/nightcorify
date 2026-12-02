@@ -1,4 +1,4 @@
-import type { Effect, Phase, PlayerState, SettingKey, Settings } from '../../settings';
+import type { Effect, Phase, PlayerState, SettingKey, Settings } from '@/utils/settings';
 
 const percent = (value: number) => `${value}%`;
 

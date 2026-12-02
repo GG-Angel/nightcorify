@@ -1,5 +1,5 @@
 import autoAnimate from '@formkit/auto-animate';
-import { effectBypass, type Effect, type Mix, type SettingKey, type Settings } from '../../settings';
+import { effectBypass, type Effect, type Mix, type SettingKey, type Settings } from '@/utils/settings';
 import {
   deleteButton,
   effectChain,
@@ -32,7 +32,7 @@ import { initSchemes } from './scheme';
 import { injectPlayerIntoActiveTab, sendCommandToPlayer } from './tab';
 import './style.css';
 import './schemes.css';
-import { warn } from '../../log';
+import { warn } from '@/utils/log';
 
 const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
   reverb: { reverb: 30 },

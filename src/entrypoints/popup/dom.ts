@@ -1,4 +1,4 @@
-import { effects, limits, settingKeys, type SettingKey } from '../../settings';
+import { effects, limits, settingKeys, type SettingKey } from '@/utils/settings';
 
 function getPopupElement<T extends HTMLElement>(id: string, elementClass: new () => T): T {
   const element = document.getElementById(id);

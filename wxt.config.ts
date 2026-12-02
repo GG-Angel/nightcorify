@@ -12,11 +12,10 @@ const licenses = {
 
 export default defineConfig({
   srcDir: 'src',
-  publicDir: 'src/public',
   manifestVersion: 3,
   modules: ['@wxt-dev/auto-icons'],
   autoIcons: {
-    baseIconPath: fileURLToPath(new URL('./src/public/neko.png', import.meta.url)),
+    baseIconPath: fileURLToPath(new URL('./public/neko.png', import.meta.url)),
   },
   manifest: ({ browser }) => {
     const manifest: UserManifest = {
