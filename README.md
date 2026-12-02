@@ -1,29 +1,35 @@
+<div align="center">
+
 # Nightcorify
 
-A TypeScript browser extension that turns the current tab into a live nightcore mixer. Its TechnoNeko2000 and webcore-inspired popup is styled like a Win9x keygen window, with Crypton's Hatsune Miku art, a pixel cat by stratoavis, and Sunnexo's pixel fonts. Credits and licenses are in `src/public/THIRD_PARTY_NOTICES.txt`; the art and fonts are licensed for non-commercial use only.
+Real-time nightcore, slowed, and reverb for the audio and video in your browser tab.
 
-Open the toolbar popup on a page playing audio or video. Pick a preset such as **Nightcore** (1.26x, +4 semitones) or **Slowed** (0.84x, −3 semitones, 28% reverb) from the list or flip through them with ◀ ▶, then adjust speed, pitch, and each effect in the chain. **Save as…** keeps the current mix as your own preset, and ☰ switches the skin. Use the **FX** button to turn the effects off and restore the player's previous speed and pitch behavior. The mix keeps running when the popup closes and resets on page reload.
+</div>
 
-Nightcorify uses the main page's HTML audio/video player, so video and audio speed change together. For YouTube or SoundCloud, use the track or video page rather than an embedded player on another site. Independent pitch uses the bundled [SoundTouchJS](https://github.com/cutterbl/SoundTouchJS) AudioWorklet. Reverb uses [Tone.js](https://tonejs.github.io/). Lo-fi (bit depth, sample rate, and hiss) runs in its own small AudioWorklet. If the browser blocks audio effects until you interact with the page, click the page once.
+## Installation
 
-Streams the browser won't let Web Audio read (for example, some cross-origin or protected streams) keep playing with native speed and the nearest available pitch: unchanged or linked to speed. The popup reports when this happens. If a site changes an already-connected player to a protected source, reload the tab to return audio routing to the site.
+You must have Node.js 22.18 or later.
 
-## Install a development build
-
-Requires Node.js 22.18+.
+### Step 1 - Build the extension
 
 ```sh
 npm ci
 npm run build
 ```
 
-| Browser             | Load the extension                                                                                                                                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chrome 120+         | Open `chrome://extensions`, turn on **Developer mode**, and **Load unpacked** from `.output/chrome-mv3`.                                                                    |
-| Firefox 128+        | Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `.output/firefox-mv3/manifest.json`.                                             |
-| Safari 17+ on macOS | Package `.output/safari-mv3` as a macOS app with Xcode, then run it and enable **Nightcorify** in **Safari → Settings → Extensions**. Allow access to the site if prompted. |
+### Step 2 - Load the extension in your browser
 
-For Safari, use Xcode's [Safari Web Extension packager](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari):
+| Browser             | Procedure                                                                                                                                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome 120+         | Go to `chrome://extensions`. Set **Developer mode** to on. Click **Load unpacked** and select `.output/chrome-mv3`.                           |
+| Firefox 128+        | Go to `about:debugging#/runtime/this-firefox`. Click **Load Temporary Add-on** and select `.output/firefox-mv3/manifest.json`.                |
+| Safari 17+ on macOS | Make a macOS app from `.output/safari-mv3` with Xcode (see below). Run the app. Enable **Nightcorify** in **Safari → Settings → Extensions**. |
+
+<details>
+
+<summary>Make the Safari app</summary>
+
+Use the Xcode [Safari Web Extension packager](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari):
 
 ```sh
 xcrun safari-web-extension-packager .output/safari-mv3 \
@@ -32,11 +38,24 @@ xcrun safari-web-extension-packager .output/safari-mv3 \
   --macos-only --swift --no-prompt
 ```
 
-If you're building for an older version of macOS, set both Xcode targets' macOS deployment target accordingly (for example, macOS 14 for Safari 17).
+For an older version of macOS, set the macOS deployment target of the two Xcode targets. For example, use macOS 14 for Safari 17.
+
+</details>
 
 ## Development
 
-- `npm run dev` starts the WXT development build. `npm run build` type-checks and builds all three targets.
-- `npm test` checks the three build outputs and runs the unpacked extension in a temporary profile using an installed, current Google Chrome. Run the build first. The tests use generated audio, not external services.
+| Command         | Description                                                                  |
+| --------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`   | starts the WXT development build                                             |
+| `npm run build` | checks the types and builds the Chrome, Firefox, and Safari extensions       |
+| `npm test`      | checks the three builds and runs the extension in a temporary Chrome profile |
 
-The extension requests access only to the tab where you open the popup. It doesn't record audio or send browsing or audio data anywhere. Your presets and skin are stored locally in the browser.
+Run `npm run build` before `npm test`. The tests use an installed, current Google Chrome. The tests use generated audio and do not use external services.
+
+## Privacy
+
+Nightcorify gets access only to the tab where you open the popup. It does not record audio. It does not send browsing data or audio data to a different location. The browser keeps your presets and your skin on your computer.
+
+## Licenses
+
+The Hatsune Miku art (Crypton), the pixel cat (stratoavis), and the pixel fonts (Sunnexo) are for non-commercial use only. Credits and licenses are in [`THIRD_PARTY_NOTICES.txt`](src/public/THIRD_PARTY_NOTICES.txt).
