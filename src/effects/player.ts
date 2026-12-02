@@ -83,7 +83,7 @@ export class Player {
       media.preservesPitch = !shifted && nativePitch === 0;
       return { ...this.mix, phase, actual: { speed, pitch: shifted ? settings.pitch : nativePitch } };
     };
-    if (shift === null && settings.reverb === 0) {
+    if (shift === null && settings.reverb === 0 && settings.tape === 0) {
       this.rack?.bypass();
       return report('live');
     }
@@ -96,7 +96,7 @@ export class Player {
       try {
         this.rack ??= new AudioRack(this.processorUrl, () => { this.update(); });
         if (resume) this.rack.resume();
-        return report(this.rack.apply(media, speed, shift, settings.reverb));
+        return report(this.rack.apply(media, speed, shift, settings.reverb, settings.tape));
       } catch (error) {
         this.failed.add(media);
         this.rack?.bypass();

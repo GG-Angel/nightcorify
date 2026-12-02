@@ -55,10 +55,10 @@ body {
   box-shadow: inset 1px 1px #fff, inset -1px -1px var(--shade), 3px 3px var(--maroon);
 }
 
-button, input, select { font: inherit; }
-button, select, summary { cursor: pointer; color: var(--navy); }
-button:disabled, input:disabled, select:disabled { cursor: default; opacity: .55; }
-button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+button, input { font: inherit; }
+button { cursor: pointer; color: var(--navy); }
+button:disabled, input:disabled { cursor: default; opacity: .55; }
+button:focus-visible, input:focus-visible {
   outline: 2px dotted var(--amber);
   outline-offset: 2px;
 }
@@ -78,7 +78,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .titlebar h1 { margin: 0; font: inherit; }
 
 /* Win9x caption-button bevel, drawn with flat 1px insets. */
-.power, .preset button, .select select {
+.power, .tile {
   border: 1px solid #000;
   border-radius: 2px;
   background: var(--cream);
@@ -91,20 +91,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   padding: 0 6px;
 }
 
-.power[aria-pressed="true"] {
+.power[aria-pressed="true"], .tile[aria-pressed="true"] {
   background: var(--red);
   color: #000;
   box-shadow: inset 1px 2px var(--maroon);
 }
 
-.power:hover:not(:disabled, [aria-pressed="true"]), .preset button:hover:not(:disabled), .select select:hover:not(:disabled) { background: #fff; }
-.power:active:not(:disabled), .preset button:active:not(:disabled) { translate: 0 1px; }
+.power:hover:not(:disabled, [aria-pressed="true"]), .tile:hover:not(:disabled, [aria-pressed="true"]) { background: #fff; }
+.power:active:not(:disabled), .tile:active:not(:disabled) { translate: 0 1px; }
 
 .art {
   position: relative;
-  height: 76px;
+  height: 92px;
   margin-top: 3px;
-  padding: 12px 0 0 12px;
   overflow: hidden;
   border: 1px solid #000;
   background: var(--navy);
@@ -123,28 +122,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   user-select: none;
 }
 
-.art label { position: relative; }
-
-/* Stops short of the art so Miku's face stays clear. */
-.preset {
-  position: relative;
-  display: flex;
-  gap: 4px;
-  width: 204px;
-  margin-top: 5px;
+/* Bottom-left so the name stays clear of Miku's face. */
+.now {
+  position: absolute;
+  bottom: 9px;
+  left: 12px;
+  margin: 0;
 }
 
-.preset button { width: 24px; min-height: 24px; padding: 0; font-size: 10px; }
-
-.select { position: relative; flex: 1; }
-.select::after { position: absolute; top: 4px; right: 7px; content: "\25BE\FE0E"; color: var(--navy); pointer-events: none; }
-
-.select select {
-  width: 100%;
-  min-height: 24px;
-  padding: 0 20px 0 7px;
-  appearance: none;
-}
+.now span { display: block; color: var(--chrome); }
+.now b { color: var(--cream); font: 700 20px/22px var(--pixel); }
 
 .art img {
   position: absolute;
@@ -154,6 +141,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 }
 
 fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.tile { min-height: 40px; padding: 0 4px; }
 
 .panel {
   margin-top: 3px;
@@ -170,23 +166,6 @@ fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
   color: var(--cream);
   font: 700 12px var(--pixel);
 }
-
-.unit { border: 1px solid var(--shade); }
-.unit[open] { padding-bottom: 4px; }
-
-.unit summary {
-  display: flex;
-  justify-content: space-between;
-  padding: 3px 7px;
-  color: var(--cream);
-  font: 700 12px var(--pixel);
-  list-style: none;
-}
-
-.unit summary::-webkit-details-marker { display: none; }
-.unit summary::after { content: "\25B8\FE0E"; }
-.unit[open] summary::after { content: "\25BE\FE0E"; }
-.unit .fader { padding: 2px 7px 0; }
 
 .fader {
   display: grid;

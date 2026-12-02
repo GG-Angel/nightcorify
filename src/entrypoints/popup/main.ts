@@ -20,9 +20,18 @@ const sliders = keys.map((key) => ({
   input: find(key, HTMLInputElement),
   output: find(`${key}-value`, HTMLOutputElement),
 }));
-const presetSelect = find('preset', HTMLSelectElement);
+const presetName = find('preset-name', HTMLElement);
 const presetNames = Object.keys(presets) as (keyof typeof presets)[];
-for (const name of presetNames) presetSelect.add(new Option(name.charAt(0).toUpperCase() + name.slice(1), name));
+const title = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+const tiles = presetNames.map((name) => {
+  const tile = document.createElement('button');
+  tile.type = 'button';
+  tile.className = 'tile';
+  tile.textContent = title(name);
+  tile.addEventListener('click', () => commit({ enabled: true, settings: { ...presets[name] } }));
+  find('all-presets', HTMLButtonElement).before(tile);
+  return { name, tile };
+});
 
 const format = {
   speed: (speed: number) => `${speed.toFixed(2)}×`,
@@ -43,8 +52,11 @@ function renderMix() {
     output.value = format[key](mix.settings[key]);
     input.setAttribute('aria-valuetext', output.value);
   }
-  // Empty value selects the hidden "Custom" option.
-  presetSelect.value = presetNames.find((name) => keys.every((key) => mix.settings[key] === presets[name][key])) ?? '';
+  // Every setting counts, including tape, which has no slider.
+  const settingKeys = Object.keys(limits) as (keyof typeof limits)[];
+  const active = presetNames.find((name) => settingKeys.every((key) => mix.settings[key] === presets[name][key]));
+  presetName.textContent = active ? title(active) : 'Custom';
+  for (const { name, tile } of tiles) tile.setAttribute('aria-pressed', String(name === active));
 }
 
 function showStatus(text: string, mode: 'off' | 'live' | 'notice') {
@@ -118,21 +130,6 @@ for (const { key, input } of sliders) {
   });
 }
 
-function pickPreset(name: string | undefined) {
-  const preset = presetNames.find((key) => key === name);
-  if (preset) commit({ enabled: true, settings: { ...presets[preset] } });
-}
-
-function stepPreset(by: 1 | -1) {
-  // "Custom" (empty value) isn't a preset name, so it gives -1.
-  const index = presetNames.indexOf(presetSelect.value as keyof typeof presets);
-  // From "Custom", next goes to the first preset and previous to the last.
-  pickPreset(presetNames.at(index < 0 ? Math.min(by, 0) : (index + by) % presetNames.length));
-}
-
-presetSelect.addEventListener('change', () => pickPreset(presetSelect.value));
-find('prev', HTMLButtonElement).addEventListener('click', () => stepPreset(-1));
-find('next', HTMLButtonElement).addEventListener('click', () => stepPreset(1));
 power.addEventListener('click', () => commit({ ...mix, enabled: !mix.enabled }));
 renderMix();
 

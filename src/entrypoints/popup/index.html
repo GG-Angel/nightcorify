@@ -17,16 +17,17 @@
         <legend class="sr-only">Media effects</legend>
         <div class="art">
           <div class="rain" aria-hidden="true">10110100111001011101001011100110100101110010110100111010010111001011010011100101110100101110011010010111001011010011101001011100101101001110010111010010</div>
-          <label for="preset">Preset:</label>
-          <div class="preset">
-            <button type="button" id="prev" aria-label="Previous preset">&#x25C0;&#xFE0E;</button>
-            <span class="select"><select id="preset"><option value="" hidden disabled>Custom</option></select></span>
-            <button type="button" id="next" aria-label="Next preset">&#x25B6;&#xFE0E;</button>
-          </div>
+          <p class="now"><span>Now mixing</span> <b id="preset-name">Custom</b></p>
           <img src="/miku.png" alt="" width="128" height="128" />
         </div>
 
+        <div id="presets" class="tiles" role="group" aria-label="Presets">
+          <!-- Placeholder until the editor tab exists. -->
+          <button id="all-presets" class="tile" type="button" title="Coming soon" disabled>All presets <span aria-hidden="true">&#x2197;&#xFE0E;</span></button>
+        </div>
+
         <div class="panel">
+          <h2>Macros</h2>
           <div class="fader">
             <label for="speed">Speed</label>
             <input id="speed" type="range" />
@@ -37,19 +38,11 @@
             <input id="pitch" type="range" />
             <output id="pitch-value" for="pitch" aria-live="off">+4 st</output>
           </div>
-        </div>
-
-        <div class="panel">
-          <h2>Effects chain</h2>
-          <!-- Effects run after speed and pitch, in this order; name= keeps one unit open at a time. -->
-          <details class="unit" name="effects" open>
-            <summary>Reverb</summary>
-            <div class="fader">
-              <label for="reverb">Mix</label>
-              <input id="reverb" type="range" aria-label="Reverb mix" />
-              <output id="reverb-value" for="reverb" aria-live="off">0%</output>
-            </div>
-          </details>
+          <div class="fader">
+            <label for="reverb">Reverb</label>
+            <input id="reverb" type="range" />
+            <output id="reverb-value" for="reverb" aria-live="off">0%</output>
+          </div>
         </div>
       </fieldset>
 
