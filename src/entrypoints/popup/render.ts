@@ -15,14 +15,7 @@ import {
   userPresetGroup,
 } from './dom';
 import { describePlayerState, formatSetting, summarizeEffect } from './format';
-import {
-  builtinOptionValue,
-  haveSameSettings,
-  matchingPresetOptionValue,
-  presetLibrary,
-  userOptionValue,
-  userPresetNameOf,
-} from './presets';
+import { builtinOptionValue, userPresetNameOf, type PresetView } from './presets';
 
 const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
@@ -32,19 +25,17 @@ export function renderBuiltinPresetOptions() {
   );
 }
 
-export function renderUserPresetOptions() {
-  userPresetGroup.replaceChildren(
-    ...Object.keys(presetLibrary.userPresets).map((name) => new Option(name, userOptionValue(name))),
-  );
+export function renderUserPresetOptions(options: readonly { name: string; value: string }[]) {
+  userPresetGroup.replaceChildren(...options.map(({ name, value }) => new Option(name, value)));
   userPresetGroup.hidden = !userPresetGroup.childElementCount;
 }
 
-export function renderMix(mix: Mix) {
+export function renderMix(mix: Mix, preset: PresetView) {
   powerButton.setAttribute('aria-pressed', String(mix.enabled));
   renderSliders(mix.settings);
   renderEffectToggles(mix.settings);
   renderEffectChain(mix.settings.chain);
-  renderPresetPicker(mix.settings);
+  renderPresetPicker(preset);
 }
 
 function renderSliders(settings: Settings) {
@@ -70,19 +61,13 @@ function renderEffectChain(chain: Effect[]) {
   if (focused instanceof HTMLElement) focused.focus();
 }
 
-function renderPresetPicker(settings: Settings) {
-  const { editedPresetName, userPresets } = presetLibrary;
-  const unsavedOptionValue =
-    editedPresetName !== undefined && !haveSameSettings(userPresets[editedPresetName], settings)
-      ? userOptionValue(editedPresetName)
-      : undefined;
-  markUnsavedOption(unsavedOptionValue);
-  const selectedOptionValue = unsavedOptionValue ?? matchingPresetOptionValue(settings) ?? '';
-  if (presetPicker.value !== selectedOptionValue) presetPicker.value = selectedOptionValue;
+function renderPresetPicker({ selectedValue, unsavedValue, canDelete }: PresetView) {
+  markUnsavedOption(unsavedValue);
+  if (presetPicker.value !== selectedValue) presetPicker.value = selectedValue;
   const label = presetPicker.selectedOptions[0]?.text ?? '';
   if (presetLabel.textContent !== label) presetLabel.textContent = label;
-  saveButton.disabled = unsavedOptionValue === undefined;
-  deleteButton.disabled = editedPresetName === undefined;
+  saveButton.disabled = unsavedValue === undefined;
+  deleteButton.disabled = !canDelete;
 }
 
 const marqueePixelsPerSecond = 25;

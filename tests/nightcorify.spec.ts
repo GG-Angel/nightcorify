@@ -282,6 +282,36 @@ test.describe('popup controls', () => {
     await expect(status(popup)).toContainText('Bypassed');
   });
 
+  test('switching media restores the previous element before applying the mix to the next', async ({
+    mediaTab,
+    popup,
+  }) => {
+    const first = mediaTab.page.locator('video').first();
+    await pickPreset(popup, 'Nightcore');
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: false });
+
+    await first.evaluate(async (media: HTMLVideoElement) => {
+      const next = document.createElement('video');
+      next.src = media.currentSrc;
+      next.playbackRate = 0.9;
+      document.body.append(next);
+      await next.play();
+      media.pause();
+    });
+
+    const playbackOf = (video: ReturnType<Page['locator']>) =>
+      video.evaluate((media: HTMLVideoElement) => ({
+        speed: media.playbackRate,
+        preservesPitch: media.preservesPitch,
+      }));
+    const second = mediaTab.page.locator('video').nth(1);
+    await expect.poll(() => playbackOf(second)).toEqual({ speed: 1.26, preservesPitch: false });
+    await expect.poll(() => playbackOf(first)).toEqual({ speed: siteSpeed, preservesPitch: true });
+
+    await popup.getByRole('button', { name: 'Effects' }).press('Space');
+    await expect.poll(() => playbackOf(second)).toEqual({ speed: 0.9, preservesPitch: true });
+  });
+
   test('effect rows summarize their key values', async ({ popup }) => {
     await popup.locator('summary', { hasText: 'Reverb' }).click();
     await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
@@ -328,6 +358,20 @@ test.describe('popup controls', () => {
     await expect(selected).toHaveText('Late night *');
     await popup.keyboard.press('ControlOrMeta+S');
     await expect(selected).toHaveText('Late night');
+  });
+
+  test('deleting the active preset removes the saved entry but keeps the mix', async ({ mediaTab, popup }) => {
+    const pitch = popup.getByRole('slider', { name: 'Pitch' });
+    await pitch.press('ArrowRight');
+    const editedPitch = await pitch.getAttribute('aria-valuetext');
+    await saveAsPreset(popup, 'Late night');
+    await popup.getByRole('button', { name: 'Menu' }).click();
+    await popup.getByRole('button', { name: 'Delete preset' }).click();
+    await expect(presetPicker(popup)).toHaveValue('');
+    expect(await pitch.getAttribute('aria-valuetext')).toBe(editedPitch);
+
+    const reopened = await reopenPopup(popup, mediaTab);
+    await expect(presetPicker(reopened).locator('option[value="m:Late night"]')).toHaveCount(0);
   });
 
   test('polling the tab leaves the preset list alone', async ({ popup }) => {

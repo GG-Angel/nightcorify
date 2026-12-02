@@ -1,5 +1,5 @@
 import autoAnimate from '@formkit/auto-animate';
-import { effectBypass, initSettings, type Effect, type Mix, type SettingKey, type Settings } from '../../settings';
+import { effectBypass, type Effect, type Mix, type SettingKey, type Settings } from '../../settings';
 import {
   deleteButton,
   effectChain,
@@ -20,16 +20,7 @@ import {
   sliders,
 } from './dom';
 import { createMixSync } from './mix-sync';
-import {
-  adoptMatchingUserPreset,
-  isUserOptionValue,
-  loadUserPresets,
-  neighborPresetOptionValue,
-  persistUserPresets,
-  presetLibrary,
-  presetOptions,
-  userPresetNameOf,
-} from './presets';
+import { PresetLibrary } from './presets';
 import {
   renderBuiltinPresetOptions,
   renderMix,
@@ -50,8 +41,9 @@ const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
 };
 const tabPollIntervalMs = 900;
 
+const presetLibrary = new PresetLibrary();
 renderBuiltinPresetOptions();
-await Promise.all([loadUserPresets(), initSchemes()]);
+await Promise.all([presetLibrary.load(), initSchemes()]);
 
 const mixSync = createMixSync({
   openTab: injectPlayerIntoActiveTab,
@@ -66,8 +58,7 @@ const mixSync = createMixSync({
 });
 
 function adoptPresetAndRender(mix: Mix = mixSync.mix) {
-  adoptMatchingUserPreset(mix.settings);
-  renderMix(mix);
+  renderMix(mix, presetLibrary.view(mix.settings));
 }
 
 for (const { key, input, scale } of sliders) {
@@ -165,31 +156,28 @@ document.addEventListener(
   true,
 );
 
-function pickPreset(optionValue: string) {
-  const option = presetOptions().find((candidate) => candidate.value === optionValue);
-  if (!option) return;
-  presetLibrary.editedPresetName = isUserOptionValue(optionValue) ? userPresetNameOf(optionValue) : undefined;
-  mixSync.commit({ enabled: true, settings: { ...option.settings } });
+function applyPreset(settings: Settings | undefined) {
+  if (settings) mixSync.commit({ enabled: true, settings });
 }
 
-presetPicker.addEventListener('change', () => pickPreset(presetPicker.value));
+presetPicker.addEventListener('change', () => applyPreset(presetLibrary.pick(presetPicker.value)));
 for (const [button, step] of [
   [prevPresetButton, -1],
   [nextPresetButton, 1],
 ] as const) {
-  button.addEventListener('click', () => pickPreset(neighborPresetOptionValue(presetPicker.value, step)));
+  button.addEventListener('click', () => applyPreset(presetLibrary.pickNeighbor(presetPicker.value, step)));
 }
 
-async function storeUserPresets(nextUserPresets: Record<string, Settings>) {
-  presetLibrary.userPresets = nextUserPresets;
-  renderUserPresetOptions();
-  adoptPresetAndRender();
+async function updateStoredPresets(write: Promise<void>) {
   try {
-    await persistUserPresets();
+    await write;
   } catch (error) {
     warn('Could not store presets.', error);
     showStatus('Could not save presets.', 'notice');
+    return;
   }
+  renderUserPresetOptions(presetLibrary.userOptions());
+  adoptPresetAndRender();
 }
 
 function setSaveFormOpen(isOpen: boolean) {
@@ -201,21 +189,16 @@ function setSaveFormOpen(isOpen: boolean) {
   }
 }
 
-const saveUserPreset = (name: string) =>
-  void storeUserPresets({ ...presetLibrary.userPresets, [name]: { ...mixSync.mix.settings } });
-
-function saveEditedPreset() {
-  if (presetLibrary.editedPresetName !== undefined) saveUserPreset(presetLibrary.editedPresetName);
-}
+const saveUserPreset = (name?: string) => void updateStoredPresets(presetLibrary.save(mixSync.mix.settings, name));
 
 saveButton.addEventListener('click', () => {
   optionsMenu.hidePopover();
-  saveEditedPreset();
+  saveUserPreset();
 });
 document.addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() !== 's' || !(event.ctrlKey || event.metaKey)) return;
   event.preventDefault();
-  if (!saveButton.disabled) saveEditedPreset();
+  if (!saveButton.disabled) saveUserPreset();
 });
 saveAsButton.addEventListener('click', () => {
   optionsMenu.hidePopover();
@@ -223,8 +206,7 @@ saveAsButton.addEventListener('click', () => {
 });
 initButton.addEventListener('click', () => {
   optionsMenu.hidePopover();
-  presetLibrary.editedPresetName = undefined;
-  mixSync.commit({ ...mixSync.mix, settings: { ...initSettings } });
+  mixSync.commit({ ...mixSync.mix, settings: presetLibrary.init() });
 });
 saveCancelButton.addEventListener('click', () => setSaveFormOpen(false));
 saveForm.addEventListener('keydown', (event) => {
@@ -234,24 +216,20 @@ saveForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const presetName = saveNameInput.value.trim();
   if (!presetName) return;
-  presetLibrary.editedPresetName = presetName;
   setSaveFormOpen(false);
   saveUserPreset(presetName);
 });
 
 deleteButton.addEventListener('click', () => {
-  if (presetLibrary.editedPresetName === undefined) return;
-  const { [presetLibrary.editedPresetName]: _deleted, ...remainingUserPresets } = presetLibrary.userPresets;
-  presetLibrary.editedPresetName = undefined;
   optionsMenu.hidePopover();
-  void storeUserPresets(remainingUserPresets);
+  void updateStoredPresets(presetLibrary.deleteEdited());
 });
 
 powerButton.addEventListener('click', () => {
   const { mix } = mixSync;
   mixSync.commit({ ...mix, enabled: !mix.enabled });
 });
-renderUserPresetOptions();
+renderUserPresetOptions(presetLibrary.userOptions());
 adoptPresetAndRender();
 
 if (await mixSync.connect()) {

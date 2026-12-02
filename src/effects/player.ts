@@ -1,36 +1,9 @@
 import { defaultMix, effects, isEffectOn, type Mix, type Phase, type PlayerState } from '../settings';
 import { AudioRack } from './rack';
 import { warn } from '../log';
-
-interface Playback {
-  media: HTMLMediaElement;
-  originalSpeed: number;
-  originalPreservesPitch: boolean;
-}
-
-const encryptedMedia = new WeakSet<HTMLMediaElement>();
+import { canRouteAudio, markEncrypted, Playback } from './playback';
 
 const mediaEvents = ['play', 'pause', 'ended', 'loadedmetadata', 'emptied', 'ratechange', 'encrypted'];
-
-const isLoaded = (media: HTMLMediaElement) =>
-  (media.currentSrc || media.srcObject) && media.readyState >= 1 && !media.error;
-const isAudible = (media: HTMLMediaElement) => !media.paused && !media.ended && !media.muted && media.volume > 0;
-
-function selectMedia(current?: HTMLMediaElement) {
-  const media = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).filter(isLoaded);
-  const audible = media.filter(isAudible);
-  if (current && audible.includes(current)) return current;
-  return audible[0] ?? (current && media.includes(current) ? current : media[0]);
-}
-
-function canRouteAudio(media: HTMLMediaElement) {
-  if (encryptedMedia.has(media) || media.mediaKeys || media.srcObject || !media.currentSrc) return false;
-  const url = new URL(media.currentSrc);
-  return (
-    !/\.m3u8?$/i.test(url.pathname) &&
-    (url.origin === location.origin || url.protocol === 'data:' || media.crossOrigin !== null)
-  );
-}
 
 function planPitch(speed: number, pitch: number) {
   const linkedPitch = speed > 0 ? 12 * Math.log2(speed) : 0;
@@ -41,7 +14,7 @@ function planPitch(speed: number, pitch: number) {
 
 export class Player {
   private mix: Mix = defaultMix;
-  private playback?: Playback;
+  private readonly playback = new Playback(() => this.rack?.bypass());
   private rack?: AudioRack;
   private readonly unroutableMedia = new WeakSet<HTMLMediaElement>();
 
@@ -66,31 +39,22 @@ export class Player {
   update(shouldApplySpeed = false): PlayerState {
     const { enabled, settings } = this.mix;
     if (!enabled) {
-      this.release();
+      this.playback.release();
       return { ...this.mix, phase: 'off' };
     }
 
-    const media = selectMedia(this.playback?.media);
-    if (media !== this.playback?.media) {
-      this.switchToMedia(media);
-      shouldApplySpeed = true;
-    }
+    const { media, changed } = this.playback.refresh();
     if (!media) return { ...this.mix, phase: 'waiting' };
 
+    shouldApplySpeed ||= changed;
     if (shouldApplySpeed && media.playbackRate !== settings.speed) media.playbackRate = settings.speed;
     return this.applyEffects(media, shouldApplySpeed);
   }
 
   private onMediaEvent({ target, type }: Event) {
     if (!(target instanceof HTMLMediaElement)) return;
-    if (type === 'encrypted') encryptedMedia.add(target);
+    if (type === 'encrypted') markEncrypted(target);
     if (this.mix.enabled) this.update(type === 'play' || type === 'loadedmetadata');
-  }
-
-  private switchToMedia(media?: HTMLMediaElement) {
-    this.release();
-    if (media)
-      this.playback = { media, originalSpeed: media.playbackRate, originalPreservesPitch: media.preservesPitch };
   }
 
   private applyEffects(media: HTMLMediaElement, shouldResumeAudio: boolean): PlayerState {
@@ -132,14 +96,5 @@ export class Player {
       warn('Could not route this player through Web Audio.', error);
       return 'audio-error';
     }
-  }
-
-  private release() {
-    this.rack?.bypass();
-    if (!this.playback) return;
-    const { media, originalSpeed, originalPreservesPitch } = this.playback;
-    this.playback = undefined;
-    media.playbackRate = originalSpeed;
-    media.preservesPitch = originalPreservesPitch;
   }
 }
