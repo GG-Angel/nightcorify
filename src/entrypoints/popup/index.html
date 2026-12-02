@@ -46,11 +46,19 @@
         </fieldset>
         <p class="bg-bar px-1.5 py-0.75 font-pixel text-xs/normal font-bold text-bar-text">Presets</p>
         <button
-          id="delete"
+          id="save"
+          class="block w-full py-0.75 pr-1.5 pl-5 text-left enabled:hover:bg-on enabled:hover:text-on-ink"
+          type="button"
+          aria-keyshortcuts="Control+S Meta+S"
+        >
+          Save
+        </button>
+        <button
+          id="save-as"
           class="block w-full py-0.75 pr-1.5 pl-5 text-left enabled:hover:bg-on enabled:hover:text-on-ink"
           type="button"
         >
-          Delete preset
+          Save as…
         </button>
         <button
           id="init"
@@ -60,70 +68,68 @@
         >
           Init settings
         </button>
+        <button
+          id="delete"
+          class="block w-full py-0.75 pr-1.5 pl-5 text-left enabled:hover:bg-on enabled:hover:text-on-ink"
+          type="button"
+        >
+          Delete preset
+        </button>
       </div>
 
       <fieldset id="controls" class="min-w-0" disabled>
         <legend class="sr-only">Media effects</legend>
-        <div class="mt-0.75 flex gap-0.75">
-          <!-- The skin's art slot. -->
-          <div class="h-14.5 flex-[0_0_64px] overflow-hidden border border-line bg-panel">
-            <img
-              class="-ml-5 size-24 max-w-none [image-rendering:pixelated]"
-              src="/miku.png"
-              alt=""
-              width="128"
-              height="128"
-            />
-          </div>
-          <div class="flex min-w-0 flex-1 flex-col justify-between">
-            <div class="flex gap-0.75">
-              <button id="prev" class="key h-6.5 w-6 text-[10px]" type="button" aria-label="Previous preset">
-                &#x25C0;&#xFE0E;
-              </button>
-              <div class="relative flex min-w-0 flex-1">
-                <select
-                  id="preset"
-                  class="key block h-6.5 min-w-0 flex-1 px-1 font-pixel text-[14px] font-bold text-transparent"
-                  aria-label="Preset"
-                >
-                  <option value="" hidden disabled>Custom</option>
-                  <option value="init" hidden disabled>Init</option>
-                  <optgroup id="builtin" label="Built-in"></optgroup>
-                  <optgroup id="mine" label="Mine" hidden></optgroup>
-                </select>
-                <span
-                  id="preset-clip"
-                  class="pointer-events-none absolute inset-y-0 right-5 left-1.25 flex items-center overflow-hidden font-pixel text-[14px] font-bold whitespace-nowrap"
-                  aria-hidden="true"
-                >
-                  <span id="preset-label" class="inline-block"></span>
-                </span>
-              </div>
-              <button id="next" class="key h-6.5 w-6 text-[10px]" type="button" aria-label="Next preset">
-                &#x25B6;&#xFE0E;
-              </button>
-            </div>
-            <div id="save-row" class="flex gap-0.75">
-              <button id="save" class="key h-5.5 px-2.5" type="button">Save</button>
-              <button id="save-as" class="key h-5.5 px-2.5" type="button">Save as…</button>
-            </div>
-            <form id="save-form" class="flex gap-0.75" hidden>
-              <input
-                id="save-name"
-                class="h-5.5 min-w-0 flex-1 border border-t-shade border-r-white border-b-white border-l-shade bg-white px-1"
-                type="text"
-                aria-label="Preset name"
-                placeholder="Preset name"
-                maxlength="24"
-                required
-              />
-              <button class="key h-5.5 px-2.5" type="submit">OK</button>
-              <button id="save-cancel" class="key h-5.5 px-2.5" type="button" aria-label="Cancel">
-                &#x2715;&#xFE0E;
-              </button>
-            </form>
-          </div>
+        <!-- The skin's art banner. -->
+        <div class="mt-0.75 h-20 overflow-hidden border border-line bg-panel">
+          <img
+            class="size-full object-cover object-[50%_30%] [image-rendering:pixelated]"
+            src="/miku.png"
+            alt=""
+            width="128"
+            height="128"
+          />
         </div>
+        <div id="preset-row" class="mt-0.75 flex gap-0.75">
+          <button id="prev" class="key h-6.5 w-6 text-[10px]" type="button" aria-label="Previous preset">
+            &#x25C0;&#xFE0E;
+          </button>
+          <div class="relative flex min-w-0 flex-1">
+            <select
+              id="preset"
+              class="key block h-6.5 min-w-0 flex-1 px-1 font-pixel text-[14px] font-bold text-transparent"
+              aria-label="Preset"
+            >
+              <option value="" hidden disabled>Custom</option>
+              <option value="init" hidden disabled>Init</option>
+              <optgroup id="builtin" label="Built-in"></optgroup>
+              <optgroup id="mine" label="Mine" hidden></optgroup>
+            </select>
+            <span
+              id="preset-clip"
+              class="pointer-events-none absolute inset-y-0 right-5 left-1.25 flex items-center overflow-hidden font-pixel text-[14px] font-bold whitespace-nowrap"
+              aria-hidden="true"
+            >
+              <span id="preset-label" class="inline-block"></span>
+            </span>
+          </div>
+          <button id="next" class="key h-6.5 w-6 text-[10px]" type="button" aria-label="Next preset">
+            &#x25B6;&#xFE0E;
+          </button>
+        </div>
+        <!-- Save as… names the preset in place of the picker row. -->
+        <form id="save-form" class="mt-0.75 flex gap-0.75" hidden>
+          <input
+            id="save-name"
+            class="h-6.5 min-w-0 flex-1 border border-t-shade border-r-white border-b-white border-l-shade bg-white px-1"
+            type="text"
+            aria-label="Preset name"
+            placeholder="Preset name"
+            maxlength="24"
+            required
+          />
+          <button class="key h-6.5 px-2.5" type="submit">OK</button>
+          <button id="save-cancel" class="key h-6.5 px-2.5" type="button" aria-label="Cancel">&#x2715;&#xFE0E;</button>
+        </form>
 
         <h2 class="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Playback</h2>
         <div

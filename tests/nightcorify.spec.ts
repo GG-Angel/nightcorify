@@ -192,6 +192,7 @@ const pause = ({ page }: MediaTab) => page.locator('audio,video').evaluate((medi
 const unitOrder = (popup: Page) => popup.locator('#chain > div').evaluateAll((units) => units.map((unit) => unit.id));
 
 async function saveAsPreset(popup: Page, name: string) {
+  await popup.getByRole('button', { name: 'Menu' }).click();
   await popup.getByRole('button', { name: 'Save as…' }).click();
   await popup.getByRole('textbox', { name: 'Preset name' }).fill(name);
   await popup.getByRole('button', { name: 'OK' }).click();
@@ -257,7 +258,9 @@ test.describe('popup controls', () => {
     await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'delay-unit', 'reverb-unit']);
     await expect(presetPicker(popup)).toHaveValue('init');
     await expect(popup.locator('#preset-label')).toHaveText('Init');
+    await popup.getByRole('button', { name: 'Menu' }).click();
     await expect(popup.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+    await popup.keyboard.press('Escape');
     await popup.getByRole('slider', { name: 'Pitch' }).press('ArrowRight');
     await expect(presetPicker(popup)).toHaveValue('');
   });
@@ -324,7 +327,12 @@ test.describe('popup controls', () => {
     await pitch.press('ArrowRight');
     await expect(presetPicker(popup)).toHaveValue('m:Late night');
     await expect(selected).toHaveText('Late night *');
+    await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(selected).toHaveText('Late night');
+    await pitch.press('ArrowRight');
+    await expect(selected).toHaveText('Late night *');
+    await popup.keyboard.press('ControlOrMeta+S');
     await expect(selected).toHaveText('Late night');
   });
 

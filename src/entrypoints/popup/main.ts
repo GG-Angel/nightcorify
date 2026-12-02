@@ -25,7 +25,7 @@ import {
   saveCancelButton,
   saveForm,
   saveNameInput,
-  saveRow,
+  presetRow,
   sliders,
 } from './dom';
 import {
@@ -241,19 +241,33 @@ async function storeUserPresets(nextUserPresets: Record<string, Settings>) {
 
 function setSaveFormOpen(isOpen: boolean) {
   saveForm.hidden = !isOpen;
-  saveRow.hidden = isOpen;
+  presetRow.hidden = isOpen;
   if (isOpen) {
     saveNameInput.value = presetLibrary.editedPresetName ?? '';
     saveNameInput.select();
   }
 }
 
-saveButton.addEventListener('click', () => {
+function saveEditedPreset() {
   const { editedPresetName, userPresets } = presetLibrary;
   if (editedPresetName !== undefined)
     void storeUserPresets({ ...userPresets, [editedPresetName]: { ...mix.settings } });
+}
+
+saveButton.addEventListener('click', () => {
+  optionsMenu.hidePopover();
+  saveEditedPreset();
 });
-saveAsButton.addEventListener('click', () => setSaveFormOpen(true));
+document.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() !== 's' || !(event.ctrlKey || event.metaKey)) return;
+  event.preventDefault();
+  if (!saveButton.disabled) saveEditedPreset();
+});
+saveAsButton.addEventListener('click', () => {
+  // Hidden first: closing the menu hands focus back to its button, and the name field must win it.
+  optionsMenu.hidePopover();
+  setSaveFormOpen(true);
+});
 // Starts a new, unnamed patch, so only Save as… can keep it.
 initButton.addEventListener('click', () => {
   optionsMenu.hidePopover();
