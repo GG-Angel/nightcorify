@@ -1,23 +1,12 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import {
-  defaultReverbDecay,
-  effectBypass,
-  effects,
-  limits,
-  presets,
-  SettingsSchema,
-  type Settings,
-} from '../../settings';
+import { defaultReverbDecay, effects, limits, presets, SettingsSchema, type Settings } from '../../settings';
 
 // Presets saved before an effect setting existed load with it as it used to sound.
 const { entries } = SettingsSchema;
 const StoredSettingsSchema = v.object({
   ...entries,
   reverbDecay: v.optional(entries.reverbDecay, defaultReverbDecay),
-  lofiBits: v.optional(entries.lofiBits, effectBypass.lofi.lofiBits),
-  lofiRate: v.optional(entries.lofiRate, effectBypass.lofi.lofiRate),
-  lofiNoise: v.optional(entries.lofiNoise, effectBypass.lofi.lofiNoise),
   chain: v.optional(entries.chain, () => [...effects]),
 });
 const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), StoredSettingsSchema);

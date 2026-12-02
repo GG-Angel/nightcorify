@@ -53,7 +53,6 @@ import { warn } from '../../log';
 // What an effect switches on to before the user has set it in this popup.
 const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
   reverb: { reverb: 30 },
-  lofi: { lofiBits: 8, lofiRate: 11, lofiNoise: 12 },
   tape: { tape: 30 },
 };
 const tabPollIntervalMs = 900;

@@ -234,63 +234,6 @@
               </div>
             </details>
           </div>
-          <div class="relative mt-0.75 border border-line bg-panel text-text" id="lofi-unit">
-            <button
-              id="lofi-move"
-              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade select-none"
-              type="button"
-              aria-label="Move Lo-fi"
-              aria-keyshortcuts="ArrowUp ArrowDown"
-              title="Drag, or press ↑ ↓, to reorder"
-            >
-              &#x283F;
-            </button>
-            <input
-              id="lofi-on"
-              class="peer absolute top-1.5 left-6 size-3.25 accent-on"
-              type="checkbox"
-              aria-label="Lo-fi on"
-            />
-            <details class="group text-title peer-not-checked:text-shade" name="fx">
-              <summary
-                id="lofi-header"
-                class="select-none flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
-              >
-                Lo-fi <span id="lofi-summary" class="ml-auto text-text"></span>
-              </summary>
-              <div
-                class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-x-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text"
-              >
-                <label for="lofiBits">Bits</label>
-                <input id="lofiBits" class="slider" type="range" aria-label="Lo-fi bits" />
-                <output
-                  id="lofiBits-value"
-                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                  for="lofiBits"
-                  aria-live="off"
-                  >16 bit</output
-                >
-                <label for="lofiRate">Rate</label>
-                <input id="lofiRate" class="slider" type="range" aria-label="Lo-fi rate" />
-                <output
-                  id="lofiRate-value"
-                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                  for="lofiRate"
-                  aria-live="off"
-                  >44 kHz</output
-                >
-                <label for="lofiNoise">Noise</label>
-                <input id="lofiNoise" class="slider" type="range" aria-label="Lo-fi noise" />
-                <output
-                  id="lofiNoise-value"
-                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                  for="lofiNoise"
-                  aria-live="off"
-                  >0%</output
-                >
-              </div>
-            </details>
-          </div>
         </div>
       </fieldset>
 

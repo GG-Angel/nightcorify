@@ -5,16 +5,12 @@ export const formatSetting = {
   pitch: (pitch: number) => `${pitch > 0 ? '+' : ''}${Number(pitch.toFixed(1))} st`,
   reverb: (reverb: number) => `${reverb}%`,
   reverbDecay: (decay: number) => `${decay.toFixed(1)} s`,
-  lofiBits: (bits: number) => `${bits} bit`,
-  lofiRate: (rate: number) => `${rate} kHz`,
-  lofiNoise: (noise: number) => `${noise}%`,
   tape: (tape: number) => `${tape}%`,
 } satisfies Record<SettingKey, (value: number) => string>;
 
 // The key values a closed effect unit shows on its row.
 export const summarizeEffect: Record<Effect, (settings: Settings) => string> = {
   reverb: ({ reverb, reverbDecay }) => `${formatSetting.reverb(reverb)} · ${formatSetting.reverbDecay(reverbDecay)}`,
-  lofi: ({ lofiBits, lofiRate }) => `${formatSetting.lofiBits(lofiBits)} · ${formatSetting.lofiRate(lofiRate)}`,
   tape: ({ tape }) => formatSetting.tape(tape),
 };
 

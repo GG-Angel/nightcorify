@@ -271,8 +271,6 @@ test.describe('popup controls', () => {
     await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
     await popup.getByRole('slider', { name: 'Reverb decay' }).press('End');
     await expect(popup.locator('#reverb-summary')).toHaveText('100% · 8.0 s');
-    await popup.getByRole('checkbox', { name: 'Lo-fi on' }).check();
-    await expect(popup.locator('#lofi-summary')).toHaveText('8 bit · 11 kHz');
   });
 
   test('Save as keeps the mix as a user preset', async ({ mediaTab, popup }) => {
@@ -317,27 +315,27 @@ test.describe('popup controls', () => {
 test.describe('effect chain order', () => {
   test.use({ crossOriginMedia: true });
 
-  test('the chain starts in signal order: tape, reverb, lo-fi', async ({ popup }) => {
-    await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'reverb-unit', 'lofi-unit']);
+  test('the chain starts in signal order: tape, reverb', async ({ popup }) => {
+    await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'reverb-unit']);
   });
 
   test('arrow keys move a unit and keep focus on its grip', async ({ popup }) => {
-    const moveLofi = popup.getByRole('button', { name: 'Move Lo-fi' });
-    await moveLofi.press('ArrowUp');
-    await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'lofi-unit', 'reverb-unit']);
-    await expect(moveLofi).toBeFocused();
+    const moveReverb = popup.getByRole('button', { name: 'Move Reverb' });
+    await moveReverb.press('ArrowUp');
+    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit']);
+    await expect(moveReverb).toBeFocused();
   });
 
   test('dragging a grip moves its unit', async ({ popup }) => {
     await popup
       .getByRole('button', { name: 'Move Tape' })
       .dragTo(popup.locator('#reverb-unit'), { targetPosition: { x: 40, y: 22 } });
-    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit', 'lofi-unit']);
+    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit']);
   });
 
   test("dragging a unit's row moves it", async ({ popup }) => {
     await popup.locator('#tape-header').dragTo(popup.locator('#reverb-unit'), { targetPosition: { x: 120, y: 22 } });
-    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit', 'lofi-unit']);
+    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit']);
   });
 
   // Released over the same row, a drag would otherwise also count as a click on it.
@@ -354,25 +352,25 @@ test.describe('effect chain order', () => {
   test("clicking a unit's row still folds it open", async ({ popup }) => {
     await popup.locator('#tape-header').click();
     await expect(popup.locator('#tape-unit details')).toHaveAttribute('open');
-    expect(await unitOrder(popup)).toEqual(['tape-unit', 'reverb-unit', 'lofi-unit']);
+    expect(await unitOrder(popup)).toEqual(['tape-unit', 'reverb-unit']);
   });
 
   test('reordering animates the units that move', async ({ popup }) => {
-    await popup.getByRole('button', { name: 'Move Lo-fi' }).press('ArrowUp');
-    expect(await popup.locator('#reverb-unit').evaluate((unit) => unit.getAnimations().length)).toBeGreaterThan(0);
+    await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
+    expect(await popup.locator('#tape-unit').evaluate((unit) => unit.getAnimations().length)).toBeGreaterThan(0);
   });
 
   test('a reordered chain no longer matches its preset', async ({ popup }) => {
     await pickPreset(popup, 'Nightcore');
-    await popup.getByRole('button', { name: 'Move Lo-fi' }).press('ArrowUp');
+    await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
     await expect(presetPicker(popup)).toHaveValue('');
   });
 
   test('the tab keeps the chain order when the popup reopens', async ({ mediaTab, popup }) => {
-    await popup.getByRole('button', { name: 'Move Lo-fi' }).press('ArrowUp');
-    await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'lofi-unit', 'reverb-unit']);
+    await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
+    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit']);
     const reopened = await reopenPopup(popup, mediaTab);
-    await expect.poll(() => unitOrder(reopened)).toEqual(['tape-unit', 'lofi-unit', 'reverb-unit']);
+    await expect.poll(() => unitOrder(reopened)).toEqual(['reverb-unit', 'tape-unit']);
   });
 });
 
@@ -422,21 +420,6 @@ test.describe('audio', () => {
     await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);
     await expect(status(popup)).toHaveText('Live on this tab.');
     await meter.expectPeak(toneHz * 0.89);
-  });
-
-  test('lo-fi crushes the tone without moving its pitch', async ({ popup, meter }) => {
-    await pickPreset(popup, 'Nightcore');
-    await popup.getByRole('checkbox', { name: 'Lo-fi on' }).check();
-    await expect(status(popup)).toHaveText('Live on this tab.');
-    await meter.expectPeak(toneHz * 1.26);
-  });
-
-  test('lo-fi hiss stops when the player pauses', async ({ mediaTab, popup, meter }) => {
-    await pickPreset(popup, 'Nightcore');
-    await popup.getByRole('checkbox', { name: 'Lo-fi on' }).check();
-    await expect.poll(async () => (await meter.read())?.rms ?? 0).toBeGreaterThan(0.02);
-    await pause(mediaTab);
-    await expect.poll(async () => (await meter.read())?.rms ?? Infinity).toBeLessThan(0.0001);
   });
 
   test('turning effects off plays the dry tone at the site speed and pitch', async ({ mediaTab, popup, meter }) => {

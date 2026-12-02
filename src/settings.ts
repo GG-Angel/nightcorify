@@ -5,14 +5,11 @@ export const limits = {
   pitch: { min: -12, max: 12, step: 1 },
   reverb: { min: 0, max: 100, step: 1 },
   reverbDecay: { min: 0.5, max: 8, step: 0.1 },
-  lofiBits: { min: 4, max: 16, step: 1 },
-  lofiRate: { min: 2, max: 44, step: 1 },
-  lofiNoise: { min: 0, max: 100, step: 1 },
   tape: { min: 0, max: 100, step: 1 },
 };
 
 // The effects in their default signal order; each mix can reorder them.
-export const effects = ['tape', 'reverb', 'lofi'] as const;
+export const effects = ['tape', 'reverb'] as const;
 export type Effect = (typeof effects)[number];
 
 export type SettingKey = keyof typeof limits;
@@ -21,7 +18,6 @@ export type Settings = Record<SettingKey, number> & { chain: Effect[] };
 // The values at which each effect in the chain is transparent; any other value turns it on.
 export const effectBypass = {
   reverb: { reverb: 0 },
-  lofi: { lofiBits: 16, lofiRate: 44, lofiNoise: 0 },
   tape: { tape: 0 },
 } satisfies Record<Effect, Partial<Record<SettingKey, number>>>;
 
@@ -29,7 +25,7 @@ export const isEffectOn = (effect: Effect, settings: Settings) =>
   Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as SettingKey] !== value);
 
 export const defaultReverbDecay = 1.8;
-const dry = { reverb: 0, reverbDecay: defaultReverbDecay, ...effectBypass.lofi, tape: 0, chain: [...effects] };
+const dry = { reverb: 0, reverbDecay: defaultReverbDecay, tape: 0, chain: [...effects] };
 
 export const presets = {
   'sped up': { ...dry, speed: 1.06, pitch: 1 },
@@ -49,9 +45,6 @@ export const SettingsSchema = v.object({
   pitch: range(limits.pitch),
   reverb: range(limits.reverb),
   reverbDecay: range(limits.reverbDecay),
-  lofiBits: range(limits.lofiBits),
-  lofiRate: range(limits.lofiRate),
-  lofiNoise: range(limits.lofiNoise),
   tape: range(limits.tape),
   // Every effect exactly once.
   chain: v.pipe(

@@ -10,9 +10,7 @@ export const mixControls = getPopupElement('controls', HTMLFieldSetElement);
 export const powerButton = getPopupElement('power', HTMLButtonElement);
 export const statusOutput = getPopupElement('status', HTMLOutputElement);
 export const statusLight = getPopupElement('status-light', HTMLSpanElement);
-export const sliders = (
-  ['speed', 'pitch', 'reverb', 'reverbDecay', 'lofiBits', 'lofiRate', 'lofiNoise', 'tape'] as const
-).map((key) => ({
+export const sliders = (['speed', 'pitch', 'reverb', 'reverbDecay', 'tape'] as const).map((key) => ({
   key,
   input: getPopupElement(key, HTMLInputElement),
   output: getPopupElement(`${key}-value`, HTMLOutputElement),
