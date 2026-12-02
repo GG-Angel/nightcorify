@@ -2,7 +2,6 @@ import { browser } from 'wxt/browser';
 import { schemeButtons } from './dom';
 import { warn } from '../../log';
 
-// An empty scheme means the default look, which has no data-scheme attribute.
 function applyScheme(scheme: string) {
   if (scheme) document.documentElement.dataset.scheme = scheme;
   else delete document.documentElement.dataset.scheme;

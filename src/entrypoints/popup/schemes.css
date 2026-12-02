@@ -1,9 +1,3 @@
-/*
- * Skins for the ☰ menu. Cassette is the default, set in the @theme of style.css;
- * each block below overrides the same role colors, and main.ts selects one with data-scheme on <html>.
- */
-
-/* Deep teal glass, a cyan frame and hot magenta for pressed controls. */
 :root[data-scheme='night-drive'] {
   --color-desk: #19c3d1;
   --color-chrome: #d5e5e9;
@@ -27,7 +21,6 @@
   --color-line: #000;
 }
 
-/* The original palette, taken from sunnexo's navy, cream and red. */
 :root[data-scheme='nightpunk'] {
   --color-desk: #ff003e;
   --color-chrome: #d4d4e1;
@@ -51,7 +44,6 @@
   --color-line: #000;
 }
 
-/* The light scheme: pale aqua glass, a deep aqua titlebar and pink accents. */
 :root[data-scheme='ramune'] {
   --color-desk: #63cdeb;
   --color-chrome: #eef6f9;

@@ -51,7 +51,6 @@ import './style.css';
 import './schemes.css';
 import { warn } from '../../log';
 
-// What an effect switches on to before the user has set it in this popup.
 const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
   reverb: { reverb: 30 },
   tape: { tapeTone: 10.7, tapeWow: 30 },
@@ -79,7 +78,6 @@ function markTabUnreachable(error: unknown) {
   showStatus('Cannot mix this tab. Open a media page and allow site access if asked.', 'notice');
 }
 
-// Sends local edits when there are any, otherwise reads the tab's state.
 async function syncWithTab() {
   if (tabId === undefined || isRequestInFlight) return;
   const command: Command = hasUnsentChanges ? { type: 'nightcorify:set', ...mix } : { type: 'nightcorify:get' };
@@ -87,7 +85,6 @@ async function syncWithTab() {
   hasUnsentChanges = false;
   try {
     const tabState = await sendCommandToPlayer(tabId, command);
-    // An edit made while waiting is newer than this reply.
     if (!hasUnsentChanges) {
       mix = tabState;
       adoptPresetAndRender();
@@ -97,7 +94,7 @@ async function syncWithTab() {
     markTabUnreachable(error);
   } finally {
     isRequestInFlight = false;
-    if (hasUnsentChanges && tabId !== undefined) void syncWithTab();
+    if (hasUnsentChanges) void syncWithTab();
   }
 }
 
@@ -118,7 +115,6 @@ for (const { key, input, scale } of sliders) {
   });
 }
 
-// shortcut: the settings an effect returns to live only in this popup session; persist them if users miss it.
 const settingsBeforeTurnedOff: Partial<Record<Effect, Partial<Settings>>> = {};
 for (const { effect, toggle } of effectUnits) {
   toggle.addEventListener('change', () => {
@@ -138,13 +134,10 @@ function moveEffect(effect: Effect, index: number) {
   if (chain.join() !== mix.settings.chain.join()) commitMix({ ...mix, settings: { ...mix.settings, chain } });
 }
 
-// Units slide into their new places on every reorder; reduced motion turns this off.
 autoAnimate(effectChain, { duration: 150 });
 
-// A press on the grip or the row becomes a drag once it moves this far; shorter, it stays a click.
 const dragThresholdPx = 4;
 let pressedUnit: { effect: Effect; startY: number; isDragging: boolean } | undefined;
-// The click that ends a row drag must not also fold or unfold that unit.
 let isClickAfterDrag = false;
 
 for (const { effect, moveHandle, header } of effectUnits) {
@@ -154,7 +147,6 @@ for (const { effect, moveHandle, header } of effectUnits) {
     event.preventDefault();
     moveEffect(effect, mix.settings.chain.indexOf(effect) + step);
   });
-  // Pointer events rather than HTML drag and drop, which grabs the sliders inside a unit and is unreliable in popups.
   for (const dragZone of [moveHandle, header]) {
     dragZone.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || mixControls.disabled) return;
@@ -163,23 +155,21 @@ for (const { effect, moveHandle, header } of effectUnits) {
   }
 }
 
-function setDragging(isDragging: boolean) {
-  effectChain.toggleAttribute('data-dragging', isDragging);
+function endPress() {
+  pressedUnit = undefined;
+  effectChain.toggleAttribute('data-dragging', false);
 }
 
 document.addEventListener('pointermove', (event) => {
   if (!pressedUnit) return;
-  // The button came up outside the popup, where no pointerup reached it.
   if (!event.buttons) {
-    pressedUnit = undefined;
-    setDragging(false);
+    endPress();
     return;
   }
   if (!pressedUnit.isDragging && Math.abs(event.clientY - pressedUnit.startY) < dragThresholdPx) return;
   pressedUnit.isDragging = true;
-  setDragging(true);
+  effectChain.toggleAttribute('data-dragging', true);
   const draggedEffect = pressedUnit.effect;
-  // The dragged unit goes after every other unit whose middle is above the pointer.
   const index = effectUnits.filter(({ effect, unit }) => {
     const { top, height } = unit.getBoundingClientRect();
     return effect !== draggedEffect && top + height / 2 < event.clientY;
@@ -187,20 +177,15 @@ document.addEventListener('pointermove', (event) => {
   moveEffect(draggedEffect, index);
 });
 document.addEventListener('pointerup', () => {
-  // The click, if any, follows pointerup in the same input sequence, so the flag never outlives it.
   if (pressedUnit?.isDragging) {
     isClickAfterDrag = true;
     setTimeout(() => {
       isClickAfterDrag = false;
     });
   }
-  pressedUnit = undefined;
-  setDragging(false);
+  endPress();
 });
-document.addEventListener('pointercancel', () => {
-  pressedUnit = undefined;
-  setDragging(false);
-});
+document.addEventListener('pointercancel', endPress);
 document.addEventListener(
   'click',
   (event) => {
@@ -248,10 +233,11 @@ function setSaveFormOpen(isOpen: boolean) {
   }
 }
 
+const saveUserPreset = (name: string) =>
+  void storeUserPresets({ ...presetLibrary.userPresets, [name]: { ...mix.settings } });
+
 function saveEditedPreset() {
-  const { editedPresetName, userPresets } = presetLibrary;
-  if (editedPresetName !== undefined)
-    void storeUserPresets({ ...userPresets, [editedPresetName]: { ...mix.settings } });
+  if (presetLibrary.editedPresetName !== undefined) saveUserPreset(presetLibrary.editedPresetName);
 }
 
 saveButton.addEventListener('click', () => {
@@ -264,11 +250,9 @@ document.addEventListener('keydown', (event) => {
   if (!saveButton.disabled) saveEditedPreset();
 });
 saveAsButton.addEventListener('click', () => {
-  // Hidden first: closing the menu hands focus back to its button, and the name field must win it.
   optionsMenu.hidePopover();
   setSaveFormOpen(true);
 });
-// Starts a new, unnamed patch, so only Save as… can keep it.
 initButton.addEventListener('click', () => {
   optionsMenu.hidePopover();
   presetLibrary.editedPresetName = undefined;
@@ -284,7 +268,7 @@ saveForm.addEventListener('submit', (event) => {
   if (!presetName) return;
   presetLibrary.editedPresetName = presetName;
   setSaveFormOpen(false);
-  void storeUserPresets({ ...presetLibrary.userPresets, [presetName]: { ...mix.settings } });
+  saveUserPreset(presetName);
 });
 
 deleteButton.addEventListener('click', () => {

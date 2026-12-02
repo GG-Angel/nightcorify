@@ -1,14 +1,11 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { initSettings, limits, presets, SettingsSchema, type Settings } from '../../settings';
+import { initSettings, presets, settingKeys, SettingsSchema, type Settings } from '../../settings';
 
 const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), SettingsSchema);
-const settingKeys = Object.keys(limits) as (keyof typeof limits)[];
-// Every setting counts, including ones a preset leaves at zero, and so does the effect order.
-const haveSameSettings = (a: Settings | undefined, b: Settings) =>
+export const haveSameSettings = (a: Settings | undefined, b: Settings) =>
   a !== undefined && settingKeys.every((key) => a[key] === b[key]) && a.chain.join() === b.chain.join();
 
-// Picker option values carry a prefix so a user preset can share a built-in preset's name.
 const builtinOptionPrefix = 'b:';
 const userOptionPrefix = 'm:';
 export const builtinOptionValue = (name: string) => `${builtinOptionPrefix}${name}`;
@@ -18,7 +15,6 @@ export const userPresetNameOf = (userOptionValue: string) => userOptionValue.sli
 
 export const presetLibrary = {
   userPresets: {} as Record<string, Settings>,
-  // The user preset that Save overwrites: the last one picked or saved.
   editedPresetName: undefined as string | undefined,
 };
 
@@ -48,12 +44,6 @@ export function matchingPresetOptionValue(settings: Settings) {
   return match ?? (haveSameSettings(initSettings, settings) ? 'init' : undefined);
 }
 
-// A user preset with unsaved changes stays selected and marked, since Save still writes to it.
-export const hasUnsavedPresetChanges = (settings: Settings) =>
-  presetLibrary.editedPresetName !== undefined &&
-  !haveSameSettings(presetLibrary.userPresets[presetLibrary.editedPresetName], settings);
-
-// A reopened popup only knows the tab's settings, so a matching user preset becomes the one Save edits.
 export function adoptMatchingUserPreset(settings: Settings) {
   const matchingValue = matchingPresetOptionValue(settings);
   if (presetLibrary.editedPresetName === undefined && matchingValue !== undefined && isUserOptionValue(matchingValue)) {
@@ -64,7 +54,6 @@ export function adoptMatchingUserPreset(settings: Settings) {
 export function neighborPresetOptionValue(optionValue: string, step: number) {
   const options = presetOptions();
   const index = options.findIndex((option) => option.value === optionValue);
-  // From Custom (-1), ▶ lands on the first preset and ◀ wraps from 0 to the last.
   const startIndex = index < 0 && step < 0 ? 0 : index;
   return options[(startIndex + step + options.length) % options.length]?.value ?? '';
 }

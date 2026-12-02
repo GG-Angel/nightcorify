@@ -1,23 +1,26 @@
 import type { Effect, Phase, PlayerState, SettingKey, Settings } from '../../settings';
 
+const percent = (value: number) => `${value}%`;
+
 export const formatSetting = {
   speed: (speed: number) => `${speed.toFixed(2)}x`,
   pitch: (pitch: number) => `${pitch > 0 ? '+' : ''}${Number(pitch.toFixed(1))} st`,
-  reverb: (reverb: number) => `${reverb}%`,
+  reverb: percent,
   reverbDecay: (decay: number) => `${decay.toFixed(1)} s`,
   tapeTone: (tone: number) => `${tone.toFixed(1)} kHz`,
-  tapeWow: (wow: number) => `${wow}%`,
-  delay: (delay: number) => `${delay}%`,
+  tapeWow: percent,
+  delay: percent,
   delayTime: (time: number) => `${Math.round(time * 1000)} ms`,
-  delayFeedback: (feedback: number) => `${feedback}%`,
+  delayFeedback: percent,
 } satisfies Record<SettingKey, (value: number) => string>;
 
-// The key values a closed effect unit shows on its row.
-export const summarizeEffect: Record<Effect, (settings: Settings) => string> = {
-  reverb: ({ reverb, reverbDecay }) => `${formatSetting.reverb(reverb)} · ${formatSetting.reverbDecay(reverbDecay)}`,
-  tape: ({ tapeTone, tapeWow }) => `${formatSetting.tapeTone(tapeTone)} · ${formatSetting.tapeWow(tapeWow)}`,
-  delay: ({ delay, delayTime }) => `${formatSetting.delay(delay)} · ${formatSetting.delayTime(delayTime)}`,
+const summaryKeys: Record<Effect, SettingKey[]> = {
+  reverb: ['reverb', 'reverbDecay'],
+  tape: ['tapeTone', 'tapeWow'],
+  delay: ['delay', 'delayTime'],
 };
+export const summarizeEffect = (effect: Effect, settings: Settings) =>
+  summaryKeys[effect].map((key) => formatSetting[key](settings[key])).join(' · ');
 
 const statusTextByPhase: Record<Phase, string> = {
   off: 'Bypassed. Pick a preset or press power.',
@@ -30,7 +33,6 @@ const statusTextByPhase: Record<Phase, string> = {
   'audio-error': 'Audio effects unavailable for this player.',
 };
 
-// In these phases the tab plays something other than the requested mix, so the status says what it actually plays.
 const degradedPhases = new Set<Phase>(['limited', 'pitch-error', 'audio-error']);
 
 export function describePlayerState({ phase, actual, settings }: PlayerState) {

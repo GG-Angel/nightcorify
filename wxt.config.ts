@@ -4,7 +4,6 @@ import { defineConfig, type UserManifest } from 'wxt';
 import { processorPath } from './src/effects/processor-path';
 
 const minVersions = { chrome: 120, firefox: 128, safari: 17 };
-// Licenses of the code bundled into the extension (tslib is 0BSD and needs none).
 const licenses = {
   'SoundTouchJS.txt': '@soundtouchjs/worklet-base/LICENSE',
   'Tone.js.txt': 'tone/LICENSE.md',

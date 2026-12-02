@@ -46,10 +46,8 @@ const test = base.extend<{
   popup: Page;
   meter: Meter;
 }>({
-  // A stream Web Audio cannot read: effects fall back to native speed and pitch.
   crossOriginMedia: [false, { option: true }],
 
-  // A fresh Chrome with the extension loaded and a tab already playing a 440 Hz tone at the site's own speed.
   mediaTab: async ({ crossOriginMedia }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chrome',
@@ -110,7 +108,6 @@ const test = base.extend<{
     await use(await openPopup(mediaTab));
   },
 
-  // Taps everything the tab sends to its speakers.
   meter: async ({ mediaTab, popup }, use) => {
     await popup.evaluate(async (id) => {
       await chrome.scripting.executeScript({
@@ -119,7 +116,6 @@ const test = base.extend<{
           let analyser: AnalyserNode | undefined;
           const connect = AudioNode.prototype.connect;
           AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
-            // Tone renders reverb impulses offline; only meter the live context.
             if (args[0] instanceof AudioDestinationNode && this.context instanceof AudioContext) {
               if (!analyser) {
                 analyser = this.context.createAnalyser();
@@ -221,7 +217,6 @@ for (const browser of ['chrome', 'firefox', 'safari']) {
 }
 
 test.describe('popup controls', () => {
-  // Cross-origin media skips audio routing, which these tests don't need.
   test.use({ crossOriginMedia: true });
 
   test('the popup loads its skin art', async ({ popup }) => {
@@ -305,7 +300,6 @@ test.describe('popup controls', () => {
     await expect(tone).toHaveAttribute('aria-valuetext', '5.0 kHz');
     await tone.fill('2');
     await expect(tone).toHaveAttribute('aria-valuetext', '10.0 kHz');
-    // The top lands exactly on 20 kHz, which with no wow leaves the tape off.
     await tone.press('End');
     await expect(popup.locator('#tape-summary')).toHaveText('off');
     await popup.locator('summary', { hasText: 'Delay' }).click();
@@ -336,7 +330,6 @@ test.describe('popup controls', () => {
     await expect(selected).toHaveText('Late night');
   });
 
-  // Rewriting options refreshes an open dropdown and can drop the user's pick.
   test('polling the tab leaves the preset list alone', async ({ popup }) => {
     await saveAsPreset(popup, 'Late night');
     const listChanges = await presetPicker(popup).evaluate(
@@ -384,7 +377,6 @@ test.describe('effect chain order', () => {
     await expect.poll(() => unitOrder(popup)).toEqual(['delay-unit', 'tape-unit', 'reverb-unit']);
   });
 
-  // Released over the same row, a drag would otherwise also count as a click on it.
   test("a short drag on a unit's row doesn't fold it open", async ({ popup }) => {
     const box = await popup.locator('#tape-header').boundingBox();
     if (!box) throw new Error('Missing tape header.');
@@ -443,7 +435,6 @@ test.describe('audio', () => {
     await pickPreset(popup, 'Ultra slowed');
     await popup.locator('summary', { hasText: 'Reverb' }).click();
     await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
-    // At 100% wet the dry tone is gone, so sound after the mix ramp means the reverb's impulse has rendered.
     const wetFrom = ((await meter.read())?.time ?? 0) + 0.3;
     await expect
       .poll(async () => {
@@ -467,7 +458,6 @@ test.describe('audio', () => {
     await popup.getByRole('slider', { name: 'Delay time' }).press('End');
     await expect(status(popup)).toHaveText('Live on this tab.');
     await meter.expectPeak(toneHz * 1.26);
-    // Let the tone fill the whole 1 s delay line before stopping it.
     await expect.poll(async () => (await meter.read())?.time ?? 0).toBeGreaterThan(1.2);
     await pause(mediaTab);
     const pausedAt = (await meter.read())?.time ?? 0;
@@ -475,7 +465,6 @@ test.describe('audio', () => {
     expect((await meter.read())?.rms).toBeGreaterThan(0.001);
   });
 
-  // 440 Hz sits well under the muffle cutoff, so the tone survives at the pitch the tape speed gives it.
   test('the Nostalgic tape keeps the tone at its slowed pitch', async ({ mediaTab, popup, meter }) => {
     await pickPreset(popup, 'Nostalgic');
     await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);

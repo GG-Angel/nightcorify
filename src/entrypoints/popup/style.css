@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 
-/* Registered so the preset marquee can animate its edge fades. */
 @property --fade-left {
   syntax: '<length>';
   inherits: false;
@@ -32,7 +31,6 @@
 }
 
 @theme {
-  /* Only the skin's role colors; schemes.css overrides these per skin. Cassette is the default. */
   --color-*: initial;
   --color-white: #fff;
   --color-desk: #ff5fa2;
@@ -59,7 +57,6 @@
   --font-pixel: 'sunnexo 45', Tahoma, sans-serif;
   --font-ds: 'Nintendo DS BIOS', Tahoma, sans-serif;
 
-  /* Bob along at roughly nightcore tempo while the mix is live. */
   --animate-bop: bop 0.35s steps(1) infinite;
   @keyframes bop {
     50% {
@@ -71,12 +68,9 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* Body text: the keygen font, drawn on a 16px pixel grid and with no bold weight. */
     font: 16px/18px var(--font-ds);
     font-synthesis: none;
-    /* Its advances are 12/1024 em over whole pixels; trimming that keeps every glyph on the grid. */
     letter-spacing: -0.01171875em;
-    /* macOS thickens strokes by default, which blurs pixel-font edges. */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color: var(--color-ink);
@@ -96,10 +90,7 @@
   }
 }
 
-/* Component classes rather than @utility: they need state and engine pseudo-element selectors,
-   and utilities in the markup (sizes, display) still override them from the later layer. */
 @layer components {
-  /* A raised Win9x window edge with a hard drop shadow. */
   .raised {
     border: 1px solid var(--color-line);
     background: var(--color-chrome);
@@ -109,7 +100,6 @@
       3px 3px var(--color-drop);
   }
 
-  /* Win9x caption-button bevel, drawn with flat 1px insets. Sizes are set where it's used. */
   .key {
     display: grid;
     place-items: center;
@@ -135,7 +125,6 @@
     translate: 0 1px;
   }
 
-  /* The preset select's text is transparent under its label; its dropdown list still needs ink. */
   #preset :is(option, optgroup) {
     color: var(--color-ink);
   }
@@ -150,7 +139,6 @@
     );
   }
 
-  /* Sunken groove + raised block thumb; each engine needs its own pseudo-elements. */
   .slider {
     width: 100%;
     height: 26px;

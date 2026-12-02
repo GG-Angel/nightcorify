@@ -1,7 +1,6 @@
 import { SoundTouchProcessorBase, STANDARD_PARAMETER_DESCRIPTORS } from '@soundtouchjs/worklet-base';
 import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
 
-// AudioWorkletGlobalScope is not in TypeScript's DOM lib.
 declare global {
   class AudioWorkletProcessor {
     readonly port: MessagePort;
@@ -30,8 +29,6 @@ export default defineUnlistedScript(() => {
       toExtract: number,
       parameters: Record<string, Float32Array>,
     ) {
-      // SoundTouch emits output in bursts; padding a short block with zeros pops, and keeps the buffer
-      // too low to ever catch up. Waiting for a full block costs one block of silence instead.
       return super.extractSamples(left, right, frameCount, toExtract < frameCount ? 0 : toExtract, parameters);
     }
 

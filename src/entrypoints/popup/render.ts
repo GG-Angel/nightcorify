@@ -17,7 +17,7 @@ import {
 import { describePlayerState, formatSetting, summarizeEffect } from './format';
 import {
   builtinOptionValue,
-  hasUnsavedPresetChanges,
+  haveSameSettings,
   matchingPresetOptionValue,
   presetLibrary,
   userOptionValue,
@@ -58,23 +58,24 @@ function renderSliders(settings: Settings) {
 function renderEffectToggles(settings: Settings) {
   for (const { effect, toggle, summary } of effectUnits) {
     toggle.checked = isEffectOn(effect, settings);
-    summary.textContent = toggle.checked ? summarizeEffect[effect](settings) : 'off';
+    summary.textContent = toggle.checked ? summarizeEffect(effect, settings) : 'off';
   }
 }
 
 function renderEffectChain(chain: Effect[]) {
   const units = chain.map((effect) => effectUnits.find((unit) => unit.effect === effect)?.unit);
   if (units.every((unit, index) => effectChain.children[index] === unit)) return;
-  // Moving a unit blurs the handle inside it, which keyboard reordering keeps using.
   const focused = document.activeElement;
   effectChain.append(...units.filter((unit) => unit !== undefined));
   if (focused instanceof HTMLElement) focused.focus();
 }
 
 function renderPresetPicker(settings: Settings) {
-  const { editedPresetName } = presetLibrary;
+  const { editedPresetName, userPresets } = presetLibrary;
   const unsavedOptionValue =
-    editedPresetName !== undefined && hasUnsavedPresetChanges(settings) ? userOptionValue(editedPresetName) : undefined;
+    editedPresetName !== undefined && !haveSameSettings(userPresets[editedPresetName], settings)
+      ? userOptionValue(editedPresetName)
+      : undefined;
   markUnsavedOption(unsavedOptionValue);
   const selectedOptionValue = unsavedOptionValue ?? matchingPresetOptionValue(settings) ?? '';
   if (presetPicker.value !== selectedOptionValue) presetPicker.value = selectedOptionValue;
@@ -88,16 +89,12 @@ const marqueePixelsPerSecond = 25;
 const marqueePauseMs = 3000;
 const marqueeFadePx = 12;
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-// A name too long to fit scrolls to its end and back, pausing at each end.
-// Also fires once the pixel font loads, which changes the label's width.
 new ResizeObserver(() => {
   for (const animation of [...presetLabel.getAnimations(), ...presetLabelClip.getAnimations()]) animation.cancel();
   const overflow = presetLabel.offsetWidth - presetLabelClip.clientWidth;
   const fade = `${marqueeFadePx}px`;
-  // A clipped name fades out at the cut edge instead of stopping mid-glyph.
   presetLabelClip.style.setProperty('--fade-right', overflow > 0 ? fade : '0px');
   if (overflow <= 0 || prefersReducedMotion.matches) return;
-  // Each alternating pass holds half a pause at both ends, so every turnaround waits a full pause.
   const passMs = (overflow / marqueePixelsPerSecond) * 1000 + marqueePauseMs;
   const hold = marqueePauseMs / 2 / passMs;
   const timing = { duration: passMs, iterations: Infinity, direction: 'alternate' } as const;
@@ -111,7 +108,6 @@ new ResizeObserver(() => {
     ],
     timing,
   );
-  // An edge fades once text has scrolled past it, and stops fading as the name's end arrives there.
   const fadeTurn = hold + (1 - 2 * hold) * Math.min(marqueeFadePx / overflow, 0.5);
   presetLabelClip.animate(
     [
@@ -127,7 +123,6 @@ new ResizeObserver(() => {
 }).observe(presetLabel);
 
 function markUnsavedOption(unsavedOptionValue: string | undefined) {
-  // Write only real changes: touching the list during a poll refreshes an open dropdown and can swallow the pick.
   for (const option of userPresetGroup.children) {
     if (!(option instanceof HTMLOptionElement)) continue;
     const label = userPresetNameOf(option.value) + (option.value === unsavedOptionValue ? ' *' : '');

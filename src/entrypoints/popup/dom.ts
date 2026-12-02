@@ -1,4 +1,4 @@
-import { effects, limits, type SettingKey } from '../../settings';
+import { effects, limits, settingKeys, type SettingKey } from '../../settings';
 
 function getPopupElement<T extends HTMLElement>(id: string, elementClass: new () => T): T {
   const element = document.getElementById(id);
@@ -16,7 +16,6 @@ const linearScale = (key: SettingKey) => ({
   toPosition: (value: number) => value,
 });
 const lowestTone = limits.tapeTone.min;
-// Tone moves in octaves above its lowest cutoff, so each step sounds about as big as any other.
 const toneScale = {
   min: 0,
   max: Math.log2(limits.tapeTone.max / lowestTone),
@@ -24,9 +23,7 @@ const toneScale = {
   toSetting: (octaves: number) => lowestTone * 2 ** octaves,
   toPosition: (kHz: number) => Math.log2(kHz / lowestTone),
 };
-export const sliders = (
-  ['speed', 'pitch', 'reverb', 'reverbDecay', 'tapeTone', 'tapeWow', 'delay', 'delayTime', 'delayFeedback'] as const
-).map((key) => ({
+export const sliders = settingKeys.map((key) => ({
   key,
   input: getPopupElement(key, HTMLInputElement),
   output: getPopupElement(`${key}-value`, HTMLOutputElement),

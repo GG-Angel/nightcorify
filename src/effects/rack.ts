@@ -1,6 +1,6 @@
 import './quiet-tone';
 import { connectSeries, Context, FeedbackDelay, Filter, Reverb, setContext, Vibrato } from 'tone';
-import { isEffectOn, type Effect, type Phase, type Settings } from '../settings';
+import { effects, isEffectOn, type Effect, type Phase, type Settings } from '../settings';
 import { warn } from '../log';
 
 type WorkletModule = 'idle' | 'loading' | 'ready' | 'error';
@@ -23,7 +23,6 @@ function workletPhase(state: WorkletModule): Phase {
 
 function tuneReverb(reverb: Reverb, wet: number, decay: number) {
   if (reverb.wet.value !== wet) reverb.wet.rampTo(wet, 0.05);
-  // Each new decay renders a fresh impulse, so only set it when it changes.
   if (reverb.decay !== decay) reverb.decay = decay;
 }
 
@@ -40,7 +39,6 @@ interface Tape {
 
 function tuneTape(tape: Tape, toneKhz: number, wow: number) {
   tape.muffle.frequency.rampTo(toneKhz * 1000, 0.05);
-  // Full wow drifts by roughly 15 cents.
   tape.wobble.depth.value = 0.3 * wow;
 }
 
@@ -59,7 +57,6 @@ export class AudioRack {
   private readonly context = new AudioContext();
   private readonly sources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
   private workletModule: WorkletModule = 'idle';
-  // Effects are built once and rewired: a disconnected worklet keeps running until the page unloads.
   private shifter?: AudioWorkletNode;
   private tape?: Tape;
   private delay?: FeedbackDelay;
@@ -70,7 +67,6 @@ export class AudioRack {
     private readonly processorUrl: string,
     private readonly refresh: () => void,
   ) {
-    // Effects only need parameter automation, so skip Tone's Transport clock and its lookahead.
     setContext(new Context({ context: this.context, clockSource: 'offline', lookAhead: 0 }));
     this.context.addEventListener('statechange', refresh);
   }
@@ -85,11 +81,11 @@ export class AudioRack {
 
   apply(media: HTMLMediaElement, rate: number, shifterSemitones: number | null, settings: Settings): Phase {
     const { phase, shifter } = this.shifterFor(shifterSemitones !== null);
+    const on = (effect: Effect) => isEffectOn(effect, settings);
     const wet = settings.reverb / 100;
-    const tapeOn = isEffectOn('tape', settings);
     const echo = settings.delay / 100;
     const feedback = settings.delayFeedback / 100;
-    if (!shifter && wet === 0 && !tapeOn && echo === 0) {
+    if (!shifter && !effects.some(on)) {
       this.bypass();
       return phase;
     }
@@ -98,9 +94,16 @@ export class AudioRack {
       return 'gesture';
     }
 
-    const reverb = wet > 0 ? this.getOrCreateReverb(wet, settings.reverbDecay) : undefined;
-    const tape = tapeOn ? this.getOrCreateTape() : undefined;
-    const delay = echo > 0 ? this.getOrCreateDelay(echo, settings.delayTime, feedback) : undefined;
+    if (on('reverb')) this.reverb ??= new Reverb({ decay: settings.reverbDecay, wet });
+    if (on('tape'))
+      this.tape ??= {
+        muffle: new Filter({ type: 'lowpass', frequency: 20000, Q: 0 }),
+        wobble: new Vibrato({ frequency: 0.5, depth: 0, maxDelay: 0.02 }),
+      };
+    if (on('delay')) this.delay ??= new FeedbackDelay({ delayTime: settings.delayTime, feedback, wet: echo });
+    const reverb = on('reverb') ? this.reverb : undefined;
+    const tape = on('tape') ? this.tape : undefined;
+    const delay = on('delay') ? this.delay : undefined;
     this.rewireIfChanged(media, { shifter, tape, delay, reverb, order: settings.chain });
     if (shifter && shifterSemitones !== null) tuneShifter(shifter, rate, shifterSemitones);
     if (reverb) tuneReverb(reverb, wet, settings.reverbDecay);
@@ -112,7 +115,6 @@ export class AudioRack {
   bypass() {
     if (!this.route) return;
     const { source, shifter, tape, delay, reverb } = this.route;
-    // The element stays owned by its source node until the document unloads.
     source.disconnect();
     source.connect(this.context.destination);
     shifter?.disconnect();
@@ -152,8 +154,6 @@ export class AudioRack {
 
   private async createShifter(): Promise<AudioWorkletNode> {
     await this.context.audioWorklet.addModule(this.processorUrl);
-    // Not SoundTouchNode: it always sends processorOptions, and Firefox cannot clone an object
-    // made in a content script ("The object could not be cloned"). The processor's defaults match.
     const shifter = new AudioWorkletNode(this.context, 'soundtouch-processor', { outputChannelCount: [2] });
     shifter.addEventListener('processorerror', () => {
       warn('An effect processor stopped.');
@@ -165,25 +165,6 @@ export class AudioRack {
   private setWorkletModule(state: WorkletModule) {
     this.workletModule = state;
     this.refresh();
-  }
-
-  private getOrCreateReverb(initialWet: number, initialDecay: number) {
-    this.reverb ??= new Reverb({ decay: initialDecay, wet: initialWet });
-    return this.reverb;
-  }
-
-  private getOrCreateDelay(initialWet: number, initialTime: number, initialFeedback: number) {
-    this.delay ??= new FeedbackDelay({ delayTime: initialTime, feedback: initialFeedback, wet: initialWet });
-    return this.delay;
-  }
-
-  private getOrCreateTape() {
-    this.tape ??= {
-      muffle: new Filter({ type: 'lowpass', frequency: 20000, Q: 0 }),
-      // A slow wow, like a worn tape transport; maxDelay sets how far the pitch can drift.
-      wobble: new Vibrato({ frequency: 0.5, depth: 0, maxDelay: 0.02 }),
-    };
-    return this.tape;
   }
 
   private rewireIfChanged(media: HTMLMediaElement, chain: Chain) {
@@ -220,7 +201,6 @@ export class AudioRack {
       delay: [delay],
       reverb: [reverb],
     };
-    // The shifter stays at the head: speed and pitch are pinned above the chain.
     const nodes = [source, shifter, ...order.flatMap((effect) => nodesOf[effect])].filter((node) => node !== undefined);
     connectSeries(...nodes, this.context.destination);
     return { source, ...chain };

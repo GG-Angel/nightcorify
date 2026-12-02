@@ -26,14 +26,12 @@ function selectMedia(current?: HTMLMediaElement) {
 function canRouteAudio(media: HTMLMediaElement) {
   if (encryptedMedia.has(media) || media.mediaKeys || media.srcObject || !media.currentSrc) return false;
   const url = new URL(media.currentSrc);
-  // Native HLS and opaque cross-origin media can play normally but yield silence to Web Audio.
   return (
     !/\.m3u8?$/i.test(url.pathname) &&
     (url.origin === location.origin || url.protocol === 'data:' || media.crossOrigin !== null)
   );
 }
 
-// Splits the pitch target into what the playback rate already gives natively and what needs a shifter.
 function planPitch(speed: number, pitch: number) {
   const linkedPitch = speed > 0 ? 12 * Math.log2(speed) : 0;
   const nativePitch = Math.abs(pitch - linkedPitch) < Math.abs(pitch) ? linkedPitch : 0;

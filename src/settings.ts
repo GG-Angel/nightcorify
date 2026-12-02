@@ -5,23 +5,20 @@ export const limits = {
   pitch: { min: -12, max: 12, step: 1 },
   reverb: { min: 0, max: 100, step: 1 },
   reverbDecay: { min: 0.5, max: 8, step: 0.1 },
-  // The tape's low-pass cutoff in kHz; 20 is fully open.
   tapeTone: { min: 2.5, max: 20, step: 0.1 },
   tapeWow: { min: 0, max: 100, step: 1 },
   delay: { min: 0, max: 100, step: 1 },
   delayTime: { min: 0.05, max: 1, step: 0.01 },
-  // Stops short of 100%, where echoes never die out and pile up into clipping.
   delayFeedback: { min: 0, max: 90, step: 1 },
 };
 
-// The effects in their default signal order; each mix can reorder them.
 export const effects = ['tape', 'delay', 'reverb'] as const;
 export type Effect = (typeof effects)[number];
 
 export type SettingKey = keyof typeof limits;
+export const settingKeys = Object.keys(limits) as SettingKey[];
 export type Settings = Record<SettingKey, number> & { chain: Effect[] };
 
-// The values at which each effect in the chain is transparent; any other value turns it on.
 export const effectBypass = {
   reverb: { reverb: 0 },
   tape: { tapeTone: 20, tapeWow: 0 },
@@ -32,10 +29,10 @@ export const isEffectOn = (effect: Effect, settings: Settings) =>
   Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as SettingKey] !== value);
 
 const dry = {
-  reverb: 0,
+  ...effectBypass.reverb,
   reverbDecay: 1.8,
   ...effectBypass.tape,
-  delay: 0,
+  ...effectBypass.delay,
   delayTime: 0.3,
   delayFeedback: 35,
   chain: [...effects],
@@ -66,7 +63,6 @@ export const SettingsSchema = v.object({
   delay: range(limits.delay),
   delayTime: range(limits.delayTime),
   delayFeedback: range(limits.delayFeedback),
-  // Every effect exactly once.
   chain: v.pipe(
     v.array(v.picklist(effects)),
     v.check((chain) => chain.length === effects.length && new Set(chain).size === effects.length),

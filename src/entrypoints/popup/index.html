@@ -32,7 +32,6 @@
         </span>
       </header>
 
-      <!-- The menu sits in the top layer, so it is placed against the popup, not the button. -->
       <div id="menu" class="raised fixed inset-auto top-9 right-3.5 m-0 min-w-37.5 p-0.75 text-ink" popover>
         <fieldset
           id="schemes"
@@ -79,7 +78,6 @@
 
       <fieldset id="controls" class="min-w-0" disabled>
         <legend class="sr-only">Media effects</legend>
-        <!-- The skin's art banner. -->
         <div class="mt-0.75 h-20 overflow-hidden border border-line bg-panel">
           <img
             class="size-full object-cover object-[50%_30%] [image-rendering:pixelated]"
@@ -116,7 +114,6 @@
             &#x25B6;&#xFE0E;
           </button>
         </div>
-        <!-- Save as… names the preset in place of the picker row. -->
         <form id="save-form" class="mt-0.75 flex gap-0.75" hidden>
           <input
             id="save-name"
@@ -160,8 +157,6 @@
         </div>
 
         <h2 class="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Effects chain</h2>
-        <!-- Units are in signal order, which main.ts keeps in step with the mix. Native details[name]
-             keeps one open at a time. The on box stays outside <summary> so clicking it doesn't fold the unit. -->
         <div id="chain" class="data-dragging:**:cursor-grabbing">
           <div class="relative mt-0.75 border border-line bg-panel text-text" id="tape-unit">
             <button
