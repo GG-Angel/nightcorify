@@ -1,13 +1,24 @@
-import './quiet-tone';
-import { connectSeries, Context, FeedbackDelay, Filter, Reverb, setContext, Vibrato } from 'tone';
 import { effects, isEffectOn, type Effect, type Phase, type Settings } from '../settings';
 import { warn } from '../log';
 
 type WorkletModule = 'idle' | 'loading' | 'ready' | 'error';
 
+const glideSeconds = 0.015;
+const wobbleMaxDelay = 0.02;
+const reverbPreDelay = 0.01;
+const reverbRebuildDelayMs = 150;
+
+const targets = new WeakMap<AudioParam, number>();
+
+function glide(context: BaseAudioContext, param: AudioParam, value: number) {
+  if (targets.get(param) === value) return;
+  targets.set(param, value);
+  param.setTargetAtTime(value, context.currentTime, glideSeconds);
+}
+
 function setParam(node: AudioWorkletNode, name: string, value: number) {
   const param = node.parameters.get(name);
-  if (param) param.value = value;
+  if (param && param.value !== value) param.value = value;
 }
 
 function tuneShifter(shifter: AudioWorkletNode, rate: number, semitones: number) {
@@ -21,37 +32,138 @@ function workletPhase(state: WorkletModule): Phase {
   return 'live';
 }
 
-function tuneReverb(reverb: Reverb, wet: number, decay: number) {
-  if (reverb.wet.value !== wet) reverb.wet.rampTo(wet, 0.05);
-  if (reverb.decay !== decay) reverb.decay = decay;
+interface Unit {
+  readonly input: AudioNode;
+  readonly output: AudioNode;
 }
 
-function tuneDelay(delay: FeedbackDelay, wet: number, time: number, feedback: number) {
-  delay.wet.rampTo(wet, 0.05);
-  delay.delayTime.rampTo(time, 0.05);
-  delay.feedback.rampTo(feedback, 0.05);
+class WetDry implements Unit {
+  readonly input: GainNode;
+  readonly output: GainNode;
+  private readonly dry: GainNode;
+  private readonly wet: GainNode;
+
+  constructor(
+    private readonly context: AudioContext,
+    send: AudioNode,
+    effectReturn: AudioNode,
+  ) {
+    this.input = new GainNode(context);
+    this.output = new GainNode(context);
+    this.dry = new GainNode(context, { gain: 1 });
+    this.wet = new GainNode(context, { gain: 0 });
+    this.input.connect(this.dry).connect(this.output);
+    this.input.connect(send);
+    effectReturn.connect(this.wet).connect(this.output);
+  }
+
+  setWet(amount: number) {
+    glide(this.context, this.dry.gain, Math.cos((amount * Math.PI) / 2));
+    glide(this.context, this.wet.gain, Math.sin((amount * Math.PI) / 2));
+  }
 }
 
-interface Tape {
-  muffle: Filter;
-  wobble: Vibrato;
+class Tape implements Unit {
+  readonly input: BiquadFilterNode;
+  readonly output: DelayNode;
+  private readonly wobbleDepth: GainNode;
+
+  constructor(private readonly context: AudioContext) {
+    this.input = new BiquadFilterNode(context, { type: 'lowpass', frequency: 20000, Q: 0 });
+    this.output = new DelayNode(context, { maxDelayTime: wobbleMaxDelay, delayTime: wobbleMaxDelay / 2 });
+    this.wobbleDepth = new GainNode(context, { gain: 0 });
+    const wobble = new OscillatorNode(context, { frequency: 0.5 });
+    wobble.connect(this.wobbleDepth).connect(this.output.delayTime);
+    wobble.start();
+    this.input.connect(this.output);
+  }
+
+  tune(toneKhz: number, wow: number) {
+    glide(this.context, this.input.frequency, toneKhz * 1000);
+    glide(this.context, this.wobbleDepth.gain, ((0.3 * wow) / 2) * wobbleMaxDelay);
+  }
 }
 
-function tuneTape(tape: Tape, toneKhz: number, wow: number) {
-  tape.muffle.frequency.rampTo(toneKhz * 1000, 0.05);
-  tape.wobble.depth.value = 0.3 * wow;
+class Echo implements Unit {
+  readonly input: GainNode;
+  readonly output: GainNode;
+  private readonly mix: WetDry;
+  private readonly delay: DelayNode;
+  private readonly feedback: GainNode;
+
+  constructor(private readonly context: AudioContext) {
+    this.delay = new DelayNode(context, { maxDelayTime: 1 });
+    this.feedback = new GainNode(context, { gain: 0 });
+    this.delay.connect(this.feedback).connect(this.delay);
+    this.mix = new WetDry(context, this.delay, this.delay);
+    this.input = this.mix.input;
+    this.output = this.mix.output;
+  }
+
+  tune(wet: number, time: number, feedback: number) {
+    this.mix.setWet(wet);
+    glide(this.context, this.delay.delayTime, time);
+    glide(this.context, this.feedback.gain, feedback);
+  }
 }
 
-interface Route {
-  source: MediaElementAudioSourceNode;
+function reverbImpulse(context: BaseAudioContext, decay: number) {
+  const rate = context.sampleRate;
+  const preDelayLength = Math.round(reverbPreDelay * rate);
+  const decayLength = Math.max(1, Math.round(decay * rate));
+  const fadeStart = Math.round(0.9 * decayLength);
+  const falloff = Math.exp(-Math.log(200) / (Math.log(decay + 1) * rate));
+  const fadeFrom = falloff ** fadeStart;
+  const impulse = context.createBuffer(2, preDelayLength + decayLength, rate);
+  for (let channel = 0; channel < impulse.numberOfChannels; channel++) {
+    const samples = impulse.getChannelData(channel);
+    let envelope = 1;
+    for (let i = 0; i < decayLength; i++) {
+      const gain = i < fadeStart ? envelope : (fadeFrom * (decayLength - i)) / (decayLength - fadeStart);
+      samples[preDelayLength + i] = (Math.random() * 2 - 1) * gain;
+      envelope *= falloff;
+    }
+  }
+  return impulse;
+}
+
+class Reverb implements Unit {
+  readonly input: GainNode;
+  readonly output: GainNode;
+  private readonly mix: WetDry;
+  private readonly convolver: ConvolverNode;
+  private decay?: number;
+  private rebuildTimer?: ReturnType<typeof setTimeout>;
+
+  constructor(private readonly context: AudioContext) {
+    this.convolver = new ConvolverNode(context);
+    this.mix = new WetDry(context, this.convolver, this.convolver);
+    this.input = this.mix.input;
+    this.output = this.mix.output;
+  }
+
+  tune(wet: number, decay: number) {
+    this.mix.setWet(wet);
+    if (decay === this.decay) return;
+    this.decay = decay;
+    clearTimeout(this.rebuildTimer);
+    const rebuild = () => {
+      this.convolver.buffer = reverbImpulse(this.context, decay);
+    };
+    if (this.convolver.buffer) this.rebuildTimer = setTimeout(rebuild, reverbRebuildDelayMs);
+    else rebuild();
+  }
+}
+
+interface Chain {
   shifter?: AudioWorkletNode;
-  tape?: Tape;
-  delay?: FeedbackDelay;
-  reverb?: Reverb;
+  units: Record<Effect, Unit | undefined>;
   order: readonly Effect[];
 }
 
-type Chain = Omit<Route, 'source'>;
+interface Route extends Chain {
+  source: MediaElementAudioSourceNode;
+}
 
 export class AudioRack {
   private readonly context = new AudioContext();
@@ -59,7 +171,7 @@ export class AudioRack {
   private workletModule: WorkletModule = 'idle';
   private shifter?: AudioWorkletNode;
   private tape?: Tape;
-  private delay?: FeedbackDelay;
+  private echo?: Echo;
   private reverb?: Reverb;
   private route?: Route;
 
@@ -67,7 +179,6 @@ export class AudioRack {
     private readonly processorUrl: string,
     private readonly refresh: () => void,
   ) {
-    setContext(new Context({ context: this.context, clockSource: 'offline', lookAhead: 0 }));
     this.context.addEventListener('statechange', refresh);
   }
 
@@ -82,9 +193,6 @@ export class AudioRack {
   apply(media: HTMLMediaElement, rate: number, shifterSemitones: number | null, settings: Settings): Phase {
     const { phase, shifter } = this.shifterFor(shifterSemitones !== null);
     const on = (effect: Effect) => isEffectOn(effect, settings);
-    const wet = settings.reverb / 100;
-    const echo = settings.delay / 100;
-    const feedback = settings.delayFeedback / 100;
     if (!shifter && !effects.some(on)) {
       this.bypass();
       return phase;
@@ -94,34 +202,27 @@ export class AudioRack {
       return 'gesture';
     }
 
-    if (on('reverb')) this.reverb ??= new Reverb({ decay: settings.reverbDecay, wet });
-    if (on('tape'))
-      this.tape ??= {
-        muffle: new Filter({ type: 'lowpass', frequency: 20000, Q: 0 }),
-        wobble: new Vibrato({ frequency: 0.5, depth: 0, maxDelay: 0.02 }),
-      };
-    if (on('delay')) this.delay ??= new FeedbackDelay({ delayTime: settings.delayTime, feedback, wet: echo });
-    const reverb = on('reverb') ? this.reverb : undefined;
+    if (on('tape')) this.tape ??= new Tape(this.context);
+    if (on('delay')) this.echo ??= new Echo(this.context);
+    if (on('reverb')) this.reverb ??= new Reverb(this.context);
     const tape = on('tape') ? this.tape : undefined;
-    const delay = on('delay') ? this.delay : undefined;
-    this.rewireIfChanged(media, { shifter, tape, delay, reverb, order: settings.chain });
+    const echo = on('delay') ? this.echo : undefined;
+    const reverb = on('reverb') ? this.reverb : undefined;
+    tape?.tune(settings.tapeTone, settings.tapeWow / 100);
+    echo?.tune(settings.delay / 100, settings.delayTime, settings.delayFeedback / 100);
+    reverb?.tune(settings.reverb / 100, settings.reverbDecay);
     if (shifter && shifterSemitones !== null) tuneShifter(shifter, rate, shifterSemitones);
-    if (reverb) tuneReverb(reverb, wet, settings.reverbDecay);
-    if (tape) tuneTape(tape, settings.tapeTone, settings.tapeWow / 100);
-    if (delay) tuneDelay(delay, echo, settings.delayTime, feedback);
+    this.rewireIfChanged(media, { shifter, units: { tape, delay: echo, reverb }, order: settings.chain });
     return phase;
   }
 
   bypass() {
     if (!this.route) return;
-    const { source, shifter, tape, delay, reverb } = this.route;
+    const { source, shifter, units } = this.route;
     source.disconnect();
     source.connect(this.context.destination);
     shifter?.disconnect();
-    tape?.muffle.disconnect();
-    tape?.wobble.disconnect();
-    delay?.disconnect();
-    reverb?.disconnect();
+    for (const effect of effects) units[effect]?.output.disconnect();
     this.route = undefined;
   }
 
@@ -172,9 +273,7 @@ export class AudioRack {
     if (
       route?.source.mediaElement === media &&
       route.shifter === chain.shifter &&
-      route.tape === chain.tape &&
-      route.delay === chain.delay &&
-      route.reverb === chain.reverb &&
+      effects.every((effect) => route.units[effect] === chain.units[effect]) &&
       route.order.join() === chain.order.join()
     )
       return;
@@ -195,14 +294,14 @@ export class AudioRack {
 
   private connect(media: HTMLMediaElement, chain: Chain): Route {
     const source = this.disconnectedSourceFor(media);
-    const { shifter, tape, delay, reverb, order } = chain;
-    const nodesOf: Record<Effect, (Filter | Vibrato | FeedbackDelay | Reverb | AudioWorkletNode | undefined)[]> = {
-      tape: [tape?.muffle, tape?.wobble],
-      delay: [delay],
-      reverb: [reverb],
-    };
-    const nodes = [source, shifter, ...order.flatMap((effect) => nodesOf[effect])].filter((node) => node !== undefined);
-    connectSeries(...nodes, this.context.destination);
+    const { shifter, units, order } = chain;
+    let output: AudioNode = source;
+    for (const unit of [shifter && { input: shifter, output: shifter }, ...order.map((effect) => units[effect])]) {
+      if (!unit) continue;
+      output.connect(unit.input);
+      output = unit.output;
+    }
+    output.connect(this.context.destination);
     return { source, ...chain };
   }
 }

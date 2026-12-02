@@ -6,10 +6,6 @@ import { processorPath } from './src/effects/processor-path';
 const minVersions = { chrome: 120, firefox: 128, safari: 17 };
 const licenses = {
   'SoundTouchJS.txt': '@soundtouchjs/worklet-base/LICENSE',
-  'Tone.js.txt': 'tone/LICENSE.md',
-  'standardized-audio-context.txt': 'standardized-audio-context/LICENSE',
-  'automation-events.txt': 'automation-events/LICENSE',
-  'babel-runtime.txt': '@babel/runtime/LICENSE',
   'valibot.txt': 'valibot/LICENSE.md',
   'auto-animate.txt': '@formkit/auto-animate/LICENSE',
 };

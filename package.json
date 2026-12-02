@@ -22,7 +22,6 @@
   "dependencies": {
     "@formkit/auto-animate": "0.10.2",
     "@soundtouchjs/worklet-base": "2.1.1",
-    "tone": "15.1.22",
     "valibot": "1.5.0"
   },
   "devDependencies": {

@@ -6,7 +6,13 @@ export async function injectPlayerIntoActiveTab() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) throw new Error('No active tab.');
   if (tab.url && !/^https?:\/\//.test(tab.url)) throw new Error('This is not a web page.');
-  const injectionResults = await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['/player.js'] });
+  const target = { tabId: tab.id };
+  const [probe] = await browser.scripting.executeScript({
+    target,
+    func: () => Reflect.has(globalThis, Symbol.for('nightcorify.player')),
+  });
+  if (probe?.result === true) return tab.id;
+  const injectionResults = await browser.scripting.executeScript({ target, files: ['/player.js'] });
   if (!injectionResults.length || injectionResults.some((result) => 'error' in result && result.error !== undefined)) {
     throw new Error('Player injection failed.');
   }
