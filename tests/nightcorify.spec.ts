@@ -98,14 +98,14 @@ test('nightcore and slowed presets work on opaque CDN media, and bypass restores
     }));
 
     await expect.poll(() => popup.locator('.art img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-    await popup.getByRole('button', { name: 'Nightcore', exact: true }).click();
+    await popup.getByLabel('Preset:').selectOption('nightcore');
     await expect.poll(snapshot).toEqual({ speed: 1.26, preservesPitch: false });
     await expect(popup.locator('#status')).toHaveText('Live on this tab.');
     await popup.close();
 
     const reopened = await openMixer(page, popupUrl);
-    await expect(reopened.getByRole('button', { name: 'Nightcore', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await reopened.getByRole('button', { name: 'Slowed' }).click();
+    await expect(reopened.getByLabel('Preset:')).toHaveValue('nightcore');
+    await reopened.getByRole('button', { name: 'Next preset' }).click();
     await expect.poll(snapshot).toEqual({ speed: 0.84, preservesPitch: false });
     await expect(reopened.locator('#status')).toContainText('Stream limits pitch and reverb.');
     const power = reopened.getByRole('button', { name: 'FX', exact: true });
@@ -169,7 +169,7 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
       return sample && sample.rms > 0.02 ? Math.abs(sample.peakHz - hz) : Infinity;
     }).toBeLessThan(9);
 
-    await popup.getByRole('button', { name: 'Slowed' }).click();
+    await popup.getByLabel('Preset:').selectOption('slowed');
     const pitch = popup.getByRole('slider', { name: 'Pitch' });
     for (let i = 0; i < 4; i++) await pitch.press('ArrowLeft');
     await expect(pitch).toHaveAttribute('aria-valuetext', '-7 st');
@@ -181,7 +181,7 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
     await expect(pitch).toHaveAttribute('aria-valuetext', '+12 st');
     await expectPeak(880);
 
-    await popup.getByRole('button', { name: 'Reverb', exact: true }).click();
+    await popup.getByLabel('Preset:').selectOption('reverb');
     await popup.getByRole('slider', { name: 'Reverb' }).press('End');
     await expect(popup.getByRole('slider', { name: 'Reverb' })).toHaveAttribute('aria-valuetext', '100%');
     await expect.poll(async () => (await meter())?.rms ?? 0).toBeGreaterThan(0.01);

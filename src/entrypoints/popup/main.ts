@@ -20,7 +20,9 @@ const sliders = keys.map((key) => ({
   input: find(key, HTMLInputElement),
   output: find(`${key}-value`, HTMLOutputElement),
 }));
-const buttons = Object.entries(presets).map(([name, preset]) => ({ button: find(`preset-${name}`, HTMLButtonElement), preset }));
+const presetSelect = find('preset', HTMLSelectElement);
+const presetNames = Object.keys(presets) as (keyof typeof presets)[];
+for (const name of presetNames) presetSelect.add(new Option(name.charAt(0).toUpperCase() + name.slice(1), name));
 
 const format = {
   speed: (speed: number) => `${speed.toFixed(2)}×`,
@@ -41,9 +43,8 @@ function renderMix() {
     output.value = format[key](mix.settings[key]);
     input.setAttribute('aria-valuetext', output.value);
   }
-  for (const { button, preset } of buttons) {
-    button.setAttribute('aria-pressed', String(mix.enabled && keys.every((key) => mix.settings[key] === preset[key])));
-  }
+  // Empty value selects the hidden "Custom" option.
+  presetSelect.value = presetNames.find((name) => keys.every((key) => mix.settings[key] === presets[name][key])) ?? '';
 }
 
 function showStatus(text: string, mode: 'off' | 'live' | 'notice') {
@@ -116,9 +117,22 @@ for (const { key, input } of sliders) {
     commit({ ...mix, settings: { ...mix.settings, [key]: input.valueAsNumber } });
   });
 }
-for (const { button, preset } of buttons) {
-  button.addEventListener('click', () => commit({ enabled: true, settings: { ...preset } }));
+
+function pickPreset(name: string | undefined) {
+  const preset = presetNames.find((key) => key === name);
+  if (preset) commit({ enabled: true, settings: { ...presets[preset] } });
 }
+
+function stepPreset(by: 1 | -1) {
+  // "Custom" (empty value) isn't a preset name, so it gives -1.
+  const index = presetNames.indexOf(presetSelect.value as keyof typeof presets);
+  // From "Custom", next goes to the first preset and previous to the last.
+  pickPreset(presetNames.at(index < 0 ? Math.min(by, 0) : (index + by) % presetNames.length));
+}
+
+presetSelect.addEventListener('change', () => pickPreset(presetSelect.value));
+find('prev', HTMLButtonElement).addEventListener('click', () => stepPreset(-1));
+find('next', HTMLButtonElement).addEventListener('click', () => stepPreset(1));
 power.addEventListener('click', () => commit({ ...mix, enabled: !mix.enabled }));
 renderMix();
 
