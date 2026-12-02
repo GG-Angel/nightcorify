@@ -243,8 +243,8 @@ test.describe('popup controls', () => {
   test('the next preset button flips to the following preset', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Nightcore');
     await popup.getByRole('button', { name: 'Next preset' }).click();
-    await expect(presetPicker(popup)).toHaveValue('b:slowed');
-    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.84, preservesPitch: false });
+    await expect(presetPicker(popup)).toHaveValue('b:hyper nightcore');
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.5, preservesPitch: false });
   });
 
   test('a stream Web Audio cannot read reports its limits', async ({ popup }) => {
