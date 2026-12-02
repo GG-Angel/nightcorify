@@ -1,8 +1,13 @@
 import './quiet-tone';
 import { connectSeries, Context, Filter, Reverb, setContext, Vibrato } from 'tone';
-import type { Phase } from '../settings';
+import { isEffectOn, type Phase, type Settings } from '../settings';
 
-type PitchModule = 'idle' | 'loading' | 'ready' | 'pitch-error';
+type WorkletModule = 'idle' | 'loading' | 'ready' | 'error';
+
+interface Worklets {
+  shifter: AudioWorkletNode;
+  lofi: AudioWorkletNode;
+}
 
 function setParam(node: AudioWorkletNode, name: string, value: number) {
   const param = node.parameters.get(name);
@@ -12,6 +17,24 @@ function setParam(node: AudioWorkletNode, name: string, value: number) {
 function tuneShifter(shifter: AudioWorkletNode, rate: number, semitones: number) {
   setParam(shifter, 'playbackRate', rate);
   setParam(shifter, 'pitchSemitones', semitones);
+}
+
+function workletPhase(state: WorkletModule, needsShifter: boolean): Phase {
+  if (state === 'loading') return 'loading';
+  if (state === 'error') return needsShifter ? 'pitch-error' : 'audio-error';
+  return 'live';
+}
+
+function tuneReverb(reverb: Reverb, wet: number, decay: number) {
+  if (reverb.wet.value !== wet) reverb.wet.rampTo(wet, 0.05);
+  // Each new decay renders a fresh impulse, so only set it when it changes.
+  if (reverb.decay !== decay) reverb.decay = decay;
+}
+
+function tuneLofi(lofi: AudioWorkletNode, { lofiBits, lofiRate, lofiNoise }: Settings) {
+  setParam(lofi, 'bits', lofiBits);
+  setParam(lofi, 'rate', lofiRate);
+  setParam(lofi, 'noise', lofiNoise / 100);
 }
 
 interface Tape {
@@ -30,14 +53,17 @@ interface Route {
   shifter?: AudioWorkletNode;
   tape?: Tape;
   reverb?: Reverb;
+  lofi?: AudioWorkletNode;
 }
+
+type Chain = Omit<Route, 'source'>;
 
 export class AudioRack {
   private readonly context = new AudioContext();
   private readonly sources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
-  private pitchModule: PitchModule = 'idle';
+  private workletModule: WorkletModule = 'idle';
   // Effects are built once and rewired: a disconnected worklet keeps running until the page unloads.
-  private shifter?: AudioWorkletNode;
+  private worklets?: Worklets;
   private tape?: Tape;
   private reverb?: Reverb;
   private route?: Route;
@@ -56,13 +82,11 @@ export class AudioRack {
     }
   }
 
-  apply(media: HTMLMediaElement, rate: number, shifterSemitones: number | null, wetPercent: number, tapePercent: number): Phase {
-    const pitchModuleState = shifterSemitones === null ? 'idle' : this.loadPitchModule();
-    const phase: Phase = pitchModuleState === 'loading' || pitchModuleState === 'pitch-error' ? pitchModuleState : 'live';
-    const shifter = pitchModuleState === 'ready' ? this.shifter : undefined;
-    const wet = wetPercent / 100;
-    const wear = tapePercent / 100;
-    if (!shifter && wet === 0 && wear === 0) {
+  apply(media: HTMLMediaElement, rate: number, shifterSemitones: number | null, settings: Settings): Phase {
+    const { phase, shifter, lofi } = this.workletsFor(shifterSemitones !== null, isEffectOn('lofi', settings));
+    const wet = settings.reverb / 100;
+    const wear = settings.tape / 100;
+    if (!shifter && !lofi && wet === 0 && wear === 0) {
       this.bypass();
       return phase;
     }
@@ -71,18 +95,19 @@ export class AudioRack {
       return 'gesture';
     }
 
-    const reverb = wet > 0 ? this.getOrCreateReverb(wet) : undefined;
+    const reverb = wet > 0 ? this.getOrCreateReverb(wet, settings.reverbDecay) : undefined;
     const tape = wear > 0 ? this.getOrCreateTape() : undefined;
-    this.rewireIfChanged(media, shifter, tape, reverb);
+    this.rewireIfChanged(media, { shifter, tape, reverb, lofi });
     if (shifter && shifterSemitones !== null) tuneShifter(shifter, rate, shifterSemitones);
-    if (reverb && reverb.wet.value !== wet) reverb.wet.rampTo(wet, 0.05);
+    if (reverb) tuneReverb(reverb, wet, settings.reverbDecay);
     if (tape) wearTape(tape, wear);
+    if (lofi) tuneLofi(lofi, settings);
     return phase;
   }
 
   bypass() {
     if (!this.route) return;
-    const { source, shifter, tape, reverb } = this.route;
+    const { source, shifter, tape, reverb, lofi } = this.route;
     // The element stays owned by its source node until the document unloads.
     source.disconnect();
     source.connect(this.context.destination);
@@ -90,64 +115,82 @@ export class AudioRack {
     tape?.muffle.disconnect();
     tape?.wobble.disconnect();
     reverb?.disconnect();
+    lofi?.disconnect();
     this.route = undefined;
   }
 
-  private loadPitchModule(): PitchModule {
-    if (this.pitchModule !== 'idle') return this.pitchModule;
-    if (!this.context.audioWorklet) {
-      console.warn('[Nightcorify] AudioWorklet is unavailable in this document.');
-      this.pitchModule = 'pitch-error';
-      return this.pitchModule;
-    }
-    this.pitchModule = 'loading';
-    void this.createShifter().then(
-      (shifter) => {
-        this.shifter = shifter;
-        this.setPitchModule('ready');
-      },
-      (error: unknown) => {
-        console.warn('[Nightcorify] The pitch processor could not be loaded.', error);
-        this.setPitchModule('pitch-error');
-      },
-    );
-    return this.pitchModule;
+  private workletsFor(needsShifter: boolean, needsLofi: boolean): { phase: Phase; shifter?: AudioWorkletNode; lofi?: AudioWorkletNode } {
+    if (!needsShifter && !needsLofi) return { phase: 'live' };
+    const state = this.loadWorkletModule();
+    const worklets = state === 'ready' ? this.worklets : undefined;
+    return {
+      phase: workletPhase(state, needsShifter),
+      shifter: needsShifter ? worklets?.shifter : undefined,
+      lofi: needsLofi ? worklets?.lofi : undefined,
+    };
   }
 
-  private async createShifter() {
+  private loadWorkletModule(): WorkletModule {
+    if (this.workletModule !== 'idle') return this.workletModule;
+    if (!this.context.audioWorklet) {
+      console.warn('[Nightcorify] AudioWorklet is unavailable in this document.');
+      this.workletModule = 'error';
+      return this.workletModule;
+    }
+    this.workletModule = 'loading';
+    void this.createWorklets().then(
+      (worklets) => {
+        this.worklets = worklets;
+        this.setWorkletModule('ready');
+      },
+      (error: unknown) => {
+        console.warn('[Nightcorify] The effect processors could not be loaded.', error);
+        this.setWorkletModule('error');
+      },
+    );
+    return this.workletModule;
+  }
+
+  private async createWorklets(): Promise<Worklets> {
     await this.context.audioWorklet.addModule(this.processorUrl);
     // Not SoundTouchNode: it always sends processorOptions, and Firefox cannot clone an object
     // made in a content script ("The object could not be cloned"). The processor's defaults match.
     const shifter = new AudioWorkletNode(this.context, 'soundtouch-processor', { outputChannelCount: [2] });
-    shifter.addEventListener('processorerror', () => {
-      console.warn('[Nightcorify] The pitch processor stopped.');
-      this.setPitchModule('pitch-error');
-    });
-    return shifter;
+    const lofi = new AudioWorkletNode(this.context, 'lofi-processor');
+    for (const node of [shifter, lofi]) {
+      node.addEventListener('processorerror', () => {
+        console.warn('[Nightcorify] An effect processor stopped.');
+        this.setWorkletModule('error');
+      });
+    }
+    return { shifter, lofi };
   }
 
-  private setPitchModule(state: PitchModule) {
-    this.pitchModule = state;
+  private setWorkletModule(state: WorkletModule) {
+    this.workletModule = state;
     this.refresh();
   }
 
-  private getOrCreateReverb(initialWet: number) {
-    return this.reverb ??= new Reverb({ decay: 1.8, wet: initialWet });
+  private getOrCreateReverb(initialWet: number, initialDecay: number) {
+    this.reverb ??= new Reverb({ decay: initialDecay, wet: initialWet });
+    return this.reverb;
   }
 
   private getOrCreateTape() {
-    return this.tape ??= {
+    this.tape ??= {
       muffle: new Filter({ type: 'lowpass', frequency: 20000, Q: 0 }),
       // A slow wow, like a worn tape transport; maxDelay sets how far the pitch can drift.
       wobble: new Vibrato({ frequency: 0.5, depth: 0, maxDelay: 0.02 }),
     };
+    return this.tape;
   }
 
-  private rewireIfChanged(media: HTMLMediaElement, shifter?: AudioWorkletNode, tape?: Tape, reverb?: Reverb) {
+  private rewireIfChanged(media: HTMLMediaElement, chain: Chain) {
     const route = this.route;
-    if (route?.source.mediaElement === media && route.shifter === shifter && route.tape === tape && route.reverb === reverb) return;
+    if (route?.source.mediaElement === media && route.shifter === chain.shifter && route.tape === chain.tape &&
+      route.reverb === chain.reverb && route.lofi === chain.lofi) return;
     this.bypass();
-    this.route = this.connect(media, shifter, tape, reverb);
+    this.route = this.connect(media, chain);
   }
 
   private disconnectedSourceFor(media: HTMLMediaElement) {
@@ -161,10 +204,11 @@ export class AudioRack {
     return source;
   }
 
-  private connect(media: HTMLMediaElement, shifter?: AudioWorkletNode, tape?: Tape, reverb?: Reverb): Route {
+  private connect(media: HTMLMediaElement, chain: Chain): Route {
     const source = this.disconnectedSourceFor(media);
-    const nodes = [source, shifter, tape?.muffle, tape?.wobble, reverb].filter((node) => node !== undefined);
+    const { shifter, tape, reverb, lofi } = chain;
+    const nodes = [source, shifter, tape?.muffle, tape?.wobble, reverb, lofi].filter((node) => node !== undefined);
     connectSeries(...nodes, this.context.destination);
-    return { source, shifter, tape, reverb };
+    return { source, ...chain };
   }
 }

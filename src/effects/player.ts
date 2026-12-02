@@ -1,4 +1,4 @@
-import { defaultMix, type Mix, type Phase, type PlayerState } from '../settings';
+import { defaultMix, effectBypass, isEffectOn, type Effect, type Mix, type Phase, type PlayerState } from '../settings';
 import { AudioRack } from './rack';
 
 interface Playback {
@@ -97,8 +97,9 @@ export class Player {
   }
 
   private routeAudio(media: HTMLMediaElement, speed: number, shifterSemitones: number | null, shouldResumeAudio: boolean): Phase {
-    const { reverb, tape } = this.mix.settings;
-    if (shifterSemitones === null && reverb === 0 && tape === 0) {
+    const { settings } = this.mix;
+    const hasEffectOn = (Object.keys(effectBypass) as Effect[]).some((effect) => isEffectOn(effect, settings));
+    if (shifterSemitones === null && !hasEffectOn) {
       this.rack?.bypass();
       return 'live';
     }
@@ -110,7 +111,7 @@ export class Player {
     try {
       this.rack ??= new AudioRack(this.processorUrl, () => { this.update(); });
       if (shouldResumeAudio) this.rack.resume();
-      return this.rack.apply(media, speed, shifterSemitones, reverb, tape);
+      return this.rack.apply(media, speed, shifterSemitones, settings);
     } catch (error) {
       this.unroutableMedia.add(media);
       this.rack?.bypass();

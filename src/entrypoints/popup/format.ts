@@ -1,10 +1,21 @@
-import type { Phase, PlayerState } from "../../settings";
+import type { Effect, Phase, PlayerState, Settings } from "../../settings";
 
 export const formatSetting = {
   speed: (speed: number) => `${speed.toFixed(2)}x`,
   pitch: (pitch: number) => `${pitch > 0 ? "+" : ""}${Number(pitch.toFixed(1))} st`,
   reverb: (reverb: number) => `${reverb}%`,
+  reverbDecay: (decay: number) => `${decay.toFixed(1)} s`,
+  lofiBits: (bits: number) => `${bits} bit`,
+  lofiRate: (rate: number) => `${rate} kHz`,
+  lofiNoise: (noise: number) => `${noise}%`,
   tape: (tape: number) => `${tape}%`,
+} satisfies Record<keyof Settings, (value: number) => string>;
+
+// The key values a closed effect unit shows on its row.
+export const summarizeEffect: Record<Effect, (settings: Settings) => string> = {
+  reverb: ({ reverb, reverbDecay }) => `${formatSetting.reverb(reverb)} · ${formatSetting.reverbDecay(reverbDecay)}`,
+  lofi: ({ lofiBits, lofiRate }) => `${formatSetting.lofiBits(lofiBits)} · ${formatSetting.lofiRate(lofiRate)}`,
+  tape: ({ tape }) => formatSetting.tape(tape),
 };
 
 const statusTextByPhase: Record<Phase, string> = {
@@ -12,7 +23,7 @@ const statusTextByPhase: Record<Phase, string> = {
   waiting: "Effects armed. Start audio or video in this tab.",
   live: "Live on this tab.",
   gesture: "Click the page once to unlock pitch and reverb.",
-  loading: "Loading the pitch processor…",
+  loading: "Loading the effect processors…",
   limited: "Stream limits pitch and reverb.",
   "pitch-error": "Independent pitch unavailable.",
   "audio-error": "Audio effects unavailable for this player.",

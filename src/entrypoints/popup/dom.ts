@@ -8,15 +8,15 @@ export const mixControls = getPopupElement('controls', HTMLFieldSetElement);
 export const powerButton = getPopupElement('power', HTMLButtonElement);
 export const statusOutput = getPopupElement('status', HTMLOutputElement);
 export const statusLight = getPopupElement('status-light', HTMLSpanElement);
-export const sliders = (['speed', 'pitch', 'reverb', 'tape'] as const).map((key) => ({
+export const sliders = (['speed', 'pitch', 'reverb', 'reverbDecay', 'lofiBits', 'lofiRate', 'lofiNoise', 'tape'] as const).map((key) => ({
   key,
   input: getPopupElement(key, HTMLInputElement),
   output: getPopupElement(`${key}-value`, HTMLOutputElement),
 }));
-export const effectToggles = (['reverb', 'tape'] as const).map((key) => ({
-  key,
-  toggle: getPopupElement(`${key}-on`, HTMLInputElement),
-  summary: getPopupElement(`${key}-summary`, HTMLElement),
+export const effectToggles = (['reverb', 'lofi', 'tape'] as const).map((effect) => ({
+  effect,
+  toggle: getPopupElement(`${effect}-on`, HTMLInputElement),
+  summary: getPopupElement(`${effect}-summary`, HTMLElement),
 }));
 export const presetPicker = getPopupElement('preset', HTMLSelectElement);
 export const builtinPresetGroup = getPopupElement('builtin', HTMLOptGroupElement);

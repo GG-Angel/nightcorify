@@ -28,8 +28,8 @@ test('all browser builds contain the player, worklet, popup, and icon', async ()
     const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8'));
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
-    expect(manifest.web_accessible_resources[0].resources).toContain('soundtouch-processor.js');
-    await Promise.all(['player.js', 'soundtouch-processor.js', 'neko.png', 'miku.png', 'fonts/sunnexo-45.otf', manifest.action.default_popup, manifest.icons['128']]
+    expect(manifest.web_accessible_resources[0].resources).toContain('effect-processors.js');
+    await Promise.all(['player.js', 'effect-processors.js', 'neko.png', 'miku.png', 'fonts/sunnexo-45.otf', manifest.action.default_popup, manifest.icons['128']]
       .map((file) => access(resolve(root, file))));
   }
 });
@@ -204,8 +204,10 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
 
     await popup.getByRole('combobox', { name: 'Preset' }).selectOption({ label: 'Ultra slowed' });
     await popup.locator('summary', { hasText: 'Reverb' }).click();
-    await popup.getByRole('slider', { name: 'Reverb' }).press('End');
-    await expect(popup.getByRole('slider', { name: 'Reverb' })).toHaveAttribute('aria-valuetext', '100%');
+    await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
+    await expect(popup.getByRole('slider', { name: 'Reverb mix' })).toHaveAttribute('aria-valuetext', '100%');
+    await popup.getByRole('slider', { name: 'Reverb decay' }).press('End');
+    await expect(popup.locator('#reverb-summary')).toHaveText('100% · 8.0 s');
     await expect.poll(async () => (await meter())?.rms ?? 0).toBeGreaterThan(0.01);
     await page.locator('audio').evaluate((media: HTMLMediaElement) => media.pause());
     const start = (await meter())?.time ?? 0;
@@ -219,6 +221,14 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
     await expect(popup.locator('#status')).toHaveText('Live on this tab.');
     // Pitch follows the tape speed, and 440 Hz sits well under the muffle cutoff, so the tone survives.
     await expectPeak(440 * 0.89);
+
+    // Lo-fi crushes the tone without moving its pitch, and its hiss stops with the player.
+    await popup.getByRole('checkbox', { name: 'Lo-fi on' }).check();
+    await expect(popup.locator('#lofi-summary')).toHaveText('8 bit · 11 kHz');
+    await expect(popup.locator('#status')).toHaveText('Live on this tab.');
+    await expectPeak(440 * 0.89);
+    await page.locator('audio').evaluate((media: HTMLMediaElement) => media.pause());
+    await expect.poll(async () => (await meter())?.rms ?? Infinity).toBeLessThan(0.0001);
 
     await popup.getByRole('button', { name: 'Effects' }).click();
     await page.getByRole('button', { name: 'Play tone' }).click();

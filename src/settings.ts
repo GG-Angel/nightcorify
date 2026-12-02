@@ -4,23 +4,51 @@ export const limits = {
   speed: { min: 0.5, max: 2, step: 0.01 },
   pitch: { min: -12, max: 12, step: 1 },
   reverb: { min: 0, max: 100, step: 1 },
+  reverbDecay: { min: 0.5, max: 8, step: 0.1 },
+  lofiBits: { min: 4, max: 16, step: 1 },
+  lofiRate: { min: 2, max: 44, step: 1 },
+  lofiNoise: { min: 0, max: 100, step: 1 },
   tape: { min: 0, max: 100, step: 1 },
 };
 
 export type Settings = Record<keyof typeof limits, number>;
 
+// The values at which each effect in the chain is transparent; any other value turns it on.
+export const effectBypass = {
+  reverb: { reverb: 0 },
+  lofi: { lofiBits: 16, lofiRate: 44, lofiNoise: 0 },
+  tape: { tape: 0 },
+} satisfies Record<string, Partial<Settings>>;
+
+export type Effect = keyof typeof effectBypass;
+
+export const isEffectOn = (effect: Effect, settings: Settings) =>
+  Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as keyof Settings] !== value);
+
+export const defaultReverbDecay = 1.8;
+const dry = { reverb: 0, reverbDecay: defaultReverbDecay, ...effectBypass.lofi, tape: 0 };
+
 export const presets = {
-  nightcore: { speed: 1.26, pitch: 4, reverb: 0, tape: 0 },
-  slowed: { speed: 0.84, pitch: -3, reverb: 28, tape: 0 },
-  'ultra slowed': { speed: 0.7, pitch: -6, reverb: 45, tape: 0 },
-  daycore: { speed: 0.8, pitch: -4, reverb: 0, tape: 0 },
-  nostalgic: { speed: 0.89, pitch: -2, reverb: 30, tape: 70 },
+  nightcore: { ...dry, speed: 1.26, pitch: 4 },
+  slowed: { ...dry, speed: 0.84, pitch: -3, reverb: 28 },
+  'ultra slowed': { ...dry, speed: 0.7, pitch: -6, reverb: 45 },
+  daycore: { ...dry, speed: 0.8, pitch: -4 },
+  nostalgic: { ...dry, speed: 0.89, pitch: -2, reverb: 30, tape: 70 },
 } satisfies Record<string, Settings>;
 
 const range = ({ min, max }: { min: number; max: number }) => v.pipe(v.number(), v.minValue(min), v.maxValue(max));
 const finite = v.pipe(v.number(), v.finite());
 
-export const SettingsSchema = v.object({ speed: range(limits.speed), pitch: range(limits.pitch), reverb: range(limits.reverb), tape: range(limits.tape) });
+export const SettingsSchema = v.object({
+  speed: range(limits.speed),
+  pitch: range(limits.pitch),
+  reverb: range(limits.reverb),
+  reverbDecay: range(limits.reverbDecay),
+  lofiBits: range(limits.lofiBits),
+  lofiRate: range(limits.lofiRate),
+  lofiNoise: range(limits.lofiNoise),
+  tape: range(limits.tape),
+});
 
 const MixSchema = v.object({ enabled: v.boolean(), settings: SettingsSchema });
 

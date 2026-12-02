@@ -1,9 +1,9 @@
-import { presets, type Mix, type PlayerState, type Settings } from '../../settings';
+import { isEffectOn, presets, type Mix, type PlayerState, type Settings } from '../../settings';
 import {
   builtinPresetGroup, deleteButton, effectToggles, powerButton, presetPicker, saveButton, sliders, statusLight,
   statusOutput, userPresetGroup,
 } from './dom';
-import { describePlayerState, formatSetting } from './format';
+import { describePlayerState, formatSetting, summarizeEffect } from './format';
 import {
   builtinOptionValue, hasUnsavedPresetChanges, matchingPresetOptionValue, presetLibrary, userOptionValue,
   userPresetNameOf,
@@ -36,9 +36,9 @@ function renderSliders(settings: Settings) {
 }
 
 function renderEffectToggles(settings: Settings) {
-  for (const { key, toggle, summary } of effectToggles) {
-    toggle.checked = settings[key] > 0;
-    summary.textContent = toggle.checked ? formatSetting[key](settings[key]) : 'off';
+  for (const { effect, toggle, summary } of effectToggles) {
+    toggle.checked = isEffectOn(effect, settings);
+    summary.textContent = toggle.checked ? summarizeEffect[effect](settings) : 'off';
   }
 }
 

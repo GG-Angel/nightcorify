@@ -1,8 +1,17 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { limits, presets, SettingsSchema, type Settings } from '../../settings';
+import { defaultReverbDecay, effectBypass, limits, presets, SettingsSchema, type Settings } from '../../settings';
 
-const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), SettingsSchema);
+// Presets saved before an effect setting existed load with it as it used to sound.
+const { entries } = SettingsSchema;
+const StoredSettingsSchema = v.object({
+  ...entries,
+  reverbDecay: v.optional(entries.reverbDecay, defaultReverbDecay),
+  lofiBits: v.optional(entries.lofiBits, effectBypass.lofi.lofiBits),
+  lofiRate: v.optional(entries.lofiRate, effectBypass.lofi.lofiRate),
+  lofiNoise: v.optional(entries.lofiNoise, effectBypass.lofi.lofiNoise),
+});
+const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), StoredSettingsSchema);
 const settingKeys = Object.keys(limits) as (keyof typeof limits)[];
 // Every setting counts, including ones a preset leaves at zero.
 const haveSameSettings = (a: Settings | undefined, b: Settings) => a !== undefined && settingKeys.every((key) => a[key] === b[key]);
@@ -23,7 +32,8 @@ export const presetLibrary = {
 
 export async function loadUserPresets() {
   const stored = await browser.storage.local.get('presets').catch(() => ({} as Record<string, unknown>));
-  if (v.is(UserPresetsSchema, stored.presets)) presetLibrary.userPresets = stored.presets;
+  const parsed = v.safeParse(UserPresetsSchema, stored.presets);
+  if (parsed.success) presetLibrary.userPresets = parsed.output;
 }
 
 export const persistUserPresets = () => browser.storage.local.set({ presets: presetLibrary.userPresets });

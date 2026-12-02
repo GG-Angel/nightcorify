@@ -1,4 +1,4 @@
-import { defaultMix, limits, type Command, type Mix, type Settings } from '../../settings';
+import { defaultMix, effectBypass, limits, type Command, type Effect, type Mix, type Settings } from '../../settings';
 import {
   deleteButton, effectToggles, mixControls, nextPresetButton, optionsMenu, powerButton, presetPicker, prevPresetButton,
   saveAsButton, saveButton, saveCancelButton, saveForm, saveNameInput, saveRow, sliders,
@@ -13,7 +13,12 @@ import { injectPlayerIntoActiveTab, sendCommandToPlayer } from './tab';
 import './style.css';
 import './schemes.css';
 
-const defaultEffectLevel = 30;
+// What an effect switches on to before the user has set it in this popup.
+const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
+  reverb: { reverb: 30 },
+  lofi: { lofiBits: 8, lofiRate: 11, lofiNoise: 12 },
+  tape: { tape: 30 },
+};
 const tabPollIntervalMs = 900;
 
 renderBuiltinPresetOptions();
@@ -75,13 +80,17 @@ for (const { key, input } of sliders) {
   });
 }
 
-// shortcut: the level an effect returns to lives only in this popup session; persist it if users miss it.
-const levelBeforeTurnedOff: Partial<Settings> = {};
-for (const { key, toggle } of effectToggles) {
+// shortcut: the settings an effect returns to live only in this popup session; persist them if users miss it.
+const settingsBeforeTurnedOff: Partial<Record<Effect, Partial<Settings>>> = {};
+for (const { effect, toggle } of effectToggles) {
   toggle.addEventListener('change', () => {
-    if (!toggle.checked) levelBeforeTurnedOff[key] = mix.settings[key];
-    const level = toggle.checked ? levelBeforeTurnedOff[key] ?? defaultEffectLevel : 0;
-    commitMix({ ...mix, settings: { ...mix.settings, [key]: level } });
+    const bypass: Partial<Settings> = effectBypass[effect];
+    if (!toggle.checked) {
+      const keys = Object.keys(bypass) as (keyof Settings)[];
+      settingsBeforeTurnedOff[effect] = Object.fromEntries(keys.map((key) => [key, mix.settings[key]]));
+    }
+    const effectSettings = toggle.checked ? settingsBeforeTurnedOff[effect] ?? firstTurnedOnSettings[effect] : bypass;
+    commitMix({ ...mix, settings: { ...mix.settings, ...effectSettings } });
   });
 }
 
