@@ -93,11 +93,24 @@ function renderMix() {
     toggle.checked = mix.settings[key] > 0;
     summary.textContent = toggle.checked ? format[key](mix.settings[key]) : 'off';
   }
+  renderPicker();
+}
+
+function renderPicker() {
   const active = activePreset(mix.settings);
   // A reopened popup only knows the tab's settings, so a matching user preset becomes the one Save edits.
   if (editing === undefined && active?.startsWith('m:')) editing = active.slice(2);
-  picker.value = active ?? '';
-  saveButton.disabled = editing === undefined || same(mine[editing], mix.settings);
+  // A user preset with unsaved changes stays selected and marked, since Save still writes to it.
+  const modified = editing !== undefined && !same(mine[editing], mix.settings);
+  // Write only real changes: touching the list during a poll refreshes an open dropdown and can swallow the pick.
+  for (const option of mineGroup.children) {
+    if (!(option instanceof HTMLOptionElement)) continue;
+    const text = option.value.slice(2) + (modified && option.value === `m:${editing}` ? ' *' : '');
+    if (option.text !== text) option.text = text;
+  }
+  const value = modified ? `m:${editing}` : active ?? '';
+  if (picker.value !== value) picker.value = value;
+  saveButton.disabled = !modified;
   deleteButton.disabled = editing === undefined;
 }
 
@@ -193,7 +206,9 @@ for (const [id, step] of [['prev', -1], ['next', 1]] as const) {
   find(id, HTMLButtonElement).addEventListener('click', () => {
     const options = presetOptions();
     const index = options.findIndex((option) => option.value === picker.value);
-    pick(options[index < 0 ? (step > 0 ? 0 : options.length - 1) : (index + step + options.length) % options.length]?.value ?? '');
+    // From Custom (-1), ▶ lands on the first preset and ◀ wraps from 0 to the last.
+    const from = index < 0 && step < 0 ? 0 : index;
+    pick(options[(from + step + options.length) % options.length]?.value ?? '');
   });
 }
 

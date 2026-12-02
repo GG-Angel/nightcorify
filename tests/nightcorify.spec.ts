@@ -122,6 +122,18 @@ test('nightcore and slowed presets work on opaque CDN media, and bypass restores
     await reopened.getByRole('textbox', { name: 'Preset name' }).fill('Late night');
     await reopened.getByRole('button', { name: 'OK' }).click();
     await expect(preset).toHaveValue('m:Late night');
+    await reopened.getByRole('slider', { name: 'Pitch' }).press('ArrowRight');
+    await expect(preset).toHaveValue('m:Late night');
+    await expect(preset.locator('option:checked')).toHaveText('Late night *');
+    await reopened.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(preset.locator('option:checked')).toHaveText('Late night');
+    // Polling must leave the list alone: rewriting options refreshes an open dropdown and can drop the user's pick.
+    const listChanges = await preset.evaluate((select) => new Promise<number>((done) => {
+      let count = 0;
+      new MutationObserver((records) => { count += records.length; }).observe(select, { subtree: true, childList: true, characterData: true, attributes: true });
+      setTimeout(() => done(count), 2000);
+    }));
+    expect(listChanges).toBe(0);
     await reopened.close();
     await expect((await openMixer(page, popupUrl)).getByRole('combobox', { name: 'Preset' })).toHaveValue('m:Late night');
   }, true);
