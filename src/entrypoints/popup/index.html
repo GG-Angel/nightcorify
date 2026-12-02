@@ -174,14 +174,80 @@
               <div
                 class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-x-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text"
               >
-                <label for="tape">Wear</label>
-                <input id="tape" class="slider" type="range" aria-label="Tape wear" />
+                <label for="tapeTone">Tone</label>
+                <input id="tapeTone" class="slider" type="range" aria-label="Tape tone" />
                 <output
-                  id="tape-value"
+                  id="tapeTone-value"
                   class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                  for="tape"
+                  for="tapeTone"
+                  aria-live="off"
+                  >20.0 kHz</output
+                >
+                <label for="tapeWow">Wow</label>
+                <input id="tapeWow" class="slider" type="range" aria-label="Tape wow" />
+                <output
+                  id="tapeWow-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="tapeWow"
                   aria-live="off"
                   >0%</output
+                >
+              </div>
+            </details>
+          </div>
+          <div class="relative mt-0.75 border border-line bg-panel text-text" id="delay-unit">
+            <button
+              id="delay-move"
+              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade select-none"
+              type="button"
+              aria-label="Move Delay"
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              title="Drag, or press ↑ ↓, to reorder"
+            >
+              &#x283F;
+            </button>
+            <input
+              id="delay-on"
+              class="peer absolute top-1.5 left-6 size-3.25 accent-on"
+              type="checkbox"
+              aria-label="Delay on"
+            />
+            <details class="group text-title peer-not-checked:text-shade" name="fx">
+              <summary
+                id="delay-header"
+                class="select-none flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+              >
+                Delay <span id="delay-summary" class="ml-auto text-text"></span>
+              </summary>
+              <div
+                class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-x-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text"
+              >
+                <label for="delay">Mix</label>
+                <input id="delay" class="slider" type="range" aria-label="Delay mix" />
+                <output
+                  id="delay-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="delay"
+                  aria-live="off"
+                  >0%</output
+                >
+                <label for="delayTime">Time</label>
+                <input id="delayTime" class="slider" type="range" aria-label="Delay time" />
+                <output
+                  id="delayTime-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="delayTime"
+                  aria-live="off"
+                  >300 ms</output
+                >
+                <label for="delayFeedback">Feedback</label>
+                <input id="delayFeedback" class="slider" type="range" aria-label="Delay feedback" />
+                <output
+                  id="delayFeedback-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="delayFeedback"
+                  aria-live="off"
+                  >35%</output
                 >
               </div>
             </details>

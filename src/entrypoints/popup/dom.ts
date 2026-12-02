@@ -1,4 +1,4 @@
-import { effects } from '../../settings';
+import { effects, limits, type SettingKey } from '../../settings';
 
 function getPopupElement<T extends HTMLElement>(id: string, elementClass: new () => T): T {
   const element = document.getElementById(id);
@@ -10,10 +10,27 @@ export const mixControls = getPopupElement('controls', HTMLFieldSetElement);
 export const powerButton = getPopupElement('power', HTMLButtonElement);
 export const statusOutput = getPopupElement('status', HTMLOutputElement);
 export const statusLight = getPopupElement('status-light', HTMLSpanElement);
-export const sliders = (['speed', 'pitch', 'reverb', 'reverbDecay', 'tape'] as const).map((key) => ({
+const linearScale = (key: SettingKey) => ({
+  ...limits[key],
+  toSetting: (position: number) => position,
+  toPosition: (value: number) => value,
+});
+const lowestTone = limits.tapeTone.min;
+// Tone moves in octaves above its lowest cutoff, so each step sounds about as big as any other.
+const toneScale = {
+  min: 0,
+  max: Math.log2(limits.tapeTone.max / lowestTone),
+  step: 0.01,
+  toSetting: (octaves: number) => lowestTone * 2 ** octaves,
+  toPosition: (kHz: number) => Math.log2(kHz / lowestTone),
+};
+export const sliders = (
+  ['speed', 'pitch', 'reverb', 'reverbDecay', 'tapeTone', 'tapeWow', 'delay', 'delayTime', 'delayFeedback'] as const
+).map((key) => ({
   key,
   input: getPopupElement(key, HTMLInputElement),
   output: getPopupElement(`${key}-value`, HTMLOutputElement),
+  scale: key === 'tapeTone' ? toneScale : linearScale(key),
 }));
 export const effectUnits = effects.map((effect) => ({
   effect,

@@ -5,13 +5,18 @@ export const formatSetting = {
   pitch: (pitch: number) => `${pitch > 0 ? '+' : ''}${Number(pitch.toFixed(1))} st`,
   reverb: (reverb: number) => `${reverb}%`,
   reverbDecay: (decay: number) => `${decay.toFixed(1)} s`,
-  tape: (tape: number) => `${tape}%`,
+  tapeTone: (tone: number) => `${tone.toFixed(1)} kHz`,
+  tapeWow: (wow: number) => `${wow}%`,
+  delay: (delay: number) => `${delay}%`,
+  delayTime: (time: number) => `${Math.round(time * 1000)} ms`,
+  delayFeedback: (feedback: number) => `${feedback}%`,
 } satisfies Record<SettingKey, (value: number) => string>;
 
 // The key values a closed effect unit shows on its row.
 export const summarizeEffect: Record<Effect, (settings: Settings) => string> = {
   reverb: ({ reverb, reverbDecay }) => `${formatSetting.reverb(reverb)} · ${formatSetting.reverbDecay(reverbDecay)}`,
-  tape: ({ tape }) => formatSetting.tape(tape),
+  tape: ({ tapeTone, tapeWow }) => `${formatSetting.tapeTone(tapeTone)} · ${formatSetting.tapeWow(tapeWow)}`,
+  delay: ({ delay, delayTime }) => `${formatSetting.delay(delay)} · ${formatSetting.delayTime(delayTime)}`,
 };
 
 const statusTextByPhase: Record<Phase, string> = {
@@ -20,7 +25,7 @@ const statusTextByPhase: Record<Phase, string> = {
   live: 'Live on this tab.',
   gesture: 'Click the page once to unlock pitch and reverb.',
   loading: 'Loading the effect processors…',
-  limited: 'Stream limits pitch and reverb.',
+  limited: 'Stream limits pitch and effects.',
   'pitch-error': 'Independent pitch unavailable.',
   'audio-error': 'Audio effects unavailable for this player.',
 };

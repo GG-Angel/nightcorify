@@ -1,15 +1,8 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { defaultReverbDecay, effects, limits, presets, SettingsSchema, type Settings } from '../../settings';
+import { limits, presets, SettingsSchema, type Settings } from '../../settings';
 
-// Presets saved before an effect setting existed load with it as it used to sound.
-const { entries } = SettingsSchema;
-const StoredSettingsSchema = v.object({
-  ...entries,
-  reverbDecay: v.optional(entries.reverbDecay, defaultReverbDecay),
-  chain: v.optional(entries.chain, () => [...effects]),
-});
-const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), StoredSettingsSchema);
+const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), SettingsSchema);
 const settingKeys = Object.keys(limits) as (keyof typeof limits)[];
 // Every setting counts, including ones a preset leaves at zero, and so does the effect order.
 const haveSameSettings = (a: Settings | undefined, b: Settings) =>

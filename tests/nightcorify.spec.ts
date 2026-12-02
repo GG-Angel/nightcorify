@@ -253,7 +253,7 @@ test.describe('popup controls', () => {
 
   test('a stream Web Audio cannot read reports its limits', async ({ popup }) => {
     await pickPreset(popup, 'Slowed');
-    await expect(status(popup)).toContainText('Stream limits pitch and reverb.');
+    await expect(status(popup)).toContainText('Stream limits pitch and effects.');
   });
 
   test('the power button restores the site speed and pitch', async ({ mediaTab, popup }) => {
@@ -271,6 +271,26 @@ test.describe('popup controls', () => {
     await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
     await popup.getByRole('slider', { name: 'Reverb decay' }).press('End');
     await expect(popup.locator('#reverb-summary')).toHaveText('100% · 8.0 s');
+    await popup.getByRole('checkbox', { name: 'Delay on' }).check();
+    await expect(popup.locator('#delay-summary')).toHaveText('30% · 300 ms');
+    await popup.getByRole('checkbox', { name: 'Tape on' }).check();
+    await expect(popup.locator('#tape-summary')).toHaveText('10.7 kHz · 30%');
+  });
+
+  test('the tape tone slider moves in octaves', async ({ popup }) => {
+    await popup.locator('summary', { hasText: 'Tape' }).click();
+    const tone = popup.getByRole('slider', { name: 'Tape tone' });
+    await tone.fill('1');
+    await expect(tone).toHaveAttribute('aria-valuetext', '5.0 kHz');
+    await tone.fill('2');
+    await expect(tone).toHaveAttribute('aria-valuetext', '10.0 kHz');
+    // The top lands exactly on 20 kHz, which with no wow leaves the tape off.
+    await tone.press('End');
+    await expect(popup.locator('#tape-summary')).toHaveText('off');
+    await popup.locator('summary', { hasText: 'Delay' }).click();
+    const feedback = popup.getByRole('slider', { name: 'Delay feedback' });
+    await feedback.press('End');
+    await expect(feedback).toHaveAttribute('aria-valuetext', '90%');
   });
 
   test('Save as keeps the mix as a user preset', async ({ mediaTab, popup }) => {
@@ -315,27 +335,27 @@ test.describe('popup controls', () => {
 test.describe('effect chain order', () => {
   test.use({ crossOriginMedia: true });
 
-  test('the chain starts in signal order: tape, reverb', async ({ popup }) => {
-    await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'reverb-unit']);
+  test('the chain starts in signal order: tape, delay, reverb', async ({ popup }) => {
+    await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'delay-unit', 'reverb-unit']);
   });
 
   test('arrow keys move a unit and keep focus on its grip', async ({ popup }) => {
     const moveReverb = popup.getByRole('button', { name: 'Move Reverb' });
     await moveReverb.press('ArrowUp');
-    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit']);
+    await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'reverb-unit', 'delay-unit']);
     await expect(moveReverb).toBeFocused();
   });
 
   test('dragging a grip moves its unit', async ({ popup }) => {
     await popup
       .getByRole('button', { name: 'Move Tape' })
-      .dragTo(popup.locator('#reverb-unit'), { targetPosition: { x: 40, y: 22 } });
-    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit']);
+      .dragTo(popup.locator('#delay-unit'), { targetPosition: { x: 40, y: 22 } });
+    await expect.poll(() => unitOrder(popup)).toEqual(['delay-unit', 'tape-unit', 'reverb-unit']);
   });
 
   test("dragging a unit's row moves it", async ({ popup }) => {
-    await popup.locator('#tape-header').dragTo(popup.locator('#reverb-unit'), { targetPosition: { x: 120, y: 22 } });
-    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit']);
+    await popup.locator('#tape-header').dragTo(popup.locator('#delay-unit'), { targetPosition: { x: 120, y: 22 } });
+    await expect.poll(() => unitOrder(popup)).toEqual(['delay-unit', 'tape-unit', 'reverb-unit']);
   });
 
   // Released over the same row, a drag would otherwise also count as a click on it.
@@ -352,12 +372,12 @@ test.describe('effect chain order', () => {
   test("clicking a unit's row still folds it open", async ({ popup }) => {
     await popup.locator('#tape-header').click();
     await expect(popup.locator('#tape-unit details')).toHaveAttribute('open');
-    expect(await unitOrder(popup)).toEqual(['tape-unit', 'reverb-unit']);
+    expect(await unitOrder(popup)).toEqual(['tape-unit', 'delay-unit', 'reverb-unit']);
   });
 
   test('reordering animates the units that move', async ({ popup }) => {
     await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
-    expect(await popup.locator('#tape-unit').evaluate((unit) => unit.getAnimations().length)).toBeGreaterThan(0);
+    expect(await popup.locator('#delay-unit').evaluate((unit) => unit.getAnimations().length)).toBeGreaterThan(0);
   });
 
   test('a reordered chain no longer matches its preset', async ({ popup }) => {
@@ -368,9 +388,9 @@ test.describe('effect chain order', () => {
 
   test('the tab keeps the chain order when the popup reopens', async ({ mediaTab, popup }) => {
     await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
-    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit']);
+    await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'reverb-unit', 'delay-unit']);
     const reopened = await reopenPopup(popup, mediaTab);
-    await expect.poll(() => unitOrder(reopened)).toEqual(['reverb-unit', 'tape-unit']);
+    await expect.poll(() => unitOrder(reopened)).toEqual(['tape-unit', 'reverb-unit', 'delay-unit']);
   });
 });
 
@@ -412,6 +432,21 @@ test.describe('audio', () => {
       .toBeGreaterThan(pausedAt + 0.26);
     expect((await meter.read())?.rms).toBeGreaterThan(0.001);
     await expect.poll(async () => (await meter.read())?.rms ?? Infinity).toBeLessThan(0.0001);
+  });
+
+  test('delay echoes the tone after the player pauses', async ({ mediaTab, popup, meter }) => {
+    await pickPreset(popup, 'Nightcore');
+    await popup.locator('summary', { hasText: 'Delay' }).click();
+    await popup.getByRole('checkbox', { name: 'Delay on' }).check();
+    await popup.getByRole('slider', { name: 'Delay time' }).press('End');
+    await expect(status(popup)).toHaveText('Live on this tab.');
+    await meter.expectPeak(toneHz * 1.26);
+    // Let the tone fill the whole 1 s delay line before stopping it.
+    await expect.poll(async () => (await meter.read())?.time ?? 0).toBeGreaterThan(1.2);
+    await pause(mediaTab);
+    const pausedAt = (await meter.read())?.time ?? 0;
+    await expect.poll(async () => (await meter.read())?.time ?? 0, { intervals: [20] }).toBeGreaterThan(pausedAt + 0.5);
+    expect((await meter.read())?.rms).toBeGreaterThan(0.001);
   });
 
   // 440 Hz sits well under the muffle cutoff, so the tone survives at the pitch the tape speed gives it.

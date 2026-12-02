@@ -2,7 +2,6 @@ import autoAnimate from '@formkit/auto-animate';
 import {
   defaultMix,
   effectBypass,
-  limits,
   type Command,
   type Effect,
   type Mix,
@@ -53,7 +52,8 @@ import { warn } from '../../log';
 // What an effect switches on to before the user has set it in this popup.
 const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
   reverb: { reverb: 30 },
-  tape: { tape: 30 },
+  tape: { tapeTone: 10.7, tapeWow: 30 },
+  delay: { delay: 30 },
 };
 const tabPollIntervalMs = 900;
 
@@ -106,13 +106,13 @@ function commitMix(nextMix: Mix) {
   void syncWithTab();
 }
 
-for (const { key, input } of sliders) {
-  const { min, max, step } = limits[key];
+for (const { key, input, scale } of sliders) {
+  const { min, max, step, toSetting } = scale;
   input.min = String(min);
   input.max = String(max);
   input.step = String(step);
   input.addEventListener('input', () => {
-    commitMix({ ...mix, settings: { ...mix.settings, [key]: input.valueAsNumber } });
+    commitMix({ ...mix, settings: { ...mix.settings, [key]: toSetting(input.valueAsNumber) } });
   });
 }
 

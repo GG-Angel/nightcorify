@@ -48,8 +48,8 @@ export function renderMix(mix: Mix) {
 }
 
 function renderSliders(settings: Settings) {
-  for (const { key, input, output } of sliders) {
-    input.value = String(settings[key]);
+  for (const { key, input, output, scale } of sliders) {
+    input.value = String(scale.toPosition(settings[key]));
     output.value = formatSetting[key](settings[key]);
     input.setAttribute('aria-valuetext', output.value);
   }
