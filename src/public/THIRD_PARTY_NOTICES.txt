@@ -7,3 +7,17 @@ Nightcorify also bundles Tone.js (https://github.com/Tonejs/Tone.js) with its
 dependencies standardized-audio-context, automation-events and @babel/runtime,
 and valibot (https://github.com/fabian-hiller/valibot), all under the MIT
 License. Their licenses are in the licenses/ folder.
+
+Artwork and fonts in the popup:
+
+- miku.png: Hatsune Miku, © Crypton Future Media, Inc. 2007, licensed under a
+  CC BY-NC (https://creativecommons.org/licenses/by-nc/3.0/). Original
+  illustration by KEI from https://piapro.net/intl/en_character.html ,
+  cropped and resized.
+- neko.png: "catgolden cat" by stratoavis
+  (https://opengameart.org/content/catgolden-cat), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). One frame, cropped, with a
+  1px outline added, and scaled 4x. The toolbar icons are resized from it.
+- fonts/sunnexo-45.otf and fonts/sunnexo-45-bold.otf: by Sunnexo
+  (https://sunnexo.moe/netpunk), licensed under CC BY-NC 4.0
+  (https://creativecommons.org/licenses/by-nc/4.0/).

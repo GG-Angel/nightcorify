@@ -1,10 +1,10 @@
 # Nightcorify
 
-A TypeScript browser extension that turns the current tab into a live nightcore mixer. Its TechnoNeko2000-inspired popup pairs a chrome chassis and a cyan visor with an original robot-cat mascot.
+A TypeScript browser extension that turns the current tab into a live nightcore mixer. Its TechnoNeko2000 and webcore-inspired popup is styled like a Win9x keygen window, with Crypton's Hatsune Miku art, a pixel cat by stratoavis, and Sunnexo's pixel fonts. Credits and licenses are in `src/public/THIRD_PARTY_NOTICES.txt`; the art and fonts are licensed for non-commercial use only.
 
 Open the toolbar popup on a page playing audio or video. Choose **Nightcore** (1.26×, +4 semitones), **Slowed** (0.84×, −3 semitones, 28% reverb), or **Reverb**, or move the sliders independently. Use the **FX** button to turn the effects off and restore the player's previous speed and pitch behavior. The mix keeps running when the popup closes and resets on page reload.
 
-Nightcorify uses the main page's HTML audio/video player, so video and audio speed change together. For YouTube or SoundCloud, use the track or video page rather than an embedded player on another site. Independent pitch uses the bundled [SoundTouchJS](https://github.com/cutterbl/SoundTouchJS) AudioWorklet. Reverb uses [Tone.js](https://tonejs.github.io/), which also hosts future effects such as EQ. If the browser blocks audio effects until you interact with the page, click the page once.
+Nightcorify uses the main page's HTML audio/video player, so video and audio speed change together. For YouTube or SoundCloud, use the track or video page rather than an embedded player on another site. Independent pitch uses the bundled [SoundTouchJS](https://github.com/cutterbl/SoundTouchJS) AudioWorklet. Reverb uses [Tone.js](https://tonejs.github.io/). If the browser blocks audio effects until you interact with the page, click the page once.
 
 Streams the browser won't let Web Audio read (for example, some cross-origin or protected streams) keep playing with native speed and the nearest available pitch: unchanged or linked to speed. The popup reports when this happens. If a site changes an already-connected player to a protected source, reload the tab to return audio routing to the site.
 

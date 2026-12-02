@@ -29,7 +29,7 @@ test('all browser builds contain the player, worklet, popup, and icon', async ()
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.permissions).toEqual(['activeTab', 'scripting']);
     expect(manifest.web_accessible_resources[0].resources).toContain('audio/soundtouch-processor.js');
-    await Promise.all(['player.js', 'audio/soundtouch-processor.js', 'neko.svg', manifest.action.default_popup, manifest.icons['128']]
+    await Promise.all(['player.js', 'audio/soundtouch-processor.js', 'neko.png', 'miku.png', 'fonts/sunnexo-45.otf', manifest.action.default_popup, manifest.icons['128']]
       .map((file) => access(resolve(root, file))));
   }
 });
@@ -97,7 +97,7 @@ test('nightcore and slowed presets work on opaque CDN media, and bypass restores
       preservesPitch: element.preservesPitch,
     }));
 
-    await expect.poll(() => popup.locator('.visor img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => popup.locator('.art img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     await popup.getByRole('button', { name: 'Nightcore', exact: true }).click();
     await expect.poll(snapshot).toEqual({ speed: 1.26, preservesPitch: false });
     await expect(popup.locator('#status')).toHaveText('Live on this tab.');

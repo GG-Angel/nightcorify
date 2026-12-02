@@ -7,22 +7,23 @@
     <title>Nightcorify</title>
   </head>
   <body>
-    <main>
+    <main class="window">
       <header class="titlebar">
-        <span class="device-id"><span aria-hidden="true">◈</span> NEKO AUDIO SYSTEMS</span>
+        <span>nightcorify.exe</span>
         <button id="power" class="power" type="button" aria-pressed="false" disabled>FX <span id="power-state" aria-hidden="true">OFF</span></button>
       </header>
 
-      <section class="visor" aria-label="Nightcorify">
+      <section class="art" aria-label="Nightcorify">
+        <div class="rain" aria-hidden="true">10110100111001011101001011100110100101110010110100111010010111001011010011100101110100101110011010010111001011010011101001011100101101001110010111010010</div>
         <div class="brand">
-          <p>NC-2000 / LIVE FX</p>
+          <p>NC-2000 // live fx</p>
           <h1>Nightcorify</h1>
-          <span>REAL-TIME MEDIA MIXER</span>
+          <span>real-time mixer</span>
         </div>
-        <img src="/neko.svg" alt="" width="96" height="96" />
+        <img src="/miku.png" alt="" width="128" height="128" />
       </section>
 
-      <fieldset id="controls" disabled>
+      <fieldset id="controls" class="panel" disabled>
         <legend class="sr-only">Media effects</legend>
         <fieldset class="modes">
           <legend class="sr-only">Presets</legend>
@@ -31,28 +32,27 @@
           <button type="button" id="preset-reverb" aria-pressed="false"><span aria-hidden="true">03</span> Reverb</button>
         </fieldset>
 
-        <div class="faders">
-          <div class="fader">
-            <label for="speed">Speed</label>
-            <output id="speed-value" for="speed" aria-live="off">1.26×</output>
-            <input id="speed" type="range" />
-          </div>
-          <div class="fader">
-            <label for="pitch">Pitch</label>
-            <output id="pitch-value" for="pitch" aria-live="off">+4 st</output>
-            <input id="pitch" type="range" />
-          </div>
-          <div class="fader">
-            <label for="reverb">Reverb</label>
-            <output id="reverb-value" for="reverb" aria-live="off">0%</output>
-            <input id="reverb" type="range" />
-          </div>
+        <div class="fader">
+          <label for="speed">Speed:</label>
+          <output id="speed-value" for="speed" aria-live="off">1.26×</output>
+          <input id="speed" type="range" />
+        </div>
+        <div class="fader">
+          <label for="pitch">Pitch:</label>
+          <output id="pitch-value" for="pitch" aria-live="off">+4 st</output>
+          <input id="pitch" type="range" />
+        </div>
+        <div class="fader">
+          <label for="reverb">Reverb:</label>
+          <output id="reverb-value" for="reverb" aria-live="off">0%</output>
+          <input id="reverb" type="range" />
         </div>
       </fieldset>
 
-      <footer class="readout">
+      <footer class="statusbar">
         <span id="status-light" class="light" aria-hidden="true"></span>
         <output id="status">Connecting to this tab…</output>
+        <img class="neko" src="/neko.png" alt="" width="32" height="32" />
       </footer>
     </main>
     <script type="module" src="./main.ts"></script>

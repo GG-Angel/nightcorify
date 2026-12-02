@@ -21,7 +21,7 @@ export default defineConfig({
   manifestVersion: 3,
   modules: ['@wxt-dev/auto-icons'],
   autoIcons: {
-    baseIconPath: fileURLToPath(new URL('./src/public/neko.svg', import.meta.url)),
+    baseIconPath: fileURLToPath(new URL('./src/public/neko.png', import.meta.url)),
   },
   manifest: ({ browser }) => {
     const manifest: UserManifest = {
