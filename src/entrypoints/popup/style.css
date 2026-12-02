@@ -19,14 +19,28 @@
 
 :root {
   color-scheme: light;
-  --navy: #1b2649;
-  --cream: #ffefe5;
-  --red: #ff003e;
-  --pink: #ff6c9e;
-  --maroon: #720821;
-  --amber: #ffbc5e;
-  --chrome: #d4d4e1;
-  --shade: #767c94;
+  /* Cassette, the default scheme. Colors are named by role; schemes.css holds the alternatives. */
+  --desk: #ff5fa2;
+  --chrome: #ece4ef;
+  --bar: #2a1435;
+  --bar-text: #fff5f9;
+  --panel: #2a1435;
+  --text: #e9dff0;
+  --title: #fff5f9;
+  --rain: #45244f;
+  --button: #fff5f9;
+  --ink: #2a1435;
+  --bevel: #ecbfd6;
+  --on: #ff5fa2;
+  --on-ink: #2a1435;
+  --drop: #7a1d4c;
+  --groove: #160a1d;
+  --thumb: #ff9cc6;
+  --focus: #7ff0cf;
+  --shade: #8a7c93;
+  --live: #5fe3b8;
+  --notice: #ffb86b;
+  --line: #000;
   --pixel: "sunnexo 45", Tahoma, sans-serif;
   /* Body text: the keygen font, drawn on a 16px pixel grid and with no bold weight. */
   font: 16px/18px "Nintendo DS BIOS", Tahoma, sans-serif;
@@ -36,7 +50,7 @@
   /* macOS thickens strokes by default, which blurs pixel-font edges. */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 * { box-sizing: border-box; }
@@ -45,21 +59,21 @@ body {
   width: 354px;
   margin: 0;
   padding: 8px;
-  background: var(--red);
+  background: var(--desk);
 }
 
 .window {
   padding: 3px;
-  border: 1px solid #000;
+  border: 1px solid var(--line);
   background: var(--chrome);
-  box-shadow: inset 1px 1px #fff, inset -1px -1px var(--shade), 3px 3px var(--maroon);
+  box-shadow: inset 1px 1px #fff, inset -1px -1px var(--shade), 3px 3px var(--drop);
 }
 
 button, input { font: inherit; }
-button { cursor: pointer; color: var(--navy); }
+button { cursor: pointer; color: var(--ink); }
 button:disabled, input:disabled { cursor: default; opacity: .55; }
 button:focus-visible, input:focus-visible {
-  outline: 2px dotted var(--amber);
+  outline: 2px dotted var(--focus);
   outline-offset: 2px;
 }
 
@@ -69,8 +83,8 @@ button:focus-visible, input:focus-visible {
   justify-content: space-between;
   min-height: 26px;
   padding: 2px 2px 2px 7px;
-  background: var(--navy);
-  color: var(--cream);
+  background: var(--bar);
+  color: var(--bar-text);
   font: 700 12px var(--pixel);
   letter-spacing: .04em;
 }
@@ -79,10 +93,10 @@ button:focus-visible, input:focus-visible {
 
 /* Win9x caption-button bevel, drawn with flat 1px insets. */
 .power, .tile {
-  border: 1px solid #000;
+  border: 1px solid var(--line);
   border-radius: 2px;
-  background: var(--cream);
-  box-shadow: inset 1px 1px #fff, inset -1px -2px #e2b2cb;
+  background: var(--button);
+  box-shadow: inset 1px 1px #fff, inset -1px -2px var(--bevel);
 }
 
 .power {
@@ -92,9 +106,9 @@ button:focus-visible, input:focus-visible {
 }
 
 .power[aria-pressed="true"], .tile[aria-pressed="true"] {
-  background: var(--red);
-  color: #000;
-  box-shadow: inset 1px 2px var(--maroon);
+  background: var(--on);
+  color: var(--on-ink);
+  box-shadow: inset 1px 2px var(--drop);
 }
 
 .power:hover:not(:disabled, [aria-pressed="true"]), .tile:hover:not(:disabled, [aria-pressed="true"]) { background: #fff; }
@@ -105,16 +119,16 @@ button:focus-visible, input:focus-visible {
   height: 92px;
   margin-top: 3px;
   overflow: hidden;
-  border: 1px solid #000;
-  background: var(--navy);
-  color: var(--chrome);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
 }
 
 /* Textmode backdrop: vertical writing wraps one digit string into columns. */
 .rain {
   position: absolute;
   inset: -2px 0 0 4px;
-  color: #2c3864;
+  color: var(--rain);
   font: 11px/17px var(--pixel);
   writing-mode: vertical-lr;
   text-orientation: upright;
@@ -130,8 +144,8 @@ button:focus-visible, input:focus-visible {
   margin: 0;
 }
 
-.now span { display: block; color: var(--chrome); }
-.now b { color: var(--cream); font: 700 20px/22px var(--pixel); }
+.now span { display: block; color: var(--text); }
+.now b { color: var(--title); font: 700 20px/22px var(--pixel); }
 
 .art img {
   position: absolute;
@@ -154,16 +168,16 @@ fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
 .panel {
   margin-top: 3px;
   padding: 8px 10px;
-  border: 1px solid #000;
-  outline: 1px solid var(--amber);
+  border: 1px solid var(--line);
+  outline: 1px solid var(--focus);
   outline-offset: -3px;
-  background: var(--navy);
-  color: var(--chrome);
+  background: var(--panel);
+  color: var(--text);
 }
 
 .panel h2 {
   margin: 0 0 6px;
-  color: var(--cream);
+  color: var(--title);
   font: 700 12px var(--pixel);
 }
 
@@ -178,8 +192,8 @@ fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
 .fader output {
   padding: 1px 4px;
   border-radius: 2px;
-  background: var(--cream);
-  color: var(--navy);
+  background: var(--button);
+  color: var(--ink);
   text-align: center;
   white-space: nowrap;
 }
@@ -197,15 +211,15 @@ fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
 .fader input::-webkit-slider-runnable-track {
   height: 6px;
   border: 1px solid;
-  border-color: #000 var(--shade) var(--shade) #000;
-  background: #0d1430;
+  border-color: var(--line) var(--shade) var(--shade) var(--line);
+  background: var(--groove);
 }
 
 .fader input::-moz-range-track {
   height: 4px;
   border: 1px solid;
-  border-color: #000 var(--shade) var(--shade) #000;
-  background: #0d1430;
+  border-color: var(--line) var(--shade) var(--shade) var(--line);
+  background: var(--groove);
 }
 
 .fader input::-webkit-slider-thumb {
@@ -213,18 +227,18 @@ fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
   width: 11px;
   height: 18px;
   margin-top: -7px;
-  border: 1px solid #000;
-  background: var(--cream);
-  box-shadow: inset -1px -1px var(--pink);
+  border: 1px solid var(--line);
+  background: var(--button);
+  box-shadow: inset -1px -1px var(--thumb);
 }
 
 .fader input::-moz-range-thumb {
   width: 9px;
   height: 16px;
-  border: 1px solid #000;
+  border: 1px solid var(--line);
   border-radius: 0;
-  background: var(--cream);
-  box-shadow: inset -1px -1px var(--pink);
+  background: var(--button);
+  box-shadow: inset -1px -1px var(--thumb);
 }
 
 .statusbar {
@@ -243,12 +257,12 @@ fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
 .light {
   flex: 0 0 8px;
   height: 8px;
-  border: 1px solid #000;
+  border: 1px solid var(--line);
   background: var(--shade);
 }
 
-.light[data-mode="live"] { background: #39c5bb; }
-.light[data-mode="notice"] { background: var(--amber); }
+.light[data-mode="live"] { background: var(--live); }
+.light[data-mode="notice"] { background: var(--notice); }
 
 .neko { align-self: flex-end; image-rendering: pixelated; }
 

@@ -2,6 +2,7 @@ import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { defaultMix, limits, PlayerStateSchema, presets, type Command, type Mix, type Phase, type PlayerState } from '../../settings';
 import './style.css';
+import './schemes.css';
 
 function find<T extends HTMLElement>(id: string, kind: new () => T): T {
   const element = document.getElementById(id);

@@ -1,0 +1,80 @@
+/*
+ * Alternative color schemes for a future scheme selector.
+ * Cassette is the default and lives in style.css :root; each block below overrides
+ * the same role variables, so selecting one is: document.documentElement.dataset.scheme = 'ramune'.
+ */
+
+/* Deep teal glass, a cyan frame and hot magenta for pressed controls. */
+:root[data-scheme="night-drive"] {
+  --desk: #19c3d1;
+  --chrome: #d5e5e9;
+  --bar: #0d2833;
+  --bar-text: #f0fcfd;
+  --panel: #0d2833;
+  --text: #cfe3e8;
+  --title: #f0fcfd;
+  --rain: #173f4d;
+  --button: #f0fcfd;
+  --ink: #0d2833;
+  --bevel: #a6d5de;
+  --on: #ff2e88;
+  --on-ink: #14050c;
+  --drop: #0a5961;
+  --groove: #05141a;
+  --thumb: #ff7ab6;
+  --focus: #ffd34d;
+  --shade: #6d8790;
+  --live: #3cf0a0;
+  --notice: #ffd34d;
+  --line: #000;
+}
+
+/* The original palette, taken from sunnexo's navy, cream and red. */
+:root[data-scheme="nightpunk"] {
+  --desk: #ff003e;
+  --chrome: #d4d4e1;
+  --bar: #1b2649;
+  --bar-text: #ffefe5;
+  --panel: #1b2649;
+  --text: #d4d4e1;
+  --title: #ffefe5;
+  --rain: #2c3864;
+  --button: #ffefe5;
+  --ink: #1b2649;
+  --bevel: #e2b2cb;
+  --on: #ff003e;
+  --on-ink: #000;
+  --drop: #720821;
+  --groove: #0d1430;
+  --thumb: #ff6c9e;
+  --focus: #ffbc5e;
+  --shade: #767c94;
+  --live: #39c5bb;
+  --notice: #ffbc5e;
+  --line: #000;
+}
+
+/* The light scheme: pale aqua glass, a deep aqua titlebar and pink accents. */
+:root[data-scheme="ramune"] {
+  --desk: #63cdeb;
+  --chrome: #eef6f9;
+  --bar: #186f93;
+  --bar-text: #fff;
+  --panel: #d7f0f8;
+  --text: #12384a;
+  --title: #0a2a38;
+  --rain: #bde3ef;
+  --button: #fff;
+  --ink: #12384a;
+  --bevel: #b5d9e6;
+  --on: #ff5c8a;
+  --on-ink: #2a0c18;
+  --drop: #2a86a8;
+  --groove: #9ccbdb;
+  --thumb: #ff5c8a;
+  --focus: #ff5c8a;
+  --shade: #7ea4b2;
+  --live: #22c47f;
+  --notice: #ffb020;
+  --line: #1d4f63;
+}
