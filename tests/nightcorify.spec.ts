@@ -120,8 +120,12 @@ test('nightcore and slowed presets work on opaque CDN media, and bypass restores
     await reopened.getByRole('button', { name: 'Slowed' }).click();
     await expect.poll(snapshot).toEqual({ speed: 0.84, preservesPitch: false });
     await expect(reopened.locator('#status')).toContainText('Stream limits pitch and reverb.');
-    await reopened.getByRole('button', { name: 'Effects for this tab' }).click();
+    const power = reopened.getByRole('button', { name: 'FX', exact: true });
+    await expect(power).toHaveText('FX ON');
+    await power.press('Space');
     await expect.poll(snapshot).toEqual({ speed: 1.1, preservesPitch: true });
+    await expect(power).toHaveAttribute('aria-pressed', 'false');
+    await expect(power).toHaveText('FX OFF');
     await expect(reopened.locator('#status')).toContainText('Bypassed');
   }, true);
 });
@@ -200,7 +204,7 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
     expect((await meter())?.rms).toBeGreaterThan(0.001);
     await expect.poll(async () => (await meter())?.rms ?? Infinity).toBeLessThan(0.0001);
 
-    await popup.getByRole('button', { name: 'Effects for this tab' }).click();
+    await popup.getByRole('button', { name: 'FX', exact: true }).click();
     await page.getByRole('button', { name: 'Play tone' }).click();
     await expect(page.locator('audio')).toHaveJSProperty('playbackRate', 1.1);
     await expect.poll(async () => (await meter())?.rms ?? 0).toBeGreaterThan(0.02);

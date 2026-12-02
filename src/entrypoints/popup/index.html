@@ -10,7 +10,7 @@
     <main>
       <header class="titlebar">
         <span class="device-id"><span aria-hidden="true">◈</span> NEKO AUDIO SYSTEMS</span>
-        <button id="power" class="power" type="button" aria-label="Effects for this tab" aria-pressed="false" disabled>FX OFF</button>
+        <button id="power" class="power" type="button" aria-pressed="false" disabled>FX <span id="power-state" aria-hidden="true">OFF</span></button>
       </header>
 
       <section class="visor" aria-label="Nightcorify">
@@ -24,11 +24,12 @@
 
       <fieldset id="controls" disabled>
         <legend class="sr-only">Media effects</legend>
-        <div class="modes" aria-label="Presets" role="group">
+        <fieldset class="modes">
+          <legend class="sr-only">Presets</legend>
           <button type="button" id="nightcore" aria-pressed="false"><span aria-hidden="true">01</span> Nightcore</button>
           <button type="button" id="slowed" aria-pressed="false"><span aria-hidden="true">02</span> Slowed</button>
           <button type="button" id="reverb-mode" aria-pressed="false"><span aria-hidden="true">03</span> Reverb</button>
-        </div>
+        </fieldset>
 
         <div class="faders">
           <div class="fader">
@@ -51,7 +52,7 @@
 
       <footer class="readout">
         <span id="status-light" class="light" aria-hidden="true"></span>
-        <p id="status" role="status">Connecting to this tab…</p>
+        <output id="status">Connecting to this tab…</output>
       </footer>
     </main>
     <script type="module" src="./main.ts"></script>

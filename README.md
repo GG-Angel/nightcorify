@@ -2,7 +2,7 @@
 
 A TypeScript browser extension that turns the current tab into a live nightcore mixer. Its TechnoNeko2000-inspired popup pairs a chrome chassis and a cyan visor with an original robot-cat mascot.
 
-Open the toolbar popup on a page playing audio or video. Choose **Nightcore** (1.26×, +4 semitones), **Slowed** (0.84×, −3 semitones, 28% reverb), or **Reverb**, or move the sliders independently. **FX OFF** restores the player's previous speed and pitch behavior. The mix keeps running when the popup closes and resets on page reload.
+Open the toolbar popup on a page playing audio or video. Choose **Nightcore** (1.26×, +4 semitones), **Slowed** (0.84×, −3 semitones, 28% reverb), or **Reverb**, or move the sliders independently. Use the **FX** button to turn the effects off and restore the player's previous speed and pitch behavior. The mix keeps running when the popup closes and resets on page reload.
 
 Nightcorify uses the main page's HTML audio/video player, so video and audio speed change together. For YouTube or SoundCloud, use the track or video page rather than an embedded player on another site. Independent pitch uses the bundled [SoundTouchJS](https://github.com/cutterbl/SoundTouchJS) AudioWorklet. Reverb uses a Web Audio convolver. If the browser blocks audio effects until you interact with the page, click the page once.
 

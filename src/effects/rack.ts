@@ -90,7 +90,8 @@ export class AudioRack {
     if (this.pitchModule !== 'idle') return this.pitchModule;
     if (!this.context.audioWorklet) {
       console.warn('[Nightcorify] AudioWorklet is unavailable in this document.');
-      return this.pitchModule = 'pitch-error';
+      this.pitchModule = 'pitch-error';
+      return this.pitchModule;
     }
     this.pitchModule = 'loading';
     void this.context.audioWorklet.addModule(this.processorUrl).then(

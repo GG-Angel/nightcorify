@@ -2,7 +2,7 @@ import { browser } from 'wxt/browser';
 import { isPlayerState, limits, presets, type Command, type Mix, type PlayerState } from '../../settings';
 import './style.css';
 
-function find<T extends HTMLElement>(id: string, kind: { new(): T }): T {
+function find<T extends HTMLElement>(id: string, kind: new () => T): T {
   const element = document.getElementById(id);
   if (!(element instanceof kind)) throw new Error(`Missing popup element: ${id}`);
   return element;
@@ -10,7 +10,8 @@ function find<T extends HTMLElement>(id: string, kind: { new(): T }): T {
 
 const controls = find('controls', HTMLFieldSetElement);
 const power = find('power', HTMLButtonElement);
-const status = find('status', HTMLParagraphElement);
+const powerState = find('power-state', HTMLSpanElement);
+const status = find('status', HTMLOutputElement);
 const light = find('status-light', HTMLSpanElement);
 const keys = ['speed', 'pitch', 'reverb'] as const;
 const sliders = keys.map((key) => ({
@@ -37,7 +38,7 @@ let sending = false;
 
 function renderMix() {
   power.setAttribute('aria-pressed', String(mix.enabled));
-  power.textContent = mix.enabled ? 'FX ON' : 'FX OFF';
+  powerState.textContent = mix.enabled ? 'ON' : 'OFF';
   for (const { key, input, output } of sliders) {
     input.value = String(mix.settings[key]);
     output.value = format[key](mix.settings[key]);
@@ -49,7 +50,7 @@ function renderMix() {
 }
 
 function showStatus(text: string, mode: 'off' | 'live' | 'notice') {
-  if (status.textContent !== text) status.textContent = text;
+  if (status.value !== text) status.value = text;
   light.dataset.mode = mode;
 }
 
@@ -140,4 +141,4 @@ async function connect() {
   }
 }
 
-void connect();
+await connect();

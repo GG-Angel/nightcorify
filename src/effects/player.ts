@@ -68,6 +68,11 @@ export class Player {
     if (!media) return { ...this.mix, phase: 'waiting' };
 
     if (setRate && media.playbackRate !== settings.speed) media.playbackRate = settings.speed;
+    return this.applyEffects(media, resume || setRate);
+  }
+
+  private applyEffects(media: HTMLMediaElement, resume: boolean): PlayerState {
+    const { settings } = this.mix;
     const speed = media.playbackRate;
     const linkedPitch = speed > 0 ? 12 * Math.log2(speed) : 0;
     const nativePitch = Math.abs(settings.pitch - linkedPitch) < Math.abs(settings.pitch) ? linkedPitch : 0;
@@ -88,7 +93,7 @@ export class Player {
     if (!this.failed.has(media)) {
       try {
         this.rack ??= new AudioRack(this.processorUrl, () => { this.update(); });
-        if (resume || setRate) this.rack.resume();
+        if (resume) this.rack.resume();
         const { shifted, phase } = this.rack.apply(media, speed, shift, settings.reverb);
         return report(phase, shifted);
       } catch (error) {

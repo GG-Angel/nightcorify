@@ -46,7 +46,8 @@ export function isCommand(value: unknown): value is Command {
 }
 
 export function isPlayerState(value: unknown): value is PlayerState {
-  if (!isRecord(value) || !isMix(value) || !phases.some((phase) => phase === value.phase)) return false;
+  const allowedPhases: readonly unknown[] = phases;
+  if (!isRecord(value) || !isMix(value) || !allowedPhases.includes(value.phase)) return false;
   const { actual } = value;
   return actual === undefined || (isRecord(actual) &&
     typeof actual.speed === 'number' && Number.isFinite(actual.speed) &&
