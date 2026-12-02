@@ -1,4 +1,10 @@
 @font-face {
+  font-family: "Nintendo DS BIOS";
+  src: url("/fonts/Nintendo-DS-BIOS.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
   font-family: "sunnexo 45";
   src: url("/fonts/sunnexo-45.otf") format("opentype");
   font-display: swap;
@@ -22,7 +28,14 @@
   --chrome: #d4d4e1;
   --shade: #767c94;
   --pixel: "sunnexo 45", Tahoma, sans-serif;
-  font: 11px/1.4 Tahoma, Verdana, sans-serif;
+  /* Body text: the keygen font, drawn on a 16px pixel grid and with no bold weight. */
+  font: 16px/18px "Nintendo DS BIOS", Tahoma, sans-serif;
+  font-synthesis: none;
+  /* Its advances are 12/1024 em over whole pixels; trimming that keeps every glyph on the grid. */
+  letter-spacing: -0.01171875em;
+  /* macOS thickens strokes by default, which blurs pixel-font edges. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   color: var(--navy);
 }
 
@@ -76,7 +89,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   min-width: 64px;
   min-height: 22px;
   padding: 0 6px;
-  font: 700 12px var(--pixel);
 }
 
 .power[aria-pressed="true"] {
@@ -111,7 +123,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   user-select: none;
 }
 
-.art label { position: relative; font: 12px var(--pixel); }
+.art label { position: relative; }
 
 /* Stops short of the art so Miku's face stays clear. */
 .preset {
@@ -132,7 +144,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   min-height: 24px;
   padding: 0 20px 0 7px;
   appearance: none;
-  font: 700 12px var(--pixel);
 }
 
 .art img {
@@ -179,12 +190,11 @@ fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
 
 .fader {
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) 78px;
+  grid-template-columns: 48px minmax(0, 1fr) 60px;
   align-items: center;
   gap: 8px;
 }
 
-.fader label { font: 12px var(--pixel); }
 
 .fader output {
   padding: 1px 4px;
@@ -193,7 +203,6 @@ fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
   color: var(--navy);
   text-align: center;
   white-space: nowrap;
-  font: 700 12px var(--pixel);
 }
 
 .fader input {

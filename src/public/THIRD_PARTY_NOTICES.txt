@@ -21,3 +21,6 @@ Artwork and fonts in the popup:
 - fonts/sunnexo-45.otf and fonts/sunnexo-45-bold.otf: by Sunnexo
   (https://sunnexo.moe/netpunk), licensed under CC BY-NC 4.0
   (https://creativecommons.org/licenses/by-nc/4.0/).
+- fonts/Nintendo-DS-BIOS.ttf: "Nintendo DS BIOS" by David Fens
+  (https://www.dafont.com/david-fens.d5063), under the FontStruct
+  Non-Commercial License embedded in the font.
