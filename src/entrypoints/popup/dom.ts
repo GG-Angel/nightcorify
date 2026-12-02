@@ -1,0 +1,34 @@
+function getPopupElement<T extends HTMLElement>(id: string, elementClass: new () => T): T {
+  const element = document.getElementById(id);
+  if (!(element instanceof elementClass)) throw new Error(`Missing popup element: ${id}`);
+  return element;
+}
+
+export const mixControls = getPopupElement('controls', HTMLFieldSetElement);
+export const powerButton = getPopupElement('power', HTMLButtonElement);
+export const statusOutput = getPopupElement('status', HTMLOutputElement);
+export const statusLight = getPopupElement('status-light', HTMLSpanElement);
+export const sliders = (['speed', 'pitch', 'reverb', 'tape'] as const).map((key) => ({
+  key,
+  input: getPopupElement(key, HTMLInputElement),
+  output: getPopupElement(`${key}-value`, HTMLOutputElement),
+}));
+export const effectToggles = (['reverb', 'tape'] as const).map((key) => ({
+  key,
+  toggle: getPopupElement(`${key}-on`, HTMLInputElement),
+  summary: getPopupElement(`${key}-summary`, HTMLElement),
+}));
+export const presetPicker = getPopupElement('preset', HTMLSelectElement);
+export const builtinPresetGroup = getPopupElement('builtin', HTMLOptGroupElement);
+export const userPresetGroup = getPopupElement('mine', HTMLOptGroupElement);
+export const prevPresetButton = getPopupElement('prev', HTMLButtonElement);
+export const nextPresetButton = getPopupElement('next', HTMLButtonElement);
+export const saveButton = getPopupElement('save', HTMLButtonElement);
+export const saveAsButton = getPopupElement('save-as', HTMLButtonElement);
+export const saveCancelButton = getPopupElement('save-cancel', HTMLButtonElement);
+export const saveRow = getPopupElement('save-row', HTMLDivElement);
+export const saveForm = getPopupElement('save-form', HTMLFormElement);
+export const saveNameInput = getPopupElement('save-name', HTMLInputElement);
+export const deleteButton = getPopupElement('delete', HTMLButtonElement);
+export const optionsMenu = getPopupElement('menu', HTMLDivElement);
+export const schemeButtons = [...getPopupElement('schemes', HTMLFieldSetElement).querySelectorAll('button')];

@@ -3,42 +3,48 @@ import { AudioRack } from './rack';
 
 interface Playback {
   media: HTMLMediaElement;
-  speed: number;
-  preservesPitch: boolean;
+  originalSpeed: number;
+  originalPreservesPitch: boolean;
 }
 
-const encrypted = new WeakSet<HTMLMediaElement>();
+const encryptedMedia = new WeakSet<HTMLMediaElement>();
+
+const mediaEvents = ['play', 'pause', 'ended', 'loadedmetadata', 'emptied', 'ratechange', 'encrypted'];
+
+const isLoaded = (media: HTMLMediaElement) => (media.currentSrc || media.srcObject) && media.readyState >= 1 && !media.error;
+const isAudible = (media: HTMLMediaElement) => !media.paused && !media.ended && !media.muted && media.volume > 0;
 
 function selectMedia(current?: HTMLMediaElement) {
-  const media = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio'))
-    .filter((element) => (element.currentSrc || element.srcObject) && element.readyState >= 1 && !element.error);
-  const audible = media.filter((element) => !element.paused && !element.ended && !element.muted && element.volume > 0);
+  const media = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).filter(isLoaded);
+  const audible = media.filter(isAudible);
   if (current && audible.includes(current)) return current;
   return audible[0] ?? (current && media.includes(current) ? current : media[0]);
 }
 
 function canRouteAudio(media: HTMLMediaElement) {
-  if (encrypted.has(media) || media.mediaKeys || media.srcObject || !media.currentSrc) return false;
+  if (encryptedMedia.has(media) || media.mediaKeys || media.srcObject || !media.currentSrc) return false;
   const url = new URL(media.currentSrc);
   // Native HLS and opaque cross-origin media can play normally but yield silence to Web Audio.
   return !/\.m3u8?$/i.test(url.pathname) &&
     (url.origin === location.origin || url.protocol === 'data:' || media.crossOrigin !== null);
 }
 
+// Splits the pitch target into what the playback rate already gives natively and what needs a shifter.
+function planPitch(speed: number, pitch: number) {
+  const linkedPitch = speed > 0 ? 12 * Math.log2(speed) : 0;
+  const nativePitch = Math.abs(pitch - linkedPitch) < Math.abs(pitch) ? linkedPitch : 0;
+  const shifterSemitones = Math.abs(pitch - nativePitch) > 0.02 ? pitch : null;
+  return { nativePitch, shifterSemitones };
+}
+
 export class Player {
   private mix: Mix = defaultMix;
   private playback?: Playback;
   private rack?: AudioRack;
-  private readonly failed = new WeakSet<HTMLMediaElement>();
+  private readonly unroutableMedia = new WeakSet<HTMLMediaElement>();
 
   constructor(private readonly processorUrl: string) {
-    for (const type of ['play', 'pause', 'ended', 'loadedmetadata', 'emptied', 'ratechange', 'encrypted']) {
-      document.addEventListener(type, (event) => {
-        if (!(event.target instanceof HTMLMediaElement)) return;
-        if (type === 'encrypted') encrypted.add(event.target);
-        if (this.mix.enabled) this.update(type === 'play' || type === 'loadedmetadata');
-      }, true);
-    }
+    for (const type of mediaEvents) document.addEventListener(type, (event) => this.onMediaEvent(event), true);
     for (const type of ['click', 'keydown']) {
       document.addEventListener(type, (event) => {
         if (event.isTrusted) this.rack?.resume();
@@ -51,7 +57,7 @@ export class Player {
     return this.update(true);
   }
 
-  update(setRate = false): PlayerState {
+  update(shouldApplySpeed = false): PlayerState {
     const { enabled, settings } = this.mix;
     if (!enabled) {
       this.release();
@@ -60,58 +66,65 @@ export class Player {
 
     const media = selectMedia(this.playback?.media);
     if (media !== this.playback?.media) {
-      this.release();
-      if (media) {
-        this.playback = { media, speed: media.playbackRate, preservesPitch: media.preservesPitch };
-        setRate = true;
-      }
+      this.switchToMedia(media);
+      shouldApplySpeed = true;
     }
     if (!media) return { ...this.mix, phase: 'waiting' };
 
-    if (setRate && media.playbackRate !== settings.speed) media.playbackRate = settings.speed;
-    return this.applyEffects(media, setRate);
+    if (shouldApplySpeed && media.playbackRate !== settings.speed) media.playbackRate = settings.speed;
+    return this.applyEffects(media, shouldApplySpeed);
   }
 
-  private applyEffects(media: HTMLMediaElement, resume: boolean): PlayerState {
+  private onMediaEvent({ target, type }: Event) {
+    if (!(target instanceof HTMLMediaElement)) return;
+    if (type === 'encrypted') encryptedMedia.add(target);
+    if (this.mix.enabled) this.update(type === 'play' || type === 'loadedmetadata');
+  }
+
+  private switchToMedia(media?: HTMLMediaElement) {
+    this.release();
+    if (media) this.playback = { media, originalSpeed: media.playbackRate, originalPreservesPitch: media.preservesPitch };
+  }
+
+  private applyEffects(media: HTMLMediaElement, shouldResumeAudio: boolean): PlayerState {
     const { settings } = this.mix;
     const speed = media.playbackRate;
-    const linkedPitch = speed > 0 ? 12 * Math.log2(speed) : 0;
-    const nativePitch = Math.abs(settings.pitch - linkedPitch) < Math.abs(settings.pitch) ? linkedPitch : 0;
-    const shift = Math.abs(settings.pitch - nativePitch) > 0.02 ? settings.pitch : null;
-    const report = (phase: Phase): PlayerState => {
-      const shifted = phase === 'live' && shift !== null;
-      media.preservesPitch = !shifted && nativePitch === 0;
-      return { ...this.mix, phase, actual: { speed, pitch: shifted ? settings.pitch : nativePitch } };
-    };
-    if (shift === null && settings.reverb === 0 && settings.tape === 0) {
+    const { nativePitch, shifterSemitones } = planPitch(speed, settings.pitch);
+    const phase = this.routeAudio(media, speed, shifterSemitones, shouldResumeAudio);
+    const shifted = phase === 'live' && shifterSemitones !== null;
+    media.preservesPitch = !shifted && nativePitch === 0;
+    return { ...this.mix, phase, actual: { speed, pitch: shifted ? settings.pitch : nativePitch } };
+  }
+
+  private routeAudio(media: HTMLMediaElement, speed: number, shifterSemitones: number | null, shouldResumeAudio: boolean): Phase {
+    const { reverb, tape } = this.mix.settings;
+    if (shifterSemitones === null && reverb === 0 && tape === 0) {
       this.rack?.bypass();
-      return report('live');
+      return 'live';
     }
     if (!canRouteAudio(media)) {
       this.rack?.bypass();
-      return report('limited');
+      return 'limited';
     }
-
-    if (!this.failed.has(media)) {
-      try {
-        this.rack ??= new AudioRack(this.processorUrl, () => { this.update(); });
-        if (resume) this.rack.resume();
-        return report(this.rack.apply(media, speed, shift, settings.reverb, settings.tape));
-      } catch (error) {
-        this.failed.add(media);
-        this.rack?.bypass();
-        console.warn('[Nightcorify] Could not route this player through Web Audio.', error);
-      }
+    if (this.unroutableMedia.has(media)) return 'audio-error';
+    try {
+      this.rack ??= new AudioRack(this.processorUrl, () => { this.update(); });
+      if (shouldResumeAudio) this.rack.resume();
+      return this.rack.apply(media, speed, shifterSemitones, reverb, tape);
+    } catch (error) {
+      this.unroutableMedia.add(media);
+      this.rack?.bypass();
+      console.warn('[Nightcorify] Could not route this player through Web Audio.', error);
+      return 'audio-error';
     }
-    return report('audio-error');
   }
 
   private release() {
     this.rack?.bypass();
     if (!this.playback) return;
-    const { media, speed, preservesPitch } = this.playback;
+    const { media, originalSpeed, originalPreservesPitch } = this.playback;
     this.playback = undefined;
-    media.playbackRate = speed;
-    media.preservesPitch = preservesPitch;
+    media.playbackRate = originalSpeed;
+    media.preservesPitch = originalPreservesPitch;
   }
 }

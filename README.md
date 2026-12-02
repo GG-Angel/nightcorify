@@ -2,7 +2,7 @@
 
 A TypeScript browser extension that turns the current tab into a live nightcore mixer. Its TechnoNeko2000 and webcore-inspired popup is styled like a Win9x keygen window, with Crypton's Hatsune Miku art, a pixel cat by stratoavis, and Sunnexo's pixel fonts. Credits and licenses are in `src/public/THIRD_PARTY_NOTICES.txt`; the art and fonts are licensed for non-commercial use only.
 
-Open the toolbar popup on a page playing audio or video. Pick a preset such as **Nightcore** (1.26×, +4 semitones) or **Slowed** (0.84×, −3 semitones, 28% reverb) from the list or flip through them with ◀ ▶, then adjust speed, pitch, and each effect in the chain. **Save as…** keeps the current mix as your own preset, and ☰ switches the skin. Use the **FX** button to turn the effects off and restore the player's previous speed and pitch behavior. The mix keeps running when the popup closes and resets on page reload.
+Open the toolbar popup on a page playing audio or video. Pick a preset such as **Nightcore** (1.26x, +4 semitones) or **Slowed** (0.84x, −3 semitones, 28% reverb) from the list or flip through them with ◀ ▶, then adjust speed, pitch, and each effect in the chain. **Save as…** keeps the current mix as your own preset, and ☰ switches the skin. Use the **FX** button to turn the effects off and restore the player's previous speed and pitch behavior. The mix keeps running when the popup closes and resets on page reload.
 
 Nightcorify uses the main page's HTML audio/video player, so video and audio speed change together. For YouTube or SoundCloud, use the track or video page rather than an embedded player on another site. Independent pitch uses the bundled [SoundTouchJS](https://github.com/cutterbl/SoundTouchJS) AudioWorklet. Reverb uses [Tone.js](https://tonejs.github.io/). If the browser blocks audio effects until you interact with the page, click the page once.
 
@@ -17,10 +17,10 @@ npm ci
 npm run build
 ```
 
-| Browser | Load the extension |
-| --- | --- |
-| Chrome 120+ | Open `chrome://extensions`, turn on **Developer mode**, and **Load unpacked** from `.output/chrome-mv3`. |
-| Firefox 128+ | Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `.output/firefox-mv3/manifest.json`. |
+| Browser             | Load the extension                                                                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome 120+         | Open `chrome://extensions`, turn on **Developer mode**, and **Load unpacked** from `.output/chrome-mv3`.                                                                    |
+| Firefox 128+        | Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `.output/firefox-mv3/manifest.json`.                                             |
 | Safari 17+ on macOS | Package `.output/safari-mv3` as a macOS app with Xcode, then run it and enable **Nightcorify** in **Safari → Settings → Extensions**. Allow access to the site if prompted. |
 
 For Safari, use Xcode's [Safari Web Extension packager](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari):

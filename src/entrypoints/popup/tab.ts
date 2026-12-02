@@ -1,0 +1,20 @@
+import * as v from 'valibot';
+import { browser } from 'wxt/browser';
+import { PlayerStateSchema, type Command, type PlayerState } from '../../settings';
+
+export async function injectPlayerIntoActiveTab() {
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id === undefined) throw new Error('No active tab.');
+  if (tab.url && !/^https?:\/\//.test(tab.url)) throw new Error('This is not a web page.');
+  const injectionResults = await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['/player.js'] });
+  if (!injectionResults.length || injectionResults.some((result) => 'error' in result && result.error !== undefined)) {
+    throw new Error('Player injection failed.');
+  }
+  return tab.id;
+}
+
+export async function sendCommandToPlayer(tabId: number, command: Command): Promise<PlayerState> {
+  const state: unknown = await browser.tabs.sendMessage(tabId, command, { frameId: 0 });
+  if (!v.is(PlayerStateSchema, state)) throw new Error('Invalid response from the tab player.');
+  return state;
+}

@@ -1,0 +1,22 @@
+import { browser } from 'wxt/browser';
+import { schemeButtons } from './dom';
+
+// An empty scheme means the default look, which has no data-scheme attribute.
+function applyScheme(scheme: string) {
+  if (scheme) document.documentElement.dataset.scheme = scheme;
+  else delete document.documentElement.dataset.scheme;
+  for (const button of schemeButtons) button.setAttribute('aria-pressed', String(button.dataset.scheme === scheme));
+}
+
+export async function initSchemes() {
+  const stored = await browser.storage.local.get('scheme').catch(() => ({} as Record<string, unknown>));
+  for (const button of schemeButtons) {
+    button.addEventListener('click', () => {
+      const scheme = button.dataset.scheme ?? '';
+      applyScheme(scheme);
+      void browser.storage.local.set({ scheme }).catch((error: unknown) => console.warn('[Nightcorify] Could not store skin.', error));
+    });
+  }
+  const isStoredSchemeOffered = schemeButtons.some((button) => button.dataset.scheme === stored.scheme);
+  applyScheme(isStoredSchemeOffered ? String(stored.scheme) : '');
+}
