@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type UserManifest } from 'wxt';
 import { processorPath } from './src/effects/processor-path';
@@ -26,7 +27,7 @@ export default defineConfig({
   manifest: ({ browser }) => {
     const manifest: UserManifest = {
       name: 'Nightcorify',
-      permissions: ['activeTab', 'scripting'],
+      permissions: ['activeTab', 'scripting', 'storage'],
       minimum_chrome_version: browser === 'chrome' ? String(minVersions.chrome) : undefined,
       web_accessible_resources: [{ resources: [processorPath], matches: ['*://*/*'] }],
     };
@@ -43,7 +44,7 @@ export default defineConfig({
     }
     return manifest;
   },
-  vite: () => ({ build: { target: Object.entries(minVersions).map(([name, version]) => `${name}${version}`) } }),
+  vite: () => ({ plugins: [tailwindcss()], build: { target: Object.entries(minVersions).map(([name, version]) => `${name}${version}`) } }),
   hooks: {
     'prepare:publicPaths': (_, paths) => { paths.push(processorPath); },
     'build:publicAssets': (_, files) => {

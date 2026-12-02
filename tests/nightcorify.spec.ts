@@ -27,7 +27,7 @@ test('all browser builds contain the player, worklet, popup, and icon', async ()
     const root = resolve(`.output/${browser}-mv3`);
     const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8'));
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.permissions).toEqual(['activeTab', 'scripting']);
+    expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
     expect(manifest.web_accessible_resources[0].resources).toContain('audio/soundtouch-processor.js');
     await Promise.all(['player.js', 'audio/soundtouch-processor.js', 'neko.png', 'miku.png', 'fonts/sunnexo-45.otf', manifest.action.default_popup, manifest.icons['128']]
       .map((file) => access(resolve(root, file))));
@@ -97,16 +97,17 @@ test('nightcore and slowed presets work on opaque CDN media, and bypass restores
       preservesPitch: element.preservesPitch,
     }));
 
-    await expect.poll(() => popup.locator('.art img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-    await popup.getByRole('button', { name: 'Nightcore' }).click();
+    await expect.poll(() => popup.locator('img[src="/miku.png"]').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await popup.getByRole('combobox', { name: 'Preset' }).selectOption({ label: 'Nightcore' });
     await expect.poll(snapshot).toEqual({ speed: 1.26, preservesPitch: false });
     await expect(popup.locator('#status')).toHaveText('Live on this tab.');
     await popup.close();
 
     const reopened = await openMixer(page, popupUrl);
-    await expect(reopened.getByRole('button', { name: 'Nightcore' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(reopened.locator('#preset-name')).toHaveText('Nightcore');
-    await reopened.getByRole('button', { name: 'Slowed', exact: true }).click();
+    const preset = reopened.getByRole('combobox', { name: 'Preset' });
+    await expect(preset).toHaveValue('b:nightcore');
+    await reopened.getByRole('button', { name: 'Next preset' }).click();
+    await expect(preset).toHaveValue('b:slowed');
     await expect.poll(snapshot).toEqual({ speed: 0.84, preservesPitch: false });
     await expect(reopened.locator('#status')).toContainText('Stream limits pitch and reverb.');
     const power = reopened.getByRole('button', { name: 'Effects' });
@@ -115,6 +116,14 @@ test('nightcore and slowed presets work on opaque CDN media, and bypass restores
     await expect.poll(snapshot).toEqual({ speed: 1.1, preservesPitch: true });
     await expect(power).toHaveAttribute('aria-pressed', 'false');
     await expect(reopened.locator('#status')).toContainText('Bypassed');
+
+    await reopened.getByRole('slider', { name: 'Pitch' }).press('ArrowRight');
+    await reopened.getByRole('button', { name: 'Save as…' }).click();
+    await reopened.getByRole('textbox', { name: 'Preset name' }).fill('Late night');
+    await reopened.getByRole('button', { name: 'OK' }).click();
+    await expect(preset).toHaveValue('m:Late night');
+    await reopened.close();
+    await expect((await openMixer(page, popupUrl)).getByRole('combobox', { name: 'Preset' })).toHaveValue('m:Late night');
   }, true);
 });
 
@@ -169,7 +178,7 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
       return sample && sample.rms > 0.02 ? Math.abs(sample.peakHz - hz) : Infinity;
     }).toBeLessThan(9);
 
-    await popup.getByRole('button', { name: 'Slowed', exact: true }).click();
+    await popup.getByRole('combobox', { name: 'Preset' }).selectOption({ label: 'Slowed' });
     const pitch = popup.getByRole('slider', { name: 'Pitch' });
     for (let i = 0; i < 4; i++) await pitch.press('ArrowLeft');
     await expect(pitch).toHaveAttribute('aria-valuetext', '-7 st');
@@ -181,7 +190,8 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
     await expect(pitch).toHaveAttribute('aria-valuetext', '+12 st');
     await expectPeak(880);
 
-    await popup.getByRole('button', { name: 'Ultra slowed' }).click();
+    await popup.getByRole('combobox', { name: 'Preset' }).selectOption({ label: 'Ultra slowed' });
+    await popup.locator('summary', { hasText: 'Reverb' }).click();
     await popup.getByRole('slider', { name: 'Reverb' }).press('End');
     await expect(popup.getByRole('slider', { name: 'Reverb' })).toHaveAttribute('aria-valuetext', '100%');
     await expect.poll(async () => (await meter())?.rms ?? 0).toBeGreaterThan(0.01);
@@ -191,7 +201,7 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
     expect((await meter())?.rms).toBeGreaterThan(0.001);
     await expect.poll(async () => (await meter())?.rms ?? Infinity).toBeLessThan(0.0001);
 
-    await popup.getByRole('button', { name: 'Nostalgic' }).click();
+    await popup.getByRole('combobox', { name: 'Preset' }).selectOption({ label: 'Nostalgic' });
     await page.getByRole('button', { name: 'Play tone' }).click();
     await expect(page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);
     await expect(popup.locator('#status')).toHaveText('Live on this tab.');

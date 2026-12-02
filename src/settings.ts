@@ -20,10 +20,9 @@ export const presets = {
 const range = ({ min, max }: { min: number; max: number }) => v.pipe(v.number(), v.minValue(min), v.maxValue(max));
 const finite = v.pipe(v.number(), v.finite());
 
-const MixSchema = v.object({
-  enabled: v.boolean(),
-  settings: v.object({ speed: range(limits.speed), pitch: range(limits.pitch), reverb: range(limits.reverb), tape: range(limits.tape) }),
-});
+export const SettingsSchema = v.object({ speed: range(limits.speed), pitch: range(limits.pitch), reverb: range(limits.reverb), tape: range(limits.tape) });
+
+const MixSchema = v.object({ enabled: v.boolean(), settings: SettingsSchema });
 
 export const CommandSchema = v.variant('type', [
   v.object({ type: v.literal('nightcorify:get') }),

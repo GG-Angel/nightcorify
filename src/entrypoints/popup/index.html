@@ -6,52 +6,104 @@
     <meta name="manifest.default_icon" content='{"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png"}' />
     <title>Nightcorify</title>
   </head>
-  <body>
-    <main class="window">
-      <header class="titlebar">
+  <body class="m-0 w-88.5 bg-desk p-2">
+    <main class="raised p-0.75">
+      <header class="flex min-h-6.5 items-center justify-between bg-bar py-0.5 pr-0.5 pl-1.75 font-pixel text-xs/normal font-bold tracking-[.04em] text-bar-text">
         <h1>nightcorify.exe</h1>
-        <button id="power" class="power" type="button" aria-label="Effects" title="Effects" aria-pressed="false" disabled>
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1v7M4.5 3.5a6 6 0 1 0 7 0" fill="none" stroke="currentColor" stroke-width="2" /></svg>
-        </button>
+        <span class="flex gap-0.75">
+          <button class="key h-5.5 min-w-7 px-1.5" type="button" popovertarget="menu" aria-label="Menu" title="Menu">&#x2630;&#xFE0E;</button>
+          <button id="power" class="key h-5.5 min-w-7 px-1.5" type="button" aria-label="Effects" title="Effects" aria-pressed="false" disabled>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1v7M4.5 3.5a6 6 0 1 0 7 0" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+          </button>
+        </span>
       </header>
 
-      <fieldset id="controls" disabled>
+      <!-- The menu sits in the top layer, so it is placed against the popup, not the button. -->
+      <div id="menu" class="raised fixed inset-auto top-9 right-3.5 m-0 min-w-37.5 p-0.75 text-ink" popover>
+        <fieldset id="schemes" class="[&>button]:relative [&>button]:block [&>button]:w-full [&>button]:py-0.75 [&>button]:pr-1.5 [&>button]:pl-5 [&>button]:text-left [&>button]:hover:bg-on [&>button]:hover:text-on-ink [&>button]:aria-pressed:before:absolute [&>button]:aria-pressed:before:-translate-x-3.5 [&>button]:aria-pressed:before:content-['✓']">
+          <legend class="w-full bg-bar px-1.5 py-0.75 font-pixel text-xs/normal font-bold text-bar-text">Skin</legend>
+          <button type="button" data-scheme="">Cassette</button>
+          <button type="button" data-scheme="night-drive">Night drive</button>
+          <button type="button" data-scheme="nightpunk">Nightpunk</button>
+          <button type="button" data-scheme="ramune">Ramune</button>
+        </fieldset>
+        <p class="bg-bar px-1.5 py-0.75 font-pixel text-xs/normal font-bold text-bar-text">Presets</p>
+        <button id="delete" class="block w-full py-0.75 pr-1.5 pl-5 text-left enabled:hover:bg-on enabled:hover:text-on-ink" type="button">Delete preset</button>
+      </div>
+
+      <fieldset id="controls" class="min-w-0" disabled>
         <legend class="sr-only">Media effects</legend>
-        <div class="art">
-          <div class="rain" aria-hidden="true">10110100111001011101001011100110100101110010110100111010010111001011010011100101110100101110011010010111001011010011101001011100101101001110010111010010</div>
-          <p class="now"><span>Now mixing</span> <b id="preset-name">Custom</b></p>
-          <img src="/miku.png" alt="" width="128" height="128" />
+        <div class="mt-0.75 flex gap-0.75">
+          <!-- The skin's art slot. -->
+          <div class="h-14.5 flex-[0_0_64px] overflow-hidden border border-line bg-panel">
+            <img class="-ml-5 size-24 max-w-none [image-rendering:pixelated]" src="/miku.png" alt="" width="128" height="128" />
+          </div>
+          <div class="flex min-w-0 flex-1 flex-col justify-between">
+            <div class="flex gap-0.75">
+              <button id="prev" class="key h-6.5 w-6 text-[10px]" type="button" aria-label="Previous preset">&#x25C0;&#xFE0E;</button>
+              <select id="preset" class="key block h-6.5 min-w-0 flex-1 px-1 font-pixel text-[14px] font-bold" aria-label="Preset">
+                <option value="" hidden disabled>Custom</option>
+                <optgroup id="builtin" label="Built-in"></optgroup>
+                <optgroup id="mine" label="Mine" hidden></optgroup>
+              </select>
+              <button id="next" class="key h-6.5 w-6 text-[10px]" type="button" aria-label="Next preset">&#x25B6;&#xFE0E;</button>
+            </div>
+            <div id="save-row" class="flex gap-0.75">
+              <button id="save" class="key h-5.5 px-2.5" type="button">Save</button>
+              <button id="save-as" class="key h-5.5 px-2.5" type="button">Save as…</button>
+            </div>
+            <form id="save-form" class="flex gap-0.75" hidden>
+              <input id="save-name" class="h-5.5 min-w-0 flex-1 border border-t-shade border-r-white border-b-white border-l-shade bg-white px-1" type="text" aria-label="Preset name" placeholder="Preset name" maxlength="24" required />
+              <button class="key h-5.5 px-2.5" type="submit">OK</button>
+              <button id="save-cancel" class="key h-5.5 px-2.5" type="button" aria-label="Cancel">&#x2715;&#xFE0E;</button>
+            </form>
+          </div>
         </div>
 
-        <div id="presets" class="tiles" role="group" aria-label="Presets">
-          <!-- Placeholder until the editor tab exists. -->
-          <button id="all-presets" class="tile" type="button" title="Coming soon" disabled>All presets <span aria-hidden="true">&#x2197;&#xFE0E;</span></button>
-        </div>
-
-        <div class="panel">
-          <h2>Macros</h2>
-          <div class="fader">
+        <div class="mt-0.75 border border-line bg-panel px-2.5 py-1.5 text-text outline -outline-offset-3 outline-focus">
+          <div class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2">
             <label for="speed">Speed</label>
-            <input id="speed" type="range" />
-            <output id="speed-value" for="speed" aria-live="off">1.26×</output>
+            <input id="speed" class="slider" type="range" />
+            <output id="speed-value" class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink" for="speed" aria-live="off">1.26×</output>
           </div>
-          <div class="fader">
+          <div class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2">
             <label for="pitch">Pitch</label>
-            <input id="pitch" type="range" />
-            <output id="pitch-value" for="pitch" aria-live="off">+4 st</output>
+            <input id="pitch" class="slider" type="range" />
+            <output id="pitch-value" class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink" for="pitch" aria-live="off">+4 st</output>
           </div>
-          <div class="fader">
-            <label for="reverb">Reverb</label>
-            <input id="reverb" type="range" />
-            <output id="reverb-value" for="reverb" aria-live="off">0%</output>
-          </div>
+        </div>
+
+        <h2 class="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Effects chain</h2>
+        <!-- Units are in signal order. Native details[name] keeps one open at a time.
+             The on box stays outside <summary> so clicking it doesn't fold the unit. -->
+        <div class="relative mt-0.75 border border-line bg-panel text-text">
+          <input id="reverb-on" class="peer absolute top-1.5 left-1.75 size-3.25 accent-on" type="checkbox" aria-label="Reverb on" />
+          <details class="group text-title peer-not-checked:text-shade" name="fx">
+            <summary class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-7 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden">Reverb <span id="reverb-summary" class="ml-auto text-text"></span></summary>
+            <div class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text">
+              <label for="reverb">Mix</label>
+              <input id="reverb" class="slider" type="range" aria-label="Reverb mix" />
+              <output id="reverb-value" class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink" for="reverb" aria-live="off">0%</output>
+            </div>
+          </details>
+        </div>
+        <div class="relative mt-0.75 border border-line bg-panel text-text">
+          <input id="tape-on" class="peer absolute top-1.5 left-1.75 size-3.25 accent-on" type="checkbox" aria-label="Tape on" />
+          <details class="group text-title peer-not-checked:text-shade" name="fx">
+            <summary class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-7 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden">Tape <span id="tape-summary" class="ml-auto text-text"></span></summary>
+            <div class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text">
+              <label for="tape">Wear</label>
+              <input id="tape" class="slider" type="range" aria-label="Tape wear" />
+              <output id="tape-value" class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink" for="tape" aria-live="off">0%</output>
+            </div>
+          </details>
         </div>
       </fieldset>
 
-      <footer class="statusbar">
-        <span id="status-light" class="light" aria-hidden="true"></span>
-        <output id="status">Connecting to this tab…</output>
-        <img class="neko" src="/neko.png" alt="" width="32" height="32" />
+      <footer class="mt-0.75 flex min-h-10 items-center gap-1.75 border border-t-shade border-r-white border-b-white border-l-shade py-0.75 pr-1 pl-2">
+        <span id="status-light" class="peer size-2 flex-none border border-line bg-shade data-[mode=live]:bg-live data-[mode=notice]:bg-notice" aria-hidden="true"></span>
+        <output id="status" class="flex-1">Connecting to this tab…</output>
+        <img class="self-end [image-rendering:pixelated] peer-data-[mode=live]:animate-bop motion-reduce:animate-none" src="/neko.png" alt="" width="32" height="32" />
       </footer>
     </main>
     <script type="module" src="./main.ts"></script>
