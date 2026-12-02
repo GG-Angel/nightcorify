@@ -41,6 +41,8 @@ const dry = {
   chain: [...effects],
 };
 
+export const initSettings: Settings = { ...dry, speed: 1, pitch: 0 };
+
 export const presets = {
   'sped up': { ...dry, speed: 1.06, pitch: 1 },
   nightcore: { ...dry, speed: 1.26, pitch: 4 },

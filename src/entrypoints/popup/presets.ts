@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { limits, presets, SettingsSchema, type Settings } from '../../settings';
+import { initSettings, limits, presets, SettingsSchema, type Settings } from '../../settings';
 
 const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), SettingsSchema);
 const settingKeys = Object.keys(limits) as (keyof typeof limits)[];
@@ -44,7 +44,8 @@ export function matchingPresetOptionValue(settings: Settings) {
   const { userPresets, editedPresetName } = presetLibrary;
   if (editedPresetName !== undefined && haveSameSettings(userPresets[editedPresetName], settings))
     return userOptionValue(editedPresetName);
-  return presetOptions().find((option) => haveSameSettings(option.settings, settings))?.value;
+  const match = presetOptions().find((option) => haveSameSettings(option.settings, settings))?.value;
+  return match ?? (haveSameSettings(initSettings, settings) ? 'init' : undefined);
 }
 
 // A user preset with unsaved changes stays selected and marked, since Save still writes to it.

@@ -244,6 +244,24 @@ test.describe('popup controls', () => {
     await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveValue('b:nightcore');
   });
 
+  test('Init starts a new patch: speed, pitch, and every effect reset, and Save needs a name', async ({ popup }) => {
+    await pickPreset(popup, 'Nostalgic');
+    await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
+    await saveAsPreset(popup, 'Late night');
+    await popup.getByRole('button', { name: 'Menu' }).click();
+    await popup.getByRole('button', { name: 'Init settings' }).click();
+    await expect(popup.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '1.00x');
+    await expect(popup.getByRole('slider', { name: 'Pitch' })).toHaveAttribute('aria-valuetext', '0 st');
+    for (const effect of ['tape', 'delay', 'reverb'])
+      await expect(popup.locator(`#${effect}-summary`)).toHaveText('off');
+    await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'delay-unit', 'reverb-unit']);
+    await expect(presetPicker(popup)).toHaveValue('init');
+    await expect(popup.locator('#preset-label')).toHaveText('Init');
+    await expect(popup.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+    await popup.getByRole('slider', { name: 'Pitch' }).press('ArrowRight');
+    await expect(presetPicker(popup)).toHaveValue('');
+  });
+
   test('the next preset button flips to the following preset', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Nightcore');
     await popup.getByRole('button', { name: 'Next preset' }).click();

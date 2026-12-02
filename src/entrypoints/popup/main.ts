@@ -2,6 +2,7 @@ import autoAnimate from '@formkit/auto-animate';
 import {
   defaultMix,
   effectBypass,
+  initSettings,
   type Command,
   type Effect,
   type Mix,
@@ -12,6 +13,7 @@ import {
   deleteButton,
   effectChain,
   effectUnits,
+  initButton,
   mixControls,
   nextPresetButton,
   optionsMenu,
@@ -252,6 +254,12 @@ saveButton.addEventListener('click', () => {
     void storeUserPresets({ ...userPresets, [editedPresetName]: { ...mix.settings } });
 });
 saveAsButton.addEventListener('click', () => setSaveFormOpen(true));
+// Starts a new, unnamed patch, so only Save as… can keep it.
+initButton.addEventListener('click', () => {
+  optionsMenu.hidePopover();
+  presetLibrary.editedPresetName = undefined;
+  commitMix({ ...mix, settings: { ...initSettings } });
+});
 saveCancelButton.addEventListener('click', () => setSaveFormOpen(false));
 saveForm.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') setSaveFormOpen(false);

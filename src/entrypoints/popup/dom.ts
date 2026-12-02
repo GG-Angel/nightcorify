@@ -50,6 +50,7 @@ export const prevPresetButton = getPopupElement('prev', HTMLButtonElement);
 export const nextPresetButton = getPopupElement('next', HTMLButtonElement);
 export const saveButton = getPopupElement('save', HTMLButtonElement);
 export const saveAsButton = getPopupElement('save-as', HTMLButtonElement);
+export const initButton = getPopupElement('init', HTMLButtonElement);
 export const saveCancelButton = getPopupElement('save-cancel', HTMLButtonElement);
 export const saveRow = getPopupElement('save-row', HTMLDivElement);
 export const saveForm = getPopupElement('save-form', HTMLFormElement);

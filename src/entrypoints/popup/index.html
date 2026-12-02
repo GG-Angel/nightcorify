@@ -52,6 +52,14 @@
         >
           Delete preset
         </button>
+        <button
+          id="init"
+          class="block w-full py-0.75 pr-1.5 pl-5 text-left enabled:hover:bg-on enabled:hover:text-on-ink"
+          type="button"
+          title="Reset speed, pitch, and every effect"
+        >
+          Init settings
+        </button>
       </div>
 
       <fieldset id="controls" class="min-w-0" disabled>
@@ -79,6 +87,7 @@
                   aria-label="Preset"
                 >
                   <option value="" hidden disabled>Custom</option>
+                  <option value="init" hidden disabled>Init</option>
                   <optgroup id="builtin" label="Built-in"></optgroup>
                   <optgroup id="mine" label="Mine" hidden></optgroup>
                 </select>
