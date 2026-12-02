@@ -7,7 +7,10 @@ declare global {
     readonly port: MessagePort;
   }
   const sampleRate: number;
-  function registerProcessor(name: string, processor: new (options?: AudioWorkletNodeOptions) => AudioWorkletProcessor): void;
+  function registerProcessor(
+    name: string,
+    processor: new (options?: AudioWorkletNodeOptions) => AudioWorkletProcessor,
+  ): void;
 }
 
 export default defineUnlistedScript(() => {
@@ -20,7 +23,13 @@ export default defineUnlistedScript(() => {
       super('[Nightcorify]', { sampleRate, sampleBufferType: 'circular' });
     }
 
-    protected override extractSamples(left: Float32Array, right: Float32Array, frameCount: number, toExtract: number, parameters: Record<string, Float32Array>) {
+    protected override extractSamples(
+      left: Float32Array,
+      right: Float32Array,
+      frameCount: number,
+      toExtract: number,
+      parameters: Record<string, Float32Array>,
+    ) {
       // SoundTouch emits output in bursts; padding a short block with zeros pops, and keeps the buffer
       // too low to ever catch up. Waiting for a full block costs one block of silence instead.
       return super.extractSamples(left, right, frameCount, toExtract < frameCount ? 0 : toExtract, parameters);
@@ -49,7 +58,7 @@ export default defineUnlistedScript(() => {
 
     process([input = []]: Float32Array[][], [output = []]: Float32Array[][], parameters: Record<string, Float32Array>) {
       const quantum = 2 ** (1 - (parameters.bits?.[0] ?? 16));
-      const holdAdvance = (parameters.rate?.[0] ?? 44) * 1000 / sampleRate;
+      const holdAdvance = ((parameters.rate?.[0] ?? 44) * 1000) / sampleRate;
       // Paused media feeds silence, or a reverb tail that fades below -80 dBFS; hiss would play over a stopped player.
       const isPlaying = input.some((channel) => channel.some((sample) => Math.abs(sample) > 1e-4));
       const hiss = isPlaying ? maxHiss * (parameters.noise?.[0] ?? 0) : 0;

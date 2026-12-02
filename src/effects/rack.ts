@@ -70,7 +70,10 @@ export class AudioRack {
   private reverb?: Reverb;
   private route?: Route;
 
-  constructor(private readonly processorUrl: string, private readonly refresh: () => void) {
+  constructor(
+    private readonly processorUrl: string,
+    private readonly refresh: () => void,
+  ) {
     // Effects only need parameter automation, so skip Tone's Transport clock and its lookahead.
     setContext(new Context({ context: this.context, clockSource: 'offline', lookAhead: 0 }));
     this.context.addEventListener('statechange', refresh);
@@ -121,7 +124,10 @@ export class AudioRack {
     this.route = undefined;
   }
 
-  private workletsFor(needsShifter: boolean, needsLofi: boolean): { phase: Phase; shifter?: AudioWorkletNode; lofi?: AudioWorkletNode } {
+  private workletsFor(
+    needsShifter: boolean,
+    needsLofi: boolean,
+  ): { phase: Phase; shifter?: AudioWorkletNode; lofi?: AudioWorkletNode } {
     if (!needsShifter && !needsLofi) return { phase: 'live' };
     const state = this.loadWorkletModule();
     const worklets = state === 'ready' ? this.worklets : undefined;
@@ -189,8 +195,15 @@ export class AudioRack {
 
   private rewireIfChanged(media: HTMLMediaElement, chain: Chain) {
     const route = this.route;
-    if (route?.source.mediaElement === media && route.shifter === chain.shifter && route.tape === chain.tape &&
-      route.reverb === chain.reverb && route.lofi === chain.lofi && route.order.join() === chain.order.join()) return;
+    if (
+      route?.source.mediaElement === media &&
+      route.shifter === chain.shifter &&
+      route.tape === chain.tape &&
+      route.reverb === chain.reverb &&
+      route.lofi === chain.lofi &&
+      route.order.join() === chain.order.join()
+    )
+      return;
     this.bypass();
     this.route = this.connect(media, chain);
   }
@@ -210,7 +223,9 @@ export class AudioRack {
     const source = this.disconnectedSourceFor(media);
     const { shifter, tape, reverb, lofi, order } = chain;
     const nodesOf: Record<Effect, (Filter | Vibrato | Reverb | AudioWorkletNode | undefined)[]> = {
-      tape: [tape?.muffle, tape?.wobble], reverb: [reverb], lofi: [lofi],
+      tape: [tape?.muffle, tape?.wobble],
+      reverb: [reverb],
+      lofi: [lofi],
     };
     // The shifter stays at the head: speed and pitch are pinned above the chain.
     const nodes = [source, shifter, ...order.flatMap((effect) => nodesOf[effect])].filter((node) => node !== undefined);

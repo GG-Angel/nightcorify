@@ -1,21 +1,21 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @font-face {
-  font-family: "Nintendo DS BIOS";
-  src: url("/fonts/Nintendo-DS-BIOS.ttf") format("truetype");
+  font-family: 'Nintendo DS BIOS';
+  src: url('/fonts/Nintendo-DS-BIOS.ttf') format('truetype');
   font-display: swap;
 }
 
 @font-face {
-  font-family: "sunnexo 45";
-  src: url("/fonts/sunnexo-45.otf") format("opentype");
+  font-family: 'sunnexo 45';
+  src: url('/fonts/sunnexo-45.otf') format('opentype');
   font-display: swap;
 }
 
 @font-face {
-  font-family: "sunnexo 45";
+  font-family: 'sunnexo 45';
   font-weight: 700;
-  src: url("/fonts/sunnexo-45-bold.otf") format("opentype");
+  src: url('/fonts/sunnexo-45-bold.otf') format('opentype');
   font-display: swap;
 }
 
@@ -44,13 +44,15 @@
   --color-notice: #ffb86b;
   --color-line: #000;
 
-  --font-pixel: "sunnexo 45", Tahoma, sans-serif;
-  --font-ds: "Nintendo DS BIOS", Tahoma, sans-serif;
+  --font-pixel: 'sunnexo 45', Tahoma, sans-serif;
+  --font-ds: 'Nintendo DS BIOS', Tahoma, sans-serif;
 
   /* Bob along at roughly nightcore tempo while the mix is live. */
   --animate-bop: bop 0.35s steps(1) infinite;
   @keyframes bop {
-    50% { translate: 0 -2px; }
+    50% {
+      translate: 0 -2px;
+    }
   }
 }
 
@@ -68,8 +70,13 @@
     color: var(--color-ink);
   }
 
-  :is(button, select):not(:disabled) { cursor: pointer; }
-  :is(button, input, select):disabled { cursor: default; opacity: 0.55; }
+  :is(button, select):not(:disabled) {
+    cursor: pointer;
+  }
+  :is(button, input, select):disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
 
   :focus-visible {
     outline: 2px dotted var(--color-focus);
@@ -84,7 +91,10 @@
   .raised {
     border: 1px solid var(--color-line);
     background: var(--color-chrome);
-    box-shadow: inset 1px 1px #fff, inset -1px -1px var(--color-shade), 3px 3px var(--color-drop);
+    box-shadow:
+      inset 1px 1px #fff,
+      inset -1px -1px var(--color-shade),
+      3px 3px var(--color-drop);
   }
 
   /* Win9x caption-button bevel, drawn with flat 1px insets. Sizes are set where it's used. */
@@ -95,17 +105,23 @@
     border-radius: 2px;
     background: var(--color-button);
     color: var(--color-ink);
-    box-shadow: inset 1px 1px #fff, inset -1px -2px var(--color-bevel);
+    box-shadow:
+      inset 1px 1px #fff,
+      inset -1px -2px var(--color-bevel);
   }
 
-  .key[aria-pressed="true"] {
+  .key[aria-pressed='true'] {
     background: var(--color-on);
     color: var(--color-on-ink);
     box-shadow: inset 1px 2px var(--color-drop);
   }
 
-  .key:hover:not(:disabled, [aria-pressed="true"]) { background: #fff; }
-  .key:active:not(:disabled, select) { translate: 0 1px; }
+  .key:hover:not(:disabled, [aria-pressed='true']) {
+    background: #fff;
+  }
+  .key:active:not(:disabled, select) {
+    translate: 0 1px;
+  }
 
   /* Sunken groove + raised block thumb; each engine needs its own pseudo-elements. */
   .slider {
@@ -116,7 +132,9 @@
     cursor: pointer;
   }
 
-  .slider:disabled { cursor: default; }
+  .slider:disabled {
+    cursor: default;
+  }
 
   .slider::-webkit-slider-runnable-track {
     height: 6px;

@@ -12,7 +12,8 @@ const encryptedMedia = new WeakSet<HTMLMediaElement>();
 
 const mediaEvents = ['play', 'pause', 'ended', 'loadedmetadata', 'emptied', 'ratechange', 'encrypted'];
 
-const isLoaded = (media: HTMLMediaElement) => (media.currentSrc || media.srcObject) && media.readyState >= 1 && !media.error;
+const isLoaded = (media: HTMLMediaElement) =>
+  (media.currentSrc || media.srcObject) && media.readyState >= 1 && !media.error;
 const isAudible = (media: HTMLMediaElement) => !media.paused && !media.ended && !media.muted && media.volume > 0;
 
 function selectMedia(current?: HTMLMediaElement) {
@@ -26,8 +27,10 @@ function canRouteAudio(media: HTMLMediaElement) {
   if (encryptedMedia.has(media) || media.mediaKeys || media.srcObject || !media.currentSrc) return false;
   const url = new URL(media.currentSrc);
   // Native HLS and opaque cross-origin media can play normally but yield silence to Web Audio.
-  return !/\.m3u8?$/i.test(url.pathname) &&
-    (url.origin === location.origin || url.protocol === 'data:' || media.crossOrigin !== null);
+  return (
+    !/\.m3u8?$/i.test(url.pathname) &&
+    (url.origin === location.origin || url.protocol === 'data:' || media.crossOrigin !== null)
+  );
 }
 
 // Splits the pitch target into what the playback rate already gives natively and what needs a shifter.
@@ -47,9 +50,13 @@ export class Player {
   constructor(private readonly processorUrl: string) {
     for (const type of mediaEvents) document.addEventListener(type, (event) => this.onMediaEvent(event), true);
     for (const type of ['click', 'keydown']) {
-      document.addEventListener(type, (event) => {
-        if (event.isTrusted) this.rack?.resume();
-      }, { capture: true, passive: true });
+      document.addEventListener(
+        type,
+        (event) => {
+          if (event.isTrusted) this.rack?.resume();
+        },
+        { capture: true, passive: true },
+      );
     }
   }
 
@@ -84,7 +91,8 @@ export class Player {
 
   private switchToMedia(media?: HTMLMediaElement) {
     this.release();
-    if (media) this.playback = { media, originalSpeed: media.playbackRate, originalPreservesPitch: media.preservesPitch };
+    if (media)
+      this.playback = { media, originalSpeed: media.playbackRate, originalPreservesPitch: media.preservesPitch };
   }
 
   private applyEffects(media: HTMLMediaElement, shouldResumeAudio: boolean): PlayerState {
@@ -97,7 +105,12 @@ export class Player {
     return { ...this.mix, phase, actual: { speed, pitch: shifted ? settings.pitch : nativePitch } };
   }
 
-  private routeAudio(media: HTMLMediaElement, speed: number, shifterSemitones: number | null, shouldResumeAudio: boolean): Phase {
+  private routeAudio(
+    media: HTMLMediaElement,
+    speed: number,
+    shifterSemitones: number | null,
+    shouldResumeAudio: boolean,
+  ): Phase {
     const { settings } = this.mix;
     const hasEffectOn = effects.some((effect) => isEffectOn(effect, settings));
     if (shifterSemitones === null && !hasEffectOn) {
@@ -110,7 +123,9 @@ export class Player {
     }
     if (this.unroutableMedia.has(media)) return 'audio-error';
     try {
-      this.rack ??= new AudioRack(this.processorUrl, () => { this.update(); });
+      this.rack ??= new AudioRack(this.processorUrl, () => {
+        this.update();
+      });
       if (shouldResumeAudio) this.rack.resume();
       return this.rack.apply(media, speed, shifterSemitones, settings);
     } catch (error) {

@@ -4,7 +4,7 @@
  */
 
 /* Deep teal glass, a cyan frame and hot magenta for pressed controls. */
-:root[data-scheme="night-drive"] {
+:root[data-scheme='night-drive'] {
   --color-desk: #19c3d1;
   --color-chrome: #d5e5e9;
   --color-bar: #0d2833;
@@ -28,7 +28,7 @@
 }
 
 /* The original palette, taken from sunnexo's navy, cream and red. */
-:root[data-scheme="nightpunk"] {
+:root[data-scheme='nightpunk'] {
   --color-desk: #ff003e;
   --color-chrome: #d4d4e1;
   --color-bar: #1b2649;
@@ -52,7 +52,7 @@
 }
 
 /* The light scheme: pale aqua glass, a deep aqua titlebar and pink accents. */
-:root[data-scheme="ramune"] {
+:root[data-scheme='ramune'] {
   --color-desk: #63cdeb;
   --color-chrome: #eef6f9;
   --color-bar: #186f93;

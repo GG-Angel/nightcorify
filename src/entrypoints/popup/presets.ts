@@ -1,6 +1,14 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { defaultReverbDecay, effectBypass, effects, limits, presets, SettingsSchema, type Settings } from '../../settings';
+import {
+  defaultReverbDecay,
+  effectBypass,
+  effects,
+  limits,
+  presets,
+  SettingsSchema,
+  type Settings,
+} from '../../settings';
 
 // Presets saved before an effect setting existed load with it as it used to sound.
 const { entries } = SettingsSchema;
@@ -33,7 +41,7 @@ export const presetLibrary = {
 };
 
 export async function loadUserPresets() {
-  const stored = await browser.storage.local.get('presets').catch(() => ({} as Record<string, unknown>));
+  const stored = await browser.storage.local.get('presets').catch(() => ({}) as Record<string, unknown>);
   const parsed = v.safeParse(UserPresetsSchema, stored.presets);
   if (parsed.success) presetLibrary.userPresets = parsed.output;
 }
@@ -43,19 +51,24 @@ export const persistUserPresets = () => browser.storage.local.set({ presets: pre
 export function presetOptions() {
   return [
     ...Object.entries(presets).map(([name, settings]) => ({ value: builtinOptionValue(name), settings })),
-    ...Object.entries(presetLibrary.userPresets).map(([name, settings]) => ({ value: userOptionValue(name), settings })),
+    ...Object.entries(presetLibrary.userPresets).map(([name, settings]) => ({
+      value: userOptionValue(name),
+      settings,
+    })),
   ];
 }
 
 export function matchingPresetOptionValue(settings: Settings) {
   const { userPresets, editedPresetName } = presetLibrary;
-  if (editedPresetName !== undefined && haveSameSettings(userPresets[editedPresetName], settings)) return userOptionValue(editedPresetName);
+  if (editedPresetName !== undefined && haveSameSettings(userPresets[editedPresetName], settings))
+    return userOptionValue(editedPresetName);
   return presetOptions().find((option) => haveSameSettings(option.settings, settings))?.value;
 }
 
 // A user preset with unsaved changes stays selected and marked, since Save still writes to it.
 export const hasUnsavedPresetChanges = (settings: Settings) =>
-  presetLibrary.editedPresetName !== undefined && !haveSameSettings(presetLibrary.userPresets[presetLibrary.editedPresetName], settings);
+  presetLibrary.editedPresetName !== undefined &&
+  !haveSameSettings(presetLibrary.userPresets[presetLibrary.editedPresetName], settings);
 
 // A reopened popup only knows the tab's settings, so a matching user preset becomes the one Save edits.
 export function adoptMatchingUserPreset(settings: Settings) {

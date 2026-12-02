@@ -1,22 +1,39 @@
 import { isEffectOn, presets, type Effect, type Mix, type PlayerState, type Settings } from '../../settings';
 import {
-  builtinPresetGroup, deleteButton, effectChain, effectUnits, powerButton, presetPicker, saveButton, sliders, statusLight,
-  statusOutput, userPresetGroup,
+  builtinPresetGroup,
+  deleteButton,
+  effectChain,
+  effectUnits,
+  powerButton,
+  presetPicker,
+  saveButton,
+  sliders,
+  statusLight,
+  statusOutput,
+  userPresetGroup,
 } from './dom';
 import { describePlayerState, formatSetting, summarizeEffect } from './format';
 import {
-  builtinOptionValue, hasUnsavedPresetChanges, matchingPresetOptionValue, presetLibrary, userOptionValue,
+  builtinOptionValue,
+  hasUnsavedPresetChanges,
+  matchingPresetOptionValue,
+  presetLibrary,
+  userOptionValue,
   userPresetNameOf,
 } from './presets';
 
 const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
 export function renderBuiltinPresetOptions() {
-  builtinPresetGroup.append(...Object.keys(presets).map((name) => new Option(capitalize(name), builtinOptionValue(name))));
+  builtinPresetGroup.append(
+    ...Object.keys(presets).map((name) => new Option(capitalize(name), builtinOptionValue(name))),
+  );
 }
 
 export function renderUserPresetOptions() {
-  userPresetGroup.replaceChildren(...Object.keys(presetLibrary.userPresets).map((name) => new Option(name, userOptionValue(name))));
+  userPresetGroup.replaceChildren(
+    ...Object.keys(presetLibrary.userPresets).map((name) => new Option(name, userOptionValue(name))),
+  );
   userPresetGroup.hidden = !userPresetGroup.childElementCount;
 }
 
@@ -54,9 +71,8 @@ function renderEffectChain(chain: Effect[]) {
 
 function renderPresetPicker(settings: Settings) {
   const { editedPresetName } = presetLibrary;
-  const unsavedOptionValue = editedPresetName !== undefined && hasUnsavedPresetChanges(settings)
-    ? userOptionValue(editedPresetName)
-    : undefined;
+  const unsavedOptionValue =
+    editedPresetName !== undefined && hasUnsavedPresetChanges(settings) ? userOptionValue(editedPresetName) : undefined;
   markUnsavedOption(unsavedOptionValue);
   const selectedOptionValue = unsavedOptionValue ?? matchingPresetOptionValue(settings) ?? '';
   if (presetPicker.value !== selectedOptionValue) presetPicker.value = selectedOptionValue;

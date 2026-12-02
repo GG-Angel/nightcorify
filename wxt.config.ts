@@ -43,13 +43,18 @@ export default defineConfig({
     }
     return manifest;
   },
-  vite: () => ({ plugins: [tailwindcss()], build: { target: Object.entries(minVersions).map(([name, version]) => `${name}${version}`) } }),
+  vite: () => ({
+    plugins: [tailwindcss()],
+    build: { target: Object.entries(minVersions).map(([name, version]) => `${name}${version}`) },
+  }),
   hooks: {
     'build:publicAssets': (_, files) => {
-      files.push(...Object.entries(licenses).map(([name, file]) => ({
-        absoluteSrc: fileURLToPath(new URL(`./node_modules/${file}`, import.meta.url)),
-        relativeDest: `licenses/${name}`,
-      })));
+      files.push(
+        ...Object.entries(licenses).map(([name, file]) => ({
+          absoluteSrc: fileURLToPath(new URL(`./node_modules/${file}`, import.meta.url)),
+          relativeDest: `licenses/${name}`,
+        })),
+      );
     },
   },
 });

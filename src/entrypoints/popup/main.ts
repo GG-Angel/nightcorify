@@ -1,14 +1,49 @@
 import autoAnimate from '@formkit/auto-animate';
-import { defaultMix, effectBypass, limits, type Command, type Effect, type Mix, type SettingKey, type Settings } from '../../settings';
 import {
-  deleteButton, effectChain, effectUnits, mixControls, nextPresetButton, optionsMenu, powerButton, presetPicker, prevPresetButton,
-  saveAsButton, saveButton, saveCancelButton, saveForm, saveNameInput, saveRow, sliders,
+  defaultMix,
+  effectBypass,
+  limits,
+  type Command,
+  type Effect,
+  type Mix,
+  type SettingKey,
+  type Settings,
+} from '../../settings';
+import {
+  deleteButton,
+  effectChain,
+  effectUnits,
+  mixControls,
+  nextPresetButton,
+  optionsMenu,
+  powerButton,
+  presetPicker,
+  prevPresetButton,
+  saveAsButton,
+  saveButton,
+  saveCancelButton,
+  saveForm,
+  saveNameInput,
+  saveRow,
+  sliders,
 } from './dom';
 import {
-  adoptMatchingUserPreset, isUserOptionValue, loadUserPresets, neighborPresetOptionValue, persistUserPresets,
-  presetLibrary, presetOptions, userPresetNameOf,
+  adoptMatchingUserPreset,
+  isUserOptionValue,
+  loadUserPresets,
+  neighborPresetOptionValue,
+  persistUserPresets,
+  presetLibrary,
+  presetOptions,
+  userPresetNameOf,
 } from './presets';
-import { renderBuiltinPresetOptions, renderMix, renderPlayerStatus, renderUserPresetOptions, showStatus } from './render';
+import {
+  renderBuiltinPresetOptions,
+  renderMix,
+  renderPlayerStatus,
+  renderUserPresetOptions,
+  showStatus,
+} from './render';
 import { initSchemes } from './scheme';
 import { injectPlayerIntoActiveTab, sendCommandToPlayer } from './tab';
 import './style.css';
@@ -91,7 +126,7 @@ for (const { effect, toggle } of effectUnits) {
       const keys = Object.keys(bypass) as SettingKey[];
       settingsBeforeTurnedOff[effect] = Object.fromEntries(keys.map((key) => [key, mix.settings[key]]));
     }
-    const effectSettings = toggle.checked ? settingsBeforeTurnedOff[effect] ?? firstTurnedOnSettings[effect] : bypass;
+    const effectSettings = toggle.checked ? (settingsBeforeTurnedOff[effect] ?? firstTurnedOnSettings[effect]) : bypass;
     commitMix({ ...mix, settings: { ...mix.settings, ...effectSettings } });
   });
 }
@@ -134,7 +169,10 @@ document.addEventListener('pointermove', (event) => {
   }).length;
   moveEffect(draggedEffect, index);
 });
-for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => { draggedEffect = undefined; });
+for (const type of ['pointerup', 'pointercancel'])
+  document.addEventListener(type, () => {
+    draggedEffect = undefined;
+  });
 
 function pickPreset(optionValue: string) {
   const option = presetOptions().find((candidate) => candidate.value === optionValue);
@@ -144,7 +182,10 @@ function pickPreset(optionValue: string) {
 }
 
 presetPicker.addEventListener('change', () => pickPreset(presetPicker.value));
-for (const [button, step] of [[prevPresetButton, -1], [nextPresetButton, 1]] as const) {
+for (const [button, step] of [
+  [prevPresetButton, -1],
+  [nextPresetButton, 1],
+] as const) {
   button.addEventListener('click', () => pickPreset(neighborPresetOptionValue(presetPicker.value, step)));
 }
 
@@ -171,11 +212,14 @@ function setSaveFormOpen(isOpen: boolean) {
 
 saveButton.addEventListener('click', () => {
   const { editedPresetName, userPresets } = presetLibrary;
-  if (editedPresetName !== undefined) void storeUserPresets({ ...userPresets, [editedPresetName]: { ...mix.settings } });
+  if (editedPresetName !== undefined)
+    void storeUserPresets({ ...userPresets, [editedPresetName]: { ...mix.settings } });
 });
 saveAsButton.addEventListener('click', () => setSaveFormOpen(true));
 saveCancelButton.addEventListener('click', () => setSaveFormOpen(false));
-saveForm.addEventListener('keydown', (event) => { if (event.key === 'Escape') setSaveFormOpen(false); });
+saveForm.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setSaveFormOpen(false);
+});
 saveForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const presetName = saveNameInput.value.trim();
@@ -207,7 +251,9 @@ async function connectToActiveTab() {
 
   if (tabId !== undefined) {
     powerButton.disabled = mixControls.disabled = false;
-    window.setInterval(() => { void syncWithTab(); }, tabPollIntervalMs);
+    window.setInterval(() => {
+      void syncWithTab();
+    }, tabPollIntervalMs);
   }
 }
 

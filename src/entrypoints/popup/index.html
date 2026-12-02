@@ -3,10 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="manifest.default_icon"
-      content='{"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png"}'
-    />
+    <meta name="manifest.default_icon" content='{"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png"}' />
     <title>Nightcorify</title>
   </head>
   <body class="m-0 w-88.5 bg-desk p-2">
@@ -16,13 +13,7 @@
       >
         <h1>nightcorify.exe</h1>
         <span class="flex gap-0.75">
-          <button
-            class="key h-5.5 min-w-7 px-1.5"
-            type="button"
-            popovertarget="menu"
-            aria-label="Menu"
-            title="Menu"
-          >
+          <button class="key h-5.5 min-w-7 px-1.5" type="button" popovertarget="menu" aria-label="Menu" title="Menu">
             &#x2630;&#xFE0E;
           </button>
           <button
@@ -35,40 +26,25 @@
             disabled
           >
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <path
-                d="M8 1v7M4.5 3.5a6 6 0 1 0 7 0"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              />
+              <path d="M8 1v7M4.5 3.5a6 6 0 1 0 7 0" fill="none" stroke="currentColor" stroke-width="2" />
             </svg>
           </button>
         </span>
       </header>
 
       <!-- The menu sits in the top layer, so it is placed against the popup, not the button. -->
-      <div
-        id="menu"
-        class="raised fixed inset-auto top-9 right-3.5 m-0 min-w-37.5 p-0.75 text-ink"
-        popover
-      >
+      <div id="menu" class="raised fixed inset-auto top-9 right-3.5 m-0 min-w-37.5 p-0.75 text-ink" popover>
         <fieldset
           id="schemes"
           class="[&>button]:relative [&>button]:block [&>button]:w-full [&>button]:py-0.75 [&>button]:pr-1.5 [&>button]:pl-5 [&>button]:text-left [&>button]:hover:bg-on [&>button]:hover:text-on-ink [&>button]:aria-pressed:before:absolute [&>button]:aria-pressed:before:-translate-x-3.5 [&>button]:aria-pressed:before:content-['✓']"
         >
-          <legend
-            class="w-full bg-bar px-1.5 py-0.75 font-pixel text-xs/normal font-bold text-bar-text"
-          >
-            Skin
-          </legend>
+          <legend class="w-full bg-bar px-1.5 py-0.75 font-pixel text-xs/normal font-bold text-bar-text">Skin</legend>
           <button type="button" data-scheme="">Cassette</button>
           <button type="button" data-scheme="night-drive">Night drive</button>
           <button type="button" data-scheme="nightpunk">Nightpunk</button>
           <button type="button" data-scheme="ramune">Ramune</button>
         </fieldset>
-        <p class="bg-bar px-1.5 py-0.75 font-pixel text-xs/normal font-bold text-bar-text">
-          Presets
-        </p>
+        <p class="bg-bar px-1.5 py-0.75 font-pixel text-xs/normal font-bold text-bar-text">Presets</p>
         <button
           id="delete"
           class="block w-full py-0.75 pr-1.5 pl-5 text-left enabled:hover:bg-on enabled:hover:text-on-ink"
@@ -93,12 +69,7 @@
           </div>
           <div class="flex min-w-0 flex-1 flex-col justify-between">
             <div class="flex gap-0.75">
-              <button
-                id="prev"
-                class="key h-6.5 w-6 text-[10px]"
-                type="button"
-                aria-label="Previous preset"
-              >
+              <button id="prev" class="key h-6.5 w-6 text-[10px]" type="button" aria-label="Previous preset">
                 &#x25C0;&#xFE0E;
               </button>
               <select
@@ -110,12 +81,7 @@
                 <optgroup id="builtin" label="Built-in"></optgroup>
                 <optgroup id="mine" label="Mine" hidden></optgroup>
               </select>
-              <button
-                id="next"
-                class="key h-6.5 w-6 text-[10px]"
-                type="button"
-                aria-label="Next preset"
-              >
+              <button id="next" class="key h-6.5 w-6 text-[10px]" type="button" aria-label="Next preset">
                 &#x25B6;&#xFE0E;
               </button>
             </div>

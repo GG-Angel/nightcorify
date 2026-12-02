@@ -52,7 +52,10 @@ export const SettingsSchema = v.object({
   lofiNoise: range(limits.lofiNoise),
   tape: range(limits.tape),
   // Every effect exactly once.
-  chain: v.pipe(v.array(v.picklist(effects)), v.check((chain) => chain.length === effects.length && new Set(chain).size === effects.length)),
+  chain: v.pipe(
+    v.array(v.picklist(effects)),
+    v.check((chain) => chain.length === effects.length && new Set(chain).size === effects.length),
+  ),
 });
 
 const MixSchema = v.object({ enabled: v.boolean(), settings: SettingsSchema });

@@ -10,7 +10,7 @@ function applyScheme(scheme: string) {
 }
 
 export async function initSchemes() {
-  const stored = await browser.storage.local.get('scheme').catch(() => ({} as Record<string, unknown>));
+  const stored = await browser.storage.local.get('scheme').catch(() => ({}) as Record<string, unknown>);
   for (const button of schemeButtons) {
     button.addEventListener('click', () => {
       const scheme = button.dataset.scheme ?? '';
