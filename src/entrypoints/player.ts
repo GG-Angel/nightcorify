@@ -1,0 +1,21 @@
+import { browser } from 'wxt/browser';
+import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
+import { Player } from '../effects/player';
+import { processorPath } from '../effects/processor-path';
+import { isCommand } from '../settings';
+
+export default defineUnlistedScript(() => {
+  const installed = Symbol.for('nightcorify.player');
+  if (Reflect.has(globalThis, installed)) return;
+  const player = new Player(browser.runtime.getURL(`/${processorPath}`));
+
+  browser.runtime.onMessage.addListener((message: unknown, sender, respond) => {
+    if (sender.id !== browser.runtime.id) return;
+    if (!isCommand(message)) {
+      console.warn('[Nightcorify] Invalid player message.');
+      return;
+    }
+    respond(message.type === 'nightcorify:set' ? player.setMix(message) : player.update());
+  });
+  Reflect.set(globalThis, installed, true);
+});

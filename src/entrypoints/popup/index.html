@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="manifest.default_icon" content='{"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png"}' />
+    <title>Nightcorify</title>
+  </head>
+  <body>
+    <main>
+      <header class="titlebar">
+        <span class="device-id"><span aria-hidden="true">◈</span> NEKO AUDIO SYSTEMS</span>
+        <button id="power" class="power" type="button" aria-label="Effects for this tab" aria-pressed="false" disabled>FX OFF</button>
+      </header>
+
+      <section class="visor" aria-label="Nightcorify">
+        <div class="brand">
+          <p>NC-2000 / LIVE FX</p>
+          <h1>Nightcorify</h1>
+          <span>REAL-TIME MEDIA MIXER</span>
+        </div>
+        <img src="/neko.svg" alt="" width="96" height="96" />
+      </section>
+
+      <fieldset id="controls" disabled>
+        <legend class="sr-only">Media effects</legend>
+        <div class="modes" aria-label="Presets" role="group">
+          <button type="button" id="nightcore" aria-pressed="false"><span aria-hidden="true">01</span> Nightcore</button>
+          <button type="button" id="slowed" aria-pressed="false"><span aria-hidden="true">02</span> Slowed</button>
+          <button type="button" id="reverb-mode" aria-pressed="false"><span aria-hidden="true">03</span> Reverb</button>
+        </div>
+
+        <div class="faders">
+          <div class="fader">
+            <label for="speed">Speed</label>
+            <output id="speed-value" for="speed" aria-live="off">1.26×</output>
+            <input id="speed" type="range" />
+          </div>
+          <div class="fader">
+            <label for="pitch">Pitch</label>
+            <output id="pitch-value" for="pitch" aria-live="off">+4 st</output>
+            <input id="pitch" type="range" />
+          </div>
+          <div class="fader">
+            <label for="reverb">Reverb</label>
+            <output id="reverb-value" for="reverb" aria-live="off">0%</output>
+            <input id="reverb" type="range" />
+          </div>
+        </div>
+      </fieldset>
+
+      <footer class="readout">
+        <span id="status-light" class="light" aria-hidden="true"></span>
+        <p id="status" role="status">Connecting to this tab…</p>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

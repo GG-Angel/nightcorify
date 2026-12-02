@@ -1,0 +1,4 @@
+Nightcorify bundles the unmodified SoundTouchJS 2.1.1 audio worklet, including
+its bundled SoundTouchJS components, under the Mozilla Public License 2.0.
+The license is in licenses/SoundTouchJS.txt. The source is available from
+https://github.com/cutterbl/SoundTouchJS .

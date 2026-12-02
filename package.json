@@ -1,0 +1,30 @@
+{
+  "name": "nightcorify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Real-time nightcore, slowed playback, and reverb for browser media.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "postinstall": "wxt prepare",
+    "dev": "wxt",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && npm run build:chrome && npm run build:firefox && npm run build:safari",
+    "build:chrome": "wxt build -b chrome",
+    "build:firefox": "wxt build -b firefox",
+    "build:safari": "wxt build -b safari",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@soundtouchjs/audio-worklet": "2.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "@wxt-dev/auto-icons": "^2.0.0",
+    "typescript": "^7.0.2",
+    "wxt": "^0.21.5"
+  }
+}
