@@ -27,6 +27,7 @@ export const effectUnits = effects.map((effect) => ({
 }));
 export const effectChain = getPopupElement('chain', HTMLDivElement);
 export const presetPicker = getPopupElement('preset', HTMLSelectElement);
+export const presetLabel = getPopupElement('preset-label', HTMLSpanElement);
 export const builtinPresetGroup = getPopupElement('builtin', HTMLOptGroupElement);
 export const userPresetGroup = getPopupElement('mine', HTMLOptGroupElement);
 export const prevPresetButton = getPopupElement('prev', HTMLButtonElement);

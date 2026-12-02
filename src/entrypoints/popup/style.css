@@ -123,6 +123,11 @@
     translate: 0 1px;
   }
 
+  /* The preset select's text is transparent under its label; its dropdown list still needs ink. */
+  #preset :is(option, optgroup) {
+    color: var(--color-ink);
+  }
+
   /* Sunken groove + raised block thumb; each engine needs its own pseudo-elements. */
   .slider {
     width: 100%;

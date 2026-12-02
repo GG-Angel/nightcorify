@@ -5,6 +5,7 @@ import {
   effectChain,
   effectUnits,
   powerButton,
+  presetLabel,
   presetPicker,
   saveButton,
   sliders,
@@ -76,9 +77,35 @@ function renderPresetPicker(settings: Settings) {
   markUnsavedOption(unsavedOptionValue);
   const selectedOptionValue = unsavedOptionValue ?? matchingPresetOptionValue(settings) ?? '';
   if (presetPicker.value !== selectedOptionValue) presetPicker.value = selectedOptionValue;
+  const label = presetPicker.selectedOptions[0]?.text ?? '';
+  if (presetLabel.textContent !== label) presetLabel.textContent = label;
   saveButton.disabled = unsavedOptionValue === undefined;
   deleteButton.disabled = editedPresetName === undefined;
 }
+
+const marqueePixelsPerSecond = 25;
+const marqueePauseMs = 3000;
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+// A name too long to fit scrolls to its end and back, pausing at each end.
+// Also fires once the pixel font loads, which changes the label's width.
+new ResizeObserver(() => {
+  for (const animation of presetLabel.getAnimations()) animation.cancel();
+  const overflow = presetLabel.offsetWidth - (presetLabel.parentElement?.clientWidth ?? 0);
+  if (overflow <= 0 || prefersReducedMotion.matches) return;
+  // Each alternating pass holds half a pause at both ends, so every turnaround waits a full pause.
+  const passMs = (overflow / marqueePixelsPerSecond) * 1000 + marqueePauseMs;
+  const hold = marqueePauseMs / 2 / passMs;
+  const end = `${-overflow}px`;
+  presetLabel.animate(
+    [
+      { translate: '0', offset: 0 },
+      { translate: '0', offset: hold },
+      { translate: end, offset: 1 - hold },
+      { translate: end, offset: 1 },
+    ],
+    { duration: passMs, iterations: Infinity, direction: 'alternate' },
+  );
+}).observe(presetLabel);
 
 function markUnsavedOption(unsavedOptionValue: string | undefined) {
   // Write only real changes: touching the list during a poll refreshes an open dropdown and can swallow the pick.
