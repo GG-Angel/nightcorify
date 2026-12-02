@@ -11,22 +11,25 @@ export const limits = {
   tape: { min: 0, max: 100, step: 1 },
 };
 
-export type Settings = Record<keyof typeof limits, number>;
+// The effects in their default signal order; each mix can reorder them.
+export const effects = ['tape', 'reverb', 'lofi'] as const;
+export type Effect = (typeof effects)[number];
+
+export type SettingKey = keyof typeof limits;
+export type Settings = Record<SettingKey, number> & { chain: Effect[] };
 
 // The values at which each effect in the chain is transparent; any other value turns it on.
 export const effectBypass = {
   reverb: { reverb: 0 },
   lofi: { lofiBits: 16, lofiRate: 44, lofiNoise: 0 },
   tape: { tape: 0 },
-} satisfies Record<string, Partial<Settings>>;
-
-export type Effect = keyof typeof effectBypass;
+} satisfies Record<Effect, Partial<Record<SettingKey, number>>>;
 
 export const isEffectOn = (effect: Effect, settings: Settings) =>
-  Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as keyof Settings] !== value);
+  Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as SettingKey] !== value);
 
 export const defaultReverbDecay = 1.8;
-const dry = { reverb: 0, reverbDecay: defaultReverbDecay, ...effectBypass.lofi, tape: 0 };
+const dry = { reverb: 0, reverbDecay: defaultReverbDecay, ...effectBypass.lofi, tape: 0, chain: [...effects] };
 
 export const presets = {
   nightcore: { ...dry, speed: 1.26, pitch: 4 },
@@ -48,6 +51,8 @@ export const SettingsSchema = v.object({
   lofiRate: range(limits.lofiRate),
   lofiNoise: range(limits.lofiNoise),
   tape: range(limits.tape),
+  // Every effect exactly once.
+  chain: v.pipe(v.array(v.picklist(effects)), v.check((chain) => chain.length === effects.length && new Set(chain).size === effects.length)),
 });
 
 const MixSchema = v.object({ enabled: v.boolean(), settings: SettingsSchema });

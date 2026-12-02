@@ -1,3 +1,5 @@
+import { effects } from '../../settings';
+
 function getPopupElement<T extends HTMLElement>(id: string, elementClass: new () => T): T {
   const element = document.getElementById(id);
   if (!(element instanceof elementClass)) throw new Error(`Missing popup element: ${id}`);
@@ -13,11 +15,14 @@ export const sliders = (['speed', 'pitch', 'reverb', 'reverbDecay', 'lofiBits', 
   input: getPopupElement(key, HTMLInputElement),
   output: getPopupElement(`${key}-value`, HTMLOutputElement),
 }));
-export const effectToggles = (['reverb', 'lofi', 'tape'] as const).map((effect) => ({
+export const effectUnits = effects.map((effect) => ({
   effect,
+  unit: getPopupElement(`${effect}-unit`, HTMLDivElement),
   toggle: getPopupElement(`${effect}-on`, HTMLInputElement),
   summary: getPopupElement(`${effect}-summary`, HTMLElement),
+  moveHandle: getPopupElement(`${effect}-move`, HTMLButtonElement),
 }));
+export const effectChain = getPopupElement('chain', HTMLDivElement);
 export const presetPicker = getPopupElement('preset', HTMLSelectElement);
 export const builtinPresetGroup = getPopupElement('builtin', HTMLOptGroupElement);
 export const userPresetGroup = getPopupElement('mine', HTMLOptGroupElement);

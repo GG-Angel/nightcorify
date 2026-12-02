@@ -1,4 +1,4 @@
-import type { Effect, Phase, PlayerState, Settings } from "../../settings";
+import type { Effect, Phase, PlayerState, SettingKey, Settings } from "../../settings";
 
 export const formatSetting = {
   speed: (speed: number) => `${speed.toFixed(2)}x`,
@@ -9,7 +9,7 @@ export const formatSetting = {
   lofiRate: (rate: number) => `${rate} kHz`,
   lofiNoise: (noise: number) => `${noise}%`,
   tape: (tape: number) => `${tape}%`,
-} satisfies Record<keyof Settings, (value: number) => string>;
+} satisfies Record<SettingKey, (value: number) => string>;
 
 // The key values a closed effect unit shows on its row.
 export const summarizeEffect: Record<Effect, (settings: Settings) => string> = {

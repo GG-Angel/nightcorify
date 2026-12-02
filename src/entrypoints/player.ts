@@ -4,6 +4,7 @@ import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
 import { Player } from '../effects/player';
 import { processorPath } from '../effects/processor-path';
 import { CommandSchema } from '../settings';
+import { warn } from '../log';
 
 export default defineUnlistedScript(() => {
   const installed = Symbol.for('nightcorify.player');
@@ -13,7 +14,7 @@ export default defineUnlistedScript(() => {
   browser.runtime.onMessage.addListener((message: unknown, sender, respond) => {
     if (sender.id !== browser.runtime.id) return;
     if (!v.is(CommandSchema, message)) {
-      console.warn('[Nightcorify] Invalid player message.');
+      warn('Invalid player message.');
       return;
     }
     respond(message.type === 'nightcorify:set' ? player.setMix(message) : player.update());

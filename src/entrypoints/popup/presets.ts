@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { defaultReverbDecay, effectBypass, limits, presets, SettingsSchema, type Settings } from '../../settings';
+import { defaultReverbDecay, effectBypass, effects, limits, presets, SettingsSchema, type Settings } from '../../settings';
 
 // Presets saved before an effect setting existed load with it as it used to sound.
 const { entries } = SettingsSchema;
@@ -10,11 +10,13 @@ const StoredSettingsSchema = v.object({
   lofiBits: v.optional(entries.lofiBits, effectBypass.lofi.lofiBits),
   lofiRate: v.optional(entries.lofiRate, effectBypass.lofi.lofiRate),
   lofiNoise: v.optional(entries.lofiNoise, effectBypass.lofi.lofiNoise),
+  chain: v.optional(entries.chain, () => [...effects]),
 });
 const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), StoredSettingsSchema);
 const settingKeys = Object.keys(limits) as (keyof typeof limits)[];
-// Every setting counts, including ones a preset leaves at zero.
-const haveSameSettings = (a: Settings | undefined, b: Settings) => a !== undefined && settingKeys.every((key) => a[key] === b[key]);
+// Every setting counts, including ones a preset leaves at zero, and so does the effect order.
+const haveSameSettings = (a: Settings | undefined, b: Settings) =>
+  a !== undefined && settingKeys.every((key) => a[key] === b[key]) && a.chain.join() === b.chain.join();
 
 // Picker option values carry a prefix so a user preset can share a built-in preset's name.
 const builtinOptionPrefix = 'b:';

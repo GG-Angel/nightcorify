@@ -1,5 +1,6 @@
-import { defaultMix, effectBypass, isEffectOn, type Effect, type Mix, type Phase, type PlayerState } from '../settings';
+import { defaultMix, effects, isEffectOn, type Mix, type Phase, type PlayerState } from '../settings';
 import { AudioRack } from './rack';
+import { warn } from '../log';
 
 interface Playback {
   media: HTMLMediaElement;
@@ -98,7 +99,7 @@ export class Player {
 
   private routeAudio(media: HTMLMediaElement, speed: number, shifterSemitones: number | null, shouldResumeAudio: boolean): Phase {
     const { settings } = this.mix;
-    const hasEffectOn = (Object.keys(effectBypass) as Effect[]).some((effect) => isEffectOn(effect, settings));
+    const hasEffectOn = effects.some((effect) => isEffectOn(effect, settings));
     if (shifterSemitones === null && !hasEffectOn) {
       this.rack?.bypass();
       return 'live';
@@ -115,7 +116,7 @@ export class Player {
     } catch (error) {
       this.unroutableMedia.add(media);
       this.rack?.bypass();
-      console.warn('[Nightcorify] Could not route this player through Web Audio.', error);
+      warn('Could not route this player through Web Audio.', error);
       return 'audio-error';
     }
   }

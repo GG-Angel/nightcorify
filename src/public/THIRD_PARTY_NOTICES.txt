@@ -5,8 +5,8 @@ https://github.com/cutterbl/SoundTouchJS .
 
 Nightcorify also bundles Tone.js (https://github.com/Tonejs/Tone.js) with its
 dependencies standardized-audio-context, automation-events and @babel/runtime,
-and valibot (https://github.com/fabian-hiller/valibot), all under the MIT
-License. Their licenses are in the licenses/ folder.
+valibot (https://github.com/fabian-hiller/valibot) and AutoAnimate
+(https://github.com/formkit/auto-animate), all under the MIT License. Their licenses are in the licenses/ folder.
 
 Artwork and fonts in the popup:
 

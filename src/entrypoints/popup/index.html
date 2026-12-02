@@ -169,118 +169,150 @@
         </div>
 
         <h2 class="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Effects chain</h2>
-        <!-- Units are in signal order. Native details[name] keeps one open at a time.
-             The on box stays outside <summary> so clicking it doesn't fold the unit. -->
-        <div class="relative mt-0.75 border border-line bg-panel text-text">
-          <input
-            id="reverb-on"
-            class="peer absolute top-1.5 left-1.75 size-3.25 accent-on"
-            type="checkbox"
-            aria-label="Reverb on"
-          />
-          <details class="group text-title peer-not-checked:text-shade" name="fx">
-            <summary
-              class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-7 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+        <!-- Units are in signal order, which main.ts keeps in step with the mix. Native details[name]
+             keeps one open at a time. The on box stays outside <summary> so clicking it doesn't fold the unit. -->
+        <div id="chain">
+          <div class="relative mt-0.75 border border-line bg-panel text-text" id="tape-unit">
+            <button
+              id="tape-move"
+              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade active:cursor-grabbing"
+              type="button"
+              aria-label="Move Tape"
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              title="Drag, or press ↑ ↓, to reorder"
             >
-              Reverb <span id="reverb-summary" class="ml-auto text-text"></span>
-            </summary>
-            <div
-              class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text"
+              &#x283F;
+            </button>
+            <input
+              id="tape-on"
+              class="peer absolute top-1.5 left-6 size-3.25 accent-on"
+              type="checkbox"
+              aria-label="Tape on"
+            />
+            <details class="group text-title peer-not-checked:text-shade" name="fx">
+              <summary
+                class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+              >
+                Tape <span id="tape-summary" class="ml-auto text-text"></span>
+              </summary>
+              <div
+                class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text"
+              >
+                <label for="tape">Wear</label>
+                <input id="tape" class="slider" type="range" aria-label="Tape wear" />
+                <output
+                  id="tape-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="tape"
+                  aria-live="off"
+                  >0%</output
+                >
+              </div>
+            </details>
+          </div>
+          <div class="relative mt-0.75 border border-line bg-panel text-text" id="reverb-unit">
+            <button
+              id="reverb-move"
+              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade active:cursor-grabbing"
+              type="button"
+              aria-label="Move Reverb"
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              title="Drag, or press ↑ ↓, to reorder"
             >
-              <label for="reverb">Mix</label>
-              <input id="reverb" class="slider" type="range" aria-label="Reverb mix" />
-              <output
-                id="reverb-value"
-                class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                for="reverb"
-                aria-live="off"
-                >0%</output
+              &#x283F;
+            </button>
+            <input
+              id="reverb-on"
+              class="peer absolute top-1.5 left-6 size-3.25 accent-on"
+              type="checkbox"
+              aria-label="Reverb on"
+            />
+            <details class="group text-title peer-not-checked:text-shade" name="fx">
+              <summary
+                class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
               >
-              <label for="reverbDecay">Decay</label>
-              <input id="reverbDecay" class="slider" type="range" aria-label="Reverb decay" />
-              <output
-                id="reverbDecay-value"
-                class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                for="reverbDecay"
-                aria-live="off"
-                >1.8 s</output
+                Reverb <span id="reverb-summary" class="ml-auto text-text"></span>
+              </summary>
+              <div
+                class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text"
               >
-            </div>
-          </details>
-        </div>
-        <div class="relative mt-0.75 border border-line bg-panel text-text">
-          <input
-            id="lofi-on"
-            class="peer absolute top-1.5 left-1.75 size-3.25 accent-on"
-            type="checkbox"
-            aria-label="Lo-fi on"
-          />
-          <details class="group text-title peer-not-checked:text-shade" name="fx">
-            <summary
-              class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-7 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+                <label for="reverb">Mix</label>
+                <input id="reverb" class="slider" type="range" aria-label="Reverb mix" />
+                <output
+                  id="reverb-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="reverb"
+                  aria-live="off"
+                  >0%</output
+                >
+                <label for="reverbDecay">Decay</label>
+                <input id="reverbDecay" class="slider" type="range" aria-label="Reverb decay" />
+                <output
+                  id="reverbDecay-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="reverbDecay"
+                  aria-live="off"
+                  >1.8 s</output
+                >
+              </div>
+            </details>
+          </div>
+          <div class="relative mt-0.75 border border-line bg-panel text-text" id="lofi-unit">
+            <button
+              id="lofi-move"
+              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade active:cursor-grabbing"
+              type="button"
+              aria-label="Move Lo-fi"
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              title="Drag, or press ↑ ↓, to reorder"
             >
-              Lo-fi <span id="lofi-summary" class="ml-auto text-text"></span>
-            </summary>
-            <div
-              class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text"
-            >
-              <label for="lofiBits">Bits</label>
-              <input id="lofiBits" class="slider" type="range" aria-label="Lo-fi bits" />
-              <output
-                id="lofiBits-value"
-                class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                for="lofiBits"
-                aria-live="off"
-                >16 bit</output
+              &#x283F;
+            </button>
+            <input
+              id="lofi-on"
+              class="peer absolute top-1.5 left-6 size-3.25 accent-on"
+              type="checkbox"
+              aria-label="Lo-fi on"
+            />
+            <details class="group text-title peer-not-checked:text-shade" name="fx">
+              <summary
+                class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
               >
-              <label for="lofiRate">Rate</label>
-              <input id="lofiRate" class="slider" type="range" aria-label="Lo-fi rate" />
-              <output
-                id="lofiRate-value"
-                class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                for="lofiRate"
-                aria-live="off"
-                >44 kHz</output
+                Lo-fi <span id="lofi-summary" class="ml-auto text-text"></span>
+              </summary>
+              <div
+                class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text"
               >
-              <label for="lofiNoise">Noise</label>
-              <input id="lofiNoise" class="slider" type="range" aria-label="Lo-fi noise" />
-              <output
-                id="lofiNoise-value"
-                class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                for="lofiNoise"
-                aria-live="off"
-                >0%</output
-              >
-            </div>
-          </details>
-        </div>
-        <div class="relative mt-0.75 border border-line bg-panel text-text">
-          <input
-            id="tape-on"
-            class="peer absolute top-1.5 left-1.75 size-3.25 accent-on"
-            type="checkbox"
-            aria-label="Tape on"
-          />
-          <details class="group text-title peer-not-checked:text-shade" name="fx">
-            <summary
-              class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-7 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
-            >
-              Tape <span id="tape-summary" class="ml-auto text-text"></span>
-            </summary>
-            <div
-              class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2 border-t border-dashed border-shade px-2.5 pt-0.5 pb-1.5 text-text"
-            >
-              <label for="tape">Wear</label>
-              <input id="tape" class="slider" type="range" aria-label="Tape wear" />
-              <output
-                id="tape-value"
-                class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-                for="tape"
-                aria-live="off"
-                >0%</output
-              >
-            </div>
-          </details>
+                <label for="lofiBits">Bits</label>
+                <input id="lofiBits" class="slider" type="range" aria-label="Lo-fi bits" />
+                <output
+                  id="lofiBits-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="lofiBits"
+                  aria-live="off"
+                  >16 bit</output
+                >
+                <label for="lofiRate">Rate</label>
+                <input id="lofiRate" class="slider" type="range" aria-label="Lo-fi rate" />
+                <output
+                  id="lofiRate-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="lofiRate"
+                  aria-live="off"
+                  >44 kHz</output
+                >
+                <label for="lofiNoise">Noise</label>
+                <input id="lofiNoise" class="slider" type="range" aria-label="Lo-fi noise" />
+                <output
+                  id="lofiNoise-value"
+                  class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                  for="lofiNoise"
+                  aria-live="off"
+                  >0%</output
+                >
+              </div>
+            </details>
+          </div>
         </div>
       </fieldset>
 

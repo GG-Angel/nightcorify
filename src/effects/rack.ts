@@ -1,6 +1,7 @@
 import './quiet-tone';
 import { connectSeries, Context, Filter, Reverb, setContext, Vibrato } from 'tone';
-import { isEffectOn, type Phase, type Settings } from '../settings';
+import { isEffectOn, type Effect, type Phase, type Settings } from '../settings';
+import { warn } from '../log';
 
 type WorkletModule = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -54,6 +55,7 @@ interface Route {
   tape?: Tape;
   reverb?: Reverb;
   lofi?: AudioWorkletNode;
+  order: readonly Effect[];
 }
 
 type Chain = Omit<Route, 'source'>;
@@ -77,7 +79,7 @@ export class AudioRack {
   resume() {
     if (this.context.state !== 'running') {
       void this.context.resume().catch((error: unknown) => {
-        console.warn('[Nightcorify] Audio output did not resume.', error);
+        warn('Audio output did not resume.', error);
       });
     }
   }
@@ -97,7 +99,7 @@ export class AudioRack {
 
     const reverb = wet > 0 ? this.getOrCreateReverb(wet, settings.reverbDecay) : undefined;
     const tape = wear > 0 ? this.getOrCreateTape() : undefined;
-    this.rewireIfChanged(media, { shifter, tape, reverb, lofi });
+    this.rewireIfChanged(media, { shifter, tape, reverb, lofi, order: settings.chain });
     if (shifter && shifterSemitones !== null) tuneShifter(shifter, rate, shifterSemitones);
     if (reverb) tuneReverb(reverb, wet, settings.reverbDecay);
     if (tape) wearTape(tape, wear);
@@ -133,7 +135,7 @@ export class AudioRack {
   private loadWorkletModule(): WorkletModule {
     if (this.workletModule !== 'idle') return this.workletModule;
     if (!this.context.audioWorklet) {
-      console.warn('[Nightcorify] AudioWorklet is unavailable in this document.');
+      warn('AudioWorklet is unavailable in this document.');
       this.workletModule = 'error';
       return this.workletModule;
     }
@@ -144,7 +146,7 @@ export class AudioRack {
         this.setWorkletModule('ready');
       },
       (error: unknown) => {
-        console.warn('[Nightcorify] The effect processors could not be loaded.', error);
+        warn('The effect processors could not be loaded.', error);
         this.setWorkletModule('error');
       },
     );
@@ -159,7 +161,7 @@ export class AudioRack {
     const lofi = new AudioWorkletNode(this.context, 'lofi-processor');
     for (const node of [shifter, lofi]) {
       node.addEventListener('processorerror', () => {
-        console.warn('[Nightcorify] An effect processor stopped.');
+        warn('An effect processor stopped.');
         this.setWorkletModule('error');
       });
     }
@@ -188,7 +190,7 @@ export class AudioRack {
   private rewireIfChanged(media: HTMLMediaElement, chain: Chain) {
     const route = this.route;
     if (route?.source.mediaElement === media && route.shifter === chain.shifter && route.tape === chain.tape &&
-      route.reverb === chain.reverb && route.lofi === chain.lofi) return;
+      route.reverb === chain.reverb && route.lofi === chain.lofi && route.order.join() === chain.order.join()) return;
     this.bypass();
     this.route = this.connect(media, chain);
   }
@@ -206,8 +208,12 @@ export class AudioRack {
 
   private connect(media: HTMLMediaElement, chain: Chain): Route {
     const source = this.disconnectedSourceFor(media);
-    const { shifter, tape, reverb, lofi } = chain;
-    const nodes = [source, shifter, tape?.muffle, tape?.wobble, reverb, lofi].filter((node) => node !== undefined);
+    const { shifter, tape, reverb, lofi, order } = chain;
+    const nodesOf: Record<Effect, (Filter | Vibrato | Reverb | AudioWorkletNode | undefined)[]> = {
+      tape: [tape?.muffle, tape?.wobble], reverb: [reverb], lofi: [lofi],
+    };
+    // The shifter stays at the head: speed and pitch are pinned above the chain.
+    const nodes = [source, shifter, ...order.flatMap((effect) => nodesOf[effect])].filter((node) => node !== undefined);
     connectSeries(...nodes, this.context.destination);
     return { source, ...chain };
   }

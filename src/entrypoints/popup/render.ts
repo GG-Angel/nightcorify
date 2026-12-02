@@ -1,6 +1,6 @@
-import { isEffectOn, presets, type Mix, type PlayerState, type Settings } from '../../settings';
+import { isEffectOn, presets, type Effect, type Mix, type PlayerState, type Settings } from '../../settings';
 import {
-  builtinPresetGroup, deleteButton, effectToggles, powerButton, presetPicker, saveButton, sliders, statusLight,
+  builtinPresetGroup, deleteButton, effectChain, effectUnits, powerButton, presetPicker, saveButton, sliders, statusLight,
   statusOutput, userPresetGroup,
 } from './dom';
 import { describePlayerState, formatSetting, summarizeEffect } from './format';
@@ -24,6 +24,7 @@ export function renderMix(mix: Mix) {
   powerButton.setAttribute('aria-pressed', String(mix.enabled));
   renderSliders(mix.settings);
   renderEffectToggles(mix.settings);
+  renderEffectChain(mix.settings.chain);
   renderPresetPicker(mix.settings);
 }
 
@@ -36,10 +37,19 @@ function renderSliders(settings: Settings) {
 }
 
 function renderEffectToggles(settings: Settings) {
-  for (const { effect, toggle, summary } of effectToggles) {
+  for (const { effect, toggle, summary } of effectUnits) {
     toggle.checked = isEffectOn(effect, settings);
     summary.textContent = toggle.checked ? summarizeEffect[effect](settings) : 'off';
   }
+}
+
+function renderEffectChain(chain: Effect[]) {
+  const units = chain.map((effect) => effectUnits.find((unit) => unit.effect === effect)?.unit);
+  if (units.every((unit, index) => effectChain.children[index] === unit)) return;
+  // Moving a unit blurs the handle inside it, which keyboard reordering keeps using.
+  const focused = document.activeElement;
+  effectChain.append(...units.filter((unit) => unit !== undefined));
+  if (focused instanceof HTMLElement) focused.focus();
 }
 
 function renderPresetPicker(settings: Settings) {

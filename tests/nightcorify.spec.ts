@@ -1,238 +1,454 @@
-import { access, readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { chromium, expect, test, type Page } from '@playwright/test';
-import wavefile from 'wavefile';
+import { access, readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { test as base, chromium, expect, type Page } from "@playwright/test";
+import wavefile from "wavefile";
 
-declare const chrome: typeof import('wxt/browser').browser;
+declare const chrome: typeof import("wxt/browser").browser;
 
-const extensionPath = resolve('.output/chrome-mv3');
-const origin = 'http://localhost:4173';
-const mediaOrigin = 'http://localhost:4174';
+const extensionPath = resolve(".output/chrome-mv3");
+const origin = "http://localhost:4173";
+const mediaOrigin = "http://localhost:4174";
+const siteSpeed = 1.1;
+const toneHz = 440;
 
 const tone = (() => {
   const rate = 48_000;
   const wav = new wavefile.WaveFile();
-  wav.fromScratch(1, rate, '16', Array.from({ length: 12 * rate }, (_, i) => Math.round(12_000 * Math.sin(2 * Math.PI * 440 * i / rate))));
+  wav.fromScratch(
+    1,
+    rate,
+    "16",
+    Array.from({ length: 12 * rate }, (_, i) =>
+      Math.round(12_000 * Math.sin((2 * Math.PI * toneHz * i) / rate)),
+    ),
+  );
   return Buffer.from(wav.toBuffer());
 })();
 
-interface Meter {
+interface MeterReading {
   rms: number;
   peakHz: number;
   time: number;
 }
 
-test('all browser builds contain the player, worklet, popup, and icon', async () => {
-  for (const browser of ['chrome', 'firefox', 'safari']) {
-    const root = resolve(`.output/${browser}-mv3`);
-    const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8'));
-    expect(manifest.manifest_version).toBe(3);
-    expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
-    expect(manifest.web_accessible_resources[0].resources).toContain('effect-processors.js');
-    await Promise.all(['player.js', 'effect-processors.js', 'neko.png', 'miku.png', 'fonts/sunnexo-45.otf', manifest.action.default_popup, manifest.icons['128']]
-      .map((file) => access(resolve(root, file))));
-  }
-});
-
-async function openMixer(page: Page, popupUrl: string) {
-  const popup = await page.context().newPage();
-  await page.bringToFront();
-  await popup.goto(popupUrl);
-  await expect(popup.locator('#status')).toContainText(/Bypassed|Live|Stream limits/);
-  return popup;
+interface MediaTab {
+  page: Page;
+  popupUrl: string;
+  tabId: number;
 }
 
-async function session(run: (page: Page, popupUrl: string, tabId: number) => Promise<void>, opaque = false) {
-  const context = await chromium.launchPersistentContext('', {
-    channel: 'chrome',
-    ignoreDefaultArgs: ['--disable-extensions'],
-    args: ['--enable-unsafe-extension-debugging'],
-  });
-  try {
-    const browser = context.browser();
-    const [page] = context.pages();
-    if (!browser || !page) throw new Error('Chrome did not create an extension test tab.');
-    const cdp = await browser.newBrowserCDPSession();
-    const { id } = await cdp.send('Extensions.loadUnpacked', { path: extensionPath });
-    const source = `${opaque ? mediaOrigin : origin}/tone.wav`;
-    const tag = opaque ? 'video' : 'audio';
-    await page.route(`${origin}/`, (route) => route.fulfill({
-      contentType: 'text/html',
-      headers: { 'content-security-policy': `default-src 'none'; media-src 'self' ${mediaOrigin}` },
-      body: `<title>Test player</title><button>Play tone</button><${tag} preload="auto" src="${source}"></${tag}>`,
-    }));
-    await page.route(source, (route) => route.fulfill({ contentType: 'audio/wav', body: tone }));
-    await page.goto(`${origin}/`);
-    await page.evaluate(() => {
-      const media = document.querySelector('audio,video');
-      if (!(media instanceof HTMLMediaElement)) throw new Error('Missing test media.');
-      media.playbackRate = 1.1;
-      document.querySelector('button')?.addEventListener('click', () => { void media.play(); });
+interface Meter {
+  read: () => Promise<MeterReading | null>;
+  expectPeak: (hz: number) => Promise<void>;
+}
+
+const test = base.extend<{
+  crossOriginMedia: boolean;
+  mediaTab: MediaTab;
+  popup: Page;
+  meter: Meter;
+}>({
+  // A stream Web Audio cannot read: effects fall back to native speed and pitch.
+  crossOriginMedia: [false, { option: true }],
+
+  // A fresh Chrome with the extension loaded and a tab already playing a 440 Hz tone at the site's own speed.
+  mediaTab: async ({ crossOriginMedia }, use) => {
+    const context = await chromium.launchPersistentContext("", {
+      channel: "chrome",
+      ignoreDefaultArgs: ["--disable-extensions"],
+      args: ["--enable-unsafe-extension-debugging"],
     });
-    await page.getByRole('button', { name: 'Play tone' }).click();
-    await expect.poll(() => page.locator('audio,video').evaluate((media: HTMLMediaElement) => media.currentTime)).toBeGreaterThan(0);
+    try {
+      const browser = context.browser();
+      const [page] = context.pages();
+      if (!browser || !page) throw new Error("Chrome did not create an extension test tab.");
+      const cdp = await browser.newBrowserCDPSession();
+      const { id } = await cdp.send("Extensions.loadUnpacked", { path: extensionPath });
+      const source = `${crossOriginMedia ? mediaOrigin : origin}/tone.wav`;
+      const tag = crossOriginMedia ? "video" : "audio";
+      await page.route(`${origin}/`, (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          headers: {
+            "content-security-policy": `default-src 'none'; media-src 'self' ${mediaOrigin}`,
+          },
+          body: `<title>Test player</title><button>Play tone</button><${tag} preload="auto" src="${source}"></${tag}>`,
+        }),
+      );
+      await page.route(source, (route) => route.fulfill({ contentType: "audio/wav", body: tone }));
+      await page.goto(`${origin}/`);
+      await page.evaluate((speed) => {
+        const media = document.querySelector("audio,video");
+        if (!(media instanceof HTMLMediaElement)) throw new Error("Missing test media.");
+        media.playbackRate = speed;
+        document.querySelector("button")?.addEventListener("click", () => {
+          void media.play();
+        });
+      }, siteSpeed);
+      await page.getByRole("button", { name: "Play tone" }).click();
+      await expect
+        .poll(() =>
+          page.locator("audio,video").evaluate((media: HTMLMediaElement) => media.currentTime),
+        )
+        .toBeGreaterThan(0);
 
-    const { targetInfos } = await cdp.send('Target.getTargets', { filter: [{ type: 'tab' }] });
-    const target = targetInfos.find(({ url }) => url === `${origin}/`);
-    if (!target) throw new Error('Chrome did not expose the media tab.');
-    await cdp.send('Extensions.triggerAction', { id, targetId: target.targetId });
+      const { targetInfos } = await cdp.send("Target.getTargets", { filter: [{ type: "tab" }] });
+      const target = targetInfos.find(({ url }) => url === `${origin}/`);
+      if (!target) throw new Error("Chrome did not expose the media tab.");
+      await cdp.send("Extensions.triggerAction", { id, targetId: target.targetId });
 
-    const popupUrl = `chrome-extension://${id}/popup.html`;
-    const popup = await openMixer(page, popupUrl);
-    const tabId = await popup.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.id);
-    if (tabId === undefined) throw new Error('No active test tab.');
-    await popup.close();
-    await run(page, popupUrl, tabId);
-  } finally {
-    await context.close();
-  }
-}
+      const popupUrl = `chrome-extension://${id}/popup.html`;
+      const popup = await openPopup({ page, popupUrl });
+      const tabId = await popup.evaluate(
+        async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.id,
+      );
+      if (tabId === undefined) throw new Error("No active test tab.");
+      await popup.close();
+      await use({ page, popupUrl, tabId });
+    } finally {
+      await context.close();
+    }
+  },
 
-test('nightcore and slowed presets work on opaque CDN media, and bypass restores the site rate', async () => {
-  await session(async (page, popupUrl) => {
-    const popup = await openMixer(page, popupUrl);
-    const media = page.locator('video');
-    const snapshot = () => media.evaluate((element: HTMLMediaElement) => ({
-      speed: element.playbackRate,
-      preservesPitch: element.preservesPitch,
-    }));
+  popup: async ({ mediaTab }, use) => {
+    await use(await openPopup(mediaTab));
+  },
 
-    await expect.poll(() => popup.locator('img[src="/miku.png"]').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-    await popup.getByRole('combobox', { name: 'Preset' }).selectOption({ label: 'Nightcore' });
-    await expect.poll(snapshot).toEqual({ speed: 1.26, preservesPitch: false });
-    await expect(popup.locator('#status')).toHaveText('Live on this tab.');
-    await popup.close();
-
-    const reopened = await openMixer(page, popupUrl);
-    const preset = reopened.getByRole('combobox', { name: 'Preset' });
-    await expect(preset).toHaveValue('b:nightcore');
-    await reopened.getByRole('button', { name: 'Next preset' }).click();
-    await expect(preset).toHaveValue('b:slowed');
-    await expect.poll(snapshot).toEqual({ speed: 0.84, preservesPitch: false });
-    await expect(reopened.locator('#status')).toContainText('Stream limits pitch and reverb.');
-    const power = reopened.getByRole('button', { name: 'Effects' });
-    await expect(power).toHaveAttribute('aria-pressed', 'true');
-    await power.press('Space');
-    await expect.poll(snapshot).toEqual({ speed: 1.1, preservesPitch: true });
-    await expect(power).toHaveAttribute('aria-pressed', 'false');
-    await expect(reopened.locator('#status')).toContainText('Bypassed');
-
-    await reopened.getByRole('slider', { name: 'Pitch' }).press('ArrowRight');
-    await reopened.getByRole('button', { name: 'Save as…' }).click();
-    await reopened.getByRole('textbox', { name: 'Preset name' }).fill('Late night');
-    await reopened.getByRole('button', { name: 'OK' }).click();
-    await expect(preset).toHaveValue('m:Late night');
-    await reopened.getByRole('slider', { name: 'Pitch' }).press('ArrowRight');
-    await expect(preset).toHaveValue('m:Late night');
-    await expect(preset.locator('option:checked')).toHaveText('Late night *');
-    await reopened.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(preset.locator('option:checked')).toHaveText('Late night');
-    // Polling must leave the list alone: rewriting options refreshes an open dropdown and can drop the user's pick.
-    const listChanges = await preset.evaluate((select) => new Promise<number>((done) => {
-      let count = 0;
-      new MutationObserver((records) => { count += records.length; }).observe(select, { subtree: true, childList: true, characterData: true, attributes: true });
-      setTimeout(() => done(count), 2000);
-    }));
-    expect(listChanges).toBe(0);
-    await reopened.close();
-    await expect((await openMixer(page, popupUrl)).getByRole('combobox', { name: 'Preset' })).toHaveValue('m:Late night');
-  }, true);
-});
-
-test('independent pitch shifts a playing tone and wet reverb leaves a tail', async () => {
-  await session(async (page, popupUrl, tabId) => {
-    const popup = await openMixer(page, popupUrl);
+  // Taps everything the tab sends to its speakers.
+  meter: async ({ mediaTab, popup }, use) => {
     await popup.evaluate(async (id) => {
       await chrome.scripting.executeScript({
         target: { tabId: id },
         func: () => {
-          let meter: AnalyserNode | undefined;
+          let analyser: AnalyserNode | undefined;
           const connect = AudioNode.prototype.connect;
           AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
             // Tone renders reverb impulses offline; only meter the live context.
             if (args[0] instanceof AudioDestinationNode && this.context instanceof AudioContext) {
-              if (!meter) {
-                meter = this.context.createAnalyser();
-                meter.fftSize = 8192;
-                meter.smoothingTimeConstant = 0;
-                Reflect.apply(connect, meter, [args[0]]);
+              if (!analyser) {
+                analyser = this.context.createAnalyser();
+                analyser.fftSize = 8192;
+                analyser.smoothingTimeConstant = 0;
+                Reflect.apply(connect, analyser, [args[0]]);
               }
-              args[0] = meter;
+              args[0] = analyser;
             }
             return Reflect.apply(connect, this, args);
           };
-          Reflect.set(globalThis, Symbol.for('nightcorify.testMeter'), (): Meter | null => {
-            if (!meter) return null;
-            const spectrum = new Float32Array(meter.frequencyBinCount);
-            meter.getFloatFrequencyData(spectrum);
+          Reflect.set(globalThis, Symbol.for("nightcorify.testMeter"), (): MeterReading | null => {
+            if (!analyser) return null;
+            const spectrum = new Float32Array(analyser.frequencyBinCount);
+            analyser.getFloatFrequencyData(spectrum);
             let peak = 0;
             for (let i = 1; i < spectrum.length; i++) if (spectrum[i]! > spectrum[peak]!) peak = i;
-            const pcm = new Float32Array(meter.fftSize);
-            meter.getFloatTimeDomainData(pcm);
+            const pcm = new Float32Array(analyser.fftSize);
+            analyser.getFloatTimeDomainData(pcm);
             return {
               rms: Math.sqrt(pcm.reduce((sum, sample) => sum + sample ** 2, 0) / pcm.length),
-              peakHz: peak * meter.context.sampleRate / meter.fftSize,
-              time: meter.context.currentTime,
+              peakHz: (peak * analyser.context.sampleRate) / analyser.fftSize,
+              time: analyser.context.currentTime,
             };
           });
         },
       });
-    }, tabId);
-    const meter = () => popup.evaluate(async (id): Promise<Meter | null> => {
-      const [injection] = await chrome.scripting.executeScript({
-        target: { tabId: id },
-        func: (): Meter | null => Reflect.get(globalThis, Symbol.for('nightcorify.testMeter'))(),
-      });
-      return injection?.result ?? null;
-    }, tabId);
-    const expectPeak = (hz: number) => expect.poll(async () => {
-      const sample = await meter();
-      return sample && sample.rms > 0.02 ? Math.abs(sample.peakHz - hz) : Infinity;
-    }).toBeLessThan(9);
+    }, mediaTab.tabId);
+    const read = () =>
+      popup.evaluate(async (id): Promise<MeterReading | null> => {
+        const [injection] = await chrome.scripting.executeScript({
+          target: { tabId: id },
+          func: (): MeterReading | null =>
+            Reflect.get(globalThis, Symbol.for("nightcorify.testMeter"))(),
+        });
+        return injection?.result ?? null;
+      }, mediaTab.tabId);
+    const expectPeak = (hz: number) =>
+      expect
+        .poll(async () => {
+          const reading = await read();
+          return reading && reading.rms > 0.02 ? Math.abs(reading.peakHz - hz) : Infinity;
+        })
+        .toBeLessThan(9);
+    await use({ read, expectPeak });
+  },
+});
 
-    await popup.getByRole('combobox', { name: 'Preset' }).selectOption({ label: 'Slowed' });
-    const pitch = popup.getByRole('slider', { name: 'Pitch' });
-    for (let i = 0; i < 4; i++) await pitch.press('ArrowLeft');
-    await expect(pitch).toHaveAttribute('aria-valuetext', '-7 st');
-    await expect(popup.locator('#status')).toHaveText('Live on this tab.');
-    await expectPeak(293.66);
-    await expect(page.locator('audio')).toHaveJSProperty('playbackRate', 0.84);
+async function openPopup({ page, popupUrl }: Pick<MediaTab, "page" | "popupUrl">) {
+  const popup = await page.context().newPage();
+  await page.bringToFront();
+  await popup.goto(popupUrl);
+  await expect(popup.locator("#status")).toContainText(/Bypassed|Live|Stream limits/);
+  return popup;
+}
 
-    await pitch.press('End');
-    await expect(pitch).toHaveAttribute('aria-valuetext', '+12 st');
-    await expectPeak(880);
+async function reopenPopup(popup: Page, mediaTab: MediaTab) {
+  await popup.close();
+  return openPopup(mediaTab);
+}
 
-    await popup.getByRole('combobox', { name: 'Preset' }).selectOption({ label: 'Ultra slowed' });
-    await popup.locator('summary', { hasText: 'Reverb' }).click();
-    await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
-    await expect(popup.getByRole('slider', { name: 'Reverb mix' })).toHaveAttribute('aria-valuetext', '100%');
-    await popup.getByRole('slider', { name: 'Reverb decay' }).press('End');
-    await expect(popup.locator('#reverb-summary')).toHaveText('100% · 8.0 s');
-    await expect.poll(async () => (await meter())?.rms ?? 0).toBeGreaterThan(0.01);
-    await page.locator('audio').evaluate((media: HTMLMediaElement) => media.pause());
-    const start = (await meter())?.time ?? 0;
-    await expect.poll(async () => (await meter())?.time ?? 0, { intervals: [20] }).toBeGreaterThan(start + 0.26);
-    expect((await meter())?.rms).toBeGreaterThan(0.001);
-    await expect.poll(async () => (await meter())?.rms ?? Infinity).toBeLessThan(0.0001);
+const presetPicker = (popup: Page) => popup.getByRole("combobox", { name: "Preset" });
+const pickPreset = (popup: Page, label: string) => presetPicker(popup).selectOption({ label });
+const status = (popup: Page) => popup.locator("#status");
+const playerState = ({ page }: MediaTab) =>
+  page.locator("audio,video").evaluate((media: HTMLMediaElement) => ({
+    speed: media.playbackRate,
+    preservesPitch: media.preservesPitch,
+  }));
+const pause = ({ page }: MediaTab) =>
+  page.locator("audio,video").evaluate((media: HTMLMediaElement) => media.pause());
+const unitOrder = (popup: Page) =>
+  popup.locator("#chain > div").evaluateAll((units) => units.map((unit) => unit.id));
 
-    await popup.getByRole('combobox', { name: 'Preset' }).selectOption({ label: 'Nostalgic' });
-    await page.getByRole('button', { name: 'Play tone' }).click();
-    await expect(page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);
-    await expect(popup.locator('#status')).toHaveText('Live on this tab.');
-    // Pitch follows the tape speed, and 440 Hz sits well under the muffle cutoff, so the tone survives.
-    await expectPeak(440 * 0.89);
+async function saveAsPreset(popup: Page, name: string) {
+  await popup.getByRole("button", { name: "Save as…" }).click();
+  await popup.getByRole("textbox", { name: "Preset name" }).fill(name);
+  await popup.getByRole("button", { name: "OK" }).click();
+  await expect(presetPicker(popup)).toHaveValue(`m:${name}`);
+}
 
-    // Lo-fi crushes the tone without moving its pitch, and its hiss stops with the player.
-    await popup.getByRole('checkbox', { name: 'Lo-fi on' }).check();
-    await expect(popup.locator('#lofi-summary')).toHaveText('8 bit · 11 kHz');
-    await expect(popup.locator('#status')).toHaveText('Live on this tab.');
-    await expectPeak(440 * 0.89);
-    await page.locator('audio').evaluate((media: HTMLMediaElement) => media.pause());
-    await expect.poll(async () => (await meter())?.rms ?? Infinity).toBeLessThan(0.0001);
+for (const browser of ["chrome", "firefox", "safari"]) {
+  test(`the ${browser} build contains the player, worklet, popup, and icon`, async () => {
+    const root = resolve(`.output/${browser}-mv3`);
+    const manifest = JSON.parse(await readFile(resolve(root, "manifest.json"), "utf8"));
+    expect(manifest.manifest_version).toBe(3);
+    expect(manifest.permissions).toEqual(["activeTab", "scripting", "storage"]);
+    expect(manifest.web_accessible_resources[0].resources).toContain("effect-processors.js");
+    await Promise.all(
+      [
+        "player.js",
+        "effect-processors.js",
+        "neko.png",
+        "miku.png",
+        "fonts/sunnexo-45.otf",
+        manifest.action.default_popup,
+        manifest.icons["128"],
+      ].map((file) => access(resolve(root, file))),
+    );
+  });
+}
 
-    await popup.getByRole('button', { name: 'Effects' }).click();
-    await page.getByRole('button', { name: 'Play tone' }).click();
-    await expect(page.locator('audio')).toHaveJSProperty('playbackRate', 1.1);
-    await expect.poll(async () => (await meter())?.rms ?? 0).toBeGreaterThan(0.02);
+test.describe("popup controls", () => {
+  // Cross-origin media skips audio routing, which these tests don't need.
+  test.use({ crossOriginMedia: true });
+
+  test("the popup loads its skin art", async ({ popup }) => {
+    await expect
+      .poll(() =>
+        popup
+          .locator('img[src="/miku.png"]')
+          .evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  });
+
+  test("the Nightcore preset speeds up the player with its pitch", async ({ mediaTab, popup }) => {
+    await pickPreset(popup, "Nightcore");
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: false });
+    await expect(status(popup)).toHaveText("Live on this tab.");
+  });
+
+  test("a reopened popup shows the preset the tab is playing", async ({ mediaTab, popup }) => {
+    await pickPreset(popup, "Nightcore");
+    await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveValue("b:nightcore");
+  });
+
+  test("the next preset button flips to the following preset", async ({ mediaTab, popup }) => {
+    await pickPreset(popup, "Nightcore");
+    await popup.getByRole("button", { name: "Next preset" }).click();
+    await expect(presetPicker(popup)).toHaveValue("b:slowed");
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.84, preservesPitch: false });
+  });
+
+  test("a stream Web Audio cannot read reports its limits", async ({ popup }) => {
+    await pickPreset(popup, "Slowed");
+    await expect(status(popup)).toContainText("Stream limits pitch and reverb.");
+  });
+
+  test("the power button restores the site speed and pitch", async ({ mediaTab, popup }) => {
+    await pickPreset(popup, "Nightcore");
+    const power = popup.getByRole("button", { name: "Effects" });
+    await expect(power).toHaveAttribute("aria-pressed", "true");
+    await power.press("Space");
+    await expect
+      .poll(() => playerState(mediaTab))
+      .toEqual({ speed: siteSpeed, preservesPitch: true });
+    await expect(power).toHaveAttribute("aria-pressed", "false");
+    await expect(status(popup)).toContainText("Bypassed");
+  });
+
+  test("effect rows summarize their key values", async ({ popup }) => {
+    await popup.locator("summary", { hasText: "Reverb" }).click();
+    await popup.getByRole("slider", { name: "Reverb mix" }).press("End");
+    await popup.getByRole("slider", { name: "Reverb decay" }).press("End");
+    await expect(popup.locator("#reverb-summary")).toHaveText("100% · 8.0 s");
+    await popup.getByRole("checkbox", { name: "Lo-fi on" }).check();
+    await expect(popup.locator("#lofi-summary")).toHaveText("8 bit · 11 kHz");
+  });
+
+  test("Save as keeps the mix as a user preset", async ({ mediaTab, popup }) => {
+    await popup.getByRole("slider", { name: "Pitch" }).press("ArrowRight");
+    await saveAsPreset(popup, "Late night");
+    await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveValue("m:Late night");
+  });
+
+  test("editing a user preset marks it unsaved until Save", async ({ popup }) => {
+    await saveAsPreset(popup, "Late night");
+    const pitch = popup.getByRole("slider", { name: "Pitch" });
+    const selected = presetPicker(popup).locator("option:checked");
+    await pitch.press("ArrowRight");
+    await expect(presetPicker(popup)).toHaveValue("m:Late night");
+    await expect(selected).toHaveText("Late night *");
+    await popup.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(selected).toHaveText("Late night");
+  });
+
+  // Rewriting options refreshes an open dropdown and can drop the user's pick.
+  test("polling the tab leaves the preset list alone", async ({ popup }) => {
+    await saveAsPreset(popup, "Late night");
+    const listChanges = await presetPicker(popup).evaluate(
+      (select) =>
+        new Promise<number>((done) => {
+          let count = 0;
+          new MutationObserver((records) => {
+            count += records.length;
+          }).observe(select, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+            attributes: true,
+          });
+          setTimeout(() => done(count), 2000);
+        }),
+    );
+    expect(listChanges).toBe(0);
+  });
+});
+
+test.describe("effect chain order", () => {
+  test.use({ crossOriginMedia: true });
+
+  test("the chain starts in signal order: tape, reverb, lo-fi", async ({ popup }) => {
+    await expect.poll(() => unitOrder(popup)).toEqual(["tape-unit", "reverb-unit", "lofi-unit"]);
+  });
+
+  test("arrow keys move a unit and keep focus on its grip", async ({ popup }) => {
+    const moveLofi = popup.getByRole("button", { name: "Move Lo-fi" });
+    await moveLofi.press("ArrowUp");
+    await expect.poll(() => unitOrder(popup)).toEqual(["tape-unit", "lofi-unit", "reverb-unit"]);
+    await expect(moveLofi).toBeFocused();
+  });
+
+  test("dragging a grip moves its unit", async ({ popup }) => {
+    await popup
+      .getByRole("button", { name: "Move Tape" })
+      .dragTo(popup.locator("#reverb-unit"), { targetPosition: { x: 40, y: 22 } });
+    await expect.poll(() => unitOrder(popup)).toEqual(["reverb-unit", "tape-unit", "lofi-unit"]);
+  });
+
+  test("reordering animates the units that move", async ({ popup }) => {
+    await popup.getByRole("button", { name: "Move Lo-fi" }).press("ArrowUp");
+    expect(
+      await popup.locator("#reverb-unit").evaluate((unit) => unit.getAnimations().length),
+    ).toBeGreaterThan(0);
+  });
+
+  test("a reordered chain no longer matches its preset", async ({ popup }) => {
+    await pickPreset(popup, "Nightcore");
+    await popup.getByRole("button", { name: "Move Lo-fi" }).press("ArrowUp");
+    await expect(presetPicker(popup)).toHaveValue("");
+  });
+
+  test("the tab keeps the chain order when the popup reopens", async ({ mediaTab, popup }) => {
+    await popup.getByRole("button", { name: "Move Lo-fi" }).press("ArrowUp");
+    await expect.poll(() => unitOrder(popup)).toEqual(["tape-unit", "lofi-unit", "reverb-unit"]);
+    const reopened = await reopenPopup(popup, mediaTab);
+    await expect.poll(() => unitOrder(reopened)).toEqual(["tape-unit", "lofi-unit", "reverb-unit"]);
+  });
+});
+
+test.describe("audio", () => {
+  test("independent pitch shifts the tone down at the preset speed", async ({
+    mediaTab,
+    popup,
+    meter,
+  }) => {
+    await pickPreset(popup, "Slowed");
+    const pitch = popup.getByRole("slider", { name: "Pitch" });
+    for (let i = 0; i < 4; i++) await pitch.press("ArrowLeft");
+    await expect(pitch).toHaveAttribute("aria-valuetext", "-7 st");
+    await expect(status(popup)).toHaveText("Live on this tab.");
+    await meter.expectPeak(293.66);
+    await expect(mediaTab.page.locator("audio")).toHaveJSProperty("playbackRate", 0.84);
+  });
+
+  test("independent pitch shifts the tone up a full octave", async ({ popup, meter }) => {
+    await pickPreset(popup, "Slowed");
+    const pitch = popup.getByRole("slider", { name: "Pitch" });
+    await pitch.press("End");
+    await expect(pitch).toHaveAttribute("aria-valuetext", "+12 st");
+    await meter.expectPeak(880);
+  });
+
+  test("wet reverb leaves a tail that fades after the player pauses", async ({
+    mediaTab,
+    popup,
+    meter,
+  }) => {
+    await pickPreset(popup, "Ultra slowed");
+    await popup.locator("summary", { hasText: "Reverb" }).click();
+    await popup.getByRole("slider", { name: "Reverb mix" }).press("End");
+    // At 100% wet the dry tone is gone, so sound after the mix ramp means the reverb's impulse has rendered.
+    const wetFrom = ((await meter.read())?.time ?? 0) + 0.3;
+    await expect
+      .poll(async () => {
+        const reading = await meter.read();
+        return reading && reading.time > wetFrom ? reading.rms : 0;
+      })
+      .toBeGreaterThan(0.01);
+    await pause(mediaTab);
+    const pausedAt = (await meter.read())?.time ?? 0;
+    await expect
+      .poll(async () => (await meter.read())?.time ?? 0, { intervals: [20] })
+      .toBeGreaterThan(pausedAt + 0.26);
+    expect((await meter.read())?.rms).toBeGreaterThan(0.001);
+    await expect.poll(async () => (await meter.read())?.rms ?? Infinity).toBeLessThan(0.0001);
+  });
+
+  // 440 Hz sits well under the muffle cutoff, so the tone survives at the pitch the tape speed gives it.
+  test("the Nostalgic tape keeps the tone at its slowed pitch", async ({
+    mediaTab,
+    popup,
+    meter,
+  }) => {
+    await pickPreset(popup, "Nostalgic");
+    await expect(mediaTab.page.locator("audio")).toHaveJSProperty("playbackRate", 0.89);
+    await expect(status(popup)).toHaveText("Live on this tab.");
+    await meter.expectPeak(toneHz * 0.89);
+  });
+
+  test("lo-fi crushes the tone without moving its pitch", async ({ popup, meter }) => {
+    await pickPreset(popup, "Nightcore");
+    await popup.getByRole("checkbox", { name: "Lo-fi on" }).check();
+    await expect(status(popup)).toHaveText("Live on this tab.");
+    await meter.expectPeak(toneHz * 1.26);
+  });
+
+  test("lo-fi hiss stops when the player pauses", async ({ mediaTab, popup, meter }) => {
+    await pickPreset(popup, "Nightcore");
+    await popup.getByRole("checkbox", { name: "Lo-fi on" }).check();
+    await expect.poll(async () => (await meter.read())?.rms ?? 0).toBeGreaterThan(0.02);
+    await pause(mediaTab);
+    await expect.poll(async () => (await meter.read())?.rms ?? Infinity).toBeLessThan(0.0001);
+  });
+
+  test("turning effects off plays the dry tone at the site speed and pitch", async ({
+    mediaTab,
+    popup,
+    meter,
+  }) => {
+    await pickPreset(popup, "Nostalgic");
+    await expect(status(popup)).toHaveText("Live on this tab.");
+    await popup.getByRole("button", { name: "Effects" }).click();
+    await expect(mediaTab.page.locator("audio")).toHaveJSProperty("playbackRate", siteSpeed);
+    await meter.expectPeak(toneHz);
   });
 });

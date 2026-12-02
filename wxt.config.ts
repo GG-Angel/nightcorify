@@ -12,6 +12,7 @@ const licenses = {
   'automation-events.txt': 'automation-events/LICENSE',
   'babel-runtime.txt': '@babel/runtime/LICENSE',
   'valibot.txt': 'valibot/LICENSE.md',
+  'auto-animate.txt': '@formkit/auto-animate/LICENSE',
 };
 
 export default defineConfig({

@@ -1,6 +1,7 @@
-import { defaultMix, effectBypass, limits, type Command, type Effect, type Mix, type Settings } from '../../settings';
+import autoAnimate from '@formkit/auto-animate';
+import { defaultMix, effectBypass, limits, type Command, type Effect, type Mix, type SettingKey, type Settings } from '../../settings';
 import {
-  deleteButton, effectToggles, mixControls, nextPresetButton, optionsMenu, powerButton, presetPicker, prevPresetButton,
+  deleteButton, effectChain, effectUnits, mixControls, nextPresetButton, optionsMenu, powerButton, presetPicker, prevPresetButton,
   saveAsButton, saveButton, saveCancelButton, saveForm, saveNameInput, saveRow, sliders,
 } from './dom';
 import {
@@ -12,6 +13,7 @@ import { initSchemes } from './scheme';
 import { injectPlayerIntoActiveTab, sendCommandToPlayer } from './tab';
 import './style.css';
 import './schemes.css';
+import { warn } from '../../log';
 
 // What an effect switches on to before the user has set it in this popup.
 const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
@@ -35,7 +37,7 @@ function adoptPresetAndRender() {
 }
 
 function markTabUnreachable(error: unknown) {
-  console.warn('[Nightcorify] Could not reach the tab player.', error);
+  warn('Could not reach the tab player.', error);
   tabId = undefined;
   powerButton.disabled = mixControls.disabled = true;
   showStatus('Cannot mix this tab. Open a media page and allow site access if asked.', 'notice');
@@ -82,17 +84,57 @@ for (const { key, input } of sliders) {
 
 // shortcut: the settings an effect returns to live only in this popup session; persist them if users miss it.
 const settingsBeforeTurnedOff: Partial<Record<Effect, Partial<Settings>>> = {};
-for (const { effect, toggle } of effectToggles) {
+for (const { effect, toggle } of effectUnits) {
   toggle.addEventListener('change', () => {
     const bypass: Partial<Settings> = effectBypass[effect];
     if (!toggle.checked) {
-      const keys = Object.keys(bypass) as (keyof Settings)[];
+      const keys = Object.keys(bypass) as SettingKey[];
       settingsBeforeTurnedOff[effect] = Object.fromEntries(keys.map((key) => [key, mix.settings[key]]));
     }
     const effectSettings = toggle.checked ? settingsBeforeTurnedOff[effect] ?? firstTurnedOnSettings[effect] : bypass;
     commitMix({ ...mix, settings: { ...mix.settings, ...effectSettings } });
   });
 }
+
+function moveEffect(effect: Effect, index: number) {
+  const chain = mix.settings.chain.filter((other) => other !== effect);
+  chain.splice(Math.max(0, index), 0, effect);
+  if (chain.join() !== mix.settings.chain.join()) commitMix({ ...mix, settings: { ...mix.settings, chain } });
+}
+
+// Units slide into their new places on every reorder; reduced motion turns this off.
+autoAnimate(effectChain, { duration: 150 });
+
+let draggedEffect: Effect | undefined;
+for (const { effect, moveHandle } of effectUnits) {
+  moveHandle.addEventListener('keydown', (event) => {
+    const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+    if (step === undefined) return;
+    event.preventDefault();
+    moveEffect(effect, mix.settings.chain.indexOf(effect) + step);
+  });
+  // Pointer events rather than HTML drag and drop, which grabs the sliders inside a unit and is unreliable in popups.
+  moveHandle.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || mixControls.disabled) return;
+    event.preventDefault();
+    draggedEffect = effect;
+  });
+}
+document.addEventListener('pointermove', (event) => {
+  if (!draggedEffect) return;
+  // The button came up outside the popup, where no pointerup reached it.
+  if (!event.buttons) {
+    draggedEffect = undefined;
+    return;
+  }
+  // The dragged unit goes after every other unit whose middle is above the pointer.
+  const index = effectUnits.filter(({ effect, unit }) => {
+    const { top, height } = unit.getBoundingClientRect();
+    return effect !== draggedEffect && top + height / 2 < event.clientY;
+  }).length;
+  moveEffect(draggedEffect, index);
+});
+for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => { draggedEffect = undefined; });
 
 function pickPreset(optionValue: string) {
   const option = presetOptions().find((candidate) => candidate.value === optionValue);
@@ -113,7 +155,7 @@ async function storeUserPresets(nextUserPresets: Record<string, Settings>) {
   try {
     await persistUserPresets();
   } catch (error) {
-    console.warn('[Nightcorify] Could not store presets.', error);
+    warn('Could not store presets.', error);
     showStatus('Could not save presets.', 'notice');
   }
 }

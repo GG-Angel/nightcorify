@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import { schemeButtons } from './dom';
+import { warn } from '../../log';
 
 // An empty scheme means the default look, which has no data-scheme attribute.
 function applyScheme(scheme: string) {
@@ -14,7 +15,7 @@ export async function initSchemes() {
     button.addEventListener('click', () => {
       const scheme = button.dataset.scheme ?? '';
       applyScheme(scheme);
-      void browser.storage.local.set({ scheme }).catch((error: unknown) => console.warn('[Nightcorify] Could not store skin.', error));
+      void browser.storage.local.set({ scheme }).catch((error: unknown) => warn('Could not store skin.', error));
     });
   }
   const isStoredSchemeOffered = schemeButtons.some((button) => button.dataset.scheme === stored.scheme);
