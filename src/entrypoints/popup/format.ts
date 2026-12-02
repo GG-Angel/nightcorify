@@ -28,12 +28,11 @@ const statusTextByPhase: Record<Phase, string> = {
   live: 'Live on this tab.',
   gesture: 'Click the page once to unlock pitch and reverb.',
   loading: 'Loading the effect processors…',
-  limited: 'Stream limits pitch and effects.',
   'pitch-error': 'Independent pitch unavailable.',
   'audio-error': 'Audio effects unavailable for this player.',
 };
 
-const degradedPhases = new Set<Phase>(['limited', 'pitch-error', 'audio-error']);
+const degradedPhases = new Set<Phase>(['pitch-error', 'audio-error']);
 
 export function describePlayerState({ phase, actual, settings }: PlayerState) {
   if (actual && phase === 'live' && actual.speed !== settings.speed)

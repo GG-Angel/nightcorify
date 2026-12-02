@@ -8,6 +8,7 @@ declare const chrome: typeof import('wxt/browser').browser;
 const extensionPath = resolve('.output/chrome-mv3');
 const origin = 'http://localhost:4173';
 const mediaOrigin = 'http://localhost:4174';
+const siteMemoryKey = `limitedOrigin:${origin}`;
 const siteSpeed = 1.1;
 const toneHz = 440;
 
@@ -73,7 +74,8 @@ const test = base.extend<{
           body: `<title>Test player</title><button>Play tone</button><${tag} preload="auto" src="${source}"></${tag}>`,
         }),
       );
-      await page.route(source, (route) => route.fulfill({ contentType: 'audio/wav', body: tone }));
+      await page.route(`${origin}/tone.wav`, (route) => route.fulfill({ contentType: 'audio/wav', body: tone }));
+      await page.route(`${mediaOrigin}/tone.wav`, (route) => route.fulfill({ contentType: 'audio/wav', body: tone }));
       await page.goto(`${origin}/`);
       await page.evaluate((speed) => {
         const media = document.querySelector('audio,video');
@@ -215,7 +217,7 @@ async function openPopup({ page, popupUrl }: Pick<MediaTab, 'page' | 'popupUrl'>
   const popup = await page.context().newPage();
   await page.bringToFront();
   await popup.goto(popupUrl);
-  await expect(popup.locator('#status')).toContainText(/Bypassed|Live|Stream limits/);
+  await expect(popup.locator('#status')).toContainText(/Bypassed|Live|Limited controls/);
   return popup;
 }
 
@@ -265,8 +267,6 @@ for (const browser of ['chrome', 'firefox', 'safari']) {
 }
 
 test.describe('popup controls', () => {
-  test.use({ crossOriginMedia: true });
-
   test('the popup loads its skin art', async ({ popup }) => {
     await expect
       .poll(() => popup.locator('img[src="/miku.png"]').evaluate((image: HTMLImageElement) => image.naturalWidth))
@@ -315,11 +315,6 @@ test.describe('popup controls', () => {
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.5, preservesPitch: false });
   });
 
-  test('a stream Web Audio cannot read reports its limits', async ({ popup }) => {
-    await pickPreset(popup, 'Slowed');
-    await expect(status(popup)).toContainText('Stream limits pitch and effects.');
-  });
-
   test('the power button restores the site speed and pitch', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Nightcore');
     const power = popup.getByRole('button', { name: 'Effects' });
@@ -334,12 +329,12 @@ test.describe('popup controls', () => {
     mediaTab,
     popup,
   }) => {
-    const first = mediaTab.page.locator('video').first();
+    const first = mediaTab.page.locator('audio').first();
     await pickPreset(popup, 'Nightcore');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: false });
 
-    await first.evaluate(async (media: HTMLVideoElement) => {
-      const next = document.createElement('video');
+    await first.evaluate(async (media: HTMLAudioElement) => {
+      const next = document.createElement('audio');
       next.src = media.currentSrc;
       next.playbackRate = 0.9;
       document.body.append(next);
@@ -352,7 +347,7 @@ test.describe('popup controls', () => {
         speed: media.playbackRate,
         preservesPitch: media.preservesPitch,
       }));
-    const second = mediaTab.page.locator('video').nth(1);
+    const second = mediaTab.page.locator('audio').nth(1);
     await expect.poll(() => playbackOf(second)).toEqual({ speed: 1.26, preservesPitch: false });
     await expect.poll(() => playbackOf(first)).toEqual({ speed: siteSpeed, preservesPitch: true });
 
@@ -443,9 +438,126 @@ test.describe('popup controls', () => {
   });
 });
 
-test.describe('effect chain order', () => {
+test.describe('limited controls', () => {
   test.use({ crossOriginMedia: true });
 
+  test('limited presets set native pitch and the toggle shows the resulting pitch', async ({ mediaTab, popup }) => {
+    const preservePitch = popup.getByRole('checkbox', { name: 'Preserve pitch' });
+    const speed = popup.getByRole('slider', { name: 'Speed' });
+    const result = popup.locator('#resulting-pitch');
+    await expect(status(popup)).toHaveText('Limited controls');
+    await expect(popup.getByText('Independent pitch and effects are not available for this site.')).toBeVisible();
+    await expect(popup.getByRole('slider', { name: 'Pitch' })).toBeHidden();
+    await expect(popup.getByRole('heading', { name: 'Effects chain' })).toBeHidden();
+    await expect(presetPicker(popup).locator('optgroup[label="Built-in"] option')).toHaveText([
+      'Sped up',
+      'Nightcore',
+      'Hyper nightcore',
+      'Slowed',
+      'Ultra slowed',
+    ]);
+    await expect(presetPicker(popup)).toHaveValue('');
+    await expect(speed).toHaveAttribute('aria-valuetext', '1.00x');
+    await expect(preservePitch).toBeChecked();
+
+    await pickPreset(popup, 'Ultra slowed');
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.7, preservesPitch: false });
+    await expect(result).toHaveText('-6.2 st');
+    await speed.fill('1.67');
+    await expect(result).toHaveText('+8.9 st');
+    await preservePitch.check();
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.67, preservesPitch: true });
+    await expect(result).toHaveText('0 st');
+    await popup.getByRole('button', { name: 'Menu' }).click();
+    await popup.getByRole('button', { name: 'Init settings' }).click();
+    await expect(presetPicker(popup)).toHaveValue('');
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: true });
+  });
+
+  test('switching streams restores each mode and keeps same-name presets separate', async ({ mediaTab, popup }) => {
+    const speed = popup.getByRole('slider', { name: 'Speed' });
+    const video = mediaTab.page.locator('video');
+    await pickPreset(popup, 'Hyper nightcore');
+    await speed.fill('1.67');
+    await saveAsPreset(popup, 'Late night');
+    await popup.getByRole('checkbox', { name: 'Preserve pitch' }).check();
+    await expect(presetPicker(popup).locator('option:checked')).toHaveText('Late night *');
+    await popup.keyboard.press('ControlOrMeta+S');
+    await expect(presetPicker(popup).locator('option:checked')).toHaveText('Late night');
+
+    await video.evaluate(async (media: HTMLMediaElement, src) => {
+      const audio = document.createElement('audio');
+      audio.src = src;
+      document.body.append(audio);
+      await audio.play();
+      media.pause();
+    }, `${origin}/tone.wav`);
+    const audio = mediaTab.page.locator('audio');
+    const pitch = popup.getByRole('slider', { name: 'Pitch' });
+    await expect(pitch).toBeVisible();
+    await expect(speed).toHaveAttribute('aria-valuetext', '1.26x');
+    await expect(presetPicker(popup).locator('option[value="m:Late night"]')).toHaveCount(0);
+    await pitch.fill('5');
+    await saveAsPreset(popup, 'Late night');
+
+    await video.evaluate((media: HTMLMediaElement) => media.play());
+    await audio.evaluate((media: HTMLMediaElement) => media.pause());
+    await expect(status(popup)).toHaveText('Limited controls');
+    await expect(speed).toHaveAttribute('aria-valuetext', '1.67x');
+    await expect(popup.getByRole('checkbox', { name: 'Preserve pitch' })).toBeChecked();
+    await expect(presetPicker(popup)).toHaveValue('m:Late night');
+    await popup.getByRole('button', { name: 'Menu' }).click();
+    await popup.getByRole('button', { name: 'Delete preset' }).click();
+    await expect(presetPicker(popup).locator('option[value="m:Late night"]')).toHaveCount(0);
+
+    await audio.evaluate((media: HTMLMediaElement) => media.play());
+    await video.evaluate((media: HTMLMediaElement) => media.pause());
+    await expect(pitch).toBeVisible();
+    await expect(pitch).toHaveAttribute('aria-valuetext', '+5 st');
+    await expect(presetPicker(popup)).toHaveValue('m:Late night');
+
+    await audio.evaluate((media: HTMLMediaElement) => media.pause());
+    await popup.getByRole('button', { name: 'Effects' }).press('Space');
+    await expect(status(popup)).toContainText('Bypassed');
+    await expect(pitch).toBeVisible();
+  });
+
+  test('remembers limited controls before playback and clears them for processable media', async ({
+    mediaTab,
+    popup,
+  }) => {
+    const { page } = mediaTab;
+    const blank = `${origin}/before-play`;
+    const memory = (extensionPage: Page) =>
+      extensionPage.evaluate(async (key) => (await chrome.storage.local.get(key))[key], siteMemoryKey);
+    await expect.poll(() => memory(popup)).toBe(true);
+    await page.route(blank, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<title>No media yet</title>' }),
+    );
+    await page.goto(blank);
+    const remembered = await reopenPopup(popup, mediaTab);
+    await expect(status(remembered)).toHaveText('Limited controls');
+    await pickPreset(remembered, 'Slowed');
+    await expect(remembered.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '0.84x');
+    await expect(remembered.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
+
+    await page.evaluate((src) => {
+      const audio = document.createElement('audio');
+      audio.src = src;
+      audio.preload = 'auto';
+      document.body.append(audio);
+    }, `${origin}/tone.wav`);
+    await expect(remembered.getByRole('slider', { name: 'Pitch' })).toBeVisible();
+    await expect(remembered.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '1.26x');
+    await expect.poll(() => memory(remembered)).toBeUndefined();
+    await page.goto(blank);
+    const cleared = await reopenPopup(remembered, mediaTab);
+    await expect(cleared.getByRole('slider', { name: 'Pitch' })).toBeVisible();
+    await expect(status(cleared)).toContainText('Bypassed');
+  });
+});
+
+test.describe('effect chain order', () => {
   test('the chain starts in signal order: tape, delay, reverb', async ({ popup }) => {
     await expect.poll(() => unitOrder(popup)).toEqual(['tape-unit', 'delay-unit', 'reverb-unit']);
   });

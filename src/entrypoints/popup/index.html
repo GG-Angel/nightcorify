@@ -143,7 +143,7 @@
               >1.26x</output
             >
           </div>
-          <div class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2">
+          <div id="pitch-row" class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2">
             <label for="pitch">Pitch</label>
             <input id="pitch" class="slider" type="range" />
             <output
@@ -154,9 +154,23 @@
               >+4 st</output
             >
           </div>
+          <div id="preserve-pitch-row" class="grid grid-cols-[minmax(0,1fr)_60px] items-center gap-2" hidden>
+            <label class="flex items-center gap-1">
+              <input id="preserve-pitch" class="accent-on" type="checkbox" checked />
+              Preserve pitch
+            </label>
+            <output
+              id="resulting-pitch"
+              for="speed preserve-pitch"
+              aria-label="Resulting pitch"
+              aria-live="off"
+              class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+              >0 st</output
+            >
+          </div>
         </div>
 
-        <h2 class="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Effects chain</h2>
+        <h2 id="effects-heading" class="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Effects chain</h2>
         <div id="chain" class="data-dragging:**:cursor-grabbing">
           <div class="relative mt-0.75 border border-line bg-panel text-text" id="tape-unit">
             <button
@@ -314,22 +328,12 @@
         </div>
       </fieldset>
 
-      <footer
-        class="mt-0.75 flex min-h-10 items-center gap-1.75 border border-t-shade border-r-white border-b-white border-l-shade py-0.75 pr-1 pl-2"
-      >
-        <span
-          id="status-light"
-          class="peer size-2 flex-none border border-line bg-shade data-[mode=live]:bg-live data-[mode=notice]:bg-notice"
-          aria-hidden="true"
-        ></span>
-        <output id="status" class="flex-1">Connecting to this tab…</output>
-        <img
-          class="self-end [image-rendering:pixelated] peer-data-[mode=live]:animate-bop motion-reduce:animate-none"
-          src="/neko.png"
-          alt=""
-          width="32"
-          height="32"
-        />
+      <footer class="mt-0.75 min-h-10 border border-t-shade border-r-white border-b-white border-l-shade px-2 py-1">
+        <div class="flex items-center gap-1.75">
+          <span id="status-light" class="status-light" aria-hidden="true"></span>
+          <output id="status" class="flex-1" aria-describedby="status-detail">Connecting to this tab…</output>
+        </div>
+        <p id="status-detail" class="mt-0.5" hidden></p>
       </footer>
     </main>
     <script type="module" src="./main.ts"></script>

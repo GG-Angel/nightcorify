@@ -1,28 +1,32 @@
-import { isEffectOn, presets, type Effect, type Mix, type PlayerState, type Settings } from '@/utils/settings';
+import { isEffectOn, speedLinkedPitch, type Effect, type Mix, type PlayerState, type Settings } from '@/utils/settings';
 import {
   builtinPresetGroup,
   deleteButton,
   effectChain,
+  effectsHeading,
   effectUnits,
+  pitchRow,
   powerButton,
+  preservePitchInput,
+  preservePitchRow,
   presetLabel,
   presetLabelClip,
   presetPicker,
+  resultingPitch,
   saveButton,
   sliders,
   statusLight,
   statusOutput,
+  statusDetail,
   userPresetGroup,
 } from './dom';
 import { describePlayerState, formatSetting, summarizeEffect } from './format';
-import { builtinOptionValue, userPresetNameOf, type PresetView } from './presets';
+import { userPresetNameOf, type PresetView } from './presets';
 
 const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
-export function renderBuiltinPresetOptions() {
-  builtinPresetGroup.append(
-    ...Object.keys(presets).map((name) => new Option(capitalize(name), builtinOptionValue(name))),
-  );
+export function renderBuiltinPresetOptions(options: readonly { name: string; value: string }[]) {
+  builtinPresetGroup.replaceChildren(...options.map(({ name, value }) => new Option(capitalize(name), value)));
 }
 
 export function renderUserPresetOptions(options: readonly { name: string; value: string }[]) {
@@ -31,19 +35,28 @@ export function renderUserPresetOptions(options: readonly { name: string; value:
 }
 
 export function renderMix(mix: Mix, preset: PresetView) {
+  const limited = mix.mode === 'limited';
+  pitchRow.hidden = effectsHeading.hidden = effectChain.hidden = limited;
+  preservePitchRow.hidden = !limited;
   powerButton.setAttribute('aria-pressed', String(mix.enabled));
-  renderSliders(mix.settings);
-  renderEffectToggles(mix.settings);
-  renderEffectChain(mix.settings.chain);
-  renderPresetPicker(preset);
-}
-
-function renderSliders(settings: Settings) {
+  const powerLabel = limited ? 'Playback controls' : 'Effects';
+  powerButton.setAttribute('aria-label', powerLabel);
+  powerButton.title = powerLabel;
   for (const { key, input, output, scale } of sliders) {
-    input.value = String(scale.toPosition(settings[key]));
-    output.value = formatSetting[key](settings[key]);
+    if (mix.mode === 'limited' && key !== 'speed') continue;
+    const value = mix.mode === 'full' ? mix.settings[key] : mix.settings.speed;
+    input.value = String(scale.toPosition(value));
+    output.value = formatSetting[key](value);
     input.setAttribute('aria-valuetext', output.value);
   }
+  if (mix.mode === 'full') {
+    renderEffectToggles(mix.settings);
+    renderEffectChain(mix.settings.chain);
+  } else {
+    preservePitchInput.checked = mix.settings.preservePitch;
+    resultingPitch.value = formatSetting.pitch(mix.settings.preservePitch ? 0 : speedLinkedPitch(mix.settings.speed));
+  }
+  renderPresetPicker(preset);
 }
 
 function renderEffectToggles(settings: Settings) {
@@ -115,11 +128,19 @@ function markUnsavedOption(unsavedOptionValue: string | undefined) {
   }
 }
 
-export function showStatus(text: string, lightMode: 'off' | 'live' | 'notice') {
+export function showStatus(text: string, lightMode: 'off' | 'live' | 'notice', detail = '') {
   if (statusOutput.value !== text) statusOutput.value = text;
+  statusOutput.classList.toggle('font-bold', !!detail);
+  if (statusDetail.textContent !== detail) statusDetail.textContent = detail;
+  statusDetail.hidden = !detail;
   statusLight.dataset.mode = lightMode;
 }
 
 export function renderPlayerStatus(state: PlayerState) {
+  if (state.mode === 'limited') {
+    if (state.actual) resultingPitch.value = formatSetting.pitch(state.actual.pitch);
+    showStatus('Limited controls', 'notice', 'Independent pitch and effects are not available for this site.');
+    return;
+  }
   showStatus(describePlayerState(state), state.phase === 'off' || state.phase === 'live' ? state.phase : 'notice');
 }

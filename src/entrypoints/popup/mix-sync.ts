@@ -9,7 +9,7 @@ type MixSyncOptions = {
 };
 
 export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatus, onUnavailable }: MixSyncOptions) {
-  let mix = defaultMix;
+  let mix: Mix = defaultMix;
   let tabId: number | undefined;
   let hasUnsentChanges = false;
   let isRequestInFlight = false;

@@ -17,28 +17,33 @@ export function canRouteAudio(media: HTMLMediaElement) {
   );
 }
 
+function findMedia(current?: HTMLMediaElement) {
+  const loaded = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).filter(isLoaded);
+  const audible = loaded.filter(isAudible);
+  const [firstAudible] = audible;
+  if (current && (audible.includes(current) || (!firstAudible && loaded.includes(current)))) return current;
+  return firstAudible ?? loaded[0];
+}
+
 export class Playback {
+  private selected?: HTMLMediaElement;
   private active?: { media: HTMLMediaElement; originalSpeed: number; originalPreservesPitch: boolean };
 
   constructor(private readonly bypassAudio: () => void) {}
 
-  refresh() {
-    const current = this.active?.media;
-    const loaded = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).filter(isLoaded);
-    const audible = loaded.filter(isAudible);
-    let media = audible[0];
-    if (current && (audible.includes(current) || (!media && loaded.includes(current)))) media = current;
-    media ??= loaded[0];
-    const changed = media !== current;
-    if (changed) {
+  refresh(enabled: boolean) {
+    const media = findMedia(this.selected);
+    this.selected = media;
+    const changed = media !== this.active?.media;
+    if (!enabled || changed) {
       this.release();
-      if (media)
+      if (enabled && media)
         this.active = { media, originalSpeed: media.playbackRate, originalPreservesPitch: media.preservesPitch };
     }
     return { media, changed };
   }
 
-  release() {
+  private release() {
     this.bypassAudio();
     if (!this.active) return;
     const { media, originalSpeed, originalPreservesPitch } = this.active;

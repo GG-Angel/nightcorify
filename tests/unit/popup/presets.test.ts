@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { initSettings, type Settings } from '@/utils/settings';
-import { PresetLibrary } from '@/entrypoints/popup/presets';
+import { fullPresetConfig, PresetLibrary } from '@/entrypoints/popup/presets';
 
 const { get, set } = vi.hoisted(() => ({
   get: vi.fn<() => Promise<{ presets: Record<string, Settings> }>>(),
@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 
 it('keeps edits unsaved after a rejected write and allows retrying', async () => {
-  const library = new PresetLibrary();
+  const library = new PresetLibrary(fullPresetConfig);
   await library.load();
   library.pick('m:Late night');
   const error = new Error('Storage unavailable');
@@ -36,7 +36,7 @@ it('keeps edits unsaved after a rejected write and allows retrying', async () =>
 });
 
 it('serializes saves without replacing a newer preset selection', async () => {
-  const library = new PresetLibrary();
+  const library = new PresetLibrary(fullPresetConfig);
   await library.load();
   const pendingWrite = Promise.withResolvers<void>();
   set.mockReturnValueOnce(pendingWrite.promise);

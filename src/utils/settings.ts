@@ -50,6 +50,8 @@ export const presets = {
   nostalgic: { ...dry, speed: 0.89, pitch: -2, reverb: 30, tapeTone: 4.7, tapeWow: 70 },
 } satisfies Record<string, Settings>;
 
+export const speedLinkedPitch = (speed: number) => (speed > 0 ? 12 * Math.log2(speed) : 0);
+
 const range = ({ min, max }: { min: number; max: number }) => v.pipe(v.number(), v.minValue(min), v.maxValue(max));
 const finite = v.pipe(v.number(), v.finite());
 
@@ -69,22 +71,39 @@ export const SettingsSchema = v.object({
   ),
 });
 
-const MixSchema = v.object({ enabled: v.boolean(), settings: SettingsSchema });
+export const LimitedSettingsSchema = v.object({ speed: range(limits.speed), preservePitch: v.boolean() });
+export type LimitedSettings = v.InferOutput<typeof LimitedSettingsSchema>;
+export const initLimitedSettings: LimitedSettings = { speed: 1, preservePitch: true };
 
-export const CommandSchema = v.variant('type', [
-  v.object({ type: v.literal('nightcorify:get') }),
-  v.object({ type: v.literal('nightcorify:set'), ...MixSchema.entries }),
+export const limitedPresets = Object.fromEntries(
+  (['sped up', 'nightcore', 'hyper nightcore', 'slowed', 'ultra slowed'] as const).map((name) => [
+    name,
+    { speed: presets[name].speed, preservePitch: false },
+  ]),
+);
+
+const MixSchema = v.variant('mode', [
+  v.object({ enabled: v.boolean(), mode: v.literal('full'), settings: SettingsSchema }),
+  v.object({ enabled: v.boolean(), mode: v.literal('limited'), settings: LimitedSettingsSchema }),
 ]);
 
-export const PlayerStateSchema = v.object({
-  ...MixSchema.entries,
-  phase: v.picklist(['off', 'waiting', 'live', 'loading', 'gesture', 'limited', 'pitch-error', 'audio-error']),
-  actual: v.optional(v.object({ speed: finite, pitch: finite })),
-});
+export const CommandSchema = v.union([
+  v.object({ type: v.literal('nightcorify:get') }),
+  v.intersect([v.object({ type: v.literal('nightcorify:set') }), MixSchema]),
+]);
+
+export const PlayerStateSchema = v.intersect([
+  MixSchema,
+  v.object({
+    phase: v.picklist(['off', 'waiting', 'live', 'loading', 'gesture', 'pitch-error', 'audio-error']),
+    actual: v.optional(v.object({ speed: finite, pitch: finite })),
+  }),
+]);
 
 export type Mix = v.InferOutput<typeof MixSchema>;
+export type Mode = Mix['mode'];
 export type Command = v.InferOutput<typeof CommandSchema>;
 export type PlayerState = v.InferOutput<typeof PlayerStateSchema>;
 export type Phase = PlayerState['phase'];
 
-export const defaultMix: Mix = { enabled: false, settings: presets.nightcore };
+export const defaultMix = { enabled: false, mode: 'full', settings: presets.nightcore } satisfies Mix;

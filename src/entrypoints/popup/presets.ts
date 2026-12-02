@@ -1,11 +1,43 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { warn } from '@/utils/log';
-import { initSettings, presets, settingKeys, SettingsSchema, type Settings } from '@/utils/settings';
+import {
+  initLimitedSettings,
+  initSettings,
+  limitedPresets,
+  LimitedSettingsSchema,
+  presets,
+  settingKeys,
+  SettingsSchema,
+  type LimitedSettings,
+  type Settings,
+} from '@/utils/settings';
 
-const UserPresetsSchema = v.record(v.pipe(v.string(), v.maxLength(24)), SettingsSchema);
-const haveSameSettings = (a: Settings | undefined, b: Settings) =>
-  a !== undefined && settingKeys.every((key) => a[key] === b[key]) && a.chain.join() === b.chain.join();
+type PresetConfig<T> = {
+  initial: T;
+  initialOption?: string;
+  builtins: Record<string, T>;
+  schema: v.GenericSchema<unknown, T>;
+  storageKey: string;
+  matches: (a: T, b: T) => boolean;
+};
+
+export const fullPresetConfig: PresetConfig<Settings> = {
+  initial: initSettings,
+  initialOption: 'init',
+  builtins: presets,
+  schema: SettingsSchema,
+  storageKey: 'presets',
+  matches: (a, b) => settingKeys.every((key) => a[key] === b[key]) && a.chain.join() === b.chain.join(),
+};
+
+export const limitedPresetConfig: PresetConfig<LimitedSettings> = {
+  initial: initLimitedSettings,
+  builtins: limitedPresets,
+  schema: LimitedSettingsSchema,
+  storageKey: 'limitedPresets',
+  matches: (a, b) => a.speed === b.speed && a.preservePitch === b.preservePitch,
+};
 
 const builtinOptionPrefix = 'b:';
 const userOptionPrefix = 'm:';
@@ -14,22 +46,26 @@ const userOptionValue = (name: string) => `${userOptionPrefix}${name}`;
 const isUserOptionValue = (optionValue: string) => optionValue.startsWith(userOptionPrefix);
 export const userPresetNameOf = (userOptionValue: string) => userOptionValue.slice(userOptionPrefix.length);
 
-const builtinOptions = Object.entries(presets).map(([name, settings]) => ({
-  value: builtinOptionValue(name),
-  settings,
-}));
-
 export type PresetView = {
   selectedValue: string;
   unsavedValue?: string;
   canDelete: boolean;
 };
 
-export class PresetLibrary {
-  private userPresets: Record<string, Settings> = {};
+export class PresetLibrary<T> {
+  private userPresets: Record<string, T> = {};
   private editedName?: string;
   private selectionVersion = 0;
   private pendingWrite = Promise.resolve();
+  private readonly builtinOptions: { name: string; value: string; settings: T }[];
+
+  constructor(private readonly config: PresetConfig<T>) {
+    this.builtinOptions = Object.entries(config.builtins).map(([name, settings]) => ({
+      name,
+      value: builtinOptionValue(name),
+      settings,
+    }));
+  }
 
   get editedPresetName() {
     return this.editedName;
@@ -38,15 +74,20 @@ export class PresetLibrary {
   async load() {
     let stored: unknown;
     try {
-      ({ presets: stored } = await browser.storage.local.get('presets'));
+      const { storageKey } = this.config;
+      stored = (await browser.storage.local.get(storageKey))[storageKey];
     } catch (error) {
       warn('Could not load presets.', error);
       return;
     }
     if (stored === undefined) return;
-    const parsed = v.safeParse(UserPresetsSchema, stored);
+    const parsed = v.safeParse(v.record(v.pipe(v.string(), v.maxLength(24)), this.config.schema), stored);
     if (parsed.success) this.userPresets = parsed.output;
     else warn('Could not load presets.', parsed.issues);
+  }
+
+  builtins() {
+    return this.builtinOptions;
   }
 
   userOptions() {
@@ -57,14 +98,16 @@ export class PresetLibrary {
     }));
   }
 
-  view(settings: Settings): PresetView {
+  view(settings: T): PresetView {
     if (this.editedName !== undefined) {
       const selectedValue = userOptionValue(this.editedName);
-      const unsavedValue = haveSameSettings(this.userPresets[this.editedName], settings) ? undefined : selectedValue;
+      const saved = this.userPresets[this.editedName];
+      const unsavedValue = saved !== undefined && this.config.matches(saved, settings) ? undefined : selectedValue;
       return { selectedValue, unsavedValue, canDelete: true };
     }
-    const match = this.options().find((option) => haveSameSettings(option.settings, settings))?.value;
-    const selectedValue = match ?? (haveSameSettings(initSettings, settings) ? 'init' : '');
+    const match = this.options().find((option) => this.config.matches(option.settings, settings))?.value;
+    const selectedValue =
+      match ?? (this.config.matches(this.config.initial, settings) ? (this.config.initialOption ?? '') : '');
     if (isUserOptionValue(selectedValue)) this.setEditedName(userPresetNameOf(selectedValue));
     return { selectedValue, canDelete: this.editedName !== undefined };
   }
@@ -86,10 +129,10 @@ export class PresetLibrary {
 
   init() {
     this.setEditedName(undefined);
-    return { ...initSettings };
+    return { ...this.config.initial };
   }
 
-  async save(settings: Settings, name = this.editedName) {
+  async save(settings: T, name = this.editedName) {
     if (name === undefined) return;
     const selectionVersion = this.selectionVersion;
     await this.write((current) => ({ ...current, [name]: { ...settings } }), name, selectionVersion);
@@ -102,7 +145,7 @@ export class PresetLibrary {
   }
 
   private options() {
-    return [...builtinOptions, ...this.userOptions()];
+    return [...this.builtinOptions, ...this.userOptions()];
   }
 
   private setEditedName(name: string | undefined) {
@@ -111,13 +154,13 @@ export class PresetLibrary {
   }
 
   private write(
-    change: (current: Record<string, Settings>) => Record<string, Settings>,
+    change: (current: Record<string, T>) => Record<string, T>,
     editedName: string | undefined,
     selectionVersion: number,
   ) {
     const result = this.pendingWrite.then(async () => {
       const next = change(this.userPresets);
-      await browser.storage.local.set({ presets: next });
+      await browser.storage.local.set({ [this.config.storageKey]: next });
       this.userPresets = next;
       if (this.selectionVersion === selectionVersion) this.editedName = editedName;
       else if (this.editedName !== undefined && !Object.hasOwn(next, this.editedName)) this.editedName = undefined;
