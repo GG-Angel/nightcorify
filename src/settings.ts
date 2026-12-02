@@ -32,6 +32,7 @@ export const defaultReverbDecay = 1.8;
 const dry = { reverb: 0, reverbDecay: defaultReverbDecay, ...effectBypass.lofi, tape: 0, chain: [...effects] };
 
 export const presets = {
+  'sped up': { ...dry, speed: 1.06, pitch: 1 },
   nightcore: { ...dry, speed: 1.26, pitch: 4 },
   'hyper nightcore': { ...dry, speed: 1.5, pitch: 7 },
   slowed: { ...dry, speed: 0.84, pitch: -3, reverb: 28 },

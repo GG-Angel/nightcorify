@@ -229,6 +229,10 @@ test.describe('popup controls', () => {
       .toBeGreaterThan(0);
   });
 
+  test('a fresh popup starts on Nightcore', async ({ popup }) => {
+    await expect(presetPicker(popup)).toHaveValue('b:nightcore');
+  });
+
   test('the Nightcore preset speeds up the player with its pitch', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Nightcore');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: false });
