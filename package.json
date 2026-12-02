@@ -16,7 +16,8 @@
     "build:firefox": "wxt build -b firefox",
     "build:safari": "wxt build -b safari",
     "test": "playwright test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@formkit/auto-animate": "0.10.2",
@@ -32,6 +33,7 @@
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
     "wavefile": "^11.0.0",
     "wxt": "^0.21.5"
   }

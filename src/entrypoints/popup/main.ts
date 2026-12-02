@@ -1,14 +1,5 @@
 import autoAnimate from '@formkit/auto-animate';
-import {
-  defaultMix,
-  effectBypass,
-  initSettings,
-  type Command,
-  type Effect,
-  type Mix,
-  type SettingKey,
-  type Settings,
-} from '../../settings';
+import { effectBypass, initSettings, type Effect, type Mix, type SettingKey, type Settings } from '../../settings';
 import {
   deleteButton,
   effectChain,
@@ -28,6 +19,7 @@ import {
   presetRow,
   sliders,
 } from './dom';
+import { createMixSync } from './mix-sync';
 import {
   adoptMatchingUserPreset,
   isUserOptionValue,
@@ -61,48 +53,21 @@ const tabPollIntervalMs = 900;
 renderBuiltinPresetOptions();
 await Promise.all([loadUserPresets(), initSchemes()]);
 
-let mix: Mix = defaultMix;
-let tabId: number | undefined;
-let hasUnsentChanges = false;
-let isRequestInFlight = false;
+const mixSync = createMixSync({
+  openTab: injectPlayerIntoActiveTab,
+  sendCommand: sendCommandToPlayer,
+  onMixChange: adoptPresetAndRender,
+  onPlayerStatus: renderPlayerStatus,
+  onUnavailable(error) {
+    warn('Could not reach the tab player.', error);
+    powerButton.disabled = mixControls.disabled = true;
+    showStatus('Cannot mix this tab. Open a media page and allow site access if asked.', 'notice');
+  },
+});
 
-function adoptPresetAndRender() {
+function adoptPresetAndRender(mix: Mix = mixSync.mix) {
   adoptMatchingUserPreset(mix.settings);
   renderMix(mix);
-}
-
-function markTabUnreachable(error: unknown) {
-  warn('Could not reach the tab player.', error);
-  tabId = undefined;
-  powerButton.disabled = mixControls.disabled = true;
-  showStatus('Cannot mix this tab. Open a media page and allow site access if asked.', 'notice');
-}
-
-async function syncWithTab() {
-  if (tabId === undefined || isRequestInFlight) return;
-  const command: Command = hasUnsentChanges ? { type: 'nightcorify:set', ...mix } : { type: 'nightcorify:get' };
-  isRequestInFlight = true;
-  hasUnsentChanges = false;
-  try {
-    const tabState = await sendCommandToPlayer(tabId, command);
-    if (!hasUnsentChanges) {
-      mix = tabState;
-      adoptPresetAndRender();
-      renderPlayerStatus(tabState);
-    }
-  } catch (error) {
-    markTabUnreachable(error);
-  } finally {
-    isRequestInFlight = false;
-    if (hasUnsentChanges) void syncWithTab();
-  }
-}
-
-function commitMix(nextMix: Mix) {
-  mix = nextMix;
-  adoptPresetAndRender();
-  hasUnsentChanges = true;
-  void syncWithTab();
 }
 
 for (const { key, input, scale } of sliders) {
@@ -111,27 +76,30 @@ for (const { key, input, scale } of sliders) {
   input.max = String(max);
   input.step = String(step);
   input.addEventListener('input', () => {
-    commitMix({ ...mix, settings: { ...mix.settings, [key]: toSetting(input.valueAsNumber) } });
+    const { mix } = mixSync;
+    mixSync.commit({ ...mix, settings: { ...mix.settings, [key]: toSetting(input.valueAsNumber) } });
   });
 }
 
 const settingsBeforeTurnedOff: Partial<Record<Effect, Partial<Settings>>> = {};
 for (const { effect, toggle } of effectUnits) {
   toggle.addEventListener('change', () => {
+    const { mix } = mixSync;
     const bypass: Partial<Settings> = effectBypass[effect];
     if (!toggle.checked) {
       const keys = Object.keys(bypass) as SettingKey[];
       settingsBeforeTurnedOff[effect] = Object.fromEntries(keys.map((key) => [key, mix.settings[key]]));
     }
     const effectSettings = toggle.checked ? (settingsBeforeTurnedOff[effect] ?? firstTurnedOnSettings[effect]) : bypass;
-    commitMix({ ...mix, settings: { ...mix.settings, ...effectSettings } });
+    mixSync.commit({ ...mix, settings: { ...mix.settings, ...effectSettings } });
   });
 }
 
 function moveEffect(effect: Effect, index: number) {
+  const { mix } = mixSync;
   const chain = mix.settings.chain.filter((other) => other !== effect);
   chain.splice(Math.max(0, index), 0, effect);
-  if (chain.join() !== mix.settings.chain.join()) commitMix({ ...mix, settings: { ...mix.settings, chain } });
+  if (chain.join() !== mix.settings.chain.join()) mixSync.commit({ ...mix, settings: { ...mix.settings, chain } });
 }
 
 autoAnimate(effectChain, { duration: 150 });
@@ -145,7 +113,7 @@ for (const { effect, moveHandle, header } of effectUnits) {
     const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
     if (step === undefined) return;
     event.preventDefault();
-    moveEffect(effect, mix.settings.chain.indexOf(effect) + step);
+    moveEffect(effect, mixSync.mix.settings.chain.indexOf(effect) + step);
   });
   for (const dragZone of [moveHandle, header]) {
     dragZone.addEventListener('pointerdown', (event) => {
@@ -201,7 +169,7 @@ function pickPreset(optionValue: string) {
   const option = presetOptions().find((candidate) => candidate.value === optionValue);
   if (!option) return;
   presetLibrary.editedPresetName = isUserOptionValue(optionValue) ? userPresetNameOf(optionValue) : undefined;
-  commitMix({ enabled: true, settings: { ...option.settings } });
+  mixSync.commit({ enabled: true, settings: { ...option.settings } });
 }
 
 presetPicker.addEventListener('change', () => pickPreset(presetPicker.value));
@@ -234,7 +202,7 @@ function setSaveFormOpen(isOpen: boolean) {
 }
 
 const saveUserPreset = (name: string) =>
-  void storeUserPresets({ ...presetLibrary.userPresets, [name]: { ...mix.settings } });
+  void storeUserPresets({ ...presetLibrary.userPresets, [name]: { ...mixSync.mix.settings } });
 
 function saveEditedPreset() {
   if (presetLibrary.editedPresetName !== undefined) saveUserPreset(presetLibrary.editedPresetName);
@@ -256,7 +224,7 @@ saveAsButton.addEventListener('click', () => {
 initButton.addEventListener('click', () => {
   optionsMenu.hidePopover();
   presetLibrary.editedPresetName = undefined;
-  commitMix({ ...mix, settings: { ...initSettings } });
+  mixSync.commit({ ...mixSync.mix, settings: { ...initSettings } });
 });
 saveCancelButton.addEventListener('click', () => setSaveFormOpen(false));
 saveForm.addEventListener('keydown', (event) => {
@@ -279,24 +247,16 @@ deleteButton.addEventListener('click', () => {
   void storeUserPresets(remainingUserPresets);
 });
 
-powerButton.addEventListener('click', () => commitMix({ ...mix, enabled: !mix.enabled }));
+powerButton.addEventListener('click', () => {
+  const { mix } = mixSync;
+  mixSync.commit({ ...mix, enabled: !mix.enabled });
+});
 renderUserPresetOptions();
 adoptPresetAndRender();
 
-async function connectToActiveTab() {
-  try {
-    tabId = await injectPlayerIntoActiveTab();
-    await syncWithTab();
-  } catch (error) {
-    markTabUnreachable(error);
-  }
-
-  if (tabId !== undefined) {
-    powerButton.disabled = mixControls.disabled = false;
-    window.setInterval(() => {
-      void syncWithTab();
-    }, tabPollIntervalMs);
-  }
+if (await mixSync.connect()) {
+  powerButton.disabled = mixControls.disabled = false;
+  window.setInterval(() => {
+    void mixSync.sync();
+  }, tabPollIntervalMs);
 }
-
-await connectToActiveTab();
