@@ -23,6 +23,7 @@ export const effectUnits = effects.map((effect) => ({
   toggle: getPopupElement(`${effect}-on`, HTMLInputElement),
   summary: getPopupElement(`${effect}-summary`, HTMLElement),
   moveHandle: getPopupElement(`${effect}-move`, HTMLButtonElement),
+  header: getPopupElement(`${effect}-header`, HTMLElement),
 }));
 export const effectChain = getPopupElement('chain', HTMLDivElement);
 export const presetPicker = getPopupElement('preset', HTMLSelectElement);

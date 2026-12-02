@@ -331,6 +331,28 @@ test.describe('effect chain order', () => {
     await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit', 'lofi-unit']);
   });
 
+  test("dragging a unit's row moves it", async ({ popup }) => {
+    await popup.locator('#tape-header').dragTo(popup.locator('#reverb-unit'), { targetPosition: { x: 120, y: 22 } });
+    await expect.poll(() => unitOrder(popup)).toEqual(['reverb-unit', 'tape-unit', 'lofi-unit']);
+  });
+
+  // Released over the same row, a drag would otherwise also count as a click on it.
+  test("a short drag on a unit's row doesn't fold it open", async ({ popup }) => {
+    const box = await popup.locator('#tape-header').boundingBox();
+    if (!box) throw new Error('Missing tape header.');
+    await popup.mouse.move(box.x + box.width / 2, box.y + 4);
+    await popup.mouse.down();
+    await popup.mouse.move(box.x + box.width / 2, box.y + 12);
+    await popup.mouse.up();
+    await expect(popup.locator('#tape-unit details')).not.toHaveAttribute('open');
+  });
+
+  test("clicking a unit's row still folds it open", async ({ popup }) => {
+    await popup.locator('#tape-header').click();
+    await expect(popup.locator('#tape-unit details')).toHaveAttribute('open');
+    expect(await unitOrder(popup)).toEqual(['tape-unit', 'reverb-unit', 'lofi-unit']);
+  });
+
   test('reordering animates the units that move', async ({ popup }) => {
     await popup.getByRole('button', { name: 'Move Lo-fi' }).press('ArrowUp');
     expect(await popup.locator('#reverb-unit').evaluate((unit) => unit.getAnimations().length)).toBeGreaterThan(0);

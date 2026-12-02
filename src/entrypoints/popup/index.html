@@ -137,11 +137,11 @@
         <h2 class="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Effects chain</h2>
         <!-- Units are in signal order, which main.ts keeps in step with the mix. Native details[name]
              keeps one open at a time. The on box stays outside <summary> so clicking it doesn't fold the unit. -->
-        <div id="chain">
+        <div id="chain" class="data-dragging:**:cursor-grabbing">
           <div class="relative mt-0.75 border border-line bg-panel text-text" id="tape-unit">
             <button
               id="tape-move"
-              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade active:cursor-grabbing"
+              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade select-none"
               type="button"
               aria-label="Move Tape"
               aria-keyshortcuts="ArrowUp ArrowDown"
@@ -157,7 +157,8 @@
             />
             <details class="group text-title peer-not-checked:text-shade" name="fx">
               <summary
-                class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+                id="tape-header"
+                class="select-none flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
               >
                 Tape <span id="tape-summary" class="ml-auto text-text"></span>
               </summary>
@@ -179,7 +180,7 @@
           <div class="relative mt-0.75 border border-line bg-panel text-text" id="reverb-unit">
             <button
               id="reverb-move"
-              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade active:cursor-grabbing"
+              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade select-none"
               type="button"
               aria-label="Move Reverb"
               aria-keyshortcuts="ArrowUp ArrowDown"
@@ -195,7 +196,8 @@
             />
             <details class="group text-title peer-not-checked:text-shade" name="fx">
               <summary
-                class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+                id="reverb-header"
+                class="select-none flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
               >
                 Reverb <span id="reverb-summary" class="ml-auto text-text"></span>
               </summary>
@@ -226,7 +228,7 @@
           <div class="relative mt-0.75 border border-line bg-panel text-text" id="lofi-unit">
             <button
               id="lofi-move"
-              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade active:cursor-grabbing"
+              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade select-none"
               type="button"
               aria-label="Move Lo-fi"
               aria-keyshortcuts="ArrowUp ArrowDown"
@@ -242,7 +244,8 @@
             />
             <details class="group text-title peer-not-checked:text-shade" name="fx">
               <summary
-                class="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+                id="lofi-header"
+                class="select-none flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
               >
                 Lo-fi <span id="lofi-summary" class="ml-auto text-text"></span>
               </summary>

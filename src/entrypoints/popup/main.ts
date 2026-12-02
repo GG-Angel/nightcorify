@@ -140,8 +140,13 @@ function moveEffect(effect: Effect, index: number) {
 // Units slide into their new places on every reorder; reduced motion turns this off.
 autoAnimate(effectChain, { duration: 150 });
 
-let draggedEffect: Effect | undefined;
-for (const { effect, moveHandle } of effectUnits) {
+// A press on the grip or the row becomes a drag once it moves this far; shorter, it stays a click.
+const dragThresholdPx = 4;
+let pressedUnit: { effect: Effect; startY: number; isDragging: boolean } | undefined;
+// The click that ends a row drag must not also fold or unfold that unit.
+let isClickAfterDrag = false;
+
+for (const { effect, moveHandle, header } of effectUnits) {
   moveHandle.addEventListener('keydown', (event) => {
     const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
     if (step === undefined) return;
@@ -149,19 +154,30 @@ for (const { effect, moveHandle } of effectUnits) {
     moveEffect(effect, mix.settings.chain.indexOf(effect) + step);
   });
   // Pointer events rather than HTML drag and drop, which grabs the sliders inside a unit and is unreliable in popups.
-  moveHandle.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || mixControls.disabled) return;
-    event.preventDefault();
-    draggedEffect = effect;
-  });
+  for (const dragZone of [moveHandle, header]) {
+    dragZone.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || mixControls.disabled) return;
+      pressedUnit = { effect, startY: event.clientY, isDragging: false };
+    });
+  }
 }
+
+function setDragging(isDragging: boolean) {
+  effectChain.toggleAttribute('data-dragging', isDragging);
+}
+
 document.addEventListener('pointermove', (event) => {
-  if (!draggedEffect) return;
+  if (!pressedUnit) return;
   // The button came up outside the popup, where no pointerup reached it.
   if (!event.buttons) {
-    draggedEffect = undefined;
+    pressedUnit = undefined;
+    setDragging(false);
     return;
   }
+  if (!pressedUnit.isDragging && Math.abs(event.clientY - pressedUnit.startY) < dragThresholdPx) return;
+  pressedUnit.isDragging = true;
+  setDragging(true);
+  const draggedEffect = pressedUnit.effect;
   // The dragged unit goes after every other unit whose middle is above the pointer.
   const index = effectUnits.filter(({ effect, unit }) => {
     const { top, height } = unit.getBoundingClientRect();
@@ -169,10 +185,31 @@ document.addEventListener('pointermove', (event) => {
   }).length;
   moveEffect(draggedEffect, index);
 });
-for (const type of ['pointerup', 'pointercancel'])
-  document.addEventListener(type, () => {
-    draggedEffect = undefined;
-  });
+document.addEventListener('pointerup', () => {
+  // The click, if any, follows pointerup in the same input sequence, so the flag never outlives it.
+  if (pressedUnit?.isDragging) {
+    isClickAfterDrag = true;
+    setTimeout(() => {
+      isClickAfterDrag = false;
+    });
+  }
+  pressedUnit = undefined;
+  setDragging(false);
+});
+document.addEventListener('pointercancel', () => {
+  pressedUnit = undefined;
+  setDragging(false);
+});
+document.addEventListener(
+  'click',
+  (event) => {
+    if (!isClickAfterDrag) return;
+    isClickAfterDrag = false;
+    event.preventDefault();
+    event.stopPropagation();
+  },
+  true,
+);
 
 function pickPreset(optionValue: string) {
   const option = presetOptions().find((candidate) => candidate.value === optionValue);
