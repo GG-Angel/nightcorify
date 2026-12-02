@@ -1,5 +1,6 @@
+import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { isPlayerState, limits, presets, type Command, type Mix, type PlayerState } from '../../settings';
+import { defaultMix, limits, PlayerStateSchema, presets, type Command, type Mix, type Phase, type PlayerState } from '../../settings';
 import './style.css';
 
 function find<T extends HTMLElement>(id: string, kind: new () => T): T {
@@ -19,11 +20,7 @@ const sliders = keys.map((key) => ({
   input: find(key, HTMLInputElement),
   output: find(`${key}-value`, HTMLOutputElement),
 }));
-const buttons = [
-  { button: find('nightcore', HTMLButtonElement), preset: presets.nightcore },
-  { button: find('slowed', HTMLButtonElement), preset: presets.slowed },
-  { button: find('reverb-mode', HTMLButtonElement), preset: presets.reverb },
-];
+const buttons = Object.entries(presets).map(([name, preset]) => ({ button: find(`preset-${name}`, HTMLButtonElement), preset }));
 
 const format = {
   speed: (speed: number) => `${speed.toFixed(2)}×`,
@@ -31,7 +28,7 @@ const format = {
   reverb: (reverb: number) => `${reverb}%`,
 };
 
-let mix: Mix = { enabled: false, settings: { ...presets.nightcore } };
+let mix: Mix = defaultMix;
 let tabId: number | undefined;
 let dirty = false;
 let sending = false;
@@ -54,20 +51,25 @@ function showStatus(text: string, mode: 'off' | 'live' | 'notice') {
   light.dataset.mode = mode;
 }
 
+const statusText: Record<Phase, string> = {
+  off: 'Bypassed. Pick a preset or turn on FX.',
+  waiting: 'FX armed. Start audio or video in this tab.',
+  live: 'Live on this tab.',
+  gesture: 'Click the page once to unlock pitch and reverb.',
+  loading: 'Loading the pitch processor…',
+  limited: 'Stream limits pitch and reverb.',
+  'pitch-error': 'Independent pitch unavailable.',
+  'audio-error': 'Audio effects unavailable for this player.',
+};
+
 function renderStatus({ phase, actual, settings }: PlayerState) {
-  const playback = actual ? ` ${format.speed(actual.speed)} / ${format.pitch(actual.pitch)}.` : '';
-  switch (phase) {
-    case 'off': showStatus('Bypassed. Pick a preset or turn on FX.', 'off'); break;
-    case 'waiting': showStatus('FX armed. Start audio or video in this tab.', 'notice'); break;
-    case 'live':
-      showStatus(actual && actual.speed !== settings.speed ? `Live. Player set to ${format.speed(actual.speed)}.` : 'Live on this tab.', 'live');
-      break;
-    case 'gesture': showStatus('Click the page once to unlock pitch and reverb.', 'notice'); break;
-    case 'loading': showStatus('Loading the pitch processor…', 'notice'); break;
-    case 'limited': showStatus(`Stream limits pitch and reverb.${playback}`, 'notice'); break;
-    case 'pitch-error': showStatus(`Independent pitch unavailable.${playback}`, 'notice'); break;
-    case 'audio-error': showStatus(`Audio effects unavailable for this player.${playback}`, 'notice'); break;
+  let text = statusText[phase];
+  if (actual && phase === 'live' && actual.speed !== settings.speed) {
+    text = `Live. Player set to ${format.speed(actual.speed)}.`;
+  } else if (actual && ['limited', 'pitch-error', 'audio-error'].includes(phase)) {
+    text += ` ${format.speed(actual.speed)} / ${format.pitch(actual.pitch)}.`;
   }
+  showStatus(text, phase === 'off' || phase === 'live' ? phase : 'notice');
 }
 
 function fail(error: unknown) {
@@ -84,7 +86,7 @@ async function sync() {
   dirty = false;
   try {
     const state: unknown = await browser.tabs.sendMessage(tabId, command, { frameId: 0 });
-    if (!isPlayerState(state)) throw new Error('Invalid response from the tab player.');
+    if (!v.is(PlayerStateSchema, state)) throw new Error('Invalid response from the tab player.');
     if (!dirty) {
       mix = state;
       renderMix();

@@ -1,6 +1,7 @@
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium, expect, test, type Page } from '@playwright/test';
+import wavefile from 'wavefile';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
@@ -10,22 +11,9 @@ const mediaOrigin = 'http://localhost:4174';
 
 const tone = (() => {
   const rate = 48_000;
-  const frames = 12 * rate;
-  const wav = Buffer.alloc(44 + 2 * frames);
-  wav.write('RIFF', 0);
-  wav.writeUInt32LE(wav.length - 8, 4);
-  wav.write('WAVEfmt ', 8);
-  wav.writeUInt32LE(16, 16);
-  wav.writeUInt16LE(1, 20);
-  wav.writeUInt16LE(1, 22);
-  wav.writeUInt32LE(rate, 24);
-  wav.writeUInt32LE(2 * rate, 28);
-  wav.writeUInt16LE(2, 32);
-  wav.writeUInt16LE(16, 34);
-  wav.write('data', 36);
-  wav.writeUInt32LE(2 * frames, 40);
-  for (let i = 0; i < frames; i++) wav.writeInt16LE(Math.round(12_000 * Math.sin(2 * Math.PI * 440 * i / rate)), 44 + 2 * i);
-  return wav;
+  const wav = new wavefile.WaveFile();
+  wav.fromScratch(1, rate, '16', Array.from({ length: 12 * rate }, (_, i) => Math.round(12_000 * Math.sin(2 * Math.PI * 440 * i / rate))));
+  return Buffer.from(wav.toBuffer());
 })();
 
 interface Meter {
@@ -140,7 +128,8 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
           let meter: AnalyserNode | undefined;
           const connect = AudioNode.prototype.connect;
           AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
-            if (args[0] instanceof AudioDestinationNode) {
+            // Tone renders reverb impulses offline; only meter the live context.
+            if (args[0] instanceof AudioDestinationNode && this.context instanceof AudioContext) {
               if (!meter) {
                 meter = this.context.createAnalyser();
                 meter.fftSize = 8192;
@@ -175,24 +164,22 @@ test('independent pitch shifts a playing tone and wet reverb leaves a tail', asy
       });
       return injection?.result ?? null;
     }, tabId);
+    const expectPeak = (hz: number) => expect.poll(async () => {
+      const sample = await meter();
+      return sample && sample.rms > 0.02 ? Math.abs(sample.peakHz - hz) : Infinity;
+    }).toBeLessThan(9);
 
     await popup.getByRole('button', { name: 'Slowed' }).click();
     const pitch = popup.getByRole('slider', { name: 'Pitch' });
     for (let i = 0; i < 4; i++) await pitch.press('ArrowLeft');
     await expect(pitch).toHaveAttribute('aria-valuetext', '-7 st');
     await expect(popup.locator('#status')).toHaveText('Live on this tab.');
-    await expect.poll(async () => {
-      const sample = await meter();
-      return sample && sample.rms > 0.02 ? Math.abs(sample.peakHz - 293.66) : Infinity;
-    }).toBeLessThan(9);
+    await expectPeak(293.66);
     await expect(page.locator('audio')).toHaveJSProperty('playbackRate', 0.84);
 
     await pitch.press('End');
     await expect(pitch).toHaveAttribute('aria-valuetext', '+12 st');
-    await expect.poll(async () => {
-      const sample = await meter();
-      return sample && sample.rms > 0.02 ? Math.abs(sample.peakHz - 880) : Infinity;
-    }).toBeLessThan(9);
+    await expectPeak(880);
 
     await popup.getByRole('button', { name: 'Reverb', exact: true }).click();
     await popup.getByRole('slider', { name: 'Reverb' }).press('End');

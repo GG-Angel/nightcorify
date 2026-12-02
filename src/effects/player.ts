@@ -1,4 +1,4 @@
-import { presets, type Mix, type Phase, type PlayerState } from '../settings';
+import { defaultMix, type Mix, type Phase, type PlayerState } from '../settings';
 import { AudioRack } from './rack';
 
 interface Playback {
@@ -6,6 +6,8 @@ interface Playback {
   speed: number;
   preservesPitch: boolean;
 }
+
+const encrypted = new WeakSet<HTMLMediaElement>();
 
 function selectMedia(current?: HTMLMediaElement) {
   const media = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio'))
@@ -16,7 +18,7 @@ function selectMedia(current?: HTMLMediaElement) {
 }
 
 function canRouteAudio(media: HTMLMediaElement) {
-  if (media.mediaKeys || media.srcObject || !media.currentSrc) return false;
+  if (encrypted.has(media) || media.mediaKeys || media.srcObject || !media.currentSrc) return false;
   const url = new URL(media.currentSrc);
   // Native HLS and opaque cross-origin media can play normally but yield silence to Web Audio.
   return !/\.m3u8?$/i.test(url.pathname) &&
@@ -24,17 +26,16 @@ function canRouteAudio(media: HTMLMediaElement) {
 }
 
 export class Player {
-  private mix: Mix = { enabled: false, settings: { ...presets.nightcore } };
+  private mix: Mix = defaultMix;
   private playback?: Playback;
   private rack?: AudioRack;
-  private readonly encrypted = new WeakSet<HTMLMediaElement>();
   private readonly failed = new WeakSet<HTMLMediaElement>();
 
   constructor(private readonly processorUrl: string) {
     for (const type of ['play', 'pause', 'ended', 'loadedmetadata', 'emptied', 'ratechange', 'encrypted']) {
       document.addEventListener(type, (event) => {
         if (!(event.target instanceof HTMLMediaElement)) return;
-        if (type === 'encrypted') this.encrypted.add(event.target);
+        if (type === 'encrypted') encrypted.add(event.target);
         if (this.mix.enabled) this.update(type === 'play' || type === 'loadedmetadata');
       }, true);
     }
@@ -47,10 +48,10 @@ export class Player {
 
   setMix(mix: Mix): PlayerState {
     this.mix = { enabled: mix.enabled, settings: mix.settings };
-    return this.update(true, mix.enabled);
+    return this.update(true);
   }
 
-  update(setRate = false, resume = false): PlayerState {
+  update(setRate = false): PlayerState {
     const { enabled, settings } = this.mix;
     if (!enabled) {
       this.release();
@@ -68,7 +69,7 @@ export class Player {
     if (!media) return { ...this.mix, phase: 'waiting' };
 
     if (setRate && media.playbackRate !== settings.speed) media.playbackRate = settings.speed;
-    return this.applyEffects(media, resume || setRate);
+    return this.applyEffects(media, setRate);
   }
 
   private applyEffects(media: HTMLMediaElement, resume: boolean): PlayerState {
@@ -77,7 +78,8 @@ export class Player {
     const linkedPitch = speed > 0 ? 12 * Math.log2(speed) : 0;
     const nativePitch = Math.abs(settings.pitch - linkedPitch) < Math.abs(settings.pitch) ? linkedPitch : 0;
     const shift = Math.abs(settings.pitch - nativePitch) > 0.02 ? settings.pitch : null;
-    const report = (phase: Phase, shifted = false): PlayerState => {
+    const report = (phase: Phase): PlayerState => {
+      const shifted = phase === 'live' && shift !== null;
       media.preservesPitch = !shifted && nativePitch === 0;
       return { ...this.mix, phase, actual: { speed, pitch: shifted ? settings.pitch : nativePitch } };
     };
@@ -85,7 +87,7 @@ export class Player {
       this.rack?.bypass();
       return report('live');
     }
-    if (!canRouteAudio(media) || this.encrypted.has(media)) {
+    if (!canRouteAudio(media)) {
       this.rack?.bypass();
       return report('limited');
     }
@@ -94,8 +96,7 @@ export class Player {
       try {
         this.rack ??= new AudioRack(this.processorUrl, () => { this.update(); });
         if (resume) this.rack.resume();
-        const { shifted, phase } = this.rack.apply(media, speed, shift, settings.reverb);
-        return report(phase, shifted);
+        return report(this.rack.apply(media, speed, shift, settings.reverb));
       } catch (error) {
         this.failed.add(media);
         this.rack?.bypass();

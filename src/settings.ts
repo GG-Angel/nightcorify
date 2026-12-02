@@ -1,3 +1,5 @@
+import * as v from 'valibot';
+
 export const limits = {
   speed: { min: 0.5, max: 2, step: 0.01 },
   pitch: { min: -12, max: 12, step: 1 },
@@ -12,44 +14,28 @@ export const presets = {
   reverb: { speed: 1, pitch: 0, reverb: 42 },
 } satisfies Record<string, Settings>;
 
-const phases = ['off', 'waiting', 'live', 'loading', 'gesture', 'limited', 'pitch-error', 'audio-error'] as const;
-export type Phase = typeof phases[number];
+const range = ({ min, max }: { min: number; max: number }) => v.pipe(v.number(), v.minValue(min), v.maxValue(max));
+const finite = v.pipe(v.number(), v.finite());
 
-export interface Mix {
-  enabled: boolean;
-  settings: Settings;
-}
+const MixSchema = v.object({
+  enabled: v.boolean(),
+  settings: v.object({ speed: range(limits.speed), pitch: range(limits.pitch), reverb: range(limits.reverb) }),
+});
 
-export interface PlayerState extends Mix {
-  phase: Phase;
-  actual?: { speed: number; pitch: number };
-}
+export const CommandSchema = v.variant('type', [
+  v.object({ type: v.literal('nightcorify:get') }),
+  v.object({ type: v.literal('nightcorify:set'), ...MixSchema.entries }),
+]);
 
-export type Command = { type: 'nightcorify:get' } | ({ type: 'nightcorify:set' } & Mix);
+export const PlayerStateSchema = v.object({
+  ...MixSchema.entries,
+  phase: v.picklist(['off', 'waiting', 'live', 'loading', 'gesture', 'limited', 'pitch-error', 'audio-error']),
+  actual: v.optional(v.object({ speed: finite, pitch: finite })),
+});
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
+export type Mix = v.InferOutput<typeof MixSchema>;
+export type Command = v.InferOutput<typeof CommandSchema>;
+export type PlayerState = v.InferOutput<typeof PlayerStateSchema>;
+export type Phase = PlayerState['phase'];
 
-function isMix(value: Record<string, unknown>): value is Record<string, unknown> & Mix {
-  const { enabled, settings } = value;
-  return typeof enabled === 'boolean' && isRecord(settings) &&
-    Object.entries(limits).every(([key, { min, max }]) => {
-      const number = settings[key];
-      return typeof number === 'number' && Number.isFinite(number) && number >= min && number <= max;
-    });
-}
-
-export function isCommand(value: unknown): value is Command {
-  return isRecord(value) &&
-    (value.type === 'nightcorify:get' || (value.type === 'nightcorify:set' && isMix(value)));
-}
-
-export function isPlayerState(value: unknown): value is PlayerState {
-  const allowedPhases: readonly unknown[] = phases;
-  if (!isRecord(value) || !isMix(value) || !allowedPhases.includes(value.phase)) return false;
-  const { actual } = value;
-  return actual === undefined || (isRecord(actual) &&
-    typeof actual.speed === 'number' && Number.isFinite(actual.speed) &&
-    typeof actual.pitch === 'number' && Number.isFinite(actual.pitch));
-}
+export const defaultMix: Mix = { enabled: false, settings: presets.nightcore };

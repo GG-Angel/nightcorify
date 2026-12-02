@@ -51,13 +51,16 @@ button:focus-visible, input:focus-visible {
 
 .device-id span { color: #9c216e; font-size: 15px; vertical-align: middle; }
 
-.power {
-  min-height: 32px;
-  min-width: 77px;
+.power, .modes button {
   border: 1px solid var(--rim);
   border-radius: 6px;
   background: var(--metal);
   box-shadow: inset 0 1px #fff, 0 1px 2px #1f536035;
+}
+
+.power {
+  min-height: 32px;
+  min-width: 77px;
   font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
@@ -123,10 +126,6 @@ fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
 .modes button {
   min-height: 35px;
   padding: 3px;
-  background: var(--metal);
-  border: 1px solid var(--rim);
-  border-radius: 6px;
-  box-shadow: inset 0 1px #fff, 0 1px 2px #1f536035;
   font-size: 12px;
   font-weight: 800;
 }

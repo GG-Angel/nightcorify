@@ -18,13 +18,16 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@soundtouchjs/audio-worklet": "2.1.1"
+    "@soundtouchjs/audio-worklet": "2.1.1",
+    "tone": "15.1.22",
+    "valibot": "1.5.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/node": "^24.0.0",
     "@wxt-dev/auto-icons": "^2.0.0",
     "typescript": "^7.0.2",
+    "wavefile": "^11.0.0",
     "wxt": "^0.21.5"
   }
 }

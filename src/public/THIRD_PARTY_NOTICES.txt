@@ -2,3 +2,8 @@ Nightcorify bundles the unmodified SoundTouchJS 2.1.1 audio worklet, including
 its bundled SoundTouchJS components, under the Mozilla Public License 2.0.
 The license is in licenses/SoundTouchJS.txt. The source is available from
 https://github.com/cutterbl/SoundTouchJS .
+
+Nightcorify also bundles Tone.js (https://github.com/Tonejs/Tone.js) with its
+dependencies standardized-audio-context, automation-events and @babel/runtime,
+and valibot (https://github.com/fabian-hiller/valibot), all under the MIT
+License. Their licenses are in the licenses/ folder.

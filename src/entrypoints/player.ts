@@ -1,8 +1,9 @@
+import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
 import { Player } from '../effects/player';
 import { processorPath } from '../effects/processor-path';
-import { isCommand } from '../settings';
+import { CommandSchema } from '../settings';
 
 export default defineUnlistedScript(() => {
   const installed = Symbol.for('nightcorify.player');
@@ -11,7 +12,7 @@ export default defineUnlistedScript(() => {
 
   browser.runtime.onMessage.addListener((message: unknown, sender, respond) => {
     if (sender.id !== browser.runtime.id) return;
-    if (!isCommand(message)) {
+    if (!v.is(CommandSchema, message)) {
       console.warn('[Nightcorify] Invalid player message.');
       return;
     }
