@@ -12,7 +12,6 @@ function find<T extends HTMLElement>(id: string, kind: new () => T): T {
 
 const controls = find('controls', HTMLFieldSetElement);
 const power = find('power', HTMLButtonElement);
-const powerState = find('power-state', HTMLSpanElement);
 const status = find('status', HTMLOutputElement);
 const light = find('status-light', HTMLSpanElement);
 const keys = ['speed', 'pitch', 'reverb'] as const;
@@ -47,7 +46,6 @@ let sending = false;
 
 function renderMix() {
   power.setAttribute('aria-pressed', String(mix.enabled));
-  powerState.textContent = mix.enabled ? 'ON' : 'OFF';
   for (const { key, input, output } of sliders) {
     input.value = String(mix.settings[key]);
     output.value = format[key](mix.settings[key]);
@@ -66,8 +64,8 @@ function showStatus(text: string, mode: 'off' | 'live' | 'notice') {
 }
 
 const statusText: Record<Phase, string> = {
-  off: 'Bypassed. Pick a preset or turn on FX.',
-  waiting: 'FX armed. Start audio or video in this tab.',
+  off: 'Bypassed. Pick a preset or press power.',
+  waiting: 'Effects armed. Start audio or video in this tab.',
   live: 'Live on this tab.',
   gesture: 'Click the page once to unlock pitch and reverb.',
   loading: 'Loading the pitch processor…',
