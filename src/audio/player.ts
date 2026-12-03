@@ -1,11 +1,5 @@
-import {
-  defaultMix,
-  initLimitedSettings,
-  type Mix,
-  type Mode,
-  type PlayerState,
-  type Settings,
-} from '@/utils/settings';
+import { initLimitedSettings, type Settings } from '@/mix/settings';
+import { defaultMix, type Mix, type Mode, type PlayerState } from '@/mix/state';
 import { AudioRack } from './rack';
 import { warn } from '@/utils/log';
 import { canRouteAudio, markEncrypted, Playback } from './playback';

@@ -1,0 +1,146 @@
+import { expect, type Page } from '@playwright/test';
+import { test } from './fixtures/audio-meter';
+import { playerState, siteSpeed, toneHz } from './fixtures/extension';
+import { pickPreset, status } from './fixtures/popup';
+
+declare const chrome: typeof import('wxt/browser').browser;
+
+const pause = (page: Page) => page.locator('audio,video').evaluate((media: HTMLMediaElement) => media.pause());
+
+test.describe('audio', () => {
+  test('switching presets changes the tone with no long gaps', async ({ popup, meter }) => {
+    await pickPreset(popup, 'Slowed');
+    await meter.expectPeak(toneHz * 0.84);
+    for (const [preset, speed] of [
+      ['Ultra slowed', 0.7],
+      ['Daycore', 0.8],
+      ['Nostalgic', 0.89],
+      ['Nightcore', 1.26],
+    ] as const) {
+      await meter.startTracking();
+      await pickPreset(popup, preset);
+      await meter.expectPeak(toneHz * speed);
+      const { gapMs } = await meter.stopTracking();
+      expect.soft(gapMs, `${preset} gap (ms)`).toBeLessThan(20);
+    }
+
+    await meter.startTracking();
+    for (const preset of ['Slowed', 'Nightcore', 'Daycore', 'Hyper nightcore', 'Ultra slowed']) {
+      await pickPreset(popup, preset);
+    }
+    await meter.expectPeak(toneHz * 0.7);
+    expect((await meter.stopTracking()).gapMs).toBeLessThan(20);
+  });
+
+  test('toggling reverb at a fixed speed keeps the routed tone free of pops and gaps', async ({ popup, meter }) => {
+    await pickPreset(popup, 'Nostalgic');
+    await meter.expectPeak(toneHz * 0.89);
+    await meter.startTracking();
+    const reverb = popup.getByRole('checkbox', { name: 'Reverb on' });
+    await reverb.uncheck();
+    await reverb.check();
+    await meter.expectPeak(toneHz * 0.89);
+    const { gapMs, step } = await meter.stopTracking();
+    expect(gapMs).toBeLessThan(20);
+    expect(step).toBeLessThan(0.18);
+  });
+
+  test('Preserve pitch restores the original tone without changing speed or disabling effects', async ({
+    mediaTab,
+    popup,
+    meter,
+  }) => {
+    const preserve = popup.getByRole('checkbox', { name: 'Preserve pitch' });
+    await pickPreset(popup, 'Slowed');
+    const playback = popup.locator('h2', { hasText: 'Playback' }).locator('+ div');
+    await expect(playback.locator('input, select, output')).toHaveCount(3);
+    await expect(playback.getByRole('slider', { name: 'Speed' })).toBeVisible();
+    await expect(preserve).toBeVisible();
+    await expect(preserve).not.toBeChecked();
+    await meter.expectPeak(toneHz * 0.84);
+    await preserve.check();
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.84, preservesPitch: true });
+    await meter.expectPeak(toneHz);
+    await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
+    await preserve.uncheck();
+    await meter.expectPeak(toneHz * 0.84);
+  });
+
+  test('wet reverb leaves a tail that fades after the player pauses', async ({ mediaTab, popup, meter }) => {
+    await pickPreset(popup, 'Ultra slowed');
+    await popup.locator('summary', { hasText: 'Reverb' }).click();
+    await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
+    const wetFrom = ((await meter.read())?.time ?? 0) + 0.3;
+    await expect
+      .poll(async () => {
+        const reading = await meter.read();
+        return reading && reading.time > wetFrom ? reading.rms : 0;
+      })
+      .toBeGreaterThan(0.01);
+    await pause(mediaTab.page);
+    const pausedAt = (await meter.read())?.time ?? 0;
+    await expect
+      .poll(async () => (await meter.read())?.time ?? 0, { intervals: [20] })
+      .toBeGreaterThan(pausedAt + 0.26);
+    expect((await meter.read())?.rms).toBeGreaterThan(0.001);
+    await expect.poll(async () => (await meter.read())?.rms ?? Infinity).toBeLessThan(0.0001);
+  });
+
+  test('delay echoes the tone after the player pauses', async ({ mediaTab, popup, meter }) => {
+    await pickPreset(popup, 'Nightcore');
+    await popup.locator('summary', { hasText: 'Delay' }).click();
+    await popup.getByRole('checkbox', { name: 'Delay on' }).check();
+    await popup.getByRole('slider', { name: 'Delay time' }).press('End');
+    await expect(status(popup)).toHaveText('Live on this tab.');
+    await meter.expectPeak(toneHz * 1.26);
+    await expect.poll(async () => (await meter.read())?.time ?? 0).toBeGreaterThan(1.2);
+    await pause(mediaTab.page);
+    const pausedAt = (await meter.read())?.time ?? 0;
+    await expect.poll(async () => (await meter.read())?.time ?? 0, { intervals: [20] }).toBeGreaterThan(pausedAt + 0.5);
+    expect((await meter.read())?.rms).toBeGreaterThan(0.001);
+  });
+
+  test('the Nostalgic tape keeps the tone at its slowed pitch', async ({ mediaTab, popup, meter }) => {
+    await pickPreset(popup, 'Nostalgic');
+    await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);
+    await expect(status(popup)).toHaveText('Live on this tab.');
+    await meter.expectPeak(toneHz * 0.89);
+  });
+
+  test('reverb works without native cancel-and-hold automation', async ({ mediaTab, popup, meter }) => {
+    await popup.evaluate(async (tabId) => {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        func: () => {
+          Object.defineProperty(AudioParam.prototype, 'cancelAndHoldAtTime', { value: undefined });
+        },
+      });
+    }, mediaTab.tabId);
+    await pickPreset(popup, 'Nostalgic');
+    await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);
+    await expect(status(popup)).toHaveText('Live on this tab.');
+    await popup.locator('summary', { hasText: 'Reverb' }).click();
+    await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
+    const wetFrom = ((await meter.read())?.time ?? 0) + 0.3;
+    await expect
+      .poll(async () => {
+        const reading = await meter.read();
+        return reading && reading.time > wetFrom ? reading.rms : 0;
+      })
+      .toBeGreaterThan(0.01);
+    await pause(mediaTab.page);
+    const pausedAt = (await meter.read())?.time ?? 0;
+    await expect
+      .poll(async () => (await meter.read())?.time ?? 0, { intervals: [20] })
+      .toBeGreaterThan(pausedAt + 0.22);
+    expect((await meter.read())?.rms).toBeGreaterThan(0.001);
+  });
+
+  test('turning effects off plays the dry tone at the site speed and pitch', async ({ mediaTab, popup, meter }) => {
+    await pickPreset(popup, 'Nostalgic');
+    await expect(status(popup)).toHaveText('Live on this tab.');
+    await popup.getByRole('button', { name: 'Effects' }).click();
+    await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', siteSpeed);
+    await meter.expectPeak(toneHz);
+  });
+});

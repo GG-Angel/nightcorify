@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AudioRack } from '@/effects/rack';
-import { initSettings } from '@/utils/settings';
+import { AudioRack } from '@/audio/rack';
+import { initSettings } from '@/mix/settings';
 
 const { Node, Delay, Reverb, param } = vi.hoisted(() => {
   const param = () => ({ rampTo: vi.fn() });

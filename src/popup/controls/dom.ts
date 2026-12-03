@@ -1,0 +1,35 @@
+import { effects, limits, settingKeys, type SettingKey } from '@/mix/settings';
+import { getPopupElement } from '../element';
+
+export const mixControls = getPopupElement('controls', HTMLFieldSetElement);
+export const powerButton = getPopupElement('power', HTMLButtonElement);
+export const preservePitchInput = getPopupElement('preserve-pitch', HTMLInputElement);
+export const effectsHeading = getPopupElement('effects-heading', HTMLHeadingElement);
+const linearScale = (key: SettingKey) => ({
+  ...limits[key],
+  toSetting: (position: number) => position,
+  toPosition: (value: number) => value,
+});
+const lowestTone = limits.tapeTone.min;
+const toneScale = {
+  min: 0,
+  max: Math.log2(limits.tapeTone.max / lowestTone),
+  step: 0.01,
+  toSetting: (octaves: number) => lowestTone * 2 ** octaves,
+  toPosition: (kHz: number) => Math.log2(kHz / lowestTone),
+};
+export const sliders = settingKeys.map((key) => ({
+  key,
+  input: getPopupElement(key, HTMLInputElement),
+  output: getPopupElement(`${key}-value`, HTMLOutputElement),
+  scale: key === 'tapeTone' ? toneScale : linearScale(key),
+}));
+export const effectUnits = effects.map((effect) => ({
+  effect,
+  unit: getPopupElement(`${effect}-unit`, HTMLDivElement),
+  toggle: getPopupElement(`${effect}-on`, HTMLInputElement),
+  summary: getPopupElement(`${effect}-summary`, HTMLElement),
+  moveHandle: getPopupElement(`${effect}-move`, HTMLButtonElement),
+  header: getPopupElement(`${effect}-header`, HTMLElement),
+}));
+export const effectChain = getPopupElement('chain', HTMLDivElement);

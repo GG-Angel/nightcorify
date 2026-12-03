@@ -1,0 +1,84 @@
+import { effectBypass, isEffectOn, type Effect, type SettingKey, type Settings } from '@/mix/settings';
+import type { Mix } from '@/mix/state';
+import { effectChain, effectsHeading, effectUnits, mixControls, powerButton, preservePitchInput, sliders } from './dom';
+import { bindEffectOrder, renderEffectOrder } from './effect-order';
+import { formatSetting, summarizeEffect } from './format';
+
+const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
+  reverb: { reverb: 30 },
+  tape: { tapeTone: 10.7, tapeWow: 30 },
+  delay: { delay: 30 },
+};
+
+export function bindControls(readMix: () => Mix, commit: (mix: Mix) => void) {
+  for (const { key, input, scale } of sliders) {
+    const { min, max, step, toSetting } = scale;
+    input.min = String(min);
+    input.max = String(max);
+    input.step = String(step);
+    input.addEventListener('input', () => {
+      const mix = readMix();
+      const value = toSetting(input.valueAsNumber);
+      if (mix.mode === 'full') commit({ ...mix, settings: { ...mix.settings, [key]: value } });
+      else if (key === 'speed') commit({ ...mix, settings: { ...mix.settings, speed: value } });
+    });
+  }
+
+  preservePitchInput.addEventListener('change', () => {
+    const mix = readMix();
+    const preservePitch = preservePitchInput.checked;
+    if (mix.mode === 'limited') commit({ ...mix, settings: { ...mix.settings, preservePitch } });
+    else commit({ ...mix, settings: { ...mix.settings, preservePitch } });
+  });
+
+  const settingsBeforeTurnedOff: Partial<Record<Effect, Partial<Settings>>> = {};
+  for (const { effect, toggle } of effectUnits) {
+    toggle.addEventListener('change', () => {
+      const mix = readMix();
+      if (mix.mode !== 'full') return;
+      const bypass: Partial<Settings> = effectBypass[effect];
+      if (!toggle.checked) {
+        const keys = Object.keys(bypass) as SettingKey[];
+        settingsBeforeTurnedOff[effect] = Object.fromEntries(keys.map((key) => [key, mix.settings[key]]));
+      }
+      const effectSettings = toggle.checked
+        ? (settingsBeforeTurnedOff[effect] ?? firstTurnedOnSettings[effect])
+        : bypass;
+      commit({ ...mix, settings: { ...mix.settings, ...effectSettings } });
+    });
+  }
+
+  bindEffectOrder(readMix, commit);
+  powerButton.addEventListener('click', () => {
+    const mix = readMix();
+    commit({ ...mix, enabled: !mix.enabled });
+  });
+}
+
+export function setControlsAvailable(available: boolean) {
+  powerButton.disabled = mixControls.disabled = !available;
+}
+
+export function renderControls(mix: Mix) {
+  const limited = mix.mode === 'limited';
+  effectsHeading.hidden = effectChain.hidden = limited;
+  powerButton.setAttribute('aria-pressed', String(mix.enabled));
+  const powerLabel = limited ? 'Playback controls' : 'Effects';
+  powerButton.setAttribute('aria-label', powerLabel);
+  powerButton.title = powerLabel;
+  for (const { key, input, output, scale } of sliders) {
+    if (mix.mode === 'limited' && key !== 'speed') continue;
+    const value = mix.mode === 'full' ? mix.settings[key] : mix.settings.speed;
+    input.value = String(scale.toPosition(value));
+    output.value = formatSetting[key](value);
+    input.setAttribute('aria-valuetext', output.value);
+  }
+  if (mix.mode === 'full') {
+    for (const { effect, toggle, summary } of effectUnits) {
+      toggle.checked = isEffectOn(effect, mix.settings);
+      summary.textContent = toggle.checked ? summarizeEffect(effect, mix.settings) : 'off';
+    }
+    renderEffectOrder(mix.settings.chain);
+  }
+  preservePitchInput.checked = mix.settings.preservePitch;
+}

@@ -27,7 +27,8 @@ export const effectBypass = {
 export const isEffectOn = (effect: Effect, settings: Settings) =>
   Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as SettingKey] !== value);
 
-const dry = {
+export const initSettings: Settings = {
+  speed: 1,
   preservePitch: false,
   ...effectBypass.reverb,
   reverbDecay: 1.8,
@@ -38,20 +39,7 @@ const dry = {
   chain: [...effects],
 };
 
-export const initSettings: Settings = { ...dry, speed: 1 };
-
-export const presets = {
-  'sped up': { ...dry, speed: 1.06 },
-  nightcore: { ...dry, speed: 1.26 },
-  'hyper nightcore': { ...dry, speed: 1.5 },
-  slowed: { ...dry, speed: 0.84, reverb: 28 },
-  'ultra slowed': { ...dry, speed: 0.7, reverb: 45 },
-  daycore: { ...dry, speed: 0.8 },
-  nostalgic: { ...dry, speed: 0.89, reverb: 30, tapeTone: 4.7, tapeWow: 70 },
-} satisfies Record<string, Settings>;
-
 const range = ({ min, max }: { min: number; max: number }) => v.pipe(v.number(), v.minValue(min), v.maxValue(max));
-const finite = v.pipe(v.number(), v.finite());
 
 export const SettingsSchema = v.object({
   speed: range(limits.speed),
@@ -72,36 +60,3 @@ export const SettingsSchema = v.object({
 export const LimitedSettingsSchema = v.object({ speed: range(limits.speed), preservePitch: v.boolean() });
 export type LimitedSettings = v.InferOutput<typeof LimitedSettingsSchema>;
 export const initLimitedSettings: LimitedSettings = { speed: 1, preservePitch: false };
-
-export const limitedPresets = Object.fromEntries(
-  (['sped up', 'nightcore', 'hyper nightcore', 'slowed', 'ultra slowed'] as const).map((name) => [
-    name,
-    { speed: presets[name].speed, preservePitch: false },
-  ]),
-);
-
-const MixSchema = v.variant('mode', [
-  v.object({ enabled: v.boolean(), mode: v.literal('full'), settings: SettingsSchema }),
-  v.object({ enabled: v.boolean(), mode: v.literal('limited'), settings: LimitedSettingsSchema }),
-]);
-
-export const CommandSchema = v.union([
-  v.object({ type: v.literal('nightcorify:get') }),
-  v.intersect([v.object({ type: v.literal('nightcorify:set') }), MixSchema]),
-]);
-
-export const PlayerStateSchema = v.intersect([
-  MixSchema,
-  v.object({
-    phase: v.picklist(['off', 'waiting', 'live', 'gesture', 'audio-error']),
-    actual: v.optional(v.object({ speed: finite })),
-  }),
-]);
-
-export type Mix = v.InferOutput<typeof MixSchema>;
-export type Mode = Mix['mode'];
-export type Command = v.InferOutput<typeof CommandSchema>;
-export type PlayerState = v.InferOutput<typeof PlayerStateSchema>;
-export type Phase = PlayerState['phase'];
-
-export const defaultMix = { enabled: false, mode: 'full', settings: presets.nightcore } satisfies Mix;

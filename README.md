@@ -44,11 +44,25 @@ For an older version of macOS, set the macOS deployment target of the two Xcode 
 
 ## Development
 
-| Command         | Description                                                                  |
-| --------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`   | starts the WXT development build                                             |
-| `npm run build` | checks the types and builds the Chrome, Firefox, and Safari extensions       |
-| `npm test`      | checks the three builds and runs the extension in a temporary Chrome profile |
+| Command             | Description                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| `npm run dev`       | starts the WXT development build                                                    |
+| `npm run build`     | checks the types and builds the Chrome, Firefox, and Safari extensions              |
+| `npm run test:unit` | runs the unit tests                                                                 |
+| `npm test`          | checks the three build outputs and runs the extension in a temporary Chrome profile |
+
+Run `npm run build` before `npm test`.
+
+### Source layout
+
+| Location           | Responsibility                                                           |
+| ------------------ | ------------------------------------------------------------------------ |
+| `src/entrypoints/` | WXT startup files and the popup document                                 |
+| `src/mix/`         | Mix settings, built-in presets, and state used by the popup and player   |
+| `src/audio/`       | Media playback, audio routing, and effect tuning                         |
+| `src/tab-player/`  | Tab injection, browser messages, and per-site playback mode              |
+| `src/popup/`       | Popup startup, mix synchronization, status, controls, presets, and skins |
+| `tests/`           | Unit tests grouped by source module and browser specs grouped by feature |
 
 ## Privacy
 

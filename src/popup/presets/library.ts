@@ -1,50 +1,9 @@
-import * as v from 'valibot';
-import { browser } from 'wxt/browser';
-import { warn } from '@/utils/log';
-import {
-  initLimitedSettings,
-  initSettings,
-  limitedPresets,
-  LimitedSettingsSchema,
-  presets,
-  settingKeys,
-  SettingsSchema,
-  type LimitedSettings,
-  type Settings,
-} from '@/utils/settings';
-
-type PresetConfig<T> = {
-  initial: T;
-  initialOption?: string;
-  builtins: Record<string, T>;
-  schema: v.GenericSchema<unknown, T>;
-  storageKey: string;
-  matches: (a: T, b: T) => boolean;
-};
-
-export const fullPresetConfig: PresetConfig<Settings> = {
-  initial: initSettings,
-  initialOption: 'init',
-  builtins: presets,
-  schema: SettingsSchema,
-  storageKey: 'presets',
-  matches: (a, b) =>
-    a.preservePitch === b.preservePitch &&
-    settingKeys.every((key) => a[key] === b[key]) &&
-    a.chain.join() === b.chain.join(),
-};
-
-export const limitedPresetConfig: PresetConfig<LimitedSettings> = {
-  initial: initLimitedSettings,
-  builtins: limitedPresets,
-  schema: LimitedSettingsSchema,
-  storageKey: 'limitedPresets',
-  matches: (a, b) => a.speed === b.speed && a.preservePitch === b.preservePitch,
-};
+import type { PresetConfig } from './config';
+import { loadPresets, writePresets } from './storage';
 
 const builtinOptionPrefix = 'b:';
 const userOptionPrefix = 'm:';
-export const builtinOptionValue = (name: string) => `${builtinOptionPrefix}${name}`;
+const builtinOptionValue = (name: string) => `${builtinOptionPrefix}${name}`;
 const userOptionValue = (name: string) => `${userOptionPrefix}${name}`;
 const isUserOptionValue = (optionValue: string) => optionValue.startsWith(userOptionPrefix);
 export const userPresetNameOf = (userOptionValue: string) => userOptionValue.slice(userOptionPrefix.length);
@@ -75,18 +34,8 @@ export class PresetLibrary<T> {
   }
 
   async load() {
-    let stored: unknown;
-    try {
-      const { storageKey } = this.config;
-      stored = (await browser.storage.local.get(storageKey))[storageKey];
-    } catch (error) {
-      warn('Could not load presets.', error);
-      return;
-    }
-    if (stored === undefined) return;
-    const parsed = v.safeParse(v.record(v.pipe(v.string(), v.maxLength(24)), this.config.schema), stored);
-    if (parsed.success) this.userPresets = parsed.output;
-    else warn('Could not load presets.', parsed.issues);
+    const stored = await loadPresets(this.config.storageKey, this.config.schema);
+    if (stored !== undefined) this.userPresets = stored;
   }
 
   builtins() {
@@ -163,7 +112,7 @@ export class PresetLibrary<T> {
   ) {
     const result = this.pendingWrite.then(async () => {
       const next = change(this.userPresets);
-      await browser.storage.local.set({ [this.config.storageKey]: next });
+      await writePresets(this.config.storageKey, next);
       this.userPresets = next;
       if (this.selectionVersion === selectionVersion) this.editedName = editedName;
       else if (this.editedName !== undefined && !Object.hasOwn(next, this.editedName)) this.editedName = undefined;

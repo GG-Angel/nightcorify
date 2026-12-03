@@ -1,6 +1,8 @@
 import { browser } from 'wxt/browser';
-import { schemeButtons } from './dom';
 import { warn } from '@/utils/log';
+import { getPopupElement } from '../element';
+
+const schemeButtons = [...getPopupElement('schemes', HTMLFieldSetElement).querySelectorAll('button')];
 
 function applyScheme(scheme: string) {
   if (scheme) document.documentElement.dataset.scheme = scheme;

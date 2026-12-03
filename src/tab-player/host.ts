@@ -1,0 +1,35 @@
+import * as v from 'valibot';
+import { browser } from 'wxt/browser';
+import { Player } from '@/audio/player';
+import { warn } from '@/utils/log';
+import { CommandSchema } from './protocol';
+import { siteMode } from './site-mode';
+
+async function loadPlayer() {
+  const { load, remember } = siteMode(location.origin);
+  return new Player(await load(), remember);
+}
+
+export function installPlayer() {
+  const installed = Symbol.for('nightcorify.player');
+  if (Reflect.has(globalThis, installed)) return;
+  const playerReady = loadPlayer();
+
+  browser.runtime.onMessage.addListener((message: unknown, sender, respond) => {
+    if (sender.id !== browser.runtime.id) return;
+    const parsed = v.safeParse(CommandSchema, message);
+    if (!parsed.success) {
+      warn('Invalid player message.');
+      return;
+    }
+    const command = parsed.output;
+    void playerReady
+      .then((player) => respond(command.type === 'nightcorify:set' ? player.setMix(command) : player.update()))
+      .catch((error: unknown) => {
+        warn('Could not update tab playback.', error);
+        respond(undefined);
+      });
+    return true;
+  });
+  Reflect.set(globalThis, installed, true);
+}

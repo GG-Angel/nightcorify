@@ -1,4 +1,5 @@
-import { defaultMix, type Command, type Mix, type PlayerState } from '@/utils/settings';
+import { defaultMix, type Mix, type PlayerState } from '@/mix/state';
+import type { Command } from '@/tab-player/protocol';
 
 type MixSyncOptions = {
   openTab: () => Promise<number>;

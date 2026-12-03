@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { initSettings, type Settings } from '@/utils/settings';
-import { fullPresetConfig, PresetLibrary } from '@/entrypoints/popup/presets';
+import { initSettings, type Settings } from '@/mix/settings';
+import { fullPresetConfig } from '@/popup/presets/config';
+import { PresetLibrary } from '@/popup/presets/library';
 
 const { get, set } = vi.hoisted(() => ({
   get: vi.fn<() => Promise<{ presets: Record<string, Settings> }>>(),
