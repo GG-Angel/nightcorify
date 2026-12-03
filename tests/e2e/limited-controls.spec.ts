@@ -12,6 +12,7 @@ test.describe('limited controls', () => {
   test('limited presets and playback controls set native speed and pitch preservation', async ({ mediaTab, popup }) => {
     const preservePitch = popup.getByRole('checkbox', { name: 'Preserve pitch' });
     const speed = popup.getByRole('slider', { name: 'Speed' });
+    const resultingPitch = popup.getByRole('status', { name: 'Resulting pitch' });
     await expect(status(popup)).toHaveText('Limited controls');
     await expect(popup.getByText('Audio effects are not available for this site.')).toBeVisible();
     await expect(popup.getByRole('heading', { name: 'Effects chain' })).toBeHidden();
@@ -28,8 +29,15 @@ test.describe('limited controls', () => {
 
     await pickPreset(popup, 'Ultra slowed');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.7, preservesPitch: false });
+    await expect(resultingPitch).toHaveText('-6.2 st');
     await speed.fill('1.67');
+    await expect(resultingPitch).toHaveText('+8.9 st');
+    await mediaTab.page.locator('video').evaluate((video: HTMLVideoElement) => {
+      video.playbackRate = 2;
+    });
+    await expect(resultingPitch).toHaveText('+12 st');
     await preservePitch.check();
+    await expect(resultingPitch).toHaveText('0 st');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.67, preservesPitch: true });
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Init settings' }).click();

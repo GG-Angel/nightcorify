@@ -1,6 +1,15 @@
 import { effectBypass, isEffectOn, type Effect, type SettingKey, type Settings } from '@/mix/settings';
 import type { Mix } from '@/mix/state';
-import { effectChain, effectsHeading, effectUnits, mixControls, powerButton, preservePitchInput, sliders } from './dom';
+import {
+  effectChain,
+  effectsHeading,
+  effectUnits,
+  mixControls,
+  powerButton,
+  preservePitchInput,
+  resultingPitch,
+  sliders,
+} from './dom';
 import { bindEffectOrder, renderEffectOrder } from './effect-order';
 import { formatSetting, summarizeEffect } from './format';
 
@@ -59,6 +68,11 @@ export function setControlsAvailable(available: boolean) {
   powerButton.disabled = mixControls.disabled = !available;
 }
 
+export function renderResultingPitch(speed: number, preservePitch: boolean) {
+  const semitones = preservePitch || speed <= 0 ? 0 : Number((12 * Math.log2(speed)).toFixed(1));
+  resultingPitch.value = `${semitones > 0 ? '+' : ''}${semitones} st`;
+}
+
 export function renderControls(mix: Mix) {
   const limited = mix.mode === 'limited';
   effectsHeading.hidden = effectChain.hidden = limited;
@@ -81,4 +95,5 @@ export function renderControls(mix: Mix) {
     renderEffectOrder(mix.settings.chain);
   }
   preservePitchInput.checked = mix.settings.preservePitch;
+  renderResultingPitch(mix.settings.speed, mix.settings.preservePitch);
 }

@@ -143,10 +143,20 @@
               >1.26x</output
             >
           </div>
-          <label class="flex items-center gap-1">
-            <input id="preserve-pitch" class="accent-on" type="checkbox" />
-            Preserve pitch
-          </label>
+          <div class="grid grid-cols-[minmax(0,1fr)_60px] items-center gap-2">
+            <label class="flex items-center gap-1">
+              <input id="preserve-pitch" class="accent-on" type="checkbox" />
+              Preserve pitch
+            </label>
+            <output
+              id="resulting-pitch"
+              for="speed preserve-pitch"
+              aria-label="Resulting pitch"
+              aria-live="off"
+              class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+              >+4 st</output
+            >
+          </div>
         </div>
 
         <h2 id="effects-heading" class="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Effects chain</h2>

@@ -53,12 +53,15 @@ test.describe('audio', () => {
     const preserve = popup.getByRole('checkbox', { name: 'Preserve pitch' });
     await pickPreset(popup, 'Slowed');
     const playback = popup.locator('h2', { hasText: 'Playback' }).locator('+ div');
-    await expect(playback.locator('input, select, output')).toHaveCount(3);
+    await expect(playback.locator('input, select')).toHaveCount(2);
     await expect(playback.getByRole('slider', { name: 'Speed' })).toBeVisible();
+    const resultingPitch = playback.getByRole('status', { name: 'Resulting pitch' });
+    await expect(resultingPitch).toHaveText('-3 st');
     await expect(preserve).toBeVisible();
     await expect(preserve).not.toBeChecked();
     await meter.expectPeak(toneHz * 0.84);
     await preserve.check();
+    await expect(resultingPitch).toHaveText('0 st');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.84, preservesPitch: true });
     await meter.expectPeak(toneHz);
     await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();

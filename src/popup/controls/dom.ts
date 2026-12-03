@@ -4,6 +4,7 @@ import { getPopupElement } from '../element';
 export const mixControls = getPopupElement('controls', HTMLFieldSetElement);
 export const powerButton = getPopupElement('power', HTMLButtonElement);
 export const preservePitchInput = getPopupElement('preserve-pitch', HTMLInputElement);
+export const resultingPitch = getPopupElement('resulting-pitch', HTMLOutputElement);
 export const effectsHeading = getPopupElement('effects-heading', HTMLHeadingElement);
 const linearScale = (key: SettingKey) => ({
   ...limits[key],

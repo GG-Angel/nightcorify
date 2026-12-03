@@ -1,7 +1,7 @@
 import type { Mix } from '@/mix/state';
 import { injectPlayerIntoActiveTab, sendCommandToPlayer } from '@/tab-player/client';
 import { warn } from '@/utils/log';
-import { bindControls, renderControls, setControlsAvailable } from './controls/controls';
+import { bindControls, renderControls, renderResultingPitch, setControlsAvailable } from './controls/controls';
 import { createMixSync } from './mix-sync';
 import { createPresetPicker } from './presets/picker';
 import { initSchemes } from './skins/scheme';
@@ -14,7 +14,10 @@ export async function startPopup() {
     openTab: injectPlayerIntoActiveTab,
     sendCommand: sendCommandToPlayer,
     onMixChange: render,
-    onPlayerStatus: renderPlayerStatus,
+    onPlayerStatus(state) {
+      if (state.actual) renderResultingPitch(state.actual.speed, state.settings.preservePitch);
+      renderPlayerStatus(state);
+    },
     onUnavailable(error) {
       warn('Could not reach the tab player.', error);
       setControlsAvailable(false);
