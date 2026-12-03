@@ -50,11 +50,9 @@ test.describe('popup controls', () => {
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Init settings' }).click();
     await expect(popup.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '1.00x');
-    for (const effect of ['tape', 'distortion', 'delay', 'reverb', 'pitch'])
+    for (const effect of ['tape', 'distortion', 'reverb', 'pitch'])
       await expect(popup.locator(`#${effect}-summary`)).toHaveText('off');
-    await expect
-      .poll(() => unitOrder(popup))
-      .toEqual(['pitch-unit', 'tape-unit', 'distortion-unit', 'delay-unit', 'reverb-unit']);
+    await expect.poll(() => unitOrder(popup)).toEqual(['pitch-unit', 'tape-unit', 'distortion-unit', 'reverb-unit']);
     await expect(presetPicker(popup)).toHaveValue('init');
     await expect(popup.locator('#preset-label')).toHaveText('Init');
     await popup.getByRole('button', { name: 'Menu' }).click();
@@ -116,8 +114,8 @@ test.describe('popup controls', () => {
     await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
     await popup.getByRole('slider', { name: 'Reverb decay' }).press('End');
     await expect(popup.locator('#reverb-summary')).toHaveText('100% · 8.0 s');
-    await popup.getByRole('checkbox', { name: 'Delay on' }).check();
-    await expect(popup.locator('#delay-summary')).toHaveText('30% · 300 ms');
+    await popup.getByRole('checkbox', { name: 'Distortion on' }).check();
+    await expect(popup.locator('#distortion-summary')).toHaveText('40% · 35%');
     await popup.getByRole('checkbox', { name: 'Tape on' }).check();
     await expect(popup.locator('#tape-summary')).toHaveText('10.7 kHz · 30%');
   });
@@ -131,10 +129,6 @@ test.describe('popup controls', () => {
     await expect(tone).toHaveAttribute('aria-valuetext', '10.0 kHz');
     await tone.press('End');
     await expect(popup.locator('#tape-summary')).toHaveText('off');
-    await popup.locator('summary', { hasText: 'Delay' }).click();
-    const feedback = popup.getByRole('slider', { name: 'Delay feedback' });
-    await feedback.press('End');
-    await expect(feedback).toHaveAttribute('aria-valuetext', '90%');
   });
 
   test('Save as keeps the mix as a user preset', async ({ mediaTab, popup }) => {

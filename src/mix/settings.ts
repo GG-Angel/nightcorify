@@ -10,13 +10,10 @@ export const limits = {
   distortionPreamp: { min: 0, max: 24, step: 1 },
   distortionDrive: { min: 0, max: 100, step: 1 },
   distortionTone: { min: 0.5, max: 20, step: 0.1 },
-  delay: { min: 0, max: 100, step: 1 },
-  delayTime: { min: 0.05, max: 1, step: 0.01 },
-  delayFeedback: { min: 0, max: 90, step: 1 },
   pitchShift: { min: -12, max: 12, step: 1 },
 };
 
-export const effects = ['pitch', 'tape', 'distortion', 'delay', 'reverb'] as const;
+export const effects = ['pitch', 'tape', 'distortion', 'reverb'] as const;
 export type Effect = (typeof effects)[number];
 
 export type SettingKey = keyof typeof limits;
@@ -27,7 +24,6 @@ export const effectBypass = {
   reverb: { reverb: 0 },
   tape: { tapeTone: 20, tapeWow: 0 },
   distortion: { distortionMix: 0 },
-  delay: { delay: 0 },
   pitch: { pitchShift: 0 },
 } satisfies Record<Effect, Partial<Record<SettingKey, number>>>;
 
@@ -44,9 +40,6 @@ export const initSettings: Settings = {
   distortionPreamp: 0,
   distortionDrive: 40,
   distortionTone: 8,
-  ...effectBypass.delay,
-  delayTime: 0.3,
-  delayFeedback: 35,
   ...effectBypass.pitch,
   chain: [...effects],
 };
@@ -64,19 +57,9 @@ export const SettingsSchema = v.object({
   distortionPreamp: v.optional(range(limits.distortionPreamp), initSettings.distortionPreamp),
   distortionDrive: v.optional(range(limits.distortionDrive), initSettings.distortionDrive),
   distortionTone: v.optional(range(limits.distortionTone), initSettings.distortionTone),
-  delay: range(limits.delay),
-  delayTime: range(limits.delayTime),
-  delayFeedback: range(limits.delayFeedback),
   pitchShift: v.optional(range(limits.pitchShift), 0),
   chain: v.pipe(
     v.array(v.picklist(effects)),
-    v.transform((chain): Effect[] => {
-      if (chain.includes('distortion')) return chain;
-      const legacy: Effect[] = chain.length === 3 && !chain.includes('pitch') ? ['pitch', ...chain] : chain;
-      const tapeIndex = legacy.indexOf('tape');
-      if (legacy.length !== 4 || tapeIndex < 0 || !legacy.includes('pitch')) return chain;
-      return [...legacy.slice(0, tapeIndex + 1), 'distortion', ...legacy.slice(tapeIndex + 1)];
-    }),
     v.check((chain) => chain.length === effects.length && new Set(chain).size === effects.length),
   ),
 });

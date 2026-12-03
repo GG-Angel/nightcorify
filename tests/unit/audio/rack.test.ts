@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AudioRack } from '@/audio/rack';
 import { initSettings } from '@/mix/settings';
 
-const { Node, Delay, Reverb, param } = vi.hoisted(() => {
+const { Node, Distortion, CrossFade, Reverb, param } = vi.hoisted(() => {
   const param = () => ({ rampTo: vi.fn() });
 
   class Node extends EventTarget {
@@ -13,10 +13,13 @@ const { Node, Delay, Reverb, param } = vi.hoisted(() => {
       return next;
     };
   }
-  class Delay extends Node {
-    readonly wet = param();
-    readonly delayTime = param();
-    readonly feedback = param();
+  class Distortion extends Node {
+    distortion = 0.4;
+  }
+  class CrossFade extends Node {
+    readonly fade = param();
+    readonly a = new Node().connect(this);
+    readonly b = new Node().connect(this);
   }
   class Reverb extends Node {
     readonly wet = param();
@@ -28,7 +31,7 @@ const { Node, Delay, Reverb, param } = vi.hoisted(() => {
       this.decay = decay;
     }
   }
-  return { Node, Delay, Reverb, param };
+  return { Node, Distortion, CrossFade, Reverb, param };
 });
 
 vi.mock('tone/build/esm/core/Global.js', () => ({ setContext: vi.fn() }));
@@ -55,22 +58,15 @@ vi.mock('tone/build/esm/classes.js', () => ({
   Gain: class extends Node {
     readonly gain = param();
   },
-  Distortion: class extends Node {
-    distortion = 0.4;
-  },
+  Distortion,
   Reverb,
-  FeedbackDelay: Delay,
   Filter: class extends Node {
     readonly frequency = { rampTo: vi.fn() };
   },
   Vibrato: class extends Node {
     readonly depth = { rampTo: vi.fn() };
   },
-  CrossFade: class extends Node {
-    readonly fade = param();
-    readonly a = new Node().connect(this);
-    readonly b = new Node().connect(this);
-  },
+  CrossFade,
   connectSeries: (...nodes: (InstanceType<typeof Node> | undefined)[]) => {
     for (let i = 1; i < nodes.length; i++) nodes[i - 1]!.connect(nodes[i]!);
   },
@@ -104,7 +100,7 @@ class NativeContext extends EventTarget {
 }
 
 const reverbOn = { ...initSettings, reverb: 30 };
-const delayOn = { ...initSettings, delay: 50 };
+const distortionOn = { ...initSettings, distortionMix: 50 };
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -147,8 +143,8 @@ describe('routing', () => {
     expect(context.sources.size).toBe(0);
 
     context.state = 'running';
-    expect(rack.apply(media, { ...pitchOnly, delay: 50 })).toBe('live');
-    expect(first(source(), Delay).wet.rampTo).toHaveBeenLastCalledWith(0.5, 0.05);
+    expect(rack.apply(media, { ...distortionOn, pitchShift: -3 })).toBe('live');
+    expect(first(first(source(), Distortion), CrossFade).fade.rampTo).toHaveBeenLastCalledWith(0.5, 0.05);
     expect(rack.apply(media, pitchOnly)).toBe('live');
     expect([...source().outputs]).toEqual([context.destination]);
   });
@@ -162,29 +158,29 @@ describe('routing', () => {
 
   it('leaves the source connected when effects turn on or off', () => {
     const { rack, media, source } = setup();
-    rack.apply(media, delayOn);
-    const delay = first(source(), Delay);
+    rack.apply(media, distortionOn);
+    const mix = first(first(source(), Distortion), CrossFade);
     rack.apply(media, reverbOn);
-    expect(delay.wet.rampTo.mock.lastCall?.[0]).toBe(0);
+    expect(mix.fade.rampTo.mock.lastCall?.[0]).toBe(0);
     expect(source().disconnect).not.toHaveBeenCalled();
-    rack.apply(media, delayOn);
-    expect(delay.wet.rampTo.mock.lastCall?.[0]).toBe(0.5);
+    rack.apply(media, distortionOn);
+    expect(mix.fade.rampTo.mock.lastCall?.[0]).toBe(0.5);
     expect(source().disconnect).not.toHaveBeenCalled();
   });
 
   it('supports reordering the effects without creating a second source', () => {
     const { rack, media, context, source } = setup();
-    rack.apply(media, delayOn);
-    expect(first(first(source(), Delay), Reverb)).toBeInstanceOf(Reverb);
-    rack.apply(media, { ...delayOn, chain: ['reverb', 'delay', 'distortion', 'tape', 'pitch'] });
-    expect(first(first(source(), Reverb), Delay)).toBeInstanceOf(Delay);
+    rack.apply(media, distortionOn);
+    expect(first(first(source(), Distortion), Reverb)).toBeInstanceOf(Reverb);
+    rack.apply(media, { ...distortionOn, chain: ['reverb', 'distortion', 'tape', 'pitch'] });
+    expect(first(first(source(), Reverb), Distortion)).toBeInstanceOf(Distortion);
     expect(context.sources.size).toBe(1);
   });
 
   it('leaves the previous media dry on a player change', () => {
     const { rack, media, context, source } = setup();
     rack.apply(media, reverbOn);
-    rack.apply({} as HTMLMediaElement, delayOn);
+    rack.apply({} as HTMLMediaElement, distortionOn);
     expect([...source().outputs]).toEqual([context.destination]);
     expect(context.sources.size).toBe(2);
   });

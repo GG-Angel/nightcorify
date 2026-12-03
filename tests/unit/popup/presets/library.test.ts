@@ -20,31 +20,6 @@ beforeEach(() => {
   get.mockResolvedValue({ presets: { 'Late night': original } });
 });
 
-it.each([
-  [
-    ['reverb', 'tape', 'delay'],
-    ['pitch', 'reverb', 'tape', 'distortion', 'delay'],
-  ],
-  [
-    ['reverb', 'tape', 'pitch', 'delay'],
-    ['reverb', 'tape', 'distortion', 'pitch', 'delay'],
-  ],
-])('inserts bypassed Distortion without changing the saved order for %j', async (chain, migratedChain) => {
-  const {
-    chain: _chain,
-    pitchShift: _pitchShift,
-    distortionMix: _mix,
-    distortionDrive: _drive,
-    distortionTone: _tone,
-    ...legacy
-  } = original;
-  get.mockResolvedValueOnce({ presets: { 'Late night': { ...legacy, chain } } });
-  const library = new PresetLibrary(fullPresetConfig);
-  await library.load();
-
-  expect(library.pick('m:Late night')).toEqual({ ...original, distortionMix: 0, chain: migratedChain });
-});
-
 it('loads a saved Distortion preset without a Preamp setting at unity gain', async () => {
   const { distortionPreamp: _preamp, ...legacy } = { ...original, distortionMix: 35 };
   get.mockResolvedValueOnce({ presets: { 'Late night': legacy } });

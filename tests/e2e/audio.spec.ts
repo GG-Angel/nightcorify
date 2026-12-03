@@ -140,20 +140,6 @@ test.describe('audio', () => {
     await expect.poll(async () => (await meter.read())?.rms ?? Infinity).toBeLessThan(0.0001);
   });
 
-  test('delay echoes the tone after the player pauses', async ({ mediaTab, popup, meter }) => {
-    await pickPreset(popup, 'Nightcore');
-    await popup.locator('summary', { hasText: 'Delay' }).click();
-    await popup.getByRole('checkbox', { name: 'Delay on' }).check();
-    await popup.getByRole('slider', { name: 'Delay time' }).press('End');
-    await expect(status(popup)).toHaveText('Live on this tab.');
-    await meter.expectPeak(toneHz * 1.26);
-    await expect.poll(async () => (await meter.read())?.time ?? 0).toBeGreaterThan(1.2);
-    await pause(mediaTab.page);
-    const pausedAt = (await meter.read())?.time ?? 0;
-    await expect.poll(async () => (await meter.read())?.time ?? 0, { intervals: [20] }).toBeGreaterThan(pausedAt + 0.5);
-    expect((await meter.read())?.rms).toBeGreaterThan(0.001);
-  });
-
   test('distortion adds harmonics, Tone filters them, and bypass restores the dry signal', async ({ popup, meter }) => {
     await pickPreset(popup, 'Nightcore');
     const fundamental = toneHz * 1.26;

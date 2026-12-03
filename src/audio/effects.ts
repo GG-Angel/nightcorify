@@ -3,7 +3,6 @@ import {
   type Context,
   CrossFade,
   Distortion,
-  FeedbackDelay,
   Filter,
   Gain,
   Reverb,
@@ -25,8 +24,8 @@ function glide(param: { rampTo(value: number, time: number): unknown }, value: n
 }
 
 export class Effects {
-  readonly input: Record<RackEffect, Gain | FeedbackDelay | Reverb>;
-  readonly output: Record<RackEffect, CrossFade | FeedbackDelay | Reverb>;
+  readonly input: Record<RackEffect, Gain | Reverb>;
+  readonly output: Record<RackEffect, CrossFade | Reverb>;
   private readonly tapeMix: CrossFade;
   private readonly filter: Filter;
   private readonly wobble: Vibrato;
@@ -34,7 +33,6 @@ export class Effects {
   private readonly distortion: Distortion;
   private readonly distortionMix: CrossFade;
   private readonly distortionTone: Filter;
-  private readonly delay: FeedbackDelay;
   private readonly reverb: Reverb;
   private reverbWet?: number;
 
@@ -48,14 +46,13 @@ export class Effects {
     this.distortion = new Distortion({ context, wet: 1, oversample: '2x' });
     this.distortionTone = new Filter({ context, type: 'lowpass', Q: 0 });
     this.distortionMix = new CrossFade({ context, fade: 0 });
-    this.delay = new FeedbackDelay({ context, maxDelay: 1, feedback: 0, wet: 0 });
     this.reverb = new Reverb({ context, decay, wet: 0 });
     tape.connect(this.tapeMix.a);
     connectSeries(tape, this.filter, this.wobble, this.tapeMix.b);
     distortionInput.connect(this.distortionMix.a);
     connectSeries(distortionInput, this.distortionPreamp, this.distortion, this.distortionTone, this.distortionMix.b);
-    this.input = { tape, distortion: distortionInput, delay: this.delay, reverb: this.reverb };
-    this.output = { tape: this.tapeMix, distortion: this.distortionMix, delay: this.delay, reverb: this.reverb };
+    this.input = { tape, distortion: distortionInput, reverb: this.reverb };
+    this.output = { tape: this.tapeMix, distortion: this.distortionMix, reverb: this.reverb };
   }
 
   tune(settings: Settings) {
@@ -67,9 +64,6 @@ export class Effects {
     if (this.distortion.distortion !== drive) this.distortion.distortion = drive;
     glide(this.distortionTone.frequency, settings.distortionTone * 1000);
     glide(this.distortionMix.fade, settings.distortionMix / 100);
-    glide(this.delay.wet, settings.delay / 100);
-    glide(this.delay.delayTime, settings.delayTime);
-    glide(this.delay.feedback, settings.delayFeedback / 100);
 
     const wet = settings.reverb / 100;
     const decayChanged = wet > 0 && this.reverb.decay !== settings.reverbDecay;

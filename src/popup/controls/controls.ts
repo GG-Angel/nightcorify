@@ -17,7 +17,6 @@ const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
   reverb: { reverb: 30 },
   tape: { tapeTone: 10.7, tapeWow: 30 },
   distortion: { distortionMix: 35 },
-  delay: { delay: 30 },
   pitch: { pitchShift: 3 },
 };
 
