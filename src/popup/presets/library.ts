@@ -117,7 +117,6 @@ export class PresetLibrary<T> {
       if (this.selectionVersion === selectionVersion) this.editedName = editedName;
       else if (this.editedName !== undefined && !Object.hasOwn(next, this.editedName)) this.editedName = undefined;
     });
-    // Keep later writes runnable after a failure; the caller still receives the rejection.
     this.pendingWrite = result.catch(() => {});
     return result;
   }

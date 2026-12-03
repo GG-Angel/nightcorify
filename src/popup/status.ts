@@ -7,13 +7,13 @@ const statusLight = getPopupElement('status-light', HTMLSpanElement);
 const statusDetail = getPopupElement('status-detail', HTMLParagraphElement);
 
 const statusTextByPhase: Record<Phase, string> = {
-  off: 'Bypassed. Pick a preset or press power.',
-  waiting: 'Effects armed. Start audio or video in this tab.',
-  live: 'Live on this tab.',
-  gesture: 'Click the page once to unlock audio effects.',
+  off: 'Disabled. Pick a preset or press power.',
+  waiting: 'Ready. Start audio or video.',
+  live: 'Live.',
+  gesture: 'Click the page to unlock audio effects.',
   'audio-error': 'Audio effects unavailable for this player.',
-  'pitch-loading': 'Loading Pitch Shift.',
-  'pitch-error': 'Pitch Shift unavailable. Other effects are still active.',
+  'pitch-loading': 'Loading pitch shift.',
+  'pitch-error': 'Pitch shift unavailable. Other effects are still active.',
 };
 
 function describePlayerState({ phase, actual, settings }: PlayerState) {
