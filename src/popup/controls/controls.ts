@@ -35,10 +35,9 @@ export function bindControls(readMix: () => Mix, commit: (mix: Mix) => void) {
   }
 
   preservePitchInput.addEventListener('change', () => {
-    const mix = readMix();
-    const preservePitch = preservePitchInput.checked;
-    if (mix.mode === 'limited') commit({ ...mix, settings: { ...mix.settings, preservePitch } });
-    else commit({ ...mix, settings: { ...mix.settings, preservePitch } });
+    const mix = { ...readMix() };
+    mix.settings = { ...mix.settings, preservePitch: preservePitchInput.checked };
+    commit(mix);
   });
 
   const settingsBeforeTurnedOff: Partial<Record<Effect, Partial<Settings>>> = {};

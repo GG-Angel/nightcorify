@@ -40,7 +40,8 @@ export class Player {
 
   update(shouldApplySpeed = false): PlayerState {
     const { media, changed } = this.playback.refresh(this.enabled);
-    const mode = media ? (canRouteAudio(media) ? 'full' : 'limited') : this.mode;
+    let mode = this.mode;
+    if (media) mode = canRouteAudio(media) ? 'full' : 'limited';
     shouldApplySpeed ||= changed || mode !== this.mode;
     this.mode = mode;
     if (media && mode !== this.observedMode) {
