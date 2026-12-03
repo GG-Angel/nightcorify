@@ -25,6 +25,8 @@ npm run build
 | Firefox 128+        | Go to `about:debugging#/runtime/this-firefox`. Click **Load Temporary Add-on** and select `.output/firefox-mv3/manifest.json`.                |
 | Safari 17+ on macOS | Make a macOS app from `.output/safari-mv3` with Xcode (see below). Run the app. Enable **Nightcorify** in **Safari → Settings → Extensions**. |
 
+> Firefox does not include the Pitch Shift effect. Speed, Preserve pitch, and the other effects are available. Presets keep their saved Pitch Shift settings.
+
 <details>
 
 <summary>Make the Safari app</summary>

@@ -1,6 +1,36 @@
 import { expect } from '@playwright/test';
+import { initSettings, type Settings } from '../../src/mix/settings';
 import { reopenPopup, test } from './fixtures/extension';
-import { pickPreset, presetPicker, unitOrder } from './fixtures/popup';
+import { pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
+
+declare const chrome: typeof import('wxt/browser').browser;
+
+test.describe('Firefox-targeted build', () => {
+  test.use({ extensionTarget: 'firefox' });
+
+  test('hides Pitch Shift and keeps it in saved presets after reordering', async ({ mediaTab, popup }) => {
+    const stored: Settings = { ...initSettings, pitchShift: -3, chain: ['tape', 'delay', 'pitch', 'reverb'] };
+    await popup.evaluate((settings) => chrome.storage.local.set({ presets: { 'Shifted mix': settings } }), stored);
+
+    const reopened = await reopenPopup(popup, mediaTab);
+    await pickPreset(reopened, 'Shifted mix');
+    await expect(status(reopened)).toHaveText('Live on this tab.');
+    await expect(reopened.locator('#pitch-unit')).toHaveCount(0);
+    await expect(reopened.getByRole('checkbox', { name: 'Preserve pitch' })).toBeVisible();
+    await reopened.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
+    await expect.poll(() => unitOrder(reopened)).toEqual(['tape-unit', 'reverb-unit', 'delay-unit']);
+    await reopened
+      .getByRole('button', { name: 'Move Tape' })
+      .dragTo(reopened.locator('#reverb-unit'), { targetPosition: { x: 40, y: 22 } });
+    await expect.poll(() => unitOrder(reopened)).toEqual(['reverb-unit', 'tape-unit', 'delay-unit']);
+
+    await saveAsPreset(reopened, 'Reordered mix');
+    const { presets } = await reopened.evaluate(() => chrome.storage.local.get('presets'));
+    expect(presets).toMatchObject({
+      'Reordered mix': { pitchShift: -3, chain: ['reverb', 'tape', 'pitch', 'delay'] },
+    });
+  });
+});
 
 test.describe('effect chain order', () => {
   test('the chain starts in signal order: pitch shift, tape, delay, reverb', async ({ popup }) => {

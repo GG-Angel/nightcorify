@@ -1,4 +1,5 @@
 import autoAnimate from '@formkit/auto-animate';
+import { isEffectAvailable } from '@/mix/available-effects';
 import type { Effect } from '@/mix/settings';
 import type { Mix } from '@/mix/state';
 import { effectChain, effectUnits, mixControls } from './dom';
@@ -13,8 +14,10 @@ export function bindEffectOrder(readMix: () => Mix, commit: (mix: Mix) => void) 
   function moveEffect(effect: Effect, index: number) {
     const mix = readMix();
     if (mix.mode !== 'full') return;
-    const chain = mix.settings.chain.filter((other) => other !== effect);
-    chain.splice(Math.max(0, index), 0, effect);
+    const visible = mix.settings.chain.filter((other) => isEffectAvailable(other) && other !== effect);
+    visible.splice(Math.max(0, index), 0, effect);
+    let next = 0;
+    const chain = mix.settings.chain.map((other) => (isEffectAvailable(other) ? visible[next++]! : other));
     if (chain.join() !== mix.settings.chain.join()) commit({ ...mix, settings: { ...mix.settings, chain } });
   }
 
@@ -24,7 +27,7 @@ export function bindEffectOrder(readMix: () => Mix, commit: (mix: Mix) => void) 
       const mix = readMix();
       if (step === undefined || mix.mode !== 'full') return;
       event.preventDefault();
-      moveEffect(effect, mix.settings.chain.indexOf(effect) + step);
+      moveEffect(effect, mix.settings.chain.filter(isEffectAvailable).indexOf(effect) + step);
     });
     for (const dragZone of [moveHandle, header]) {
       dragZone.addEventListener('pointerdown', (event) => {
@@ -78,7 +81,9 @@ export function bindEffectOrder(readMix: () => Mix, commit: (mix: Mix) => void) 
 }
 
 export function renderEffectOrder(chain: Effect[]) {
-  const units = chain.map((effect) => effectUnits.find((unit) => unit.effect === effect)?.unit);
+  const units = chain
+    .filter(isEffectAvailable)
+    .map((effect) => effectUnits.find((unit) => unit.effect === effect)?.unit);
   if (units.every((unit, index) => effectChain.children[index] === unit)) return;
   const focused = document.activeElement;
   effectChain.append(...units.filter((unit) => unit !== undefined));

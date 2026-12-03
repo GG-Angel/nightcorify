@@ -1,7 +1,8 @@
 import { Effects } from './effects';
 import { Context, connectSeries } from 'tone/build/esm/classes.js';
 import { setContext } from 'tone/build/esm/core/Global.js';
-import { effects, isEffectOn, type Effect, type Settings } from '@/mix/settings';
+import { isEffectAvailable } from '@/mix/available-effects';
+import { isEffectOn, type Effect, type Settings } from '@/mix/settings';
 import type { Phase } from '@/mix/state';
 import { warn } from '@/utils/log';
 import { PitchShift } from './pitch';
@@ -12,8 +13,9 @@ interface Route {
 }
 
 export class AudioRack {
+  // Firefox uses Tone's audio context wrapper for the remaining effects.
   private readonly nativeContext =
-    typeof AudioContext === 'function' ? new AudioContext() : undefined;
+    !import.meta.env.FIREFOX && typeof AudioContext === 'function' ? new AudioContext() : undefined;
   private readonly context = new Context({ context: this.nativeContext, clockSource: 'offline', lookAhead: 0 });
   private readonly sources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
   private rack?: Effects;
@@ -31,7 +33,8 @@ export class AudioRack {
   }
 
   apply(media: HTMLMediaElement, settings: Settings): Phase {
-    const hasEffects = effects.some((effect) => isEffectOn(effect, settings));
+    const order = settings.chain.filter(isEffectAvailable);
+    const hasEffects = order.some((effect) => isEffectOn(effect, settings));
     if (!hasEffects) {
       this.pitch?.tune(0);
       this.bypass();
@@ -41,11 +44,11 @@ export class AudioRack {
       this.bypass();
       return 'gesture';
     }
-    this.pitch ??= new PitchShift(this.context, this.nativeContext, this.refresh);
-    this.rack ??= new Effects(this.context, settings.reverbDecay, this.pitch);
+    if (!import.meta.env.FIREFOX) this.pitch ??= new PitchShift(this.context, this.nativeContext, this.refresh);
+    this.rack ??= new Effects(this.context, settings.reverbDecay);
     this.rack.tune(settings);
-    this.rewire(media, settings.chain, this.rack);
-    const pitchState = this.pitch.tune(settings.pitchShift);
+    this.rewire(media, order, this.rack);
+    const pitchState = this.pitch?.tune(settings.pitchShift);
     if (settings.pitchShift !== 0 && pitchState === 'error') return 'pitch-error';
     if (settings.pitchShift !== 0 && pitchState === 'loading') return 'pitch-loading';
     return 'live';
@@ -56,7 +59,8 @@ export class AudioRack {
     const { source } = this.route;
     source.disconnect();
     source.connect(this.context.rawContext.destination);
-    for (const effect of effects) this.rack?.output[effect].disconnect();
+    this.pitch?.output.disconnect();
+    if (this.rack) for (const output of Object.values(this.rack.output)) output.disconnect();
     this.route = undefined;
   }
 
@@ -71,10 +75,16 @@ export class AudioRack {
       source = this.context.createMediaElementSource(media);
       this.sources.set(media, source);
     }
-    let output: AudioNode | Effects['output'][Effect] = source;
+    let output: AudioNode | Effects['output'][keyof Effects['output']] = source;
     for (const effect of order) {
-      connectSeries(output, rack.input[effect]);
-      output = rack.output[effect];
+      if (effect === 'pitch') {
+        if (!this.pitch) continue;
+        connectSeries(output, this.pitch.input);
+        output = this.pitch.output;
+      } else {
+        connectSeries(output, rack.input[effect]);
+        output = rack.output[effect];
+      }
     }
     output.connect(this.context.rawContext.destination);
     this.route = { source, order };

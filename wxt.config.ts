@@ -25,7 +25,8 @@ export default defineConfig({
       name: 'Nightcorify',
       permissions: ['activeTab', 'scripting', 'storage'],
       minimum_chrome_version: browser === 'chrome' ? String(minVersions.chrome) : undefined,
-      web_accessible_resources: [{ resources: [pitchWorkletPath], matches: ['*://*/*'] }],
+      web_accessible_resources:
+        browser === 'firefox' ? undefined : [{ resources: [pitchWorkletPath], matches: ['*://*/*'] }],
     };
     if (browser === 'firefox') {
       manifest.browser_specific_settings = {
@@ -45,9 +46,14 @@ export default defineConfig({
     build: { target: Object.entries(minVersions).map(([name, version]) => `${name}${version}`) },
   }),
   hooks: {
-    'build:publicAssets': (_, files) => {
+    'build:publicAssets': ({ config }, files) => {
+      if (config.browser !== 'firefox') {
+        files.push({
+          absoluteSrc: fileURLToPath(import.meta.resolve('signalsmith-stretch')),
+          relativeDest: pitchWorkletPath,
+        });
+      }
       files.push(
-        { absoluteSrc: fileURLToPath(import.meta.resolve('signalsmith-stretch')), relativeDest: pitchWorkletPath },
         ...Object.entries(licenses).map(([name, file]) => ({
           absoluteSrc: fileURLToPath(new URL(`./node_modules/${file}`, import.meta.url)),
           relativeDest: `licenses/${name}`,

@@ -11,7 +11,8 @@ import {
 } from 'tone/build/esm/classes.js';
 import { isEffectOn, type Effect, type Settings } from '@/mix/settings';
 import { warn } from '@/utils/log';
-import type { PitchShift } from './pitch';
+
+type RackEffect = Exclude<Effect, 'pitch'>;
 
 const targets = new WeakMap<object, number>();
 const fadeInSeconds = 0.05;
@@ -23,8 +24,8 @@ function glide(param: { rampTo(value: number, time: number): unknown }, value: n
 }
 
 export class Effects {
-  readonly input: Record<Effect, Gain | FeedbackDelay | Reverb>;
-  readonly output: Record<Effect, CrossFade | FeedbackDelay | Reverb>;
+  readonly input: Record<RackEffect, Gain | FeedbackDelay | Reverb>;
+  readonly output: Record<RackEffect, CrossFade | FeedbackDelay | Reverb>;
   private readonly tapeMix: CrossFade;
   private readonly filter: Filter;
   private readonly wobble: Vibrato;
@@ -32,7 +33,7 @@ export class Effects {
   private readonly reverb: Reverb;
   private reverbWet?: number;
 
-  constructor(context: Context, decay: number, pitch: PitchShift) {
+  constructor(context: Context, decay: number) {
     const tape = new Gain({ context });
     this.tapeMix = new CrossFade({ context, fade: 0 });
     this.filter = new Filter({ context, type: 'lowpass', frequency: 20000, Q: 0 });
@@ -41,8 +42,8 @@ export class Effects {
     this.reverb = new Reverb({ context, decay, wet: 0 });
     tape.connect(this.tapeMix.a);
     connectSeries(tape, this.filter, this.wobble, this.tapeMix.b);
-    this.input = { tape, delay: this.delay, reverb: this.reverb, pitch: pitch.input };
-    this.output = { tape: this.tapeMix, delay: this.delay, reverb: this.reverb, pitch: pitch.output };
+    this.input = { tape, delay: this.delay, reverb: this.reverb };
+    this.output = { tape: this.tapeMix, delay: this.delay, reverb: this.reverb };
   }
 
   tune(settings: Settings) {

@@ -4,7 +4,6 @@ import wavefile from 'wavefile';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
-const extensionPath = resolve('.output/chrome-mv3');
 export const origin = 'http://localhost:4173';
 const mediaOrigin = 'http://localhost:4174';
 export const siteSpeed = 1.1;
@@ -29,15 +28,17 @@ interface MediaTab {
 }
 
 export const test = playwright.extend<{
+  extensionTarget: 'chrome' | 'firefox';
   crossOriginMedia: boolean;
   allowWasm: boolean;
   mediaTab: MediaTab;
   popup: Page;
 }>({
+  extensionTarget: ['chrome', { option: true }],
   crossOriginMedia: [false, { option: true }],
   allowWasm: [false, { option: true }],
 
-  mediaTab: async ({ crossOriginMedia, allowWasm }, use) => {
+  mediaTab: async ({ extensionTarget, crossOriginMedia, allowWasm }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chrome',
       ignoreDefaultArgs: ['--disable-extensions'],
@@ -48,7 +49,7 @@ export const test = playwright.extend<{
       const [page] = context.pages();
       if (!browser || !page) throw new Error('Chrome did not create an extension test tab.');
       const cdp = await browser.newBrowserCDPSession();
-      const { id } = await cdp.send('Extensions.loadUnpacked', { path: extensionPath });
+      const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve(`.output/${extensionTarget}-mv3`) });
       const source = `${crossOriginMedia ? mediaOrigin : origin}/tone.wav`;
       const tag = crossOriginMedia ? 'video' : 'audio';
       await page.route(`${origin}/`, (route) =>

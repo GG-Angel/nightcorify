@@ -1,5 +1,4 @@
 import { CrossFade, Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
-import createStretch from 'signalsmith-stretch';
 import { browser } from 'wxt/browser';
 import { warn } from '@/utils/log';
 import { pitchWorkletPath } from './pitch-worklet-path';
@@ -7,7 +6,7 @@ import { pitchWorkletPath } from './pitch-worklet-path';
 export class PitchShift {
   readonly input: Gain;
   readonly output: CrossFade;
-  private node?: Awaited<ReturnType<typeof createStretch>>;
+  private node?: Awaited<ReturnType<typeof import('signalsmith-stretch').default>>;
   private state: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
   private target = 0;
   private wet = false;
@@ -51,6 +50,7 @@ export class PitchShift {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     try {
       if (!this.nativeContext?.audioWorklet) throw new Error('AudioWorklet is not available in this context.');
+      const { default: createStretch } = await import('signalsmith-stretch');
       createStretch.moduleUrl = new URL(pitchWorkletPath, browser.runtime.getURL('/')).href;
       const initialization = createStretch(this.nativeContext).then(async (node) => {
         if (this.state !== 'loading') return;

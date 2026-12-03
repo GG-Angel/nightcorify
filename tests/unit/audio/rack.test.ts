@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AudioRack } from '@/audio/rack';
 import { initSettings } from '@/mix/settings';
 
@@ -101,6 +101,11 @@ class NativeContext extends EventTarget {
 const reverbOn = { ...initSettings, reverb: 30 };
 const delayOn = { ...initSettings, delay: 50 };
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
 function first<T extends InstanceType<typeof Node>>(
   node: InstanceType<typeof Node>,
   Type: abstract new (...args: never[]) => T,
@@ -125,6 +130,24 @@ function setup() {
 }
 
 describe('routing', () => {
+  it('ignores a saved Pitch Shift on Firefox and still routes other active effects', () => {
+    vi.stubEnv('FIREFOX', 'true');
+    const nativeContext = vi.fn(class extends NativeContext {});
+    vi.stubGlobal('AudioContext', nativeContext);
+    const { rack, media, context, source } = setup();
+    expect(nativeContext).not.toHaveBeenCalled();
+    const pitchOnly = { ...initSettings, pitchShift: -3 };
+    context.state = 'suspended';
+    expect(rack.apply(media, pitchOnly)).toBe('live');
+    expect(context.sources.size).toBe(0);
+
+    context.state = 'running';
+    expect(rack.apply(media, { ...pitchOnly, delay: 50 })).toBe('live');
+    expect(first(source(), Delay).wet.rampTo).toHaveBeenLastCalledWith(0.5, 0.05);
+    expect(rack.apply(media, pitchOnly)).toBe('live');
+    expect([...source().outputs]).toEqual([context.destination]);
+  });
+
   it('does not capture an unrouted player or require a gesture for a dry mix', () => {
     const { rack, media, context } = setup();
     context.state = 'suspended';

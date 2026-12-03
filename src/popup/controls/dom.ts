@@ -1,4 +1,5 @@
-import { effects, limits, settingKeys, type SettingKey } from '@/mix/settings';
+import { availableEffects } from '@/mix/available-effects';
+import { limits, settingKeys, type SettingKey } from '@/mix/settings';
 import { getPopupElement } from '../element';
 
 export const mixControls = getPopupElement('controls', HTMLFieldSetElement);
@@ -19,13 +20,17 @@ const toneScale = {
   toSetting: (octaves: number) => lowestTone * 2 ** octaves,
   toPosition: (kHz: number) => Math.log2(kHz / lowestTone),
 };
-export const sliders = settingKeys.map((key) => ({
-  key,
-  input: getPopupElement(key, HTMLInputElement),
-  output: getPopupElement(`${key}-value`, HTMLOutputElement),
-  scale: key === 'tapeTone' ? toneScale : linearScale(key),
-}));
-export const effectUnits = effects.map((effect) => ({
+if (import.meta.env.FIREFOX) getPopupElement('pitch-unit', HTMLDivElement).remove();
+
+export const sliders = settingKeys
+  .filter((key) => !import.meta.env.FIREFOX || key !== 'pitchShift')
+  .map((key) => ({
+    key,
+    input: getPopupElement(key, HTMLInputElement),
+    output: getPopupElement(`${key}-value`, HTMLOutputElement),
+    scale: key === 'tapeTone' ? toneScale : linearScale(key),
+  }));
+export const effectUnits = availableEffects.map((effect) => ({
   effect,
   unit: getPopupElement(`${effect}-unit`, HTMLDivElement),
   toggle: getPopupElement(`${effect}-on`, HTMLInputElement),
