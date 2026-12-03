@@ -54,6 +54,10 @@ vi.mock('tone/build/esm/classes.js', () => ({
   },
   Gain: Node,
   Reverb,
+  PitchShift: class extends Node {
+    readonly wet = param();
+    pitch = 0;
+  },
   FeedbackDelay: Delay,
   Filter: class extends Node {
     readonly frequency = { rampTo: vi.fn() };
@@ -148,7 +152,7 @@ describe('routing', () => {
     const { rack, media, context, source } = setup();
     rack.apply(media, delayOn);
     expect(first(first(source(), Delay), Reverb)).toBeInstanceOf(Reverb);
-    rack.apply(media, { ...delayOn, chain: ['reverb', 'delay', 'tape'] });
+    rack.apply(media, { ...delayOn, chain: ['reverb', 'delay', 'tape', 'pitch'] });
     expect(first(first(source(), Reverb), Delay)).toBeInstanceOf(Delay);
     expect(context.sources.size).toBe(1);
   });

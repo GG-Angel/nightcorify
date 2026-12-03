@@ -11,12 +11,14 @@ export const formatSetting = {
   delay: percent,
   delayTime: (time: number) => `${Math.round(time * 1000)} ms`,
   delayFeedback: percent,
+  pitchShift: (semitones: number) => `${semitones > 0 ? '+' : ''}${semitones} st`,
 } satisfies Record<SettingKey, (value: number) => string>;
 
 const summaryKeys: Record<Effect, SettingKey[]> = {
   reverb: ['reverb', 'reverbDecay'],
   tape: ['tapeTone', 'tapeWow'],
   delay: ['delay', 'delayTime'],
+  pitch: ['pitchShift'],
 };
 export const summarizeEffect = (effect: Effect, settings: Settings) =>
   summaryKeys[effect].map((key) => formatSetting[key](settings[key])).join(' · ');

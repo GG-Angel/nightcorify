@@ -9,9 +9,10 @@ export const limits = {
   delay: { min: 0, max: 100, step: 1 },
   delayTime: { min: 0.05, max: 1, step: 0.01 },
   delayFeedback: { min: 0, max: 90, step: 1 },
+  pitchShift: { min: -12, max: 12, step: 1 },
 };
 
-export const effects = ['tape', 'delay', 'reverb'] as const;
+export const effects = ['pitch', 'tape', 'delay', 'reverb'] as const;
 export type Effect = (typeof effects)[number];
 
 export type SettingKey = keyof typeof limits;
@@ -22,6 +23,7 @@ export const effectBypass = {
   reverb: { reverb: 0 },
   tape: { tapeTone: 20, tapeWow: 0 },
   delay: { delay: 0 },
+  pitch: { pitchShift: 0 },
 } satisfies Record<Effect, Partial<Record<SettingKey, number>>>;
 
 export const isEffectOn = (effect: Effect, settings: Settings) =>
@@ -36,6 +38,7 @@ export const initSettings: Settings = {
   ...effectBypass.delay,
   delayTime: 0.3,
   delayFeedback: 35,
+  ...effectBypass.pitch,
   chain: [...effects],
 };
 
@@ -51,8 +54,12 @@ export const SettingsSchema = v.object({
   delay: range(limits.delay),
   delayTime: range(limits.delayTime),
   delayFeedback: range(limits.delayFeedback),
+  pitchShift: v.optional(range(limits.pitchShift), 0),
   chain: v.pipe(
     v.array(v.picklist(effects)),
+    v.transform((chain) =>
+      chain.length === effects.length - 1 && !chain.includes('pitch') ? ['pitch' as const, ...chain] : chain,
+    ),
     v.check((chain) => chain.length === effects.length && new Set(chain).size === effects.length),
   ),
 });

@@ -4,7 +4,7 @@ import { fullPresetConfig } from '@/popup/presets/config';
 import { PresetLibrary } from '@/popup/presets/library';
 
 const { get, set } = vi.hoisted(() => ({
-  get: vi.fn<() => Promise<{ presets: Record<string, Settings> }>>(),
+  get: vi.fn<() => Promise<{ presets: Record<string, unknown> }>>(),
   set: vi.fn<(items: { presets: Record<string, Settings> }) => Promise<void>>(),
 }));
 
@@ -18,6 +18,15 @@ const edited = { ...original, speed: 1.2 };
 beforeEach(() => {
   set.mockReset().mockResolvedValue(undefined);
   get.mockResolvedValue({ presets: { 'Late night': original } });
+});
+
+it('loads saved presets without Pitch Shift and keeps their effect order', async () => {
+  const { pitchShift: _pitchShift, ...legacy } = original;
+  get.mockResolvedValueOnce({ presets: { 'Late night': { ...legacy, chain: ['reverb', 'tape', 'delay'] } } });
+  const library = new PresetLibrary(fullPresetConfig);
+  await library.load();
+
+  expect(library.pick('m:Late night')).toEqual({ ...original, chain: ['pitch', 'reverb', 'tape', 'delay'] });
 });
 
 it('keeps edits unsaved after a rejected write and allows retrying', async () => {
