@@ -30,12 +30,14 @@ interface MediaTab {
 
 export const test = playwright.extend<{
   crossOriginMedia: boolean;
+  allowWasm: boolean;
   mediaTab: MediaTab;
   popup: Page;
 }>({
   crossOriginMedia: [false, { option: true }],
+  allowWasm: [false, { option: true }],
 
-  mediaTab: async ({ crossOriginMedia }, use) => {
+  mediaTab: async ({ crossOriginMedia, allowWasm }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chrome',
       ignoreDefaultArgs: ['--disable-extensions'],
@@ -53,7 +55,7 @@ export const test = playwright.extend<{
         route.fulfill({
           contentType: 'text/html',
           headers: {
-            'content-security-policy': `default-src 'none'; media-src 'self' ${mediaOrigin}`,
+            'content-security-policy': `default-src 'none'; media-src 'self' ${mediaOrigin}${allowWasm ? "; script-src 'wasm-unsafe-eval'" : ''}`,
           },
           body: `<title>Test player</title><button>Play tone</button><${tag} preload="auto" src="${source}"></${tag}>`,
         }),
@@ -101,7 +103,7 @@ async function openPopup({ page, popupUrl }: Pick<MediaTab, 'page' | 'popupUrl'>
   const popup = await page.context().newPage();
   await page.bringToFront();
   await popup.goto(popupUrl);
-  await expect(popup.locator('#status')).toContainText(/Bypassed|Live|Limited controls/);
+  await expect(popup.locator('#status')).toContainText(/Bypassed|Live|Limited controls|Pitch Shift/);
   return popup;
 }
 

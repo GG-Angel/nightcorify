@@ -4,6 +4,7 @@ import { setContext } from 'tone/build/esm/core/Global.js';
 import { effects, isEffectOn, type Effect, type Settings } from '@/mix/settings';
 import type { Phase } from '@/mix/state';
 import { warn } from '@/utils/log';
+import { PitchShift } from './pitch';
 
 interface Route {
   source: MediaElementAudioSourceNode;
@@ -11,11 +12,14 @@ interface Route {
 }
 
 export class AudioRack {
-  private readonly context = new Context({ clockSource: 'offline', lookAhead: 0 });
+  private readonly nativeContext =
+    typeof AudioContext === 'function' ? new AudioContext() : undefined;
+  private readonly context = new Context({ context: this.nativeContext, clockSource: 'offline', lookAhead: 0 });
   private readonly sources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
   private rack?: Effects;
+  private pitch?: PitchShift;
   private route?: Route;
-  constructor(refresh: () => void) {
+  constructor(private readonly refresh: () => void) {
     setContext(this.context);
     this.context.on('statechange', refresh);
   }
@@ -29,6 +33,7 @@ export class AudioRack {
   apply(media: HTMLMediaElement, settings: Settings): Phase {
     const hasEffects = effects.some((effect) => isEffectOn(effect, settings));
     if (!hasEffects) {
+      this.pitch?.tune(0);
       this.bypass();
       return 'live';
     }
@@ -36,9 +41,13 @@ export class AudioRack {
       this.bypass();
       return 'gesture';
     }
-    this.rack ??= new Effects(this.context, settings.reverbDecay);
+    this.pitch ??= new PitchShift(this.context, this.nativeContext, this.refresh);
+    this.rack ??= new Effects(this.context, settings.reverbDecay, this.pitch);
     this.rack.tune(settings);
     this.rewire(media, settings.chain, this.rack);
+    const pitchState = this.pitch.tune(settings.pitchShift);
+    if (settings.pitchShift !== 0 && pitchState === 'error') return 'pitch-error';
+    if (settings.pitchShift !== 0 && pitchState === 'loading') return 'pitch-loading';
     return 'live';
   }
 

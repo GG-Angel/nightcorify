@@ -8,7 +8,7 @@ export const MixSchema = v.variant('mode', [
 ]);
 
 export const PlayerStatusSchema = v.object({
-  phase: v.picklist(['off', 'waiting', 'live', 'gesture', 'audio-error']),
+  phase: v.picklist(['off', 'waiting', 'live', 'gesture', 'audio-error', 'pitch-loading', 'pitch-error']),
   actual: v.optional(v.object({ speed: v.pipe(v.number(), v.finite()) })),
 });
 

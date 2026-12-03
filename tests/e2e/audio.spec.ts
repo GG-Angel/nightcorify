@@ -7,7 +7,9 @@ declare const chrome: typeof import('wxt/browser').browser;
 
 const pause = (page: Page) => page.locator('audio,video').evaluate((media: HTMLMediaElement) => media.pause());
 
-test.describe('audio', () => {
+test.describe('Signalsmith audio', () => {
+  test.use({ allowWasm: true });
+
   test('Pitch Shift changes the playing tone without changing playback speed', async ({ mediaTab, popup, meter }) => {
     await pickPreset(popup, 'Slowed');
     await popup.getByRole('checkbox', { name: 'Preserve pitch' }).check();
@@ -19,12 +21,42 @@ test.describe('audio', () => {
     const shift = popup.getByRole('slider', { name: 'Pitch shift in semitones' });
     await shift.press('End');
     await expect(shift).toHaveAttribute('aria-valuetext', '+12 st');
-    await expect.poll(async () => (await meter.read())?.peakHz ?? 0).toBeGreaterThan(toneHz * 1.8);
-    await shift.press('Home');
-    await expect.poll(async () => (await meter.read())?.peakHz ?? Infinity).toBeLessThan(toneHz * 0.9);
+    await expect(status(popup)).toHaveText('Live on this tab.');
+    await meter.expectPeak(toneHz * 2);
+    await shift.fill('-3');
+    await meter.expectPeak(toneHz * 2 ** (-3 / 12));
+    await shift.fill('-6');
+    await meter.expectPeak(toneHz * 2 ** (-6 / 12));
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.84, preservesPitch: true });
     await toggle.uncheck();
     await meter.expectPeak(toneHz);
+  });
+
+  test('Pitch Shift works without native cancel-and-hold automation', async ({ mediaTab, popup, meter }) => {
+    await popup.evaluate(async (tabId) => {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        func: () => {
+          Object.defineProperty(AudioParam.prototype, 'cancelAndHoldAtTime', { value: undefined });
+        },
+      });
+    }, mediaTab.tabId);
+    await pickPreset(popup, 'Slowed');
+    await popup.getByRole('checkbox', { name: 'Pitch Shift on' }).check();
+    await expect(status(popup)).toHaveText('Live on this tab.');
+    await meter.expectPeak(toneHz * 0.84 * 2 ** (3 / 12));
+  });
+});
+
+test.describe('audio', () => {
+  test('a page that blocks WebAssembly keeps native playback and the other effects', async ({ popup, meter }) => {
+    await pickPreset(popup, 'Slowed');
+    await popup.getByRole('checkbox', { name: 'Pitch Shift on' }).check();
+    await expect(status(popup)).toContainText('Pitch Shift unavailable', { timeout: 8000 });
+    await meter.expectPeak(toneHz * 0.84);
+    await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
+    await popup.getByRole('checkbox', { name: 'Pitch Shift on' }).uncheck();
+    await expect(status(popup)).toHaveText('Live on this tab.');
   });
 
   test('switching presets changes the tone with no long gaps', async ({ popup, meter }) => {

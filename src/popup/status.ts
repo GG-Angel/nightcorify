@@ -12,6 +12,8 @@ const statusTextByPhase: Record<Phase, string> = {
   live: 'Live on this tab.',
   gesture: 'Click the page once to unlock audio effects.',
   'audio-error': 'Audio effects unavailable for this player.',
+  'pitch-loading': 'Loading Pitch Shift.',
+  'pitch-error': 'Pitch Shift unavailable. Other effects are still active.',
 };
 
 function describePlayerState({ phase, actual, settings }: PlayerState) {

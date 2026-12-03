@@ -54,10 +54,6 @@ vi.mock('tone/build/esm/classes.js', () => ({
   },
   Gain: Node,
   Reverb,
-  PitchShift: class extends Node {
-    readonly wet = param();
-    pitch = 0;
-  },
   FeedbackDelay: Delay,
   Filter: class extends Node {
     readonly frequency = { rampTo: vi.fn() };
