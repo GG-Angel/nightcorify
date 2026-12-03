@@ -85,33 +85,19 @@
 
 @layer components {
   .status-light {
-    display: grid;
-    place-items: center;
     flex: none;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 50%;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1px solid var(--color-line);
     background: var(--color-shade);
-    color: #242424;
-    font:
-      bold 11px/1 system-ui,
-      sans-serif;
   }
 
   .status-light[data-mode='live'] {
     background: var(--color-live);
   }
 
-  .status-light[data-mode='live']::before {
-    content: '\2713';
-  }
-
   .status-light[data-mode='notice'] {
     background: var(--color-notice);
-  }
-
-  .status-light[data-mode='notice']::before {
-    content: '!';
   }
 
   .raised {
