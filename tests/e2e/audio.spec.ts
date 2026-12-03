@@ -154,6 +154,58 @@ test.describe('audio', () => {
     expect((await meter.read())?.rms).toBeGreaterThan(0.001);
   });
 
+  test('distortion adds harmonics, Tone filters them, and bypass restores the dry signal', async ({ popup, meter }) => {
+    await pickPreset(popup, 'Nightcore');
+    const fundamental = toneHz * 1.26;
+    await popup.locator('#distortion-header').click();
+    const toggle = popup.getByRole('checkbox', { name: 'Distortion on' });
+    const drive = popup.getByRole('slider', { name: 'Distortion drive' });
+    const mix = popup.getByRole('slider', { name: 'Distortion mix' });
+    const tone = popup.getByRole('slider', { name: 'Distortion tone' });
+    await expect(toggle).not.toBeChecked();
+    await toggle.check();
+    await drive.press('End');
+    await mix.press('End');
+    await expect(mix).toHaveAttribute('aria-valuetext', '100%');
+    await meter.expectPeak(fundamental);
+    const harmonicDb = async () => (await meter.read(fundamental * 3))?.relativeDb;
+    await expect.poll(async () => (await harmonicDb()) ?? -Infinity).toBeGreaterThan(-25);
+    const bright = (await harmonicDb())!;
+
+    await tone.press('Home');
+    await expect(tone).toHaveAttribute('aria-valuetext', '0.5 kHz');
+    await expect.poll(async () => (await harmonicDb()) ?? Infinity).toBeLessThan(bright - 10);
+    await toggle.uncheck();
+    await expect.poll(async () => (await harmonicDb()) ?? Infinity).toBeLessThan(-55);
+    await toggle.check();
+    await expect(mix).toHaveAttribute('aria-valuetext', '100%');
+  });
+
+  test('distortion preamp boosts the wet signal without boosting bypassed audio', async ({ popup, meter }) => {
+    await pickPreset(popup, 'Nightcore');
+    await popup.locator('#distortion-header').click();
+    const toggle = popup.getByRole('checkbox', { name: 'Distortion on' });
+    const preamp = popup.getByRole('slider', { name: 'Distortion preamp' });
+    const mix = popup.getByRole('slider', { name: 'Distortion mix' });
+    const fundamental = toneHz * 1.26;
+    const harmonicDb = async () => (await meter.read(fundamental * 3))?.relativeDb;
+    await expect(preamp).toHaveAttribute('aria-valuetext', '0 dB');
+    await toggle.check();
+    await toggle.uncheck();
+    await meter.expectPeak(fundamental);
+    const dryFrom = (await meter.read())!.time + 0.3;
+    await expect.poll(async () => (await meter.read())?.time ?? 0).toBeGreaterThan(dryFrom);
+    const dryRms = (await meter.read())!.rms;
+    await popup.getByRole('slider', { name: 'Distortion drive' }).press('Home');
+    await mix.press('End');
+    await preamp.press('End');
+    await expect(preamp).toHaveAttribute('aria-valuetext', '+24 dB');
+    await expect.poll(async () => (await harmonicDb()) ?? -Infinity).toBeGreaterThan(-25);
+    await toggle.uncheck();
+    await expect.poll(async () => (await harmonicDb()) ?? Infinity).toBeLessThan(-55);
+    await expect.poll(async () => Math.abs(((await meter.read())?.rms ?? 0) - dryRms)).toBeLessThan(0.01);
+  });
+
   test('the Nostalgic tape keeps the tone at its slowed pitch', async ({ mediaTab, popup, meter }) => {
     await pickPreset(popup, 'Nostalgic');
     await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);

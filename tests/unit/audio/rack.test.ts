@@ -52,7 +52,12 @@ vi.mock('tone/build/esm/classes.js', () => ({
       return this.rawContext.createMediaElementSource(media);
     }
   },
-  Gain: Node,
+  Gain: class extends Node {
+    readonly gain = param();
+  },
+  Distortion: class extends Node {
+    distortion = 0.4;
+  },
   Reverb,
   FeedbackDelay: Delay,
   Filter: class extends Node {
@@ -171,7 +176,7 @@ describe('routing', () => {
     const { rack, media, context, source } = setup();
     rack.apply(media, delayOn);
     expect(first(first(source(), Delay), Reverb)).toBeInstanceOf(Reverb);
-    rack.apply(media, { ...delayOn, chain: ['reverb', 'delay', 'tape', 'pitch'] });
+    rack.apply(media, { ...delayOn, chain: ['reverb', 'delay', 'distortion', 'tape', 'pitch'] });
     expect(first(first(source(), Reverb), Delay)).toBeInstanceOf(Delay);
     expect(context.sources.size).toBe(1);
   });

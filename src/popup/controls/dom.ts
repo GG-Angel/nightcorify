@@ -12,14 +12,13 @@ const linearScale = (key: SettingKey) => ({
   toSetting: (position: number) => position,
   toPosition: (value: number) => value,
 });
-const lowestTone = limits.tapeTone.min;
-const toneScale = {
+const toneScale = ({ min: lowestTone, max }: typeof limits.tapeTone) => ({
   min: 0,
-  max: Math.log2(limits.tapeTone.max / lowestTone),
+  max: Math.log2(max / lowestTone),
   step: 0.01,
   toSetting: (octaves: number) => lowestTone * 2 ** octaves,
   toPosition: (kHz: number) => Math.log2(kHz / lowestTone),
-};
+});
 if (import.meta.env.FIREFOX) getPopupElement('pitch-unit', HTMLDivElement).remove();
 
 export const sliders = settingKeys
@@ -28,7 +27,7 @@ export const sliders = settingKeys
     key,
     input: getPopupElement(key, HTMLInputElement),
     output: getPopupElement(`${key}-value`, HTMLOutputElement),
-    scale: key === 'tapeTone' ? toneScale : linearScale(key),
+    scale: key === 'tapeTone' || key === 'distortionTone' ? toneScale(limits[key]) : linearScale(key),
   }));
 export const effectUnits = availableEffects.map((effect) => ({
   effect,

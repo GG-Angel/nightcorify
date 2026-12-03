@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { initSettings, type Settings } from '../../src/mix/settings';
+import { initSettings } from '../../src/mix/settings';
 import { reopenPopup, test } from './fixtures/extension';
 import { pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
 
@@ -9,38 +9,42 @@ test.describe('Firefox-targeted build', () => {
   test.use({ extensionTarget: 'firefox' });
 
   test('hides Pitch Shift and keeps it in saved presets after reordering', async ({ mediaTab, popup }) => {
-    const stored: Settings = { ...initSettings, pitchShift: -3, chain: ['tape', 'delay', 'pitch', 'reverb'] };
+    const stored = { ...initSettings, pitchShift: -3, chain: ['tape', 'delay', 'pitch', 'reverb'] };
     await popup.evaluate((settings) => chrome.storage.local.set({ presets: { 'Shifted mix': settings } }), stored);
 
     const reopened = await reopenPopup(popup, mediaTab);
     await pickPreset(reopened, 'Shifted mix');
-    await expect(status(reopened)).toHaveText('Live on this tab.');
+    await expect(status(reopened)).toHaveText('Live.');
     await expect(reopened.locator('#pitch-unit')).toHaveCount(0);
     await expect(reopened.getByRole('checkbox', { name: 'Preserve pitch' })).toBeVisible();
     await reopened.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
-    await expect.poll(() => unitOrder(reopened)).toEqual(['tape-unit', 'reverb-unit', 'delay-unit']);
+    await expect.poll(() => unitOrder(reopened)).toEqual(['tape-unit', 'distortion-unit', 'reverb-unit', 'delay-unit']);
     await reopened
       .getByRole('button', { name: 'Move Tape' })
       .dragTo(reopened.locator('#reverb-unit'), { targetPosition: { x: 40, y: 22 } });
-    await expect.poll(() => unitOrder(reopened)).toEqual(['reverb-unit', 'tape-unit', 'delay-unit']);
+    await expect.poll(() => unitOrder(reopened)).toEqual(['distortion-unit', 'reverb-unit', 'tape-unit', 'delay-unit']);
 
     await saveAsPreset(reopened, 'Reordered mix');
     const { presets } = await reopened.evaluate(() => chrome.storage.local.get('presets'));
     expect(presets).toMatchObject({
-      'Reordered mix': { pitchShift: -3, chain: ['reverb', 'tape', 'pitch', 'delay'] },
+      'Reordered mix': { pitchShift: -3, chain: ['distortion', 'reverb', 'tape', 'pitch', 'delay'] },
     });
   });
 });
 
+const defaultOrder = ['pitch-unit', 'tape-unit', 'distortion-unit', 'delay-unit', 'reverb-unit'];
+const reverbBeforeDelay = ['pitch-unit', 'tape-unit', 'distortion-unit', 'reverb-unit', 'delay-unit'];
+const tapeAfterDelay = ['pitch-unit', 'distortion-unit', 'delay-unit', 'tape-unit', 'reverb-unit'];
+
 test.describe('effect chain order', () => {
-  test('the chain starts in signal order: pitch shift, tape, delay, reverb', async ({ popup }) => {
-    await expect.poll(() => unitOrder(popup)).toEqual(['pitch-unit', 'tape-unit', 'delay-unit', 'reverb-unit']);
+  test('the chain starts in default signal order', async ({ popup }) => {
+    await expect.poll(() => unitOrder(popup)).toEqual(defaultOrder);
   });
 
   test('arrow keys move a unit and keep focus on its grip', async ({ popup }) => {
     const moveReverb = popup.getByRole('button', { name: 'Move Reverb' });
     await moveReverb.press('ArrowUp');
-    await expect.poll(() => unitOrder(popup)).toEqual(['pitch-unit', 'tape-unit', 'reverb-unit', 'delay-unit']);
+    await expect.poll(() => unitOrder(popup)).toEqual(reverbBeforeDelay);
     await expect(moveReverb).toBeFocused();
   });
 
@@ -48,12 +52,12 @@ test.describe('effect chain order', () => {
     await popup
       .getByRole('button', { name: 'Move Tape' })
       .dragTo(popup.locator('#delay-unit'), { targetPosition: { x: 40, y: 22 } });
-    await expect.poll(() => unitOrder(popup)).toEqual(['pitch-unit', 'delay-unit', 'tape-unit', 'reverb-unit']);
+    await expect.poll(() => unitOrder(popup)).toEqual(tapeAfterDelay);
   });
 
   test("dragging a unit's row moves it", async ({ popup }) => {
     await popup.locator('#tape-header').dragTo(popup.locator('#delay-unit'), { targetPosition: { x: 120, y: 22 } });
-    await expect.poll(() => unitOrder(popup)).toEqual(['pitch-unit', 'delay-unit', 'tape-unit', 'reverb-unit']);
+    await expect.poll(() => unitOrder(popup)).toEqual(tapeAfterDelay);
   });
 
   test("a short drag on a unit's row doesn't fold it open", async ({ popup }) => {
@@ -69,7 +73,7 @@ test.describe('effect chain order', () => {
   test("clicking a unit's row still folds it open", async ({ popup }) => {
     await popup.locator('#tape-header').click();
     await expect(popup.locator('#tape-unit details')).toHaveAttribute('open');
-    expect(await unitOrder(popup)).toEqual(['pitch-unit', 'tape-unit', 'delay-unit', 'reverb-unit']);
+    expect(await unitOrder(popup)).toEqual(defaultOrder);
   });
 
   test('reordering animates the units that move', async ({ popup }) => {
@@ -84,9 +88,10 @@ test.describe('effect chain order', () => {
   });
 
   test('the tab keeps the chain order when the popup reopens', async ({ mediaTab, popup }) => {
-    await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
-    await expect.poll(() => unitOrder(popup)).toEqual(['pitch-unit', 'tape-unit', 'reverb-unit', 'delay-unit']);
+    await popup.getByRole('button', { name: 'Move Distortion' }).press('ArrowDown');
+    const reordered = ['pitch-unit', 'tape-unit', 'delay-unit', 'distortion-unit', 'reverb-unit'];
+    await expect.poll(() => unitOrder(popup)).toEqual(reordered);
     const reopened = await reopenPopup(popup, mediaTab);
-    await expect.poll(() => unitOrder(reopened)).toEqual(['pitch-unit', 'tape-unit', 'reverb-unit', 'delay-unit']);
+    await expect.poll(() => unitOrder(reopened)).toEqual(reordered);
   });
 });

@@ -2,6 +2,7 @@ import './quiet-tone';
 import {
   type Context,
   CrossFade,
+  Distortion,
   FeedbackDelay,
   Filter,
   Gain,
@@ -29,6 +30,10 @@ export class Effects {
   private readonly tapeMix: CrossFade;
   private readonly filter: Filter;
   private readonly wobble: Vibrato;
+  private readonly distortionPreamp: Gain<'decibels'>;
+  private readonly distortion: Distortion;
+  private readonly distortionMix: CrossFade;
+  private readonly distortionTone: Filter;
   private readonly delay: FeedbackDelay;
   private readonly reverb: Reverb;
   private reverbWet?: number;
@@ -38,18 +43,30 @@ export class Effects {
     this.tapeMix = new CrossFade({ context, fade: 0 });
     this.filter = new Filter({ context, type: 'lowpass', frequency: 20000, Q: 0 });
     this.wobble = new Vibrato({ context, frequency: 0.5, depth: 0, maxDelay: 0.02 });
+    const distortionInput = new Gain({ context });
+    this.distortionPreamp = new Gain({ context, gain: 0, units: 'decibels' });
+    this.distortion = new Distortion({ context, wet: 1, oversample: '2x' });
+    this.distortionTone = new Filter({ context, type: 'lowpass', Q: 0 });
+    this.distortionMix = new CrossFade({ context, fade: 0 });
     this.delay = new FeedbackDelay({ context, maxDelay: 1, feedback: 0, wet: 0 });
     this.reverb = new Reverb({ context, decay, wet: 0 });
     tape.connect(this.tapeMix.a);
     connectSeries(tape, this.filter, this.wobble, this.tapeMix.b);
-    this.input = { tape, delay: this.delay, reverb: this.reverb };
-    this.output = { tape: this.tapeMix, delay: this.delay, reverb: this.reverb };
+    distortionInput.connect(this.distortionMix.a);
+    connectSeries(distortionInput, this.distortionPreamp, this.distortion, this.distortionTone, this.distortionMix.b);
+    this.input = { tape, distortion: distortionInput, delay: this.delay, reverb: this.reverb };
+    this.output = { tape: this.tapeMix, distortion: this.distortionMix, delay: this.delay, reverb: this.reverb };
   }
 
   tune(settings: Settings) {
     glide(this.tapeMix.fade, Number(isEffectOn('tape', settings)));
     glide(this.filter.frequency, settings.tapeTone * 1000);
     glide(this.wobble.depth, (0.3 * settings.tapeWow) / 100);
+    glide(this.distortionPreamp.gain, settings.distortionPreamp);
+    const drive = settings.distortionDrive / 100;
+    if (this.distortion.distortion !== drive) this.distortion.distortion = drive;
+    glide(this.distortionTone.frequency, settings.distortionTone * 1000);
+    glide(this.distortionMix.fade, settings.distortionMix / 100);
     glide(this.delay.wet, settings.delay / 100);
     glide(this.delay.delayTime, settings.delayTime);
     glide(this.delay.feedback, settings.delayFeedback / 100);

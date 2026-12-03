@@ -6,11 +6,12 @@ declare const chrome: typeof import('wxt/browser').browser;
 interface MeterReading {
   rms: number;
   peakHz: number;
+  relativeDb?: number;
   time: number;
 }
 
 interface Meter {
-  read: () => Promise<MeterReading | null>;
+  read: (frequency?: number) => Promise<MeterReading | null>;
   expectPeak: (hz: number) => Promise<void>;
   startTracking: () => Promise<void>;
   stopTracking: () => Promise<{ gapMs: number; step: number }>;
@@ -36,7 +37,7 @@ export const test = extensionTest.extend<{ meter: Meter }>({
             }
             return Reflect.apply(connect, this, args);
           };
-          Reflect.set(globalThis, Symbol.for('nightcorify.testMeter'), (): MeterReading | null => {
+          Reflect.set(globalThis, Symbol.for('nightcorify.testMeter'), (frequency?: number): MeterReading | null => {
             if (!analyser) return null;
             const spectrum = new Float32Array(analyser.frequencyBinCount);
             analyser.getFloatFrequencyData(spectrum);
@@ -44,9 +45,12 @@ export const test = extensionTest.extend<{ meter: Meter }>({
             for (let i = 1; i < spectrum.length; i++) if (spectrum[i]! > spectrum[peak]!) peak = i;
             const pcm = new Float32Array(analyser.fftSize);
             analyser.getFloatTimeDomainData(pcm);
+            const binHz = analyser.context.sampleRate / analyser.fftSize;
             return {
               rms: Math.sqrt(pcm.reduce((sum, sample) => sum + sample ** 2, 0) / pcm.length),
-              peakHz: (peak * analyser.context.sampleRate) / analyser.fftSize,
+              peakHz: peak * binHz,
+              relativeDb:
+                frequency === undefined ? undefined : spectrum[Math.round(frequency / binHz)]! - spectrum[peak]!,
               time: analyser.context.currentTime,
             };
           });
@@ -79,14 +83,19 @@ export const test = extensionTest.extend<{ meter: Meter }>({
         },
       });
     }, mediaTab.tabId);
-    const read = () =>
-      popup.evaluate(async (id): Promise<MeterReading | null> => {
-        const [injection] = await chrome.scripting.executeScript({
-          target: { tabId: id },
-          func: (): MeterReading | null => Reflect.get(globalThis, Symbol.for('nightcorify.testMeter'))(),
-        });
-        return injection?.result ?? null;
-      }, mediaTab.tabId);
+    const read = (frequency?: number) =>
+      popup.evaluate(
+        async ({ id, frequency }): Promise<MeterReading | null> => {
+          const [injection] = await chrome.scripting.executeScript({
+            target: { tabId: id },
+            func: (hz: number | null): MeterReading | null =>
+              Reflect.get(globalThis, Symbol.for('nightcorify.testMeter'))(hz ?? undefined),
+            args: [frequency ?? null],
+          });
+          return injection?.result ?? null;
+        },
+        { id: mediaTab.tabId, frequency },
+      );
     const expectPeak = (hz: number) =>
       expect
         .poll(async () => {
