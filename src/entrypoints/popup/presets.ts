@@ -28,7 +28,10 @@ export const fullPresetConfig: PresetConfig<Settings> = {
   builtins: presets,
   schema: SettingsSchema,
   storageKey: 'presets',
-  matches: (a, b) => settingKeys.every((key) => a[key] === b[key]) && a.chain.join() === b.chain.join(),
+  matches: (a, b) =>
+    a.preservePitch === b.preservePitch &&
+    settingKeys.every((key) => a[key] === b[key]) &&
+    a.chain.join() === b.chain.join(),
 };
 
 export const limitedPresetConfig: PresetConfig<LimitedSettings> = {

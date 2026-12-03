@@ -5,7 +5,7 @@ import {
   speedLinkedPitch,
   type Mix,
   type Mode,
-  type PitchEdit,
+  type PitchMethod,
   type PlayerState,
   type Settings,
 } from '@/utils/settings';
@@ -42,14 +42,13 @@ export class Player {
     }
   }
 
-  setMix(mix: Mix, pitchEdit?: PitchEdit): PlayerState {
+  setMix(mix: Mix, pitchMethod?: PitchMethod): PlayerState {
     this.enabled = mix.enabled;
     if (mix.mode === 'limited') this.limitedSettings = mix.settings;
     else {
       this.fullSettings = mix.settings;
-      if (pitchEdit?.preserve !== undefined) this.pitch = { ...this.pitch, preserve: pitchEdit.preserve };
-      if (pitchEdit?.method && (pitchEdit.method === 'speed-linked' || this.pitch.available)) {
-        this.pitch = { ...this.pitch, method: pitchEdit.method };
+      if (pitchMethod && (pitchMethod === 'speed-linked' || this.pitch.available)) {
+        this.pitch = { ...this.pitch, method: pitchMethod };
       }
     }
     return this.update(true);
@@ -106,7 +105,7 @@ export class Player {
         const status = this.rack.preparePitch();
         if (status === 'error') this.pitch = { ...this.pitch, method: 'speed-linked' };
         const independent = status === 'ready' && this.pitch.method === 'independent';
-        media.preservesPitch = independent || this.pitch.preserve;
+        media.preservesPitch = independent || settings.preservePitch;
         phase = this.rack.apply(media, independent ? settings.pitch : null, settings);
         this.pitch = { ...this.pitch, available: status === 'ready' && phase === 'live' };
         if (status === 'error' && phase === 'live') phase = 'pitch-error';
@@ -117,7 +116,7 @@ export class Player {
       }
     }
     const shifted = this.pitch.available && this.pitch.method === 'independent';
-    media.preservesPitch = shifted || this.pitch.preserve;
+    media.preservesPitch = shifted || settings.preservePitch;
     return {
       phase,
       pitch: shifted ? this.pitch : { ...this.pitch, method: 'speed-linked' },

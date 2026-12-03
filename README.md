@@ -6,10 +6,6 @@ Real-time nightcore, slowed, and reverb for the audio and video in your browser 
 
 </div>
 
-Nightcorify uses the published SoundTouchJS phase vocoder for pitch and Tone.js for tape, delay, and reverb. A preset change briefly fades to unshifted audio while the pitch processor adjusts.
-
-Nightcorify starts in **Speed-linked** mode with **Preserve pitch** on. Turn it off to let pitch follow speed. When the player supports independent pitch, use **Pitch method** below the pitch control to select **Independent** or switch back.
-
 ## Installation
 
 You must have Node.js 22.18 or later.

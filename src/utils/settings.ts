@@ -17,7 +17,7 @@ export type Effect = (typeof effects)[number];
 
 export type SettingKey = keyof typeof limits;
 export const settingKeys = Object.keys(limits) as SettingKey[];
-export type Settings = Record<SettingKey, number> & { chain: Effect[] };
+export type Settings = Record<SettingKey, number> & { chain: Effect[]; preservePitch: boolean };
 
 export const effectBypass = {
   reverb: { reverb: 0 },
@@ -29,6 +29,7 @@ export const isEffectOn = (effect: Effect, settings: Settings) =>
   Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as SettingKey] !== value);
 
 const dry = {
+  preservePitch: false,
   ...effectBypass.reverb,
   reverbDecay: 1.8,
   ...effectBypass.tape,
@@ -58,6 +59,7 @@ const finite = v.pipe(v.number(), v.finite());
 export const SettingsSchema = v.object({
   speed: range(limits.speed),
   pitch: range(limits.pitch),
+  preservePitch: v.boolean(),
   reverb: range(limits.reverb),
   reverbDecay: range(limits.reverbDecay),
   tapeTone: range(limits.tapeTone),
@@ -73,7 +75,7 @@ export const SettingsSchema = v.object({
 
 export const LimitedSettingsSchema = v.object({ speed: range(limits.speed), preservePitch: v.boolean() });
 export type LimitedSettings = v.InferOutput<typeof LimitedSettingsSchema>;
-export const initLimitedSettings: LimitedSettings = { speed: 1, preservePitch: true };
+export const initLimitedSettings: LimitedSettings = { speed: 1, preservePitch: false };
 
 export const limitedPresets = Object.fromEntries(
   (['sped up', 'nightcore', 'hyper nightcore', 'slowed', 'ultra slowed'] as const).map((name) => [
@@ -88,16 +90,15 @@ const MixSchema = v.variant('mode', [
 ]);
 
 const PitchMethodSchema = v.picklist(['speed-linked', 'independent']);
-const PitchEditSchema = v.object({
-  method: v.optional(PitchMethodSchema),
-  preserve: v.optional(v.boolean()),
-});
-export type PitchEdit = v.InferOutput<typeof PitchEditSchema>;
-export const defaultPitch = { method: 'speed-linked', preserve: true, available: false } as const;
+export type PitchMethod = v.InferOutput<typeof PitchMethodSchema>;
+export const defaultPitch = { method: 'speed-linked', available: false } as const;
 
 export const CommandSchema = v.union([
   v.object({ type: v.literal('nightcorify:get') }),
-  v.intersect([v.object({ type: v.literal('nightcorify:set'), pitchEdit: v.optional(PitchEditSchema) }), MixSchema]),
+  v.intersect([
+    v.object({ type: v.literal('nightcorify:set'), pitchMethod: v.optional(PitchMethodSchema) }),
+    MixSchema,
+  ]),
 ]);
 
 export const PlayerStateSchema = v.intersect([
@@ -105,7 +106,7 @@ export const PlayerStateSchema = v.intersect([
   v.object({
     phase: v.picklist(['off', 'waiting', 'live', 'loading', 'gesture', 'pitch-error', 'audio-error']),
     actual: v.optional(v.object({ speed: finite, pitch: finite })),
-    pitch: v.optional(v.object({ method: PitchMethodSchema, preserve: v.boolean(), available: v.boolean() })),
+    pitch: v.optional(v.object({ method: PitchMethodSchema, available: v.boolean() })),
   }),
 ]);
 

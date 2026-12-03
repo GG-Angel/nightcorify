@@ -35,7 +35,7 @@ export default defineUnlistedScript(() => {
     }
     void playerReady
       .then((player) =>
-        respond(message.type === 'nightcorify:set' ? player.setMix(message, message.pitchEdit) : player.update()),
+        respond(message.type === 'nightcorify:set' ? player.setMix(message, message.pitchMethod) : player.update()),
       )
       .catch((error: unknown) => {
         warn('Could not update tab playback.', error);

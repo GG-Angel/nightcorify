@@ -84,7 +84,7 @@ it('coalesces pitch method, preservation, and speed edits without echoing report
     ...defaultMix,
     enabled: true,
     phase: 'live',
-    pitch: { method: 'speed-linked', preserve: true, available: true },
+    pitch: { method: 'speed-linked', available: true },
   };
   sendCommand.mockResolvedValue(fallback);
   await sync.connect();
@@ -92,9 +92,10 @@ it('coalesces pitch method, preservation, and speed edits without echoing report
   const pending = Promise.withResolvers<PlayerState>();
   sendCommand.mockReturnValueOnce(pending.promise);
   const poll = sync.sync();
-  sync.commit(sync.mix, { preserve: false });
-  sync.commit(sync.mix, { method: 'independent' });
-  sync.commit({ ...defaultMix, enabled: true, settings: { ...defaultMix.settings, speed: 1.5 } });
+  const preserved = { ...defaultMix, enabled: true, settings: { ...defaultMix.settings, preservePitch: true } };
+  sync.commit(preserved);
+  sync.commit(sync.mix, 'independent');
+  sync.commit({ ...preserved, settings: { ...preserved.settings, speed: 1.5 } });
   pending.resolve(fallback);
   await poll;
 
@@ -102,12 +103,12 @@ it('coalesces pitch method, preservation, and speed edits without echoing report
     1,
     expect.objectContaining({
       type: 'nightcorify:set',
-      settings: expect.objectContaining({ speed: 1.5 }),
-      pitchEdit: { preserve: false, method: 'independent' },
+      settings: expect.objectContaining({ speed: 1.5, preservePitch: true }),
+      pitchMethod: 'independent',
     }),
   );
   sync.commit({ ...sync.mix });
-  expect(sendCommand.mock.lastCall?.[1]).toHaveProperty('pitchEdit', undefined);
+  expect(sendCommand.mock.lastCall?.[1]).toHaveProperty('pitchMethod', undefined);
 });
 
 it('reports a lost tab once and stops sending even if there is a queued edit', async () => {

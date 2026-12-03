@@ -100,16 +100,14 @@ preservePitchInput.addEventListener('change', () => {
   const { mix } = mixSync;
   if (mix.mode === 'limited') {
     mixSync.commit({ ...mix, settings: { ...mix.settings, preservePitch: preservePitchInput.checked } });
-  } else {
-    mixSync.commit(mix, { preserve: preservePitchInput.checked });
-  }
+  } else mixSync.commit({ ...mix, settings: { ...mix.settings, preservePitch: preservePitchInput.checked } });
 });
 
 pitchMethod.addEventListener('change', () => {
   const { mix } = mixSync;
   const { value } = pitchMethod;
   if (mix.mode === 'full' && (value === 'independent' || value === 'speed-linked')) {
-    mixSync.commit(mix, { method: value });
+    mixSync.commit(mix, value);
   }
 });
 
@@ -200,13 +198,10 @@ document.addEventListener(
   true,
 );
 
-function applyPreset(settings: Settings | LimitedSettings | undefined, enabled = true, reset = false) {
+function applyPreset(settings: Settings | LimitedSettings | undefined, enabled = true) {
   if (!settings) return;
-  if ('preservePitch' in settings) mixSync.commit({ enabled, mode: 'limited', settings });
-  else {
-    const preserve = reset || mixSync.method === 'speed-linked' ? { preserve: settings.pitch === 0 } : undefined;
-    mixSync.commit({ enabled, mode: 'full', settings }, preserve);
-  }
+  if ('chain' in settings) mixSync.commit({ enabled, mode: 'full', settings });
+  else mixSync.commit({ enabled, mode: 'limited', settings });
 }
 
 presetPicker.addEventListener('change', () => applyPreset(currentLibrary().pick(presetPicker.value)));
@@ -260,7 +255,7 @@ saveAsButton.addEventListener('click', () => {
 });
 initButton.addEventListener('click', () => {
   optionsMenu.hidePopover();
-  applyPreset(currentLibrary().init(), mixSync.mix.enabled, true);
+  applyPreset(currentLibrary().init(), mixSync.mix.enabled);
 });
 saveCancelButton.addEventListener('click', () => setSaveFormOpen(false));
 saveForm.addEventListener('keydown', (event) => {

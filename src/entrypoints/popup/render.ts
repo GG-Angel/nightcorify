@@ -61,10 +61,9 @@ export function renderMix(mix: Mix, preset: PresetView) {
   if (mix.mode === 'full') {
     renderEffectToggles(mix.settings);
     renderEffectChain(mix.settings.chain);
-  } else {
-    preservePitchInput.checked = mix.settings.preservePitch;
-    resultingPitch.value = formatSetting.pitch(mix.settings.preservePitch ? 0 : speedLinkedPitch(mix.settings.speed));
   }
+  preservePitchInput.checked = mix.settings.preservePitch;
+  resultingPitch.value = formatSetting.pitch(mix.settings.preservePitch ? 0 : speedLinkedPitch(mix.settings.speed));
   renderPresetPicker(preset);
 }
 
@@ -152,13 +151,7 @@ export function renderPlayerStatus(state: PlayerState) {
   preservePitchRow.hidden = !nativePitch;
   pitchMethodRow.hidden = state.mode === 'limited' || !pitch.available;
   pitchMethod.value = pitch.method;
-  const preserve = state.mode === 'limited' ? state.settings.preservePitch : pitch.preserve;
-  if (nativePitch) {
-    preservePitchInput.checked = preserve;
-    resultingPitch.value = formatSetting.pitch(
-      state.actual?.pitch ?? (preserve ? 0 : speedLinkedPitch(state.settings.speed)),
-    );
-  }
+  if (nativePitch && state.actual) resultingPitch.value = formatSetting.pitch(state.actual.pitch);
   if (state.mode === 'limited') {
     showStatus('Limited controls', 'notice', 'Independent pitch and effects are not available for this site.');
     return;

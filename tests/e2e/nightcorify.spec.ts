@@ -296,6 +296,28 @@ test.describe('popup controls', () => {
     await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveValue('b:nightcore');
   });
 
+  test('full presets restore their saved Preserve pitch setting', async ({ mediaTab, popup }) => {
+    await pickPreset(popup, 'Nostalgic');
+    const preserve = popup.getByRole('checkbox', { name: 'Preserve pitch' });
+    await preserve.check();
+    await saveAsPreset(popup, 'Original pitch');
+    await preserve.uncheck();
+    await expect(presetPicker(popup).locator('option:checked')).toHaveText('Original pitch *');
+    await pickPreset(popup, 'Nightcore');
+    const reopened = await reopenPopup(popup, mediaTab);
+    await useIndependentPitch(reopened);
+    await pickPreset(reopened, 'Original pitch');
+    await expect(reopened.getByRole('slider', { name: 'Pitch' })).toBeVisible();
+    await pitchMethod(reopened).selectOption('speed-linked');
+    const reopenedPreserve = reopened.getByRole('checkbox', { name: 'Preserve pitch' });
+    await expect(reopenedPreserve).toBeChecked();
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.89, preservesPitch: true });
+    await reopened.getByRole('button', { name: 'Menu' }).click();
+    await reopened.getByRole('button', { name: 'Init settings' }).click();
+    await expect(reopenedPreserve).not.toBeChecked();
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
+  });
+
   test('Init starts a new patch: speed, pitch, and every effect reset, and Save needs a name', async ({ popup }) => {
     await pickPreset(popup, 'Nostalgic');
     await useIndependentPitch(popup);
@@ -467,7 +489,7 @@ test.describe('limited controls', () => {
     ]);
     await expect(presetPicker(popup)).toHaveValue('');
     await expect(speed).toHaveAttribute('aria-valuetext', '1.00x');
-    await expect(preservePitch).toBeChecked();
+    await expect(preservePitch).not.toBeChecked();
 
     await pickPreset(popup, 'Ultra slowed');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.7, preservesPitch: false });
@@ -480,7 +502,7 @@ test.describe('limited controls', () => {
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Init settings' }).click();
     await expect(presetPicker(popup)).toHaveValue('');
-    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: true });
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
   });
 
   test('switching streams restores each mode and keeps same-name presets separate', async ({ mediaTab, popup }) => {
@@ -560,7 +582,7 @@ test.describe('limited controls', () => {
     await expect.poll(() => memory(remembered)).toBeUndefined();
     await page.goto(blank);
     const cleared = await reopenPopup(remembered, mediaTab);
-    await expect(cleared.getByRole('checkbox', { name: 'Preserve pitch' })).toBeChecked();
+    await expect(cleared.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
     await expect(status(cleared)).toContainText('Bypassed');
   });
 });
@@ -684,12 +706,12 @@ test.describe('audio', () => {
     }, mediaTab.tabId);
 
     const preservePitch = popup.getByRole('checkbox', { name: 'Preserve pitch' });
-    await expect(preservePitch).toBeChecked();
+    await expect(preservePitch).not.toBeChecked();
     await expect(pitchMethod(popup)).toBeHidden();
     await popup.getByRole('button', { name: 'Effects' }).click();
     await expect(status(popup)).toContainText('Independent pitch unavailable.');
-    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: true });
-    await expect(preservePitch).toBeChecked();
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: false });
+    await expect(preservePitch).not.toBeChecked();
     await expect(pitchMethod(popup)).toBeHidden();
 
     await pickPreset(popup, 'Nostalgic');
@@ -704,7 +726,7 @@ test.describe('audio', () => {
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.89, preservesPitch: true });
     await expect(popup.locator('#resulting-pitch')).toHaveText('0 st');
     await meter.expectPeak(toneHz);
-    await expect(presetPicker(popup).locator('option:checked')).toHaveText('Nostalgic');
+    await expect(presetPicker(popup)).toHaveValue('');
 
     const reopened = await reopenPopup(popup, mediaTab);
     const reopenedToggle = reopened.getByRole('checkbox', { name: 'Preserve pitch' });
@@ -721,7 +743,7 @@ test.describe('audio', () => {
     const positions = async () =>
       (await Promise.all([speed.boundingBox(), preserve.boundingBox()])).map((box) => box?.y);
     await popup.setViewportSize({ width: 360, height: 640 });
-    await expect(preserve).toBeChecked();
+    await expect(preserve).not.toBeChecked();
     await expect(pitchMethod(popup)).toBeHidden();
     const before = await positions();
     await popup.getByRole('button', { name: 'Effects' }).click();
@@ -742,8 +764,8 @@ test.describe('audio', () => {
     await pickPreset(reopened, 'Nostalgic');
     await expect(reopened.getByRole('slider', { name: 'Pitch' })).toHaveAttribute('aria-valuetext', '-2 st');
     await pitchMethod(reopened).selectOption('speed-linked');
-    await expect(reopened.getByRole('checkbox', { name: 'Preserve pitch' })).toBeChecked();
-    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.89, preservesPitch: true });
+    await expect(reopened.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.89, preservesPitch: false });
     await expect(reopened.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
   });
 
