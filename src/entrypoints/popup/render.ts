@@ -1,28 +1,15 @@
-import {
-  defaultPitch,
-  isEffectOn,
-  speedLinkedPitch,
-  type Effect,
-  type Mix,
-  type PlayerState,
-  type Settings,
-} from '@/utils/settings';
+import { isEffectOn, type Effect, type Mix, type PlayerState, type Settings } from '@/utils/settings';
 import {
   builtinPresetGroup,
   deleteButton,
   effectChain,
   effectsHeading,
   effectUnits,
-  pitchRow,
-  pitchMethod,
-  pitchMethodRow,
   powerButton,
   preservePitchInput,
-  preservePitchRow,
   presetLabel,
   presetLabelClip,
   presetPicker,
-  resultingPitch,
   saveButton,
   sliders,
   statusLight,
@@ -63,7 +50,6 @@ export function renderMix(mix: Mix, preset: PresetView) {
     renderEffectChain(mix.settings.chain);
   }
   preservePitchInput.checked = mix.settings.preservePitch;
-  resultingPitch.value = formatSetting.pitch(mix.settings.preservePitch ? 0 : speedLinkedPitch(mix.settings.speed));
   renderPresetPicker(preset);
 }
 
@@ -145,15 +131,8 @@ export function showStatus(text: string, lightMode: 'off' | 'live' | 'notice', d
 }
 
 export function renderPlayerStatus(state: PlayerState) {
-  const pitch = state.pitch ?? defaultPitch;
-  const nativePitch = state.mode === 'limited' || pitch.method !== 'independent';
-  pitchRow.hidden = nativePitch;
-  preservePitchRow.hidden = !nativePitch;
-  pitchMethodRow.hidden = state.mode === 'limited' || !pitch.available;
-  pitchMethod.value = pitch.method;
-  if (nativePitch && state.actual) resultingPitch.value = formatSetting.pitch(state.actual.pitch);
   if (state.mode === 'limited') {
-    showStatus('Limited controls', 'notice', 'Independent pitch and effects are not available for this site.');
+    showStatus('Limited controls', 'notice', 'Audio effects are not available for this site.');
     return;
   }
   showStatus(describePlayerState(state), state.phase === 'off' || state.phase === 'live' ? state.phase : 'notice');

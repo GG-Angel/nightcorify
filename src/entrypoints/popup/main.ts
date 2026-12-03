@@ -18,7 +18,6 @@ import {
   optionsMenu,
   powerButton,
   preservePitchInput,
-  pitchMethod,
   presetPicker,
   prevPresetButton,
   saveAsButton,
@@ -101,14 +100,6 @@ preservePitchInput.addEventListener('change', () => {
   if (mix.mode === 'limited') {
     mixSync.commit({ ...mix, settings: { ...mix.settings, preservePitch: preservePitchInput.checked } });
   } else mixSync.commit({ ...mix, settings: { ...mix.settings, preservePitch: preservePitchInput.checked } });
-});
-
-pitchMethod.addEventListener('change', () => {
-  const { mix } = mixSync;
-  const { value } = pitchMethod;
-  if (mix.mode === 'full' && (value === 'independent' || value === 'speed-linked')) {
-    mixSync.commit(mix, value);
-  }
 });
 
 const settingsBeforeTurnedOff: Partial<Record<Effect, Partial<Settings>>> = {};

@@ -1,11 +1,8 @@
 import {
   defaultMix,
-  defaultPitch,
   initLimitedSettings,
-  speedLinkedPitch,
   type Mix,
   type Mode,
-  type PitchMethod,
   type PlayerState,
   type Settings,
 } from '@/utils/settings';
@@ -19,14 +16,12 @@ export class Player {
   private enabled: boolean = defaultMix.enabled;
   private fullSettings: Settings = defaultMix.settings;
   private limitedSettings = initLimitedSettings;
-  private pitch: NonNullable<PlayerState['pitch']> = defaultPitch;
   private observedMode?: Mode;
   private readonly playback = new Playback(() => this.rack?.bypass());
   private rack?: AudioRack;
   private readonly unroutableMedia = new WeakSet<HTMLMediaElement>();
 
   constructor(
-    private readonly processorUrl: string,
     private mode: Mode,
     private readonly rememberMode: (mode: Mode) => void,
   ) {
@@ -42,15 +37,10 @@ export class Player {
     }
   }
 
-  setMix(mix: Mix, pitchMethod?: PitchMethod): PlayerState {
+  setMix(mix: Mix): PlayerState {
     this.enabled = mix.enabled;
     if (mix.mode === 'limited') this.limitedSettings = mix.settings;
-    else {
-      this.fullSettings = mix.settings;
-      if (pitchMethod && (pitchMethod === 'speed-linked' || this.pitch.available)) {
-        this.pitch = { ...this.pitch, method: pitchMethod };
-      }
-    }
+    else this.fullSettings = mix.settings;
     return this.update(true);
   }
 
@@ -68,18 +58,16 @@ export class Player {
       mode === 'limited'
         ? { enabled: this.enabled, mode, settings: this.limitedSettings }
         : { enabled: this.enabled, mode, settings: this.fullSettings };
-    if (!this.enabled || !media || mode === 'limited') this.pitch = { ...this.pitch, available: false };
-    const inactivePitch = { ...this.pitch, method: 'speed-linked' } as const;
-    if (!this.enabled) return { ...mix, pitch: inactivePitch, phase: 'off' };
-    if (!media) return { ...mix, pitch: inactivePitch, phase: 'waiting' };
+    if (!this.enabled) return { ...mix, phase: 'off' };
+    if (!media) return { ...mix, phase: 'waiting' };
 
+    media.preservesPitch = mix.settings.preservePitch;
     if (shouldApplySpeed && media.playbackRate !== mix.settings.speed) media.playbackRate = mix.settings.speed;
-    if (mix.mode === 'full') return { ...mix, ...this.applyEffects(media, mix.settings, shouldApplySpeed) };
+    const actual = { speed: media.playbackRate };
+    if (mix.mode === 'full') return { ...mix, actual, phase: this.applyEffects(media, mix.settings, shouldApplySpeed) };
 
     this.rack?.bypass();
-    media.preservesPitch = mix.settings.preservePitch;
-    const speed = media.playbackRate;
-    return { ...mix, phase: 'live', actual: { speed, pitch: media.preservesPitch ? 0 : speedLinkedPitch(speed) } };
+    return { ...mix, actual, phase: 'live' };
   }
 
   private onMediaEvent({ target, type }: Event) {
@@ -88,39 +76,20 @@ export class Player {
     this.update(type === 'play' || type === 'loadedmetadata');
   }
 
-  private applyEffects(
-    media: HTMLMediaElement,
-    settings: Settings,
-    shouldResumeAudio: boolean,
-  ): Pick<PlayerState, 'phase' | 'actual' | 'pitch'> {
-    const speed = media.playbackRate;
-    let phase: Phase = 'audio-error';
-    this.pitch = { ...this.pitch, available: false };
+  private applyEffects(media: HTMLMediaElement, settings: Settings, shouldResumeAudio: boolean): PlayerState['phase'] {
     if (!this.unroutableMedia.has(media)) {
       try {
-        this.rack ??= new AudioRack(this.processorUrl, () => {
+        this.rack ??= new AudioRack(() => {
           this.update();
         });
         if (shouldResumeAudio) this.rack.resume();
-        const status = this.rack.preparePitch();
-        if (status === 'error') this.pitch = { ...this.pitch, method: 'speed-linked' };
-        const independent = status === 'ready' && this.pitch.method === 'independent';
-        media.preservesPitch = independent || settings.preservePitch;
-        phase = this.rack.apply(media, independent ? settings.pitch : null, settings);
-        this.pitch = { ...this.pitch, available: status === 'ready' && phase === 'live' };
-        if (status === 'error' && phase === 'live') phase = 'pitch-error';
+        return this.rack.apply(media, settings);
       } catch (error) {
         this.unroutableMedia.add(media);
         this.rack?.bypass();
         warn('Could not route this player through Web Audio.', error);
       }
     }
-    const shifted = this.pitch.available && this.pitch.method === 'independent';
-    media.preservesPitch = shifted || settings.preservePitch;
-    return {
-      phase,
-      pitch: shifted ? this.pitch : { ...this.pitch, method: 'speed-linked' },
-      actual: { speed, pitch: shifted ? settings.pitch : media.preservesPitch ? 0 : speedLinkedPitch(speed) },
-    };
+    return 'audio-error';
   }
 }

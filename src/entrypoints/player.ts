@@ -2,7 +2,6 @@ import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
 import { Player } from '@/effects/player';
-import { processorPath } from '@/effects/processor-path';
 import { CommandSchema, type Mode } from '@/utils/settings';
 import { warn } from '@/utils/log';
 
@@ -15,7 +14,7 @@ async function loadPlayer() {
   } catch (error) {
     warn('Could not load the site playback mode.', error);
   }
-  return new Player(new URL(processorPath, browser.runtime.getURL('/')).href, mode, (nextMode) => {
+  return new Player(mode, (nextMode) => {
     const write =
       nextMode === 'limited' ? browser.storage.local.set({ [key]: true }) : browser.storage.local.remove(key);
     void write.catch((error: unknown) => warn('Could not remember the site playback mode.', error));
@@ -29,14 +28,14 @@ export default defineUnlistedScript(() => {
 
   browser.runtime.onMessage.addListener((message: unknown, sender, respond) => {
     if (sender.id !== browser.runtime.id) return;
-    if (!v.is(CommandSchema, message)) {
+    const parsed = v.safeParse(CommandSchema, message);
+    if (!parsed.success) {
       warn('Invalid player message.');
       return;
     }
+    const command = parsed.output;
     void playerReady
-      .then((player) =>
-        respond(message.type === 'nightcorify:set' ? player.setMix(message, message.pitchMethod) : player.update()),
-      )
+      .then((player) => respond(command.type === 'nightcorify:set' ? player.setMix(command) : player.update()))
       .catch((error: unknown) => {
         warn('Could not update tab playback.', error);
         respond(undefined);

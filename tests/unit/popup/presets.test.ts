@@ -11,8 +11,8 @@ vi.mock('wxt/browser', () => ({
   browser: { storage: { local: { get, set } } },
 }));
 
-const original = { ...initSettings, pitch: 1 };
-const edited = { ...original, pitch: 2 };
+const original = { ...initSettings, speed: 1.1 };
+const edited = { ...original, speed: 1.2 };
 
 beforeEach(() => {
   set.mockReset().mockResolvedValue(undefined);

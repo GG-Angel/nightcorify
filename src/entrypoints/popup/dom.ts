@@ -11,12 +11,7 @@ export const powerButton = getPopupElement('power', HTMLButtonElement);
 export const statusOutput = getPopupElement('status', HTMLOutputElement);
 export const statusLight = getPopupElement('status-light', HTMLSpanElement);
 export const statusDetail = getPopupElement('status-detail', HTMLParagraphElement);
-export const pitchRow = getPopupElement('pitch-row', HTMLDivElement);
-export const pitchMethodRow = getPopupElement('pitch-method-row', HTMLDivElement);
-export const pitchMethod = getPopupElement('pitch-method', HTMLSelectElement);
-export const preservePitchRow = getPopupElement('preserve-pitch-row', HTMLDivElement);
 export const preservePitchInput = getPopupElement('preserve-pitch', HTMLInputElement);
-export const resultingPitch = getPopupElement('resulting-pitch', HTMLOutputElement);
 export const effectsHeading = getPopupElement('effects-heading', HTMLHeadingElement);
 const linearScale = (key: SettingKey) => ({
   ...limits[key],

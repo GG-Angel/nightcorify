@@ -4,7 +4,6 @@ const percent = (value: number) => `${value}%`;
 
 export const formatSetting = {
   speed: (speed: number) => `${speed.toFixed(2)}x`,
-  pitch: (pitch: number) => `${pitch > 0 ? '+' : ''}${Number(pitch.toFixed(1))} st`,
   reverb: percent,
   reverbDecay: (decay: number) => `${decay.toFixed(1)} s`,
   tapeTone: (tone: number) => `${tone.toFixed(1)} kHz`,
@@ -26,19 +25,13 @@ const statusTextByPhase: Record<Phase, string> = {
   off: 'Bypassed. Pick a preset or press power.',
   waiting: 'Effects armed. Start audio or video in this tab.',
   live: 'Live on this tab.',
-  gesture: 'Click the page once to unlock pitch and reverb.',
-  loading: 'Loading the effect processors…',
-  'pitch-error': 'Independent pitch unavailable.',
+  gesture: 'Click the page once to unlock audio effects.',
   'audio-error': 'Audio effects unavailable for this player.',
 };
-
-const degradedPhases = new Set<Phase>(['pitch-error', 'audio-error']);
 
 export function describePlayerState({ phase, actual, settings }: PlayerState) {
   if (actual && phase === 'live' && actual.speed !== settings.speed)
     return `Live. Player set to ${formatSetting.speed(actual.speed)}.`;
-  if (actual && degradedPhases.has(phase)) {
-    return `${statusTextByPhase[phase]} ${formatSetting.speed(actual.speed)} / ${formatSetting.pitch(actual.pitch)}.`;
-  }
+  if (actual && phase === 'audio-error') return `${statusTextByPhase[phase]} ${formatSetting.speed(actual.speed)}.`;
   return statusTextByPhase[phase];
 }

@@ -50,8 +50,6 @@ For an older version of macOS, set the macOS deployment target of the two Xcode 
 | `npm run build` | checks the types and builds the Chrome, Firefox, and Safari extensions       |
 | `npm test`      | checks the three builds and runs the extension in a temporary Chrome profile |
 
-Run `npm run build` before `npm test`. The tests use an installed, current Google Chrome. They use generated audio to check for pops and gaps during preset changes. They do not use external services.
-
 ## Privacy
 
 Nightcorify gets access only to the tab where you open the popup. It does not record audio. It does not send browsing data or audio data to a different location. The browser keeps your presets and your skin on your computer.

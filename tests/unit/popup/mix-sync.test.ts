@@ -35,8 +35,8 @@ it.each(['get', 'set'] as const)(
     const firstEdit = { ...defaultMix, enabled: true };
     if (kind === 'get') void sync.sync();
     else sync.commit(firstEdit);
-    const secondEdit = { ...firstEdit, settings: { ...firstEdit.settings, speed: 1.25 } };
-    const latestEdit = { ...firstEdit, settings: { ...firstEdit.settings, speed: 1.5 } };
+    const secondEdit = { ...firstEdit, settings: { ...firstEdit.settings, preservePitch: true } };
+    const latestEdit = { ...secondEdit, settings: { ...secondEdit.settings, speed: 1.5 } };
     sync.commit(secondEdit);
     sync.commit(latestEdit);
     await sync.sync();
@@ -48,7 +48,7 @@ it.each(['get', 'set'] as const)(
     expect(onMixChange).toHaveBeenLastCalledWith(latestEdit);
     onMixChange.mockClear();
 
-    pending.resolve({ ...firstEdit, phase: 'loading' });
+    pending.resolve({ ...firstEdit, phase: 'gesture' });
     await pending.promise;
     expect(sync.mix).toEqual(latestEdit);
     expect(onMixChange).not.toHaveBeenCalled();
@@ -76,39 +76,6 @@ it('adopts external mix changes on a poll with no pending edits', async () => {
   expect(sync.mix).toEqual(externalState);
   expect(onMixChange).toHaveBeenLastCalledWith(externalState);
   expect(onPlayerStatus).toHaveBeenLastCalledWith(externalState);
-});
-
-it('coalesces pitch method, preservation, and speed edits without echoing reported choices', async () => {
-  const { sync, sendCommand } = setup();
-  const fallback: PlayerState = {
-    ...defaultMix,
-    enabled: true,
-    phase: 'live',
-    pitch: { method: 'speed-linked', available: true },
-  };
-  sendCommand.mockResolvedValue(fallback);
-  await sync.connect();
-
-  const pending = Promise.withResolvers<PlayerState>();
-  sendCommand.mockReturnValueOnce(pending.promise);
-  const poll = sync.sync();
-  const preserved = { ...defaultMix, enabled: true, settings: { ...defaultMix.settings, preservePitch: true } };
-  sync.commit(preserved);
-  sync.commit(sync.mix, 'independent');
-  sync.commit({ ...preserved, settings: { ...preserved.settings, speed: 1.5 } });
-  pending.resolve(fallback);
-  await poll;
-
-  expect(sendCommand).toHaveBeenLastCalledWith(
-    1,
-    expect.objectContaining({
-      type: 'nightcorify:set',
-      settings: expect.objectContaining({ speed: 1.5, preservePitch: true }),
-      pitchMethod: 'independent',
-    }),
-  );
-  sync.commit({ ...sync.mix });
-  expect(sendCommand.mock.lastCall?.[1]).toHaveProperty('pitchMethod', undefined);
 });
 
 it('reports a lost tab once and stops sending even if there is a queued edit', async () => {

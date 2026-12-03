@@ -1,4 +1,4 @@
-import { defaultMix, type Command, type Mix, type PitchMethod, type PlayerState } from '@/utils/settings';
+import { defaultMix, type Command, type Mix, type PlayerState } from '@/utils/settings';
 
 type MixSyncOptions = {
   openTab: () => Promise<number>;
@@ -12,7 +12,6 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
   let mix: Mix = defaultMix;
   let tabId: number | undefined;
   let hasUnsentChanges = false;
-  let pendingMethod: PitchMethod | undefined;
   let isRequestInFlight = false;
 
   function markUnavailable(error: unknown) {
@@ -22,12 +21,9 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
 
   async function sync() {
     if (tabId === undefined || isRequestInFlight) return;
-    const command: Command = hasUnsentChanges
-      ? { type: 'nightcorify:set', ...mix, pitchMethod: pendingMethod }
-      : { type: 'nightcorify:get' };
+    const command: Command = hasUnsentChanges ? { type: 'nightcorify:set', ...mix } : { type: 'nightcorify:get' };
     isRequestInFlight = true;
     hasUnsentChanges = false;
-    pendingMethod = undefined;
     let tabState: PlayerState;
     try {
       tabState = await sendCommand(tabId, command);
@@ -62,10 +58,9 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
       return tabId !== undefined;
     },
     sync,
-    commit(nextMix: Mix, pitchMethod?: PitchMethod) {
+    commit(nextMix: Mix) {
       mix = nextMix;
       hasUnsentChanges = true;
-      pendingMethod = pitchMethod ?? pendingMethod;
       onMixChange(mix);
       void sync();
     },

@@ -21,6 +21,7 @@ export async function injectPlayerIntoActiveTab() {
 
 export async function sendCommandToPlayer(tabId: number, command: Command): Promise<PlayerState> {
   const state: unknown = await browser.tabs.sendMessage(tabId, command, { frameId: 0 });
-  if (!v.is(PlayerStateSchema, state)) throw new Error('Invalid response from the tab player.');
-  return state;
+  const parsed = v.safeParse(PlayerStateSchema, state);
+  if (!parsed.success) throw new Error('Invalid response from the tab player.');
+  return parsed.output;
 }

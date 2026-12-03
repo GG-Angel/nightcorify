@@ -63,7 +63,7 @@
           id="init"
           class="block w-full py-0.75 pr-1.5 pl-5 text-left enabled:hover:bg-on enabled:hover:text-on-ink"
           type="button"
-          title="Reset speed, pitch, and every effect"
+          title="Reset playback controls and every effect"
         >
           Init settings
         </button>
@@ -143,38 +143,10 @@
               >1.26x</output
             >
           </div>
-          <div id="pitch-row" class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2" hidden>
-            <label for="pitch">Pitch</label>
-            <input id="pitch" class="slider" type="range" />
-            <output
-              id="pitch-value"
-              class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-              for="pitch"
-              aria-live="off"
-              >+4 st</output
-            >
-          </div>
-          <div id="preserve-pitch-row" class="grid grid-cols-[minmax(0,1fr)_60px] items-center gap-2">
-            <label class="flex items-center gap-1">
-              <input id="preserve-pitch" class="accent-on" type="checkbox" />
-              Preserve pitch
-            </label>
-            <output
-              id="resulting-pitch"
-              for="speed preserve-pitch"
-              aria-label="Resulting pitch"
-              aria-live="off"
-              class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
-              >+4 st</output
-            >
-          </div>
-          <div id="pitch-method-row" class="mt-1 flex items-center justify-between gap-2" hidden>
-            <label for="pitch-method">Pitch method</label>
-            <select id="pitch-method" class="key px-1">
-              <option value="speed-linked">Speed-linked</option>
-              <option value="independent">Independent</option>
-            </select>
-          </div>
+          <label class="flex items-center gap-1">
+            <input id="preserve-pitch" class="accent-on" type="checkbox" />
+            Preserve pitch
+          </label>
         </div>
 
         <h2 id="effects-heading" class="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Effects chain</h2>
