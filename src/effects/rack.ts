@@ -1,5 +1,5 @@
 import './quiet-tone';
-import { PhaseVocoderNode } from '@soundtouchjs/phase-vocoder-worklet';
+import { PhaseVocoderNode, PROCESSOR_NAME } from '@soundtouchjs/phase-vocoder-worklet';
 import {
   Context,
   CrossFade,
@@ -75,16 +75,19 @@ class Effects {
 class Pitch {
   readonly input: Gain;
   readonly output: CrossFade;
-  private readonly node: PhaseVocoderNode;
   private target?: number;
 
-  constructor(context: Context, audio: AudioContext, fail: (error: Event) => void) {
+  constructor(
+    context: Context,
+    node: AudioWorkletNode,
+    private readonly semitones: AudioParam,
+    fail: (error: Event) => void,
+  ) {
     this.input = new Gain({ context });
     this.output = new CrossFade({ context, fade: 0 });
-    this.node = new PhaseVocoderNode({ context: audio });
     this.input.connect(this.output.a);
-    connectSeries(this.input, this.node, this.output.b);
-    this.node.addEventListener('processorerror', fail);
+    connectSeries(this.input, node, this.output.b);
+    node.addEventListener('processorerror', fail);
   }
 
   tune(pitch: number, now: number) {
@@ -94,8 +97,8 @@ class Pitch {
     const retuneAt = now + pitchFadeOutSeconds;
     fade.cancelAndHoldAtTime(now);
     fade.linearRampTo(0, pitchFadeOutSeconds, now);
-    this.node.pitchSemitones.cancelScheduledValues(now);
-    this.node.pitchSemitones.setValueAtTime(pitch, retuneAt);
+    this.semitones.cancelScheduledValues(now);
+    this.semitones.setValueAtTime(pitch, retuneAt);
     if (pitch !== 0) fade.linearRampTo(1, fadeInSeconds, retuneAt + pitchWarmupSeconds);
     this.target = pitch;
   }
@@ -115,11 +118,13 @@ interface Route {
 }
 
 export class AudioRack {
-  private readonly context = new AudioContext();
+  // Keep native worklet loading where possible: some pages block the compatibility loader's blob URLs.
+  private readonly nativeContext =
+    typeof AudioParam.prototype.cancelAndHoldAtTime === 'function' ? new AudioContext() : undefined;
+  private readonly context = new Context({ context: this.nativeContext, clockSource: 'offline', lookAhead: 0 });
   private readonly sources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
   private rack?: Effects;
   private route?: Route;
-  private toneContext?: Context;
   private pitchState: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
   private shifter?: Pitch;
 
@@ -127,7 +132,8 @@ export class AudioRack {
     private readonly processorUrl: string,
     private readonly refresh: () => void,
   ) {
-    this.context.addEventListener('statechange', refresh);
+    setContext(this.context);
+    this.context.on('statechange', refresh);
   }
 
   resume() {
@@ -149,7 +155,7 @@ export class AudioRack {
     if (pitch !== null && this.pitchState === 'idle') this.loadShifter();
     const shifter = pitch !== null && this.pitchState === 'ready' ? this.shifter : undefined;
     if (shifter || hasEffects) {
-      this.rack ??= new Effects(this.tone(), settings.reverbDecay);
+      this.rack ??= new Effects(this.context, settings.reverbDecay);
       this.rack.tune(settings);
       this.rewire(media, shifter, settings.chain, this.rack);
       if (shifter && pitch !== null) shifter.tune(pitch, this.context.currentTime);
@@ -166,22 +172,14 @@ export class AudioRack {
     if (!this.route) return;
     const { source, shifter } = this.route;
     source.disconnect();
-    source.connect(this.context.destination);
+    source.connect(this.context.rawContext.destination);
     shifter?.disconnect(this.context.currentTime);
     for (const effect of effects) this.rack?.output[effect].disconnect();
     this.route = undefined;
   }
 
-  private tone() {
-    if (!this.toneContext) {
-      this.toneContext = new Context({ context: this.context, clockSource: 'offline', lookAhead: 0 });
-      setContext(this.toneContext);
-    }
-    return this.toneContext;
-  }
-
   private loadShifter() {
-    if (!this.context.audioWorklet) {
+    if (!this.context.rawContext.audioWorklet) {
       warn('AudioWorklet is unavailable in this document.');
       this.pitchState = 'error';
       return;
@@ -192,13 +190,25 @@ export class AudioRack {
       this.pitchState = 'error';
       this.refresh();
     };
-    void PhaseVocoderNode.register(this.context, this.processorUrl)
-      .then(() => {
-        this.shifter = new Pitch(this.tone(), this.context, fail);
+    void this.createShifter()
+      .then((node) => {
+        const semitones = node.parameters.get('pitchSemitones');
+        if (!semitones) throw new Error('The pitch processor is missing its semitone parameter.');
+        this.shifter = new Pitch(this.context, node, semitones, fail);
         this.pitchState = 'ready';
         this.refresh();
       })
       .catch(fail);
+  }
+
+  private async createShifter() {
+    if (this.nativeContext) {
+      await PhaseVocoderNode.register(this.nativeContext, this.processorUrl);
+      return new PhaseVocoderNode({ context: this.nativeContext });
+    }
+
+    await this.context.addAudioWorkletModule(this.processorUrl);
+    return this.context.createAudioWorkletNode(PROCESSOR_NAME, { outputChannelCount: [2] });
   }
 
   private rewire(media: HTMLMediaElement, shifter: Pitch | undefined, order: readonly Effect[], rack: Effects) {
@@ -219,7 +229,7 @@ export class AudioRack {
       connectSeries(output, rack.input[effect]);
       output = rack.output[effect];
     }
-    output.connect(this.context.destination);
+    output.connect(this.context.rawContext.destination);
     this.route = { source, shifter, order };
   }
 }

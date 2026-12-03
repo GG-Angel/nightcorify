@@ -703,6 +703,35 @@ test.describe('audio', () => {
     await meter.expectPeak(toneHz * 0.89);
   });
 
+  test('reverb works without native cancel-and-hold automation', async ({ mediaTab, popup, meter }) => {
+    await popup.evaluate(async (tabId) => {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        func: () => {
+          Object.defineProperty(AudioParam.prototype, 'cancelAndHoldAtTime', { value: undefined });
+        },
+      });
+    }, mediaTab.tabId);
+    await pickPreset(popup, 'Nostalgic');
+    await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);
+    await expect(status(popup)).toHaveText(/^(Live on this tab\.|Independent pitch unavailable\.)/);
+    await popup.locator('summary', { hasText: 'Reverb' }).click();
+    await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
+    const wetFrom = ((await meter.read())?.time ?? 0) + 0.3;
+    await expect
+      .poll(async () => {
+        const reading = await meter.read();
+        return reading && reading.time > wetFrom ? reading.rms : 0;
+      })
+      .toBeGreaterThan(0.01);
+    await pause(mediaTab);
+    const pausedAt = (await meter.read())?.time ?? 0;
+    await expect
+      .poll(async () => (await meter.read())?.time ?? 0, { intervals: [20] })
+      .toBeGreaterThan(pausedAt + 0.22);
+    expect((await meter.read())?.rms).toBeGreaterThan(0.001);
+  });
+
   test('turning effects off plays the dry tone at the site speed and pitch', async ({ mediaTab, popup, meter }) => {
     await pickPreset(popup, 'Nostalgic');
     await expect(status(popup)).toHaveText('Live on this tab.');

@@ -17,6 +17,7 @@ const { Node, Shifter, Delay, Reverb, param } = vi.hoisted(() => {
   }
   class Shifter extends Node {
     readonly pitchSemitones = param();
+    readonly parameters = new Map([['pitchSemitones', this.pitchSemitones]]);
   }
   class Delay extends Node {
     readonly wet = param();
@@ -46,7 +47,33 @@ vi.mock('@soundtouchjs/phase-vocoder-worklet', () => ({
 
 vi.mock('tone/build/esm/core/Global.js', () => ({ setContext: vi.fn() }));
 vi.mock('tone/build/esm/classes.js', () => ({
-  Context: class {},
+  Context: class {
+    readonly rawContext: NativeContext;
+
+    constructor({ context }: { context?: NativeContext }) {
+      this.rawContext = context ?? new NativeContext();
+    }
+
+    get state() {
+      return this.rawContext.state;
+    }
+
+    get currentTime() {
+      return this.rawContext.currentTime;
+    }
+
+    on(event: string, callback: () => void) {
+      this.rawContext.addEventListener(event, callback);
+    }
+
+    resume() {
+      return this.rawContext.resume();
+    }
+
+    createMediaElementSource(media: HTMLMediaElement) {
+      return this.rawContext.createMediaElementSource(media);
+    }
+  },
   Gain: Node,
   Reverb,
   FeedbackDelay: Delay,
@@ -73,8 +100,8 @@ class Source extends Node {
   }
 }
 
-class Context extends EventTarget {
-  static current: Context;
+class NativeContext extends EventTarget {
+  static current: NativeContext;
   state: AudioContextState = 'running';
   readonly currentTime = 0;
   readonly audioWorklet = {};
@@ -84,7 +111,7 @@ class Context extends EventTarget {
 
   constructor() {
     super();
-    Context.current = this;
+    NativeContext.current = this;
   }
 
   createMediaElementSource(media: HTMLMediaElement) {
@@ -118,14 +145,20 @@ function first<T extends InstanceType<typeof Node>>(
 function setup() {
   const refresh = vi.fn();
   const rack = new AudioRack(processorUrl, refresh);
-  const context = Context.current;
+  const context = NativeContext.current;
   const media = {} as HTMLMediaElement;
   const source = () => context.sources.get(media)!;
   return { rack, refresh, context, media, source };
 }
 
 beforeEach(() => {
-  vi.stubGlobal('AudioContext', Context);
+  vi.stubGlobal('AudioContext', NativeContext);
+  vi.stubGlobal(
+    'AudioParam',
+    class {
+      cancelAndHoldAtTime() {}
+    },
+  );
   register.mockReset().mockResolvedValue(undefined);
   vi.mocked(warn).mockClear();
 });
