@@ -143,7 +143,7 @@
               >1.26x</output
             >
           </div>
-          <div id="pitch-row" class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2">
+          <div id="pitch-row" class="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2" hidden>
             <label for="pitch">Pitch</label>
             <input id="pitch" class="slider" type="range" />
             <output
@@ -154,7 +154,7 @@
               >+4 st</output
             >
           </div>
-          <div id="preserve-pitch-row" class="grid grid-cols-[minmax(0,1fr)_60px] items-center gap-2" hidden>
+          <div id="preserve-pitch-row" class="grid grid-cols-[minmax(0,1fr)_60px] items-center gap-2">
             <label class="flex items-center gap-1">
               <input id="preserve-pitch" class="accent-on" type="checkbox" checked />
               Preserve pitch
@@ -167,6 +167,13 @@
               class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
               >0 st</output
             >
+          </div>
+          <div id="pitch-method-row" class="mt-1 flex items-center justify-between gap-2" hidden>
+            <label for="pitch-method">Pitch method</label>
+            <select id="pitch-method" class="key px-1">
+              <option value="speed-linked">Speed-linked</option>
+              <option value="independent">Independent</option>
+            </select>
           </div>
         </div>
 

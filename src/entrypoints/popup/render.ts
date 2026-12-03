@@ -1,4 +1,12 @@
-import { isEffectOn, speedLinkedPitch, type Effect, type Mix, type PlayerState, type Settings } from '@/utils/settings';
+import {
+  defaultPitch,
+  isEffectOn,
+  speedLinkedPitch,
+  type Effect,
+  type Mix,
+  type PlayerState,
+  type Settings,
+} from '@/utils/settings';
 import {
   builtinPresetGroup,
   deleteButton,
@@ -6,6 +14,8 @@ import {
   effectsHeading,
   effectUnits,
   pitchRow,
+  pitchMethod,
+  pitchMethodRow,
   powerButton,
   preservePitchInput,
   preservePitchRow,
@@ -36,8 +46,7 @@ export function renderUserPresetOptions(options: readonly { name: string; value:
 
 export function renderMix(mix: Mix, preset: PresetView) {
   const limited = mix.mode === 'limited';
-  pitchRow.hidden = effectsHeading.hidden = effectChain.hidden = limited;
-  preservePitchRow.hidden = !limited;
+  effectsHeading.hidden = effectChain.hidden = limited;
   powerButton.setAttribute('aria-pressed', String(mix.enabled));
   const powerLabel = limited ? 'Playback controls' : 'Effects';
   powerButton.setAttribute('aria-label', powerLabel);
@@ -137,8 +146,20 @@ export function showStatus(text: string, lightMode: 'off' | 'live' | 'notice', d
 }
 
 export function renderPlayerStatus(state: PlayerState) {
+  const pitch = state.pitch ?? defaultPitch;
+  const nativePitch = state.mode === 'limited' || pitch.method !== 'independent';
+  pitchRow.hidden = nativePitch;
+  preservePitchRow.hidden = !nativePitch;
+  pitchMethodRow.hidden = state.mode === 'limited' || !pitch.available;
+  pitchMethod.value = pitch.method;
+  const preserve = state.mode === 'limited' ? state.settings.preservePitch : pitch.preserve;
+  if (nativePitch) {
+    preservePitchInput.checked = preserve;
+    resultingPitch.value = formatSetting.pitch(
+      state.actual?.pitch ?? (preserve ? 0 : speedLinkedPitch(state.settings.speed)),
+    );
+  }
   if (state.mode === 'limited') {
-    if (state.actual) resultingPitch.value = formatSetting.pitch(state.actual.pitch);
     showStatus('Limited controls', 'notice', 'Independent pitch and effects are not available for this site.');
     return;
   }

@@ -142,8 +142,9 @@ export class AudioRack {
     }
   }
 
-  hasSource(media: HTMLMediaElement) {
-    return this.sources.has(media);
+  preparePitch() {
+    if (this.context.state === 'running' && this.pitchState === 'idle') this.loadShifter();
+    return this.pitchState;
   }
 
   apply(media: HTMLMediaElement, pitch: number | null, settings: Settings): Phase {
@@ -152,7 +153,7 @@ export class AudioRack {
       this.bypass();
       return 'gesture';
     }
-    if (pitch !== null && this.pitchState === 'idle') this.loadShifter();
+    if (pitch !== null) this.preparePitch();
     const shifter = pitch !== null && this.pitchState === 'ready' ? this.shifter : undefined;
     if (shifter || hasEffects) {
       this.rack ??= new Effects(this.context, settings.reverbDecay);

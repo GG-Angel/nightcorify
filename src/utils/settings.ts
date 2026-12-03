@@ -87,9 +87,17 @@ const MixSchema = v.variant('mode', [
   v.object({ enabled: v.boolean(), mode: v.literal('limited'), settings: LimitedSettingsSchema }),
 ]);
 
+const PitchMethodSchema = v.picklist(['speed-linked', 'independent']);
+const PitchEditSchema = v.object({
+  method: v.optional(PitchMethodSchema),
+  preserve: v.optional(v.boolean()),
+});
+export type PitchEdit = v.InferOutput<typeof PitchEditSchema>;
+export const defaultPitch = { method: 'speed-linked', preserve: true, available: false } as const;
+
 export const CommandSchema = v.union([
   v.object({ type: v.literal('nightcorify:get') }),
-  v.intersect([v.object({ type: v.literal('nightcorify:set') }), MixSchema]),
+  v.intersect([v.object({ type: v.literal('nightcorify:set'), pitchEdit: v.optional(PitchEditSchema) }), MixSchema]),
 ]);
 
 export const PlayerStateSchema = v.intersect([
@@ -97,6 +105,7 @@ export const PlayerStateSchema = v.intersect([
   v.object({
     phase: v.picklist(['off', 'waiting', 'live', 'loading', 'gesture', 'pitch-error', 'audio-error']),
     actual: v.optional(v.object({ speed: finite, pitch: finite })),
+    pitch: v.optional(v.object({ method: PitchMethodSchema, preserve: v.boolean(), available: v.boolean() })),
   }),
 ]);
 

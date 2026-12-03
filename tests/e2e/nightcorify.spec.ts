@@ -120,6 +120,9 @@ const test = base.extend<{
           let analyser: AnalyserNode | undefined;
           const connect = AudioNode.prototype.connect;
           AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
+            if (this instanceof AudioWorkletNode && this.parameters.has('pitchSemitones')) {
+              Reflect.set(globalThis, Symbol.for('nightcorify.testPitchNode'), this);
+            }
             if (args[0] instanceof AudioDestinationNode && this.context instanceof AudioContext) {
               if (!analyser) {
                 analyser = this.context.createAnalyser();
@@ -217,7 +220,7 @@ async function openPopup({ page, popupUrl }: Pick<MediaTab, 'page' | 'popupUrl'>
   const popup = await page.context().newPage();
   await page.bringToFront();
   await popup.goto(popupUrl);
-  await expect(popup.locator('#status')).toContainText(/Bypassed|Live|Limited controls/);
+  await expect(popup.locator('#status')).toContainText(/Bypassed|Live|Limited controls|Independent pitch unavailable/);
   return popup;
 }
 
@@ -228,6 +231,11 @@ async function reopenPopup(popup: Page, mediaTab: MediaTab) {
 
 const presetPicker = (popup: Page) => popup.getByRole('combobox', { name: 'Preset' });
 const pickPreset = (popup: Page, label: string) => presetPicker(popup).selectOption({ label });
+const pitchMethod = (popup: Page) => popup.getByRole('combobox', { name: 'Pitch method' });
+async function useIndependentPitch(popup: Page) {
+  await pitchMethod(popup).selectOption('independent');
+  await expect(popup.getByRole('slider', { name: 'Pitch' })).toBeVisible();
+}
 const status = (popup: Page) => popup.locator('#status');
 const playerState = ({ page }: MediaTab) =>
   page.locator('audio,video').evaluate((media: HTMLMediaElement) => ({
@@ -290,6 +298,7 @@ test.describe('popup controls', () => {
 
   test('Init starts a new patch: speed, pitch, and every effect reset, and Save needs a name', async ({ popup }) => {
     await pickPreset(popup, 'Nostalgic');
+    await useIndependentPitch(popup);
     await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
     await saveAsPreset(popup, 'Late night');
     await popup.getByRole('button', { name: 'Menu' }).click();
@@ -382,14 +391,14 @@ test.describe('popup controls', () => {
   });
 
   test('Save as keeps the mix as a user preset', async ({ mediaTab, popup }) => {
-    await popup.getByRole('slider', { name: 'Pitch' }).press('ArrowRight');
+    await popup.getByRole('slider', { name: 'Speed' }).press('ArrowRight');
     await saveAsPreset(popup, 'Late night');
     await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveValue('m:Late night');
   });
 
   test('editing a user preset marks it unsaved until Save', async ({ popup }) => {
     await saveAsPreset(popup, 'Late night');
-    const pitch = popup.getByRole('slider', { name: 'Pitch' });
+    const pitch = popup.getByRole('slider', { name: 'Speed' });
     const selected = presetPicker(popup).locator('option:checked');
     await pitch.press('ArrowRight');
     await expect(presetPicker(popup)).toHaveValue('m:Late night');
@@ -404,7 +413,7 @@ test.describe('popup controls', () => {
   });
 
   test('deleting the active preset removes the saved entry but keeps the mix', async ({ mediaTab, popup }) => {
-    const pitch = popup.getByRole('slider', { name: 'Pitch' });
+    const pitch = popup.getByRole('slider', { name: 'Speed' });
     await pitch.press('ArrowRight');
     const editedPitch = await pitch.getAttribute('aria-valuetext');
     await saveAsPreset(popup, 'Late night');
@@ -494,7 +503,7 @@ test.describe('limited controls', () => {
     }, `${origin}/tone.wav`);
     const audio = mediaTab.page.locator('audio');
     const pitch = popup.getByRole('slider', { name: 'Pitch' });
-    await expect(pitch).toBeVisible();
+    await useIndependentPitch(popup);
     await expect(speed).toHaveAttribute('aria-valuetext', '1.26x');
     await expect(presetPicker(popup).locator('option[value="m:Late night"]')).toHaveCount(0);
     await pitch.fill('5');
@@ -519,7 +528,7 @@ test.describe('limited controls', () => {
     await audio.evaluate((media: HTMLMediaElement) => media.pause());
     await popup.getByRole('button', { name: 'Effects' }).press('Space');
     await expect(status(popup)).toContainText('Bypassed');
-    await expect(pitch).toBeVisible();
+    await expect(pitch).toBeHidden();
   });
 
   test('remembers limited controls before playback and clears them for processable media', async ({
@@ -547,12 +556,11 @@ test.describe('limited controls', () => {
       audio.preload = 'auto';
       document.body.append(audio);
     }, `${origin}/tone.wav`);
-    await expect(remembered.getByRole('slider', { name: 'Pitch' })).toBeVisible();
     await expect(remembered.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '1.26x');
     await expect.poll(() => memory(remembered)).toBeUndefined();
     await page.goto(blank);
     const cleared = await reopenPopup(remembered, mediaTab);
-    await expect(cleared.getByRole('slider', { name: 'Pitch' })).toBeVisible();
+    await expect(cleared.getByRole('checkbox', { name: 'Preserve pitch' })).toBeChecked();
     await expect(status(cleared)).toContainText('Bypassed');
   });
 });
@@ -619,6 +627,7 @@ test.describe('effect chain order', () => {
 test.describe('audio', () => {
   test('switching presets keeps the playing tone free of pops and gaps', async ({ popup, meter }) => {
     await pickPreset(popup, 'Slowed');
+    await useIndependentPitch(popup);
     await meter.expectPeak(toneHz * 2 ** (-3 / 12));
     for (const [preset, hz] of [
       ['Ultra slowed', toneHz * 2 ** (-6 / 12)],
@@ -646,6 +655,7 @@ test.describe('audio', () => {
 
   test('independent pitch shifts the tone down at the preset speed', async ({ mediaTab, popup, meter }) => {
     await pickPreset(popup, 'Slowed');
+    await useIndependentPitch(popup);
     const pitch = popup.getByRole('slider', { name: 'Pitch' });
     for (let i = 0; i < 4; i++) await pitch.press('ArrowLeft');
     await expect(pitch).toHaveAttribute('aria-valuetext', '-7 st');
@@ -656,10 +666,110 @@ test.describe('audio', () => {
 
   test('independent pitch shifts the tone up a full octave', async ({ popup, meter }) => {
     await pickPreset(popup, 'Slowed');
+    await useIndependentPitch(popup);
     const pitch = popup.getByRole('slider', { name: 'Pitch' });
     await pitch.press('End');
     await expect(pitch).toHaveAttribute('aria-valuetext', '+12 st');
     await meter.expectPeak(880);
+  });
+
+  test('fresh enable keeps Preserve pitch when independent pitch fails', async ({ mediaTab, popup, meter }) => {
+    await popup.evaluate(async (tabId) => {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        func: () => {
+          AudioWorklet.prototype.addModule = () => Promise.reject(new Error('Test pitch worklet load failure.'));
+        },
+      });
+    }, mediaTab.tabId);
+
+    const preservePitch = popup.getByRole('checkbox', { name: 'Preserve pitch' });
+    await expect(preservePitch).toBeChecked();
+    await expect(pitchMethod(popup)).toBeHidden();
+    await popup.getByRole('button', { name: 'Effects' }).click();
+    await expect(status(popup)).toContainText('Independent pitch unavailable.');
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: true });
+    await expect(preservePitch).toBeChecked();
+    await expect(pitchMethod(popup)).toBeHidden();
+
+    await pickPreset(popup, 'Nostalgic');
+    await expect(status(popup)).toContainText('Independent pitch unavailable.');
+    await expect(popup.getByRole('slider', { name: 'Pitch' })).toBeHidden();
+    await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
+    await expect(preservePitch).toBeVisible();
+    await expect(preservePitch).not.toBeChecked();
+    await meter.expectPeak(toneHz * 0.89);
+
+    await preservePitch.check();
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.89, preservesPitch: true });
+    await expect(popup.locator('#resulting-pitch')).toHaveText('0 st');
+    await meter.expectPeak(toneHz);
+    await expect(presetPicker(popup).locator('option:checked')).toHaveText('Nostalgic');
+
+    const reopened = await reopenPopup(popup, mediaTab);
+    const reopenedToggle = reopened.getByRole('checkbox', { name: 'Preserve pitch' });
+    await expect(reopenedToggle).toBeChecked();
+    await pickPreset(reopened, 'Nightcore');
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: false });
+    await expect(reopenedToggle).not.toBeChecked();
+    await expect(reopened.locator('#resulting-pitch')).toHaveText('+4 st');
+  });
+
+  test('offers both pitch methods without moving the playback controls', async ({ mediaTab, popup, meter }) => {
+    const preserve = popup.getByRole('checkbox', { name: 'Preserve pitch' });
+    const speed = popup.getByRole('slider', { name: 'Speed' });
+    const positions = async () =>
+      (await Promise.all([speed.boundingBox(), preserve.boundingBox()])).map((box) => box?.y);
+    await popup.setViewportSize({ width: 360, height: 640 });
+    await expect(preserve).toBeChecked();
+    await expect(pitchMethod(popup)).toBeHidden();
+    const before = await positions();
+    await popup.getByRole('button', { name: 'Effects' }).click();
+    await expect(pitchMethod(popup)).toHaveValue('speed-linked');
+    await expect(pitchMethod(popup)).toBeVisible();
+    expect(await positions()).toEqual(before);
+    await expect(popup.getByRole('slider', { name: 'Pitch' })).toBeHidden();
+
+    await pickPreset(popup, 'Slowed');
+    await expect(preserve).not.toBeChecked();
+    await meter.expectPeak(toneHz * 0.84);
+    await preserve.check();
+    await meter.expectPeak(toneHz);
+    await useIndependentPitch(popup);
+    await meter.expectPeak(toneHz * 2 ** (-3 / 12));
+    const reopened = await reopenPopup(popup, mediaTab);
+    await expect(pitchMethod(reopened)).toHaveValue('independent');
+    await pickPreset(reopened, 'Nostalgic');
+    await expect(reopened.getByRole('slider', { name: 'Pitch' })).toHaveAttribute('aria-valuetext', '-2 st');
+    await pitchMethod(reopened).selectOption('speed-linked');
+    await expect(reopened.getByRole('checkbox', { name: 'Preserve pitch' })).toBeChecked();
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.89, preservesPitch: true });
+    await expect(reopened.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
+  });
+
+  test('a running pitch processor failure restores native pitch without disabling effects', async ({
+    mediaTab,
+    popup,
+    meter,
+  }) => {
+    await pickPreset(popup, 'Slowed');
+    await useIndependentPitch(popup);
+    await meter.expectPeak(toneHz * 2 ** (-3 / 12));
+    await popup.evaluate(async (tabId) => {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        func: () => {
+          const node = Reflect.get(globalThis, Symbol.for('nightcorify.testPitchNode'));
+          if (!(node instanceof AudioWorkletNode)) throw new Error('No pitch processor is connected.');
+          node.dispatchEvent(new Event('processorerror'));
+        },
+      });
+    }, mediaTab.tabId);
+    await expect(status(popup)).toContainText('Independent pitch unavailable.');
+    await expect(pitchMethod(popup)).toBeHidden();
+    await expect(popup.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
+    await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
+    await meter.expectPeak(toneHz * 0.84);
   });
 
   test('wet reverb leaves a tail that fades after the player pauses', async ({ mediaTab, popup, meter }) => {
