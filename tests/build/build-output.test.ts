@@ -1,6 +1,6 @@
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'vitest';
 
 for (const browser of ['chrome', 'firefox', 'safari']) {
   test(`the ${browser} build packages only the supported effects`, async () => {

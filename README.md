@@ -36,14 +36,16 @@ For an older version of macOS, set the macOS deployment target of the two Xcode 
 
 ## Development
 
-| Command             | Description                                                             |
-| ------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`       | starts the WXT development build                                        |
-| `npm run build`     | checks the types and builds the Chrome, Firefox, and Safari extensions  |
-| `npm run test:unit` | runs the unit tests                                                     |
-| `npm test`          | checks the build outputs and runs browser component and extension tests |
+| Command              | Description                                                            |
+| -------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`        | starts the WXT development build                                       |
+| `npm run build`      | checks the types and builds the Chrome, Firefox, and Safari extensions |
+| `npm run test:unit`  | runs the unit tests                                                    |
+| `npm test`           | builds the extensions and runs the browser tests                       |
+| `npm run test:build` | checks the build outputs after a build                                 |
+| `npm run test:all`   | runs the unit, browser, and build-output tests                         |
 
-Run `npm run build` before `npm test`.
+Install dependencies with `npm ci`. If Chrome is not installed, run `npx playwright install chrome` before running the browser tests.
 
 ### Source layout
 
