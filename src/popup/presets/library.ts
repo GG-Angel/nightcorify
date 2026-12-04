@@ -57,6 +57,7 @@ export class PresetLibrary<T> {
       const unsavedValue = saved !== undefined && this.config.matches(saved, settings) ? undefined : selectedValue;
       return { selectedValue, unsavedValue, canDelete: true };
     }
+
     const match = this.options().find((option) => this.config.matches(option.settings, settings))?.value;
     const selectedValue =
       match ?? (this.config.matches(this.config.initial, settings) ? (this.config.initialOption ?? '') : '');

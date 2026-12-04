@@ -28,10 +28,12 @@ export async function startPopup() {
       showStatus('Cannot mix this tab. Open a media page and allow site access if asked.', noticeLight);
     },
   });
+
   const readMix = () => mixSync.mix;
   const eq = bindEq(readMix, mixSync.commit);
   const clipScope = bindClipScope(readMix, () => mixSync.tabId, readClipScope);
   const presets = createPresetPicker(readMix, mixSync.commit);
+
   await Promise.all([presets.load(), initSchemes()]);
   bindControls(readMix, mixSync.commit);
   presets.bind();

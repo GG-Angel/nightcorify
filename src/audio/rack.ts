@@ -20,6 +20,7 @@ export class AudioRack {
   private rack?: Effects;
   private pitch?: PitchShift;
   private route?: Route;
+
   constructor(private readonly refresh: () => void) {
     setContext(this.context);
     this.context.on('statechange', refresh);
@@ -45,16 +46,19 @@ export class AudioRack {
       if ((!eqFading && !clipperFading) || this.route?.source.mediaElement !== media) this.bypass();
       return playerPhase.live;
     }
+
     if (this.context.state !== 'running') {
       this.bypass();
       return playerPhase.gesture;
     }
+
     if (!import.meta.env.FIREFOX) this.pitch ??= new PitchShift(this.context, this.nativeContext, this.refresh);
     this.rack ??= new Effects(this.context, settings.reverbDecay, this.refresh);
     this.rack.tune(settings);
     this.rack.clipper.tune(settings);
     const eqState = this.rack.tuneEq(settings);
     this.rewire(media, order, this.rack);
+
     const pitchState = this.pitch?.tune(settings.pitchShift);
     const pitchEnabled = isEffectOn(effectId.pitch, settings);
     if (pitchEnabled && pitchState === pitchStatus.error) return playerPhase.pitchError;
@@ -90,6 +94,7 @@ export class AudioRack {
       source = this.context.createMediaElementSource(media);
       this.sources.set(media, source);
     }
+
     let output: AudioNode | Effects['output'][keyof Effects['output']] = source;
     for (const effect of order) {
       if (effect === effectId.pitch) {
@@ -101,6 +106,7 @@ export class AudioRack {
         output = rack.output[effect];
       }
     }
+
     output.connect(this.context.rawContext.destination);
     this.route = { source, order };
   }

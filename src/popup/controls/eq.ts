@@ -9,23 +9,27 @@ const response = getPopupElement('eq-response', SVGPathElement);
 const overflow = getPopupElement('eq-overflow', SVGTextElement);
 const handles = getPopupElement('eq-handles', SVGGElement);
 const selectors = getPopupElement('eq-band-selectors', HTMLFieldSetElement);
+
 const frequencyInput = getPopupElement('eq-frequency', HTMLInputElement);
 const gainInput = getPopupElement('eq-gain', HTMLInputElement);
 const shapeInput = getPopupElement('eq-shape', HTMLInputElement);
 const shapeLabel = getPopupElement('eq-shape-label', HTMLSpanElement);
 const reset = getPopupElement('eq-reset', HTMLButtonElement);
+
 const plot = getPopupElement('eq-plot-bounds', SVGRectElement);
 const { x, y, width: plotWidth, height: plotHeight } = plot;
 const left = x.baseVal.value;
 const top = y.baseVal.value;
 const width = plotWidth.baseVal.value;
 const height = plotHeight.baseVal.value;
+
 const { min: minFrequency, max: maxFrequency } = eqLimits.frequency;
 const maxGain = eqLimits.gain.max;
 const span = maxFrequency / minFrequency;
 const toX = (frequency: number) => left + (width * Math.log(frequency / minFrequency)) / Math.log(span);
 const toY = (gain: number) => top + (height * (maxGain - gain)) / (2 * maxGain);
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
 const frequencySampleCount = 192;
 const graphFallbackSampleRateHz = 48000;
 const overflowToleranceDb = 0.0001;
@@ -66,6 +70,7 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
     handle: handles.querySelector<SVGGElement>(`[data-band="${band}"]`)!,
     selector: selectors.querySelector<HTMLButtonElement>(`[data-band="${band}"]`)!,
   }));
+
   function update(edit: (eq: EqSettings) => EqSettings) {
     const mix = readMix();
     if (mix.mode !== mixMode.full || mixControls.disabled) return;
@@ -78,6 +83,7 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
     const { eq } = mix.settings;
     if (lastRendered && eqMatches(eq, lastRendered)) return;
     lastRendered = eq;
+
     const shape = shapeKey(selected);
     const [frequency, gain, shapeValue] = eqParameters(eq, selected);
     const fields = [
@@ -100,12 +106,14 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
       handle.dataset.selected = active;
       selector.setAttribute('aria-pressed', active);
     }
+
     const activeHandle = bands.find(({ band }) => band === selected)!.handle;
     if (!drag && handles.lastElementChild !== activeHandle) {
       const focused = document.activeElement === activeHandle;
       handles.append(activeHandle);
       if (focused) activeHandle.focus();
     }
+
     const filters = eqBands.map((band) => eqCoefficients(band, eqParameters(eq, band), sampleRate));
     const { path, above, below } = traceResponse(filters, sampleRate);
     response.setAttribute('d', path);
@@ -136,6 +144,7 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
       if (event.key === 'Enter') commitField();
     });
   }
+
   reset.addEventListener('click', () => {
     update((eq) => ({ ...initEq, enabled: eq.enabled }));
     lastRendered = undefined;
@@ -146,8 +155,10 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
     const matrix = graph.getScreenCTM();
     return matrix && new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
   };
+
   for (const { band, handle, selector } of bands) {
     selector.addEventListener('click', () => select(band));
+
     handle.addEventListener('pointerdown', (event) => {
       const mix = readMix();
       if (mix.mode !== mixMode.full || mixControls.disabled || !event.isPrimary || event.button !== 0 || drag) return;
@@ -159,6 +170,7 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
       handle.focus();
       select(band);
     });
+
     handle.addEventListener('pointermove', (event) => {
       if (drag?.id !== event.pointerId || drag.band !== band) return;
       const current = point(event);
@@ -169,6 +181,7 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
       const gain = Math.round(((1 - 2 * y) * maxGain) / eqLimits.gain.step) * eqLimits.gain.step;
       update((eq) => ({ ...eq, [band]: { ...eq[band], frequency, gain } }));
     });
+
     handle.addEventListener('lostpointercapture', (event) => {
       if (drag?.id !== event.pointerId) return;
       drag = undefined;

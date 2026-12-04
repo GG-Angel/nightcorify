@@ -49,20 +49,25 @@ export class Effects {
   constructor(context: Context, decay: number, refresh: () => void) {
     this.eq = new Equalizer(context, refresh);
     this.clipper = new HardClipper(context, refresh);
+
     const tape = new Gain({ context });
     this.tapeMix = new CrossFade({ context, fade: 0 });
     this.filter = new Filter({ context, ...lowPass, frequency: effectBypass.tape.tapeTone * hertzPerKilohertz });
     this.wobble = new Vibrato({ context, frequency: tapeWowFrequencyHz, depth: 0, maxDelay: tapeWowMaxDelaySeconds });
+
     const distortionInput = new Gain({ context });
     this.distortionPreamp = new Gain({ context, gain: initSettings.distortionPreamp, units: 'decibels' });
     this.distortion = new Distortion({ context, wet: 1, oversample: distortionOversampling });
     this.distortionTone = new Filter({ context, ...lowPass });
     this.distortionMix = new CrossFade({ context, fade: 0 });
+
     this.reverb = new Reverb({ context, decay, wet: 0 });
+
     tape.connect(this.tapeMix.a);
     connectSeries(tape, this.filter, this.wobble, this.tapeMix.b);
     distortionInput.connect(this.distortionMix.a);
     connectSeries(distortionInput, this.distortionPreamp, this.distortion, this.distortionTone, this.distortionMix.b);
+
     this.input = {
       tape,
       distortion: distortionInput,
@@ -87,6 +92,7 @@ export class Effects {
     glide(this.tapeMix.fade, Number(isEffectOn(effectId.tape, settings)));
     glide(this.filter.frequency, settings.tapeTone * hertzPerKilohertz);
     glide(this.wobble.depth, (tapeWowMaxDepth * settings.tapeWow) / percentPerUnit);
+
     glide(this.distortionPreamp.gain, settings.distortionPreamp);
     const drive = settings.distortionDrive / percentPerUnit;
     if (this.distortion.distortion !== drive) this.distortion.distortion = drive;
@@ -99,6 +105,7 @@ export class Effects {
     if (!decayChanged && wet === this.reverbWet) return;
     this.reverbWet = wet;
     if (wet === 0) glide(this.reverb.wet, 0);
+
     const ready = this.reverb.ready;
     void ready.then(
       () => {

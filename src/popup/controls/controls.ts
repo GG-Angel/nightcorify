@@ -27,6 +27,7 @@ export function bindControls(readMix: () => Mix, commit: (mix: Mix) => void) {
     input.min = String(min);
     input.max = String(max);
     input.step = String(step);
+
     input.addEventListener('input', () => {
       const mix = readMix();
       const value = toSetting(input.valueAsNumber);
@@ -46,6 +47,7 @@ export function bindControls(readMix: () => Mix, commit: (mix: Mix) => void) {
     toggle.addEventListener('change', () => {
       const mix = readMix();
       if (mix.mode !== mixMode.full) return;
+
       if (effect === effectId.eq) {
         commit({ ...mix, settings: { ...mix.settings, eq: { ...mix.settings.eq, enabled: toggle.checked } } });
         return;
@@ -54,6 +56,7 @@ export function bindControls(readMix: () => Mix, commit: (mix: Mix) => void) {
         commit({ ...mix, settings: { ...mix.settings, clipperEnabled: toggle.checked } });
         return;
       }
+
       const bypass: Partial<Settings> = effectBypass[effect];
       if (!toggle.checked) {
         const keys = Object.keys(bypass) as SettingKey[];
@@ -85,10 +88,12 @@ export function renderResultingPitch(speed: number, preservePitch: boolean) {
 export function renderControls(mix: Mix) {
   const limited = mix.mode === mixMode.limited;
   effectsHeading.hidden = effectChain.hidden = limited;
+
   powerButton.setAttribute('aria-pressed', String(mix.enabled));
   const powerLabel = limited ? 'Playback controls' : 'Effects';
   powerButton.setAttribute('aria-label', powerLabel);
   powerButton.title = powerLabel;
+
   for (const { key, input, output, scale } of sliders) {
     if (mix.mode === mixMode.limited && key !== 'speed') continue;
     const value = mix.mode === mixMode.full ? mix.settings[key] : mix.settings.speed;
@@ -96,6 +101,7 @@ export function renderControls(mix: Mix) {
     output.value = formatSetting[key](value);
     input.setAttribute('aria-valuetext', output.value);
   }
+
   if (mix.mode === mixMode.full) {
     for (const { effect, toggle, summary } of effectUnits) {
       toggle.checked = isEffectOn(effect, mix.settings);
@@ -103,6 +109,7 @@ export function renderControls(mix: Mix) {
     }
     renderEffectOrder(mix.settings.chain);
   }
+
   preservePitchInput.checked = mix.settings.preservePitch;
   renderResultingPitch(mix.settings.speed, mix.settings.preservePitch);
 }

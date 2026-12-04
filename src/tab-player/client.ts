@@ -10,6 +10,7 @@ export async function injectPlayerIntoActiveTab() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) throw new Error('No active tab.');
   if (tab.url && !/^https?:\/\//.test(tab.url)) throw new Error('This is not a web page.');
+
   const target = { tabId: tab.id };
   const [probe] = await browser.scripting.executeScript({
     target,
@@ -17,6 +18,7 @@ export async function injectPlayerIntoActiveTab() {
     args: [playerMarkerKey],
   });
   if (probe?.result === true) return tab.id;
+
   const injectionResults = await browser.scripting.executeScript({ target, files: [playerScript] });
   if (!injectionResults.length || injectionResults.some((result) => 'error' in result && result.error !== undefined)) {
     throw new Error('Player injection failed.');

@@ -33,6 +33,7 @@ export class Equalizer {
 
   private apply() {
     if (this.transition !== undefined || this.failed || eqMatches(this.target, this.applied)) return;
+
     const previous = this.wet;
     const target = this.target;
     this.applied = target;
@@ -49,12 +50,14 @@ export class Equalizer {
     const end = start + bypassFadeSeconds;
     (previous?.level ?? this.dry).gain.setRampPoint(start).linearRampToValueAtTime(0, end);
     (this.wet?.level ?? this.dry).gain.setRampPoint(start).linearRampToValueAtTime(1, end);
+
     const finish = () => {
       const remaining = end - this.context.immediate();
       if (remaining > 0 && this.context.state === 'running') {
         this.transition = setTimeout(finish, remaining * millisecondsPerSecond);
         return;
       }
+
       this.transition = undefined;
       if (previous) {
         this.input.disconnect(previous.filters[0]);

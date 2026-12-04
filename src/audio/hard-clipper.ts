@@ -31,6 +31,7 @@ export class HardClipper {
 
   tune({ clipperEnabled, clipperDrive, clipperCeiling }: Settings) {
     if (!clipperEnabled && !this.enabled) return this.fadeOut !== undefined;
+
     const wet = (this.wet ??= this.createWet(clipperDrive, clipperCeiling));
     const start = this.context.immediate();
     const end = start + bypassFadeSeconds;
@@ -45,6 +46,7 @@ export class HardClipper {
         this.ceiling = clipperCeiling;
       }
     }
+
     if (clipperEnabled !== this.enabled) {
       this.enabled = clipperEnabled;
       if (clipperEnabled && this.fadeOut === undefined) this.input.connect(wet.drive);
@@ -52,6 +54,7 @@ export class HardClipper {
       wet.level.gain.setRampPoint(start).linearRampToValueAtTime(Number(clipperEnabled), end);
       clearTimeout(this.fadeOut);
       this.fadeOut = undefined;
+
       if (!clipperEnabled) {
         const finish = () => {
           const remaining = end - this.context.immediate();
@@ -59,6 +62,7 @@ export class HardClipper {
             this.fadeOut = setTimeout(finish, remaining * millisecondsPerSecond);
             return;
           }
+
           this.fadeOut = undefined;
           this.input.disconnect(wet.drive);
           this.refresh();
@@ -66,12 +70,14 @@ export class HardClipper {
         this.fadeOut = setTimeout(finish, bypassFadeSeconds * millisecondsPerSecond);
       }
     }
+
     return this.fadeOut !== undefined;
   }
 
   readScope(): ClipScope | null {
     if (!this.enabled || !this.wet || this.context.state !== 'running') return null;
     this.taps ??= [this.createTap(this.wet.drive), this.createTap(this.wet.restore)];
+
     const samples = (this.samples ??= new Float32Array(scopeWindowSamples));
     const read = (tap: AnalyserNode) => {
       tap.getFloatTimeDomainData(samples);
@@ -93,6 +99,7 @@ export class HardClipper {
     const normalize = new Gain({ context, gain: dbToAmplitude(-ceilingDb) });
     const restore = new Gain({ context, gain: dbToAmplitude(ceilingDb) });
     const level = new Gain({ context, gain: 0 });
+
     const shaper = context.rawContext.createWaveShaper();
     shaper.curve = new Float32Array(normalizedClipCurve);
     connectSeries(drive, normalize, shaper, restore, level, this.output);

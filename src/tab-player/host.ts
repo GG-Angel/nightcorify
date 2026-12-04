@@ -17,6 +17,7 @@ export function installPlayer() {
 
   browser.runtime.onMessage.addListener((message: unknown, sender, respond) => {
     if (sender.id !== browser.runtime.id) return;
+
     if (v.is(ClipScopeRequestSchema, message)) {
       void playerReady
         .then((player) => respond(player.readClipScope()))
@@ -26,11 +27,13 @@ export function installPlayer() {
         });
       return true;
     }
+
     const parsed = v.safeParse(CommandSchema, message);
     if (!parsed.success) {
       warn('Invalid player message.');
       return;
     }
+
     const command = parsed.output;
     void playerReady
       .then((player) => respond(command.type === playerMessage.set ? player.setMix(command) : player.update()))

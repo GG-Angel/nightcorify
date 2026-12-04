@@ -22,9 +22,11 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
 
   async function sync() {
     if (tabId === undefined || isRequestInFlight) return;
+
     const command: Command = hasUnsentChanges ? { type: playerMessage.set, ...mix } : { type: playerMessage.get };
     isRequestInFlight = true;
     hasUnsentChanges = false;
+
     let tabState: PlayerState;
     try {
       tabState = await sendCommand(tabId, command);

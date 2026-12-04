@@ -51,6 +51,7 @@ export class Player {
     if (media) mode = canRouteAudio(media) ? mixMode.full : mixMode.limited;
     shouldApplySpeed ||= changed || mode !== this.mode;
     this.mode = mode;
+
     if (media && mode !== this.observedMode) {
       this.observedMode = mode;
       this.rememberMode(mode);
@@ -65,6 +66,7 @@ export class Player {
 
     media.preservesPitch = mix.settings.preservePitch;
     if (shouldApplySpeed && media.playbackRate !== mix.settings.speed) media.playbackRate = mix.settings.speed;
+
     const actual = { speed: media.playbackRate };
     if (mix.mode === mixMode.full) {
       const phase = this.applyEffects(media, mix.settings, shouldApplySpeed);

@@ -11,6 +11,7 @@ export const eqLimits = {
 const frequency = numberInRange(eqLimits.frequency);
 const gain = numberInRange(eqLimits.gain);
 const shelf = v.object({ frequency, gain, slope: numberInRange(eqLimits.slope) });
+
 export const EqSchema = v.object({
   enabled: v.boolean(),
   low: shelf,
@@ -18,9 +19,11 @@ export const EqSchema = v.object({
   high: shelf,
 });
 export type EqSettings = v.InferOutput<typeof EqSchema>;
+
 export const eqBandId = { low: 'low', mid: 'mid', high: 'high' } as const;
 export const eqBands = Object.values(eqBandId);
 export type EqBand = (typeof eqBands)[number];
+
 export const flatEqGainDb = 0;
 const defaultShelfSlope = 1;
 export const initEq: EqSettings = {

@@ -60,11 +60,13 @@ export class PitchShift {
       if (!this.nativeContext?.audioWorklet) throw new Error('AudioWorklet is not available in this context.');
       const { default: createStretch } = await import('signalsmith-stretch');
       createStretch.moduleUrl = new URL(pitchWorkletPath, browser.runtime.getURL('/')).href;
+
       const initialization = createStretch(this.nativeContext).then(async (node) => {
         if (this.state !== pitchStatus.loading) return;
         this.node = node;
         node.addEventListener('processorerror', (event) => this.fail(event), { once: true });
         connectSeries(this.input, node, this.output.b);
+
         const [latency] = await Promise.all([node.latency(), node.schedule({ active: true, semitones: this.target })]);
         await new Promise<void>((resolve) => setTimeout(resolve, latency * millisecondsPerSecond));
         if (this.state !== pitchStatus.loading) return;
@@ -73,6 +75,7 @@ export class PitchShift {
         this.updateFade();
         this.refresh();
       });
+
       await Promise.race([
         initialization,
         new Promise<never>((_, reject) => {

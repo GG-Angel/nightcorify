@@ -16,6 +16,7 @@ const builtinPresetGroup = getPopupElement('builtin', HTMLOptGroupElement);
 const userPresetGroup = getPopupElement('mine', HTMLOptGroupElement);
 const prevPresetButton = getPopupElement('prev', HTMLButtonElement);
 const nextPresetButton = getPopupElement('next', HTMLButtonElement);
+
 const saveButton = getPopupElement('save', HTMLButtonElement);
 const saveAsButton = getPopupElement('save-as', HTMLButtonElement);
 const initButton = getPopupElement('init', HTMLButtonElement);
@@ -56,12 +57,14 @@ const fadeLeft = '--fade-left';
 const fadeRight = '--fade-right';
 const noFade = '0px';
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
 new ResizeObserver(() => {
   for (const animation of [...presetLabel.getAnimations(), ...presetLabelClip.getAnimations()]) animation.cancel();
   const overflow = presetLabel.offsetWidth - presetLabelClip.clientWidth;
   const fade = `${marqueeFadePx}px`;
   presetLabelClip.style.setProperty(fadeRight, overflow > 0 ? fade : noFade);
   if (overflow <= 0 || prefersReducedMotion.matches) return;
+
   const passMs = (overflow / marqueePixelsPerSecond) * millisecondsPerSecond + marqueePauseMs;
   const hold = marqueePauseMs / 2 / passMs;
   const timing = { duration: passMs, iterations: Infinity, direction: 'alternate' } as const;
@@ -75,6 +78,7 @@ new ResizeObserver(() => {
     ],
     timing,
   );
+
   const fadeTurn = hold + (1 - 2 * hold) * Math.min(marqueeFadePx / overflow, 0.5);
   presetLabelClip.animate(
     [
@@ -114,6 +118,7 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
       renderBuiltinPresetOptions(library.builtins());
       renderUserPresetOptions(library.userOptions());
     }
+
     renderPresetPicker(mix.mode === mixMode.full ? fullPresets.view(mix.settings) : limitedPresets.view(mix.settings));
   }
 
@@ -131,6 +136,7 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
       showStatus('Could not save presets.', noticeLight);
       return;
     }
+
     renderUserPresetOptions(currentLibrary().userOptions());
     render(readMix());
   }
@@ -159,6 +165,7 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
     ] as const) {
       button.addEventListener('click', () => applyPreset(currentLibrary().pickNeighbor(presetPicker.value, step)));
     }
+
     saveButton.addEventListener('click', () => {
       optionsMenu.hidePopover();
       saveUserPreset();
@@ -168,6 +175,7 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
       event.preventDefault();
       if (!saveButton.disabled) saveUserPreset();
     });
+
     saveAsButton.addEventListener('click', () => {
       optionsMenu.hidePopover();
       setSaveFormOpen(true);
@@ -176,6 +184,7 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
       optionsMenu.hidePopover();
       applyPreset(currentLibrary().init(), readMix().enabled);
     });
+
     saveCancelButton.addEventListener('click', () => setSaveFormOpen(false));
     saveForm.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') setSaveFormOpen(false);
@@ -187,6 +196,7 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
       setSaveFormOpen(false);
       saveUserPreset(presetName);
     });
+
     deleteButton.addEventListener('click', () => {
       optionsMenu.hidePopover();
       void updateStoredPresets(currentLibrary().deleteEdited());
