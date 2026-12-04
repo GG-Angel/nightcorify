@@ -340,11 +340,11 @@
               >
                 EQ <span id="eq-summary" class="ml-auto text-text"></span>
               </summary>
-              <div class="grid gap-1 border-t border-dashed border-shade p-1.5 text-text">
+              <div class="grid gap-2 border-t border-dashed border-shade px-2.5 py-2 text-text">
                 <svg
                   id="eq-graph"
                   class="block w-full border border-line bg-button text-ink select-none"
-                  viewBox="0 0 300 148"
+                  viewBox="-8 0 308 149"
                   role="img"
                   aria-label="EQ frequency response"
                 >
@@ -354,13 +354,13 @@
                     stroke="currentColor"
                     opacity=".3"
                   />
-                  <g font-size="9" fill="currentColor">
-                    <text x="2" y="17">+12 dB</text>
-                    <text x="11" y="73">0 dB</text>
-                    <text x="4" y="129">-12 dB</text>
-                    <text x="82" y="143">100 Hz</text>
-                    <text x="168" y="143">1 kHz</text>
-                    <text x="247" y="143">10 kHz</text>
+                  <g class="font-sans" font-size="9" fill="currentColor">
+                    <text x="29" y="17" text-anchor="end">+12 dB</text>
+                    <text x="29" y="73" text-anchor="end">0 dB</text>
+                    <text x="29" y="129" text-anchor="end">-12 dB</text>
+                    <text x="95" y="144" text-anchor="middle">100 Hz</text>
+                    <text x="178" y="144" text-anchor="middle">1 kHz</text>
+                    <text x="261" y="144" text-anchor="middle">10 kHz</text>
                     <text id="eq-overflow" x="281" y="27" text-anchor="end"></text>
                   </g>
                   <defs>
@@ -391,13 +391,13 @@
                     </g>
                   </g>
                 </svg>
-                <fieldset id="eq-band-selectors" class="grid grid-cols-3 gap-1">
+                <fieldset id="eq-band-selectors" class="grid grid-cols-3 gap-1.5">
                   <legend class="sr-only">EQ bands</legend>
                   <button class="key" type="button" data-band="low">Low shelf</button>
                   <button class="key" type="button" data-band="mid">Mid bell</button>
                   <button class="key" type="button" data-band="high">High shelf</button>
                 </fieldset>
-                <div class="grid grid-cols-3 gap-1">
+                <div class="grid grid-cols-3 gap-1.5 [&_input]:mt-0.5">
                   <label for="eq-frequency"
                     >Freq (Hz)<input
                       class="block w-full border border-line bg-button px-1 text-ink"
