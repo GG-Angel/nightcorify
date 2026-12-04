@@ -48,11 +48,11 @@
   --color-desk: #63cdeb;
   --color-chrome: #eef6f9;
   --color-bar: #186f93;
-  --color-bar-text: #fff;
+  --color-bar-text: var(--color-white);
   --color-panel: #d7f0f8;
   --color-text: #12384a;
   --color-title: #0a2a38;
-  --color-button: #fff;
+  --color-button: var(--color-white);
   --color-ink: #12384a;
   --color-bevel: #b5d9e6;
   --color-on: #ff5c8a;

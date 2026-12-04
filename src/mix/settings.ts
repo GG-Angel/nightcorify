@@ -1,16 +1,19 @@
 import * as v from 'valibot';
 import { percentPerUnit, semitonesPerOctave } from '@/utils/units';
 import { EqSchema, initEq, type EqSettings } from './eq';
+import { numberInRange } from './limits';
+
+const percentSliderLimits = { min: 0, max: percentPerUnit, step: 1 } as const;
 
 export const limits = {
   speed: { min: 0.5, max: 2, step: 0.01 },
-  reverb: { min: 0, max: percentPerUnit, step: 1 },
+  reverb: percentSliderLimits,
   reverbDecay: { min: 0.5, max: 8, step: 0.1 },
   tapeTone: { min: 2.5, max: 20, step: 0.1 },
-  tapeWow: { min: 0, max: percentPerUnit, step: 1 },
-  distortionMix: { min: 0, max: percentPerUnit, step: 1 },
+  tapeWow: percentSliderLimits,
+  distortionMix: percentSliderLimits,
   distortionPreamp: { min: 0, max: 24, step: 1 },
-  distortionDrive: { min: 0, max: percentPerUnit, step: 1 },
+  distortionDrive: percentSliderLimits,
   distortionTone: { min: 0.5, max: 20, step: 0.1 },
   pitchShift: { min: -semitonesPerOctave, max: semitonesPerOctave, step: 1 },
   clipperDrive: { min: 0, max: 24, step: 1 },
@@ -70,24 +73,22 @@ export const initSettings: Settings = {
   chain: [...effects],
 };
 
-const range = ({ min, max }: { min: number; max: number }) => v.pipe(v.number(), v.minValue(min), v.maxValue(max));
-
 export const SettingsSchema = v.object({
-  speed: range(limits.speed),
+  speed: numberInRange(limits.speed),
   preservePitch: v.boolean(),
-  reverb: range(limits.reverb),
-  reverbDecay: range(limits.reverbDecay),
-  tapeTone: range(limits.tapeTone),
-  tapeWow: range(limits.tapeWow),
-  distortionMix: v.optional(range(limits.distortionMix), initSettings.distortionMix),
-  distortionPreamp: v.optional(range(limits.distortionPreamp), initSettings.distortionPreamp),
-  distortionDrive: v.optional(range(limits.distortionDrive), initSettings.distortionDrive),
-  distortionTone: v.optional(range(limits.distortionTone), initSettings.distortionTone),
-  pitchShift: v.optional(range(limits.pitchShift), initSettings.pitchShift),
+  reverb: numberInRange(limits.reverb),
+  reverbDecay: numberInRange(limits.reverbDecay),
+  tapeTone: numberInRange(limits.tapeTone),
+  tapeWow: numberInRange(limits.tapeWow),
+  distortionMix: v.optional(numberInRange(limits.distortionMix), initSettings.distortionMix),
+  distortionPreamp: v.optional(numberInRange(limits.distortionPreamp), initSettings.distortionPreamp),
+  distortionDrive: v.optional(numberInRange(limits.distortionDrive), initSettings.distortionDrive),
+  distortionTone: v.optional(numberInRange(limits.distortionTone), initSettings.distortionTone),
+  pitchShift: v.optional(numberInRange(limits.pitchShift), initSettings.pitchShift),
   eq: v.optional(EqSchema, initEq),
   clipperEnabled: v.optional(v.boolean(), initSettings.clipperEnabled),
-  clipperDrive: v.optional(range(limits.clipperDrive), initSettings.clipperDrive),
-  clipperCeiling: v.optional(range(limits.clipperCeiling), initSettings.clipperCeiling),
+  clipperDrive: v.optional(numberInRange(limits.clipperDrive), initSettings.clipperDrive),
+  clipperCeiling: v.optional(numberInRange(limits.clipperCeiling), initSettings.clipperCeiling),
   chain: v.pipe(
     v.array(v.picklist(effects)),
     v.check(
@@ -104,5 +105,5 @@ export const SettingsSchema = v.object({
   ),
 });
 
-export const LimitedSettingsSchema = v.object({ speed: range(limits.speed), preservePitch: v.boolean() });
+export const LimitedSettingsSchema = v.object({ speed: numberInRange(limits.speed), preservePitch: v.boolean() });
 export type LimitedSettings = v.InferOutput<typeof LimitedSettingsSchema>;

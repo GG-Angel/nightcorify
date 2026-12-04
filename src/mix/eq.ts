@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { numberInRange } from './limits';
 
 export const eqLimits = {
   frequency: { min: 20, max: 20000, step: 1 },
@@ -7,25 +8,26 @@ export const eqLimits = {
   slope: { min: 0.25, max: 1, step: 0.05 },
 };
 
-const range = ({ min, max }: { min: number; max: number }) => v.pipe(v.number(), v.minValue(min), v.maxValue(max));
-const frequency = range(eqLimits.frequency);
-const gain = range(eqLimits.gain);
-const shelf = v.object({ frequency, gain, slope: range(eqLimits.slope) });
+const frequency = numberInRange(eqLimits.frequency);
+const gain = numberInRange(eqLimits.gain);
+const shelf = v.object({ frequency, gain, slope: numberInRange(eqLimits.slope) });
 export const EqSchema = v.object({
   enabled: v.boolean(),
   low: shelf,
-  mid: v.object({ frequency, gain, q: range(eqLimits.q) }),
+  mid: v.object({ frequency, gain, q: numberInRange(eqLimits.q) }),
   high: shelf,
 });
 export type EqSettings = v.InferOutput<typeof EqSchema>;
 export const eqBandId = { low: 'low', mid: 'mid', high: 'high' } as const;
 export const eqBands = Object.values(eqBandId);
 export type EqBand = (typeof eqBands)[number];
+export const flatEqGainDb = 0;
+const defaultShelfSlope = 1;
 export const initEq: EqSettings = {
   enabled: false,
-  low: { frequency: 120, gain: 0, slope: 1 },
-  mid: { frequency: 1000, gain: 0, q: 1 },
-  high: { frequency: 6000, gain: 0, slope: 1 },
+  low: { frequency: 120, gain: flatEqGainDb, slope: defaultShelfSlope },
+  mid: { frequency: 1000, gain: flatEqGainDb, q: 1 },
+  high: { frequency: 6000, gain: flatEqGainDb, slope: defaultShelfSlope },
 };
 
 export function eqMatches(a: EqSettings, b: EqSettings) {

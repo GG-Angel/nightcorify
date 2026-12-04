@@ -1,5 +1,5 @@
 import { effectId, type Effect, type SettingKey, type Settings } from '@/mix/settings';
-import { eqBands } from '@/mix/eq';
+import { eqBands, flatEqGainDb } from '@/mix/eq';
 
 const percent = (value: number) => `${value}%`;
 const tenths = (value: number) => value.toFixed(1);
@@ -31,7 +31,7 @@ const summaryKeys: Record<Exclude<Effect, typeof effectId.eq>, SettingKey[]> = {
 };
 export function summarizeEffect(effect: Effect, settings: Settings) {
   if (effect === effectId.eq) {
-    const adjusted = eqBands.filter((band) => settings.eq[band].gain !== 0).length;
+    const adjusted = eqBands.filter((band) => settings.eq[band].gain !== flatEqGainDb).length;
     if (adjusted === 0) return 'flat';
     const noun = adjusted === 1 ? 'band' : 'bands';
     return `${adjusted} ${noun} adjusted`;

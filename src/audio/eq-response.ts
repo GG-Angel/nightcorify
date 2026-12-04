@@ -1,5 +1,5 @@
 import { highshelf, lowshelf, magnitude, peaking, type BiquadCoef } from '@audio/biquad';
-import { eqBandId, type EqBand, type EqSettings } from '@/mix/eq';
+import { eqBandId, flatEqGainDb, type EqBand, type EqSettings } from '@/mix/eq';
 import { amplitudeToDb, dbToAmplitude } from '@/utils/units';
 
 const maxCutoffFractionOfSampleRate = 0.499;
@@ -12,7 +12,7 @@ export function eqParameters(eq: EqSettings, band: EqBand) {
 }
 
 export function eqCoefficients(band: EqBand, [frequency, gain, shape]: EqParameters, sampleRate: number): BiquadCoef {
-  if (gain === 0) return { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0 };
+  if (gain === flatEqGainDb) return { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0 };
   const cutoff = Math.min(frequency, sampleRate * maxCutoffFractionOfSampleRate);
   if (band === eqBandId.mid) return peaking(cutoff, shape, sampleRate, gain);
 

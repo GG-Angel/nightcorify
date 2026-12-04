@@ -109,7 +109,7 @@
     border: 1px solid var(--color-line);
     background: var(--color-chrome);
     box-shadow:
-      inset 1px 1px #fff,
+      inset 1px 1px var(--color-white),
       inset -1px -1px var(--color-shade),
       3px 3px var(--color-drop);
   }
@@ -122,7 +122,7 @@
     background: var(--color-button);
     color: var(--color-ink);
     box-shadow:
-      inset 1px 1px #fff,
+      inset 1px 1px var(--color-white),
       inset -1px -2px var(--color-bevel);
   }
 
@@ -133,7 +133,7 @@
   }
 
   .key:hover:not(:disabled, [aria-pressed='true']) {
-    background: #fff;
+    background: var(--color-white);
   }
   .key:active:not(:disabled, select) {
     translate: 0 1px;

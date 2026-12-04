@@ -1,5 +1,5 @@
 import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
-import { eqBands, eqMatches, initEq, type EqSettings } from '@/mix/eq';
+import { eqBands, eqMatches, flatEqGainDb, initEq, type EqSettings } from '@/mix/eq';
 import { warn } from '@/utils/log';
 import { millisecondsPerSecond } from '@/utils/units';
 import { eqCoefficients, eqParameters } from './eq-response';
@@ -68,7 +68,7 @@ export class Equalizer {
   }
 
   private createWet(eq: EqSettings) {
-    const bands = eq.enabled ? eqBands.filter((band) => eq[band].gain !== 0) : [];
+    const bands = eq.enabled ? eqBands.filter((band) => eq[band].gain !== flatEqGainDb) : [];
     if (!bands.length) return undefined;
     const filters = bands.map((band) => {
       const { b0, b1, b2, a1, a2 } = eqCoefficients(band, eqParameters(eq, band), this.context.sampleRate);
