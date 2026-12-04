@@ -49,6 +49,79 @@ test.describe('Signalsmith audio', () => {
 });
 
 test.describe('audio', () => {
+  test('Hard Clipper cuts both polarities and keeps a fixed, live scope', async ({ popup, meter }) => {
+    await pickPreset(popup, 'Nightcore');
+    const header = popup.locator('#clipper-header');
+    const toggle = popup.getByRole('checkbox', { name: 'Hard Clipper on' });
+    const drive = popup.getByRole('slider', { name: 'Hard Clipper drive' });
+    const ceiling = popup.getByRole('slider', { name: 'Hard Clipper ceiling' });
+    const scope = popup.locator('#clipper-scope');
+    const guides = popup.locator('#clipper-guides');
+    const input = popup.locator('#clipper-input');
+    const output = popup.locator('#clipper-output');
+    const fundamental = toneHz * 1.26;
+    await header.click();
+    await expect(toggle).not.toBeChecked();
+    await toggle.check();
+    const initialGuides = await guides.getAttribute('d');
+    await drive.press('End');
+    await expect(guides).toHaveAttribute('d', initialGuides!);
+    await ceiling.press('Home');
+    await expect(guides).not.toHaveAttribute('d', initialGuides!);
+
+    const box = (await scope.boundingBox())!;
+    expect(box.height).toBeCloseTo(box.width);
+    expect((await drive.boundingBox())!.width).toBeGreaterThan(box.width);
+    const y = (path: string | null) =>
+      [...(path ?? '').matchAll(/[ML][\d.]+ (-?[\d.]+)/g)].map(([, value]) => Number(value));
+    const limit = 10 ** (-12 / 20) * (36 / 1.25);
+    await expect
+      .poll(async () => {
+        const pre = y(await input.getAttribute('d'));
+        const post = y(await output.getAttribute('d'));
+        return (
+          Math.min(...pre) < 40 - limit - 1 &&
+          Math.max(...pre) > 40 + limit + 1 &&
+          Math.abs(Math.min(...post) - (40 - limit)) < 0.05 &&
+          Math.abs(Math.max(...post) - (40 + limit)) < 0.05
+        );
+      })
+      .toBe(true);
+    const harmonicDb = async () => (await meter.read(fundamental * 3))?.relativeDb;
+    await expect.poll(async () => (await harmonicDb()) ?? -Infinity).toBeGreaterThan(-25);
+    await header.click();
+    await expect(output).toHaveAttribute('d', '');
+    await expect.poll(async () => (await harmonicDb()) ?? -Infinity).toBeGreaterThan(-25);
+    await toggle.uncheck();
+    await expect.poll(async () => (await harmonicDb()) ?? Infinity).toBeLessThan(-55);
+    await toggle.check();
+    await header.click();
+    await expect(drive).toHaveAttribute('aria-valuetext', '+24 dB');
+    await expect(ceiling).toHaveAttribute('aria-valuetext', '-12 dB');
+    await expect(output).toHaveAttribute('d', /^M/);
+  });
+
+  test('Hard Clipper scope recovers from one failed read without reopening', async ({ popup }) => {
+    await pickPreset(popup, 'Nightcore');
+    await popup.evaluate(() => {
+      let failed = false;
+      chrome.tabs.sendMessage = new Proxy(chrome.tabs.sendMessage, {
+        apply(target, receiver, args) {
+          if (!failed && args[1]?.type === 'nightcorify:clip-scope') {
+            failed = true;
+            document.body.setAttribute('data-scope-read-failed', '');
+            return Promise.reject(new Error('Test scope read failure'));
+          }
+          return Reflect.apply(target, receiver, args);
+        },
+      });
+    });
+    await popup.getByRole('checkbox', { name: 'Hard Clipper on' }).check();
+    await popup.locator('#clipper-header').click();
+    await expect(popup.locator('body')).toHaveAttribute('data-scope-read-failed', '');
+    await expect(popup.locator('#clipper-output')).toHaveAttribute('d', /^M/);
+  });
+
   test('a page that blocks WebAssembly keeps native playback and the other effects', async ({ popup, meter }) => {
     await pickPreset(popup, 'Slowed');
     await popup.getByRole('checkbox', { name: 'Pitch Shift on' }).check();

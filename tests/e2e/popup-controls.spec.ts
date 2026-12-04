@@ -50,9 +50,11 @@ test.describe('popup controls', () => {
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Init settings' }).click();
     await expect(popup.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '1.00x');
-    for (const effect of ['tape', 'distortion', 'reverb', 'pitch'])
+    for (const effect of ['tape', 'distortion', 'reverb', 'pitch', 'clipper'])
       await expect(popup.locator(`#${effect}-summary`)).toHaveText('off');
-    await expect.poll(() => unitOrder(popup)).toEqual(['pitch-unit', 'tape-unit', 'distortion-unit', 'reverb-unit']);
+    await expect
+      .poll(() => unitOrder(popup))
+      .toEqual(['pitch-unit', 'tape-unit', 'distortion-unit', 'eq-unit', 'reverb-unit', 'clipper-unit']);
     await expect(presetPicker(popup)).toHaveValue('init');
     await expect(popup.locator('#preset-label')).toHaveText('Init');
     await popup.getByRole('button', { name: 'Menu' }).click();

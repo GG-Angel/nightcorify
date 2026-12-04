@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import type { PlayerState } from '@/mix/state';
-import { PlayerStateSchema, type Command } from './protocol';
+import { ClipScopeSchema, PlayerStateSchema, type Command } from './protocol';
 
 export async function injectPlayerIntoActiveTab() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -24,5 +24,12 @@ export async function sendCommandToPlayer(tabId: number, command: Command): Prom
   const state: unknown = await browser.tabs.sendMessage(tabId, command, { frameId: 0 });
   const parsed = v.safeParse(PlayerStateSchema, state);
   if (!parsed.success) throw new Error('Invalid response from the tab player.');
+  return parsed.output;
+}
+
+export async function readClipScope(tabId: number) {
+  const response: unknown = await browser.tabs.sendMessage(tabId, { type: 'nightcorify:clip-scope' }, { frameId: 0 });
+  const parsed = v.safeParse(ClipScopeSchema, response);
+  if (!parsed.success) throw new Error('Invalid clip scope response from the tab player.');
   return parsed.output;
 }

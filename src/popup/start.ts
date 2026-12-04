@@ -1,8 +1,9 @@
 import type { Mix } from '@/mix/state';
-import { injectPlayerIntoActiveTab, sendCommandToPlayer } from '@/tab-player/client';
+import { injectPlayerIntoActiveTab, readClipScope, sendCommandToPlayer } from '@/tab-player/client';
 import { warn } from '@/utils/log';
 import { bindControls, renderControls, renderResultingPitch, setControlsAvailable } from './controls/controls';
 import { bindEq } from './controls/eq';
+import { bindClipScope } from './controls/clip-scope';
 import { createMixSync } from './mix-sync';
 import { createPresetPicker } from './presets/picker';
 import { initSchemes } from './skins/scheme';
@@ -23,11 +24,13 @@ export async function startPopup() {
     onUnavailable(error) {
       warn('Could not reach the tab player.', error);
       setControlsAvailable(false);
+      clipScope.render();
       showStatus('Cannot mix this tab. Open a media page and allow site access if asked.', 'notice');
     },
   });
   const readMix = () => mixSync.mix;
   const eq = bindEq(readMix, mixSync.commit);
+  const clipScope = bindClipScope(readMix, () => mixSync.tabId, readClipScope);
   const presets = createPresetPicker(readMix, mixSync.commit);
   await Promise.all([presets.load(), initSchemes()]);
   bindControls(readMix, mixSync.commit);
@@ -36,6 +39,7 @@ export async function startPopup() {
   function render(mix: Mix) {
     renderControls(mix);
     eq.render(mix);
+    clipScope.render();
     presets.render(mix);
   }
 

@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { Player } from '@/audio/player';
 import { warn } from '@/utils/log';
-import { CommandSchema } from './protocol';
+import { ClipScopeRequestSchema, CommandSchema } from './protocol';
 import { siteMode } from './site-mode';
 
 async function loadPlayer() {
@@ -17,6 +17,15 @@ export function installPlayer() {
 
   browser.runtime.onMessage.addListener((message: unknown, sender, respond) => {
     if (sender.id !== browser.runtime.id) return;
+    if (v.is(ClipScopeRequestSchema, message)) {
+      void playerReady
+        .then((player) => respond(player.readClipScope()))
+        .catch((error: unknown) => {
+          warn('Could not read the clip scope.', error);
+          respond(undefined);
+        });
+      return true;
+    }
     const parsed = v.safeParse(CommandSchema, message);
     if (!parsed.success) {
       warn('Invalid player message.');

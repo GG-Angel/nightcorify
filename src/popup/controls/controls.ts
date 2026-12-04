@@ -49,6 +49,10 @@ export function bindControls(readMix: () => Mix, commit: (mix: Mix) => void) {
         commit({ ...mix, settings: { ...mix.settings, eq: { ...mix.settings.eq, enabled: toggle.checked } } });
         return;
       }
+      if (effect === 'clipper') {
+        commit({ ...mix, settings: { ...mix.settings, clipperEnabled: toggle.checked } });
+        return;
+      }
       const bypass: Partial<Settings> = effectBypass[effect];
       if (!toggle.checked) {
         const keys = Object.keys(bypass) as SettingKey[];

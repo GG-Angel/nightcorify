@@ -168,7 +168,7 @@
     stroke-width: 1.5;
   }
 
-  .eq-handle[aria-pressed='true'] circle:last-of-type {
+  .eq-handle[data-selected='true'] circle:last-of-type {
     fill: var(--color-on);
   }
 

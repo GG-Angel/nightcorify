@@ -38,6 +38,11 @@ export class Player {
     return this.update(true);
   }
 
+  readClipScope() {
+    if (!this.enabled || this.mode !== 'full') return null;
+    return this.rack?.readClipScope() ?? null;
+  }
+
   update(shouldApplySpeed = false): PlayerState {
     const { media, changed } = this.playback.refresh(this.enabled);
     let mode = this.mode;

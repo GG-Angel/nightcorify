@@ -2,16 +2,27 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AudioRack } from '@/audio/rack';
 import { initSettings } from '@/mix/settings';
 
-const { Node, Distortion, CrossFade, Reverb, param } = vi.hoisted(() => {
-  const param = () => ({ rampTo: vi.fn() });
+const { Node, Distortion, CrossFade, Reverb, Shaper, param } = vi.hoisted(() => {
+  const param = () => ({
+    rampTo: vi.fn(),
+    setRampPoint: vi.fn().mockReturnThis(),
+    linearRampToValueAtTime: vi.fn(),
+    exponentialRampToValueAtTime: vi.fn(),
+  });
 
   class Node extends EventTarget {
     readonly outputs = new Set<Node>();
-    readonly disconnect = vi.fn(() => this.outputs.clear());
+    readonly disconnect = vi.fn((next?: Node) => {
+      if (next) this.outputs.delete(next);
+      else this.outputs.clear();
+    });
     readonly connect = (next: Node) => {
       this.outputs.add(next);
       return next;
     };
+  }
+  class Shaper extends Node {
+    curve?: Float32Array;
   }
   class Distortion extends Node {
     distortion = 0.4;
@@ -31,7 +42,7 @@ const { Node, Distortion, CrossFade, Reverb, param } = vi.hoisted(() => {
       this.decay = decay;
     }
   }
-  return { Node, Distortion, CrossFade, Reverb, param };
+  return { Node, Distortion, CrossFade, Reverb, Shaper, param };
 });
 
 vi.mock('tone/build/esm/core/Global.js', () => ({ setContext: vi.fn() }));
@@ -49,6 +60,10 @@ vi.mock('tone/build/esm/classes.js', () => ({
 
     resume() {
       return this.rawContext.resume();
+    }
+
+    immediate() {
+      return Date.now() / 1000;
     }
 
     createMediaElementSource(media: HTMLMediaElement) {
@@ -97,12 +112,17 @@ class NativeContext extends EventTarget {
     this.sources.set(media, source);
     return source;
   }
+
+  createWaveShaper() {
+    return new Shaper();
+  }
 }
 
 const reverbOn = { ...initSettings, reverb: 30 };
 const distortionOn = { ...initSettings, distortionMix: 50 };
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -172,9 +192,32 @@ describe('routing', () => {
     const { rack, media, context, source } = setup();
     rack.apply(media, distortionOn);
     expect(first(first(source(), Distortion), Reverb)).toBeInstanceOf(Reverb);
-    rack.apply(media, { ...distortionOn, chain: ['reverb', 'distortion', 'tape', 'pitch', 'eq'] });
+    rack.apply(media, { ...distortionOn, chain: ['reverb', 'distortion', 'tape', 'pitch', 'eq', 'clipper'] });
     expect(first(first(source(), Reverb), Distortion)).toBeInstanceOf(Distortion);
     expect(context.sources.size).toBe(1);
+  });
+
+  it('disconnects the clipper after bypass even while another effect stays active', () => {
+    vi.useFakeTimers({ now: 0 });
+    const { rack, media, source } = setup();
+    const clipping = { ...distortionOn, clipperEnabled: true };
+    rack.apply(media, clipping);
+    const shaper = first(source(), Shaper);
+
+    rack.apply(media, distortionOn);
+    expect(first(source(), Shaper)).toBe(shaper);
+    rack.apply(media, clipping);
+    vi.advanceTimersByTime(50);
+    expect(first(source(), Shaper)).toBe(shaper);
+
+    rack.apply(media, distortionOn);
+    vi.advanceTimersByTime(50);
+    expect(() => first(source(), Shaper)).toThrow('Missing Shaper');
+    expect(first(source(), Distortion)).toBeInstanceOf(Distortion);
+    expect(source().disconnect).not.toHaveBeenCalled();
+
+    rack.apply(media, clipping);
+    expect(first(source(), Shaper)).toBe(shaper);
   });
 
   it('leaves the previous media dry on a player change', () => {

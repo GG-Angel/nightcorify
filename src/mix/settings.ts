@@ -12,15 +12,22 @@ export const limits = {
   distortionDrive: { min: 0, max: 100, step: 1 },
   distortionTone: { min: 0.5, max: 20, step: 0.1 },
   pitchShift: { min: -12, max: 12, step: 1 },
+  clipperDrive: { min: 0, max: 24, step: 1 },
+  clipperCeiling: { min: -12, max: 0, step: 1 },
 };
 
-export const effects = ['pitch', 'tape', 'distortion', 'eq', 'reverb'] as const;
+export const effects = ['pitch', 'tape', 'distortion', 'eq', 'reverb', 'clipper'] as const;
 export type Effect = (typeof effects)[number];
-type ImplicitEffect = Exclude<Effect, 'eq'>;
+type ImplicitEffect = Exclude<Effect, 'eq' | 'clipper'>;
 
 export type SettingKey = keyof typeof limits;
 export const settingKeys = Object.keys(limits) as SettingKey[];
-export type Settings = Record<SettingKey, number> & { chain: Effect[]; preservePitch: boolean; eq: EqSettings };
+export type Settings = Record<SettingKey, number> & {
+  chain: Effect[];
+  preservePitch: boolean;
+  eq: EqSettings;
+  clipperEnabled: boolean;
+};
 
 export const effectBypass = {
   reverb: { reverb: 0 },
@@ -29,10 +36,11 @@ export const effectBypass = {
   pitch: { pitchShift: 0 },
 } satisfies Record<ImplicitEffect, Partial<Record<SettingKey, number>>>;
 
-export const isEffectOn = (effect: Effect, settings: Settings) =>
-  effect === 'eq'
-    ? settings.eq.enabled
-    : Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as SettingKey] !== value);
+export function isEffectOn(effect: Effect, settings: Settings) {
+  if (effect === 'eq') return settings.eq.enabled;
+  if (effect === 'clipper') return settings.clipperEnabled;
+  return Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as SettingKey] !== value);
+}
 
 export const initSettings: Settings = {
   speed: 1,
@@ -46,6 +54,9 @@ export const initSettings: Settings = {
   distortionTone: 8,
   ...effectBypass.pitch,
   eq: initEq,
+  clipperEnabled: false,
+  clipperDrive: 6,
+  clipperCeiling: -1,
   chain: [...effects],
 };
 
@@ -64,17 +75,21 @@ export const SettingsSchema = v.object({
   distortionTone: v.optional(range(limits.distortionTone), initSettings.distortionTone),
   pitchShift: v.optional(range(limits.pitchShift), 0),
   eq: v.optional(EqSchema, initEq),
+  clipperEnabled: v.optional(v.boolean(), initSettings.clipperEnabled),
+  clipperDrive: v.optional(range(limits.clipperDrive), initSettings.clipperDrive),
+  clipperCeiling: v.optional(range(limits.clipperCeiling), initSettings.clipperCeiling),
   chain: v.pipe(
     v.array(v.picklist(effects)),
     v.check(
       (chain) =>
         new Set(chain).size === chain.length &&
-        (chain.length === effects.length || (chain.length === effects.length - 1 && !chain.includes('eq'))),
+        effects.every((effect) => effect === 'eq' || effect === 'clipper' || chain.includes(effect)),
     ),
     v.transform((chain) => {
-      if (chain.includes('eq')) return chain;
-      const index = chain.indexOf('reverb');
-      return [...chain.slice(0, index), 'eq' as const, ...chain.slice(index)];
+      const migrated = [...chain];
+      if (!migrated.includes('eq')) migrated.splice(migrated.indexOf('reverb'), 0, 'eq');
+      if (!migrated.includes('clipper')) migrated.push('clipper');
+      return migrated;
     }),
   ),
 });

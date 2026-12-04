@@ -28,6 +28,7 @@ export const fullPresetConfig: PresetConfig<Settings> = {
   storageKey: 'presets',
   matches: (a, b) =>
     a.preservePitch === b.preservePitch &&
+    a.clipperEnabled === b.clipperEnabled &&
     eqMatches(a.eq, b.eq) &&
     settingKeys.every((key) => a[key] === b[key]) &&
     a.chain.join() === b.chain.join(),

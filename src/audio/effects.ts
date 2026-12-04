@@ -12,6 +12,7 @@ import {
 import { isEffectOn, type Effect, type Settings } from '@/mix/settings';
 import { warn } from '@/utils/log';
 import { Equalizer } from './eq';
+import { HardClipper } from './hard-clipper';
 
 type RackEffect = Exclude<Effect, 'pitch'>;
 
@@ -27,6 +28,7 @@ function glide(param: { rampTo(value: number, time: number): unknown }, value: n
 export class Effects {
   readonly input: Record<RackEffect, Gain | Reverb>;
   readonly output: Record<RackEffect, CrossFade | Reverb | Gain>;
+  readonly clipper: HardClipper;
   private readonly eq: Equalizer;
   private readonly tapeMix: CrossFade;
   private readonly filter: Filter;
@@ -40,6 +42,7 @@ export class Effects {
 
   constructor(context: Context, decay: number, refresh: () => void) {
     this.eq = new Equalizer(context, refresh);
+    this.clipper = new HardClipper(context, refresh);
     const tape = new Gain({ context });
     this.tapeMix = new CrossFade({ context, fade: 0 });
     this.filter = new Filter({ context, type: 'lowpass', frequency: 20000, Q: 0 });
@@ -54,8 +57,20 @@ export class Effects {
     connectSeries(tape, this.filter, this.wobble, this.tapeMix.b);
     distortionInput.connect(this.distortionMix.a);
     connectSeries(distortionInput, this.distortionPreamp, this.distortion, this.distortionTone, this.distortionMix.b);
-    this.input = { tape, distortion: distortionInput, eq: this.eq.input, reverb: this.reverb };
-    this.output = { tape: this.tapeMix, distortion: this.distortionMix, eq: this.eq.output, reverb: this.reverb };
+    this.input = {
+      tape,
+      distortion: distortionInput,
+      eq: this.eq.input,
+      reverb: this.reverb,
+      clipper: this.clipper.input,
+    };
+    this.output = {
+      tape: this.tapeMix,
+      distortion: this.distortionMix,
+      eq: this.eq.output,
+      reverb: this.reverb,
+      clipper: this.clipper.output,
+    };
   }
 
   tuneEq(settings: Settings) {

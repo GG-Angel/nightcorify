@@ -40,7 +40,9 @@ export class AudioRack {
     const hasEffects = order.some((effect) => isEffectOn(effect, settings));
     if (!hasEffects) {
       this.pitch?.tune(0);
-      if (!this.rack?.tuneEq(settings).fadingOut || this.route?.source.mediaElement !== media) this.bypass();
+      const eqFading = this.rack?.tuneEq(settings).fadingOut;
+      const clipperFading = this.rack?.clipper.tune(settings);
+      if ((!eqFading && !clipperFading) || this.route?.source.mediaElement !== media) this.bypass();
       return 'live';
     }
     if (this.context.state !== 'running') {
@@ -50,6 +52,7 @@ export class AudioRack {
     if (!import.meta.env.FIREFOX) this.pitch ??= new PitchShift(this.context, this.nativeContext, this.refresh);
     this.rack ??= new Effects(this.context, settings.reverbDecay, this.refresh);
     this.rack.tune(settings);
+    this.rack.clipper.tune(settings);
     const eqState = this.rack.tuneEq(settings);
     this.rewire(media, order, this.rack);
     const pitchState = this.pitch?.tune(settings.pitchShift);
@@ -57,6 +60,12 @@ export class AudioRack {
     if (settings.eq.enabled && eqState.failed) return 'eq-error';
     if (settings.pitchShift !== 0 && pitchState === 'loading') return 'pitch-loading';
     return 'live';
+  }
+
+  readClipScope() {
+    const media = this.route?.source.mediaElement;
+    if (!media || media.paused || media.ended || media.muted || media.volume === 0) return null;
+    return this.rack?.clipper.readScope() ?? null;
   }
 
   bypass() {

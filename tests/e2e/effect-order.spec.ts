@@ -19,24 +19,28 @@ test.describe('Firefox-targeted build', () => {
     await expect(reopened.locator('#pitch-unit')).toHaveCount(0);
     await expect(reopened.getByRole('checkbox', { name: 'Preserve pitch' })).toBeVisible();
     await reopened.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
-    await expect.poll(() => unitOrder(reopened)).toEqual(['tape-unit', 'distortion-unit', 'reverb-unit', 'eq-unit']);
+    await expect
+      .poll(() => unitOrder(reopened))
+      .toEqual(['tape-unit', 'distortion-unit', 'reverb-unit', 'eq-unit', 'clipper-unit']);
     await reopened
       .getByRole('button', { name: 'Move Tape' })
       .dragTo(reopened.locator('#reverb-unit'), { targetPosition: { x: 40, y: 22 } });
-    await expect.poll(() => unitOrder(reopened)).toEqual(['distortion-unit', 'reverb-unit', 'tape-unit', 'eq-unit']);
+    await expect
+      .poll(() => unitOrder(reopened))
+      .toEqual(['distortion-unit', 'reverb-unit', 'tape-unit', 'eq-unit', 'clipper-unit']);
 
     await saveAsPreset(reopened, 'Reordered mix');
     const { presets } = await reopened.evaluate(() => chrome.storage.local.get('presets'));
     expect(presets).toMatchObject({
-      'Reordered mix': { pitchShift: -3, chain: ['distortion', 'reverb', 'pitch', 'tape', 'eq'] },
+      'Reordered mix': { pitchShift: -3, chain: ['distortion', 'reverb', 'pitch', 'tape', 'eq', 'clipper'] },
     });
   });
 });
 
-const defaultOrder = ['pitch-unit', 'tape-unit', 'distortion-unit', 'eq-unit', 'reverb-unit'];
-const reverbBeforeEq = ['pitch-unit', 'tape-unit', 'distortion-unit', 'reverb-unit', 'eq-unit'];
-const tapeAfterDistortion = ['pitch-unit', 'distortion-unit', 'tape-unit', 'eq-unit', 'reverb-unit'];
-const eqBeforeDistortion = ['pitch-unit', 'tape-unit', 'eq-unit', 'distortion-unit', 'reverb-unit'];
+const defaultOrder = ['pitch-unit', 'tape-unit', 'distortion-unit', 'eq-unit', 'reverb-unit', 'clipper-unit'];
+const reverbBeforeEq = ['pitch-unit', 'tape-unit', 'distortion-unit', 'reverb-unit', 'eq-unit', 'clipper-unit'];
+const tapeAfterDistortion = ['pitch-unit', 'distortion-unit', 'tape-unit', 'eq-unit', 'reverb-unit', 'clipper-unit'];
+const eqBeforeDistortion = ['pitch-unit', 'tape-unit', 'eq-unit', 'distortion-unit', 'reverb-unit', 'clipper-unit'];
 
 test.describe('effect chain order', () => {
   test('the chain starts in default signal order', async ({ popup }) => {
@@ -48,6 +52,12 @@ test.describe('effect chain order', () => {
     await moveReverb.press('ArrowUp');
     await expect.poll(() => unitOrder(popup)).toEqual(reverbBeforeEq);
     await expect(moveReverb).toBeFocused();
+  });
+
+  test('Hard Clipper can move before Reverb', async ({ popup }) => {
+    const moveClipper = popup.getByRole('button', { name: 'Move Hard Clipper' });
+    await moveClipper.press('ArrowUp');
+    await expect.poll(() => unitOrder(popup)).toEqual([...defaultOrder.slice(0, -2), 'clipper-unit', 'reverb-unit']);
   });
 
   test('dragging a grip moves its unit', async ({ popup }) => {

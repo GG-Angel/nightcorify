@@ -345,7 +345,7 @@
                   id="eq-graph"
                   class="block w-full border border-line bg-button text-ink select-none"
                   viewBox="0 0 300 148"
-                  role="group"
+                  role="img"
                   aria-label="EQ frequency response"
                 >
                   <path
@@ -374,28 +374,29 @@
                     stroke-width="1.5"
                   />
                   <g id="eq-handles">
-                    <g role="button" tabindex="0" data-band="low" class="eq-handle">
+                    <g data-band="low" class="eq-handle">
                       <circle r="13" fill="transparent" />
                       <circle r="9" />
                       <text>1</text>
                     </g>
-                    <g role="button" tabindex="0" data-band="mid" class="eq-handle">
+                    <g data-band="mid" class="eq-handle">
                       <circle r="13" fill="transparent" />
                       <circle r="9" />
                       <text>2</text>
                     </g>
-                    <g role="button" tabindex="0" data-band="high" class="eq-handle">
+                    <g data-band="high" class="eq-handle">
                       <circle r="13" fill="transparent" />
                       <circle r="9" />
                       <text>3</text>
                     </g>
                   </g>
                 </svg>
-                <div id="eq-band-selectors" class="grid grid-cols-3 gap-1" role="group" aria-label="EQ bands">
+                <fieldset id="eq-band-selectors" class="grid grid-cols-3 gap-1">
+                  <legend class="sr-only">EQ bands</legend>
                   <button class="key" type="button" data-band="low">Low shelf</button>
                   <button class="key" type="button" data-band="mid">Mid bell</button>
                   <button class="key" type="button" data-band="high">High shelf</button>
-                </div>
+                </fieldset>
                 <div class="grid grid-cols-3 gap-1">
                   <label for="eq-frequency"
                     >Freq (Hz)<input
@@ -469,6 +470,86 @@
                   aria-live="off"
                   >1.8 s</output
                 >
+              </div>
+            </details>
+          </div>
+          <div class="relative mt-0.75 border border-line bg-panel text-text" id="clipper-unit">
+            <button
+              id="clipper-move"
+              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade select-none"
+              type="button"
+              aria-label="Move Hard Clipper"
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              title="Drag, or press ↑ ↓, to reorder"
+            >
+              &#x283F;
+            </button>
+            <input
+              id="clipper-on"
+              class="peer absolute top-1.5 left-6 size-3.25 accent-on"
+              type="checkbox"
+              aria-label="Hard Clipper on"
+            />
+            <details id="clipper-panel" class="group text-title peer-not-checked:text-shade" name="fx">
+              <summary
+                id="clipper-header"
+                class="select-none flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+              >
+                Hard Clipper <span id="clipper-summary" class="ml-auto text-text"></span>
+              </summary>
+              <div
+                class="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 border-t border-dashed border-shade px-2.5 py-1.5 text-text"
+              >
+                <svg
+                  id="clipper-scope"
+                  class="block aspect-square w-full overflow-hidden border border-line bg-groove"
+                  viewBox="0 0 80 80"
+                  role="img"
+                  aria-label="Live clip scope. Dashed trace: driven input. Solid trace: clipped output. Dotted lines: clipping ceiling."
+                >
+                  <path
+                    d="M10 0V80 M20 0V80 M30 0V80 M40 0V80 M50 0V80 M60 0V80 M70 0V80 M0 10H80 M0 20H80 M0 30H80 M0 40H80 M0 50H80 M0 60H80 M0 70H80"
+                    fill="none"
+                    stroke="var(--color-shade)"
+                    stroke-width=".4"
+                    opacity=".6"
+                  />
+                  <path
+                    id="clipper-guides"
+                    fill="none"
+                    stroke="var(--color-thumb)"
+                    stroke-width=".75"
+                    stroke-dasharray="1 2"
+                  />
+                  <path
+                    id="clipper-input"
+                    fill="none"
+                    stroke="var(--color-text)"
+                    stroke-width=".75"
+                    stroke-dasharray="2 2"
+                  />
+                  <path id="clipper-output" fill="none" stroke="var(--color-focus)" stroke-width="1.3" />
+                </svg>
+                <div class="grid grid-cols-[minmax(0,1fr)_56px] items-center gap-x-2 gap-y-0.5">
+                  <label for="clipperDrive">Drive</label>
+                  <output
+                    id="clipperDrive-value"
+                    class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                    for="clipperDrive"
+                    aria-live="off"
+                    >+6 dB</output
+                  >
+                  <input id="clipperDrive" class="slider col-span-2" type="range" aria-label="Hard Clipper drive" />
+                  <label for="clipperCeiling">Ceiling</label>
+                  <output
+                    id="clipperCeiling-value"
+                    class="rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink"
+                    for="clipperCeiling"
+                    aria-live="off"
+                    >-1 dB</output
+                  >
+                  <input id="clipperCeiling" class="slider col-span-2" type="range" aria-label="Hard Clipper ceiling" />
+                </div>
               </div>
             </details>
           </div>

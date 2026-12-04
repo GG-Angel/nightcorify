@@ -45,6 +45,9 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
   }
 
   return {
+    get tabId() {
+      return tabId;
+    },
     get mix() {
       return mix;
     },

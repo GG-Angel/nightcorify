@@ -38,7 +38,7 @@ it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
   const migrated = library.pick('m:Late night')!;
-  expect(migrated.chain).toEqual(['tape', 'eq', 'reverb', 'distortion', 'pitch']);
+  expect(migrated.chain).toEqual(['tape', 'eq', 'reverb', 'distortion', 'pitch', 'clipper']);
   expect(migrated.eq).toEqual(initEq);
 
   const edited = { ...migrated, eq: { ...initEq, low: { ...initEq.low, gain: 4, slope: 0.6 } } };
@@ -47,6 +47,27 @@ it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values
   get.mockResolvedValueOnce({ presets: { 'Late night': edited } });
   await library.load();
   expect(library.pick('m:Late night')).toEqual(edited);
+});
+
+it('adds an off clipper to old presets and treats enabling it as a preset edit', async () => {
+  const { clipperEnabled, clipperDrive, clipperCeiling, ...legacy } = original;
+  get.mockResolvedValueOnce({
+    presets: { 'Late night': { ...legacy, chain: ['pitch', 'tape', 'distortion', 'reverb', 'eq'] } },
+  });
+  const library = new PresetLibrary(fullPresetConfig);
+  await library.load();
+  const migrated = library.pick('m:Late night')!;
+  expect(migrated).toEqual({
+    ...legacy,
+    chain: ['pitch', 'tape', 'distortion', 'reverb', 'eq', 'clipper'],
+    clipperEnabled,
+    clipperDrive,
+    clipperCeiling,
+  });
+  const enabled = { ...migrated, clipperEnabled: true };
+  expect(library.view(enabled).unsavedValue).toBe('m:Late night');
+  await library.save(enabled);
+  expect(set).toHaveBeenLastCalledWith({ presets: { 'Late night': enabled } });
 });
 
 it('keeps edits unsaved after a rejected write and allows retrying', async () => {
