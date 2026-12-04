@@ -104,7 +104,7 @@ async function openPopup({ page, popupUrl }: Pick<MediaTab, 'page' | 'popupUrl'>
   const popup = await page.context().newPage();
   await page.bringToFront();
   await popup.goto(popupUrl);
-  await expect(popup.locator('#status')).toContainText(/Disabled|Live|Limited controls|Pitch shift/i);
+  await expect(popup.locator('#status')).toHaveAttribute('data-player-mode', /^(full|limited)$/);
   return popup;
 }
 

@@ -15,7 +15,7 @@ test.describe('Firefox-targeted build', () => {
 
     const reopened = await reopenPopup(popup, mediaTab);
     await pickPreset(reopened, 'Shifted mix');
-    await expect(status(reopened)).toHaveText('Live.');
+    await expect(status(reopened)).toHaveAttribute('data-phase', 'live');
     await expect(reopened.locator('#pitch-unit')).toHaveCount(0);
     await expect(reopened.getByRole('checkbox', { name: 'Preserve pitch' })).toBeVisible();
     await reopened.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');

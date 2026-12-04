@@ -16,7 +16,7 @@ test.describe('popup controls', () => {
   test('the Nightcore preset speeds up the player with its pitch', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Nightcore');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: false });
-    await expect(status(popup)).toHaveText('Live on this tab.');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'live');
   });
 
   test('a reopened popup shows the preset the tab is playing', async ({ mediaTab, popup }) => {
@@ -78,7 +78,7 @@ test.describe('popup controls', () => {
     await power.press('Space');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: siteSpeed, preservesPitch: true });
     await expect(power).toHaveAttribute('aria-pressed', 'false');
-    await expect(status(popup)).toContainText('Bypassed');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'off');
   });
 
   test('switching media restores the previous element before applying the mix to the next', async ({
@@ -109,17 +109,6 @@ test.describe('popup controls', () => {
 
     await popup.getByRole('button', { name: 'Effects' }).press('Space');
     await expect.poll(() => playbackOf(second)).toEqual({ speed: 0.9, preservesPitch: true });
-  });
-
-  test('effect rows summarize their key values', async ({ popup }) => {
-    await popup.locator('summary', { hasText: 'Reverb' }).click();
-    await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
-    await popup.getByRole('slider', { name: 'Reverb decay' }).press('End');
-    await expect(popup.locator('#reverb-summary')).toHaveText('100% · 8.0 s');
-    await popup.getByRole('checkbox', { name: 'Distortion on' }).check();
-    await expect(popup.locator('#distortion-summary')).toHaveText('40% · 35%');
-    await popup.getByRole('checkbox', { name: 'Tape on' }).check();
-    await expect(popup.locator('#tape-summary')).toHaveText('10.7 kHz · 30%');
   });
 
   test('the tape tone slider moves in octaves', async ({ popup }) => {

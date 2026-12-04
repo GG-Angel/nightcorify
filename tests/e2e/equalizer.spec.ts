@@ -9,8 +9,8 @@ declare const chrome: typeof import('wxt/browser').browser;
 test('dragging a band updates the graph and exact fields without reordering the chain', async ({ popup }) => {
   await popup.locator('#eq-header').click();
   const order = await unitOrder(popup);
-  const graph = popup.getByRole('group', { name: 'EQ frequency response' });
-  const mid = graph.getByRole('button', { name: /Mid bell/ });
+  const graph = popup.getByRole('img', { name: 'EQ frequency response' });
+  const mid = graph.locator('[data-band="mid"]');
   const plot = (await graph.boundingBox())!;
   const center = (await mid.boundingBox())!;
   expect(plot.x + plot.width).toBeLessThanOrEqual(354);
@@ -25,7 +25,7 @@ test('dragging a band updates the graph and exact fields without reordering the 
   await expect(popup.getByRole('spinbutton', { name: 'Q', exact: true })).toHaveValue('1');
   await expect(curve).not.toHaveAttribute('d', flat!);
   expect(await unitOrder(popup)).toEqual(order);
-  await graph.getByRole('button', { name: /High shelf/ }).press('Enter');
+  await popup.getByRole('button', { name: 'High shelf' }).press('Enter');
   await expect(popup.getByRole('spinbutton', { name: 'Slope' })).toHaveValue('1');
   await popup.getByRole('button', { name: 'Reset to flat' }).click();
   await expect(curve).toHaveAttribute('d', flat!);
@@ -40,7 +40,7 @@ test('EQ boosts and cuts the routed tone by the configured response and keeps it
   await popup.locator('#eq-header').click();
   const toggle = popup.getByRole('checkbox', { name: 'EQ on' });
   await toggle.check();
-  await expect(status(popup)).toHaveText('Live.');
+  await expect(status(popup)).toHaveAttribute('data-phase', 'live');
   await meter.expectPeak(frequency);
   const steady = (await meter.read())!.time + 0.25;
   await expect.poll(async () => (await meter.read())?.time ?? 0).toBeGreaterThan(steady);
@@ -52,15 +52,11 @@ test('EQ boosts and cuts the routed tone by the configured response and keeps it
   const cutoff = popup.getByRole('spinbutton', { name: 'Freq (Hz)' });
   await cutoff.fill('400');
   await cutoff.press('Tab');
-  const handle = popup
-    .getByRole('group', { name: 'EQ frequency response' })
-    .getByRole('button', { name: /High shelf/ });
   for (const level of [6, -6]) {
     await gain.fill(String(level));
     await gain.press('Tab');
-    await expect(handle).toHaveAttribute('aria-label', `Select High shelf, 400 Hz, ${level} dB`);
     await toggle.check();
-    await expect(status(popup)).toHaveText('Live.');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'live');
     const expected = eqMagnitudeDb(eqCoefficients('high', [400, level, 1], 48000), frequency, 48000);
     await expect.poll(async () => Math.abs((await gainAtTone()) - expected)).toBeLessThan(0.6);
   }
@@ -92,9 +88,9 @@ test('an EQ filter creation failure leaves the other effects active', async ({ m
   await gain.press('Tab');
   const toggle = popup.getByRole('checkbox', { name: 'EQ on' });
   await toggle.check();
-  await expect(status(popup)).toContainText('EQ unavailable');
+  await expect(status(popup)).toHaveAttribute('data-phase', 'eq-error');
   await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
   await meter.expectPeak(toneHz * 0.84);
   await toggle.uncheck();
-  await expect(status(popup)).toHaveText('Live.');
+  await expect(status(popup)).toHaveAttribute('data-phase', 'live');
 });

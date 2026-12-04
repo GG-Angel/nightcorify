@@ -70,6 +70,16 @@ it('adds an off clipper to old presets and treats enabling it as a preset edit',
   expect(set).toHaveBeenLastCalledWith({ presets: { 'Late night': enabled } });
 });
 
+it('treats a different effect order as an unsaved edit and matches again when restored', async () => {
+  const library = new PresetLibrary(fullPresetConfig);
+  await library.load();
+  library.pick('m:Late night');
+
+  const reordered = { ...original, chain: [...original.chain].reverse() };
+  expect(library.view(reordered).unsavedValue).toBe('m:Late night');
+  expect(library.view(original).unsavedValue).toBeUndefined();
+});
+
 it('keeps edits unsaved after a rejected write and allows retrying', async () => {
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();

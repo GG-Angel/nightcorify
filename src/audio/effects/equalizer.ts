@@ -2,6 +2,7 @@ import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
 import { eqBands, eqMatches, flatEqGainDb, initEq, type EqSettings } from '@/model/eq-settings';
 import { warn } from '@/lib/log';
 import { millisecondsPerSecond } from '@/lib/units';
+import { holdRampPoint } from './automation';
 import { eqCoefficients, eqParameters } from '@/model/eq-response';
 import { bypassFadeSeconds } from './timing';
 
@@ -48,8 +49,8 @@ export class Equalizer {
 
     const start = this.context.immediate();
     const end = start + bypassFadeSeconds;
-    (previous?.level ?? this.dry).gain.setRampPoint(start).linearRampToValueAtTime(0, end);
-    (this.wet?.level ?? this.dry).gain.setRampPoint(start).linearRampToValueAtTime(1, end);
+    holdRampPoint((previous?.level ?? this.dry).gain, start).linearRampToValueAtTime(0, end);
+    holdRampPoint((this.wet?.level ?? this.dry).gain, start).linearRampToValueAtTime(1, end);
 
     const finish = () => {
       const remaining = end - this.context.immediate();

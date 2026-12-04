@@ -12,9 +12,9 @@ import {
 import { effectBypass, effectId, initSettings, isEffectOn, type Effect, type Settings } from '@/model/settings';
 import { warn } from '@/lib/log';
 import { hertzPerKilohertz, percentPerUnit } from '@/lib/units';
+import { rampEffect } from '../effects/automation';
 import { Equalizer } from '../effects/equalizer';
 import { HardClipper } from '../effects/hard-clipper';
-import { effectRampSeconds } from '../effects/timing';
 
 type RackEffect = Exclude<Effect, typeof effectId.pitch>;
 
@@ -25,9 +25,9 @@ const tapeWowMaxDepth = 0.3;
 const lowPass = { type: 'lowpass', Q: 0 } as const;
 const distortionOversampling = '2x';
 
-function glide(param: { rampTo(value: number, time: number): unknown }, value: number) {
+function glide(param: Parameters<typeof rampEffect>[0], value: number) {
   if (targets.get(param) === value) return;
-  param.rampTo(value, effectRampSeconds);
+  rampEffect(param, value);
   targets.set(param, value);
 }
 

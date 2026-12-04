@@ -21,7 +21,7 @@ test.describe('Signalsmith audio', () => {
     const shift = popup.getByRole('slider', { name: 'Pitch shift in semitones' });
     await shift.press('End');
     await expect(shift).toHaveAttribute('aria-valuetext', '+12 st');
-    await expect(status(popup)).toHaveText('Live on this tab.');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'live');
     await meter.expectPeak(toneHz * 2);
     await shift.fill('-3');
     await meter.expectPeak(toneHz * 2 ** (-3 / 12));
@@ -43,7 +43,7 @@ test.describe('Signalsmith audio', () => {
     }, mediaTab.tabId);
     await pickPreset(popup, 'Slowed');
     await popup.getByRole('checkbox', { name: 'Pitch Shift on' }).check();
-    await expect(status(popup)).toHaveText('Live on this tab.');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'live');
     await meter.expectPeak(toneHz * 0.84 * 2 ** (3 / 12));
   });
 });
@@ -125,11 +125,11 @@ test.describe('audio effects', () => {
   test('a page that blocks WebAssembly keeps native playback and the other effects', async ({ popup, meter }) => {
     await pickPreset(popup, 'Slowed');
     await popup.getByRole('checkbox', { name: 'Pitch Shift on' }).check();
-    await expect(status(popup)).toContainText('Pitch Shift unavailable', { timeout: 8000 });
+    await expect(status(popup)).toHaveAttribute('data-phase', 'pitch-error', { timeout: 8000 });
     await meter.expectPeak(toneHz * 0.84);
     await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
     await popup.getByRole('checkbox', { name: 'Pitch Shift on' }).uncheck();
-    await expect(status(popup)).toHaveText('Live on this tab.');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'live');
   });
 
   test('switching presets changes the tone with no long gaps', async ({ popup, meter }) => {
@@ -257,9 +257,14 @@ test.describe('audio effects', () => {
     const dryRms = (await meter.read())!.rms;
     await popup.getByRole('slider', { name: 'Distortion drive' }).press('Home');
     await mix.press('End');
+    const wetFrom = (await meter.read())!.time + 0.3;
+    await expect.poll(async () => (await meter.read())?.time ?? 0).toBeGreaterThan(wetFrom);
+    const unityHarmonicDb = (await harmonicDb()) ?? Infinity;
     await preamp.press('End');
     await expect(preamp).toHaveAttribute('aria-valuetext', '+24 dB');
-    await expect.poll(async () => (await harmonicDb()) ?? -Infinity).toBeGreaterThan(-25);
+    await expect
+      .poll(async () => (await harmonicDb()) ?? -Infinity)
+      .toBeGreaterThan(Math.max(unityHarmonicDb + 12, -35));
     await toggle.uncheck();
     await expect.poll(async () => (await harmonicDb()) ?? Infinity).toBeLessThan(-55);
     await expect.poll(async () => Math.abs(((await meter.read())?.rms ?? 0) - dryRms)).toBeLessThan(0.01);
@@ -268,7 +273,7 @@ test.describe('audio effects', () => {
   test('the Nostalgic tape keeps the tone at its slowed pitch', async ({ mediaTab, popup, meter }) => {
     await pickPreset(popup, 'Nostalgic');
     await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);
-    await expect(status(popup)).toHaveText('Live on this tab.');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'live');
     await meter.expectPeak(toneHz * 0.89);
   });
 
@@ -283,7 +288,7 @@ test.describe('audio effects', () => {
     }, mediaTab.tabId);
     await pickPreset(popup, 'Nostalgic');
     await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', 0.89);
-    await expect(status(popup)).toHaveText('Live on this tab.');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'live');
     await popup.locator('summary', { hasText: 'Reverb' }).click();
     await popup.getByRole('slider', { name: 'Reverb mix' }).press('End');
     const wetFrom = ((await meter.read())?.time ?? 0) + 0.3;
@@ -303,7 +308,7 @@ test.describe('audio effects', () => {
 
   test('turning effects off plays the dry tone at the site speed and pitch', async ({ mediaTab, popup, meter }) => {
     await pickPreset(popup, 'Nostalgic');
-    await expect(status(popup)).toHaveText('Live on this tab.');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'live');
     await popup.getByRole('button', { name: 'Effects' }).click();
     await expect(mediaTab.page.locator('audio')).toHaveJSProperty('playbackRate', siteSpeed);
     await meter.expectPeak(toneHz);

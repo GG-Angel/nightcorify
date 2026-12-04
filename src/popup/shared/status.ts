@@ -40,6 +40,8 @@ export function showStatus(
 }
 
 export function renderPlayerStatus(state: PlayerState) {
+  statusOutput.dataset.phase = state.phase;
+  statusOutput.dataset.playerMode = state.mode;
   if (state.mode === mixMode.limited) {
     showStatus('Limited controls', noticeLight, 'Audio effects are not available for this site.');
     return;

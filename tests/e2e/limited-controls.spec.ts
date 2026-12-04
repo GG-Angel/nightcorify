@@ -13,7 +13,7 @@ test.describe('limited controls', () => {
     const preservePitch = popup.getByRole('checkbox', { name: 'Preserve pitch' });
     const speed = popup.getByRole('slider', { name: 'Speed' });
     const resultingPitch = popup.getByRole('status', { name: 'Resulting pitch' });
-    await expect(status(popup)).toHaveText('Limited controls');
+    await expect(status(popup)).toHaveAttribute('data-player-mode', 'limited');
     await expect(popup.getByText('Audio effects are not available for this site.')).toBeVisible();
     await expect(popup.getByRole('heading', { name: 'Effects chain' })).toBeHidden();
     await expect(popup.getByRole('checkbox', { name: 'EQ on' })).toBeHidden();
@@ -72,7 +72,7 @@ test.describe('limited controls', () => {
 
     await video.evaluate((media: HTMLMediaElement) => media.play());
     await audio.evaluate((media: HTMLMediaElement) => media.pause());
-    await expect(status(popup)).toHaveText('Limited controls');
+    await expect(status(popup)).toHaveAttribute('data-player-mode', 'limited');
     await expect(speed).toHaveAttribute('aria-valuetext', '1.67x');
     await expect(popup.getByRole('checkbox', { name: 'Preserve pitch' })).toBeChecked();
     await expect(presetPicker(popup)).toHaveValue('m:Late night');
@@ -88,7 +88,7 @@ test.describe('limited controls', () => {
 
     await audio.evaluate((media: HTMLMediaElement) => media.pause());
     await popup.getByRole('button', { name: 'Effects' }).press('Space');
-    await expect(status(popup)).toContainText('Bypassed');
+    await expect(status(popup)).toHaveAttribute('data-phase', 'off');
     await expect(speed).toBeVisible();
   });
 
@@ -106,7 +106,7 @@ test.describe('limited controls', () => {
     );
     await page.goto(blank);
     const remembered = await reopenPopup(popup, mediaTab);
-    await expect(status(remembered)).toHaveText('Limited controls');
+    await expect(status(remembered)).toHaveAttribute('data-player-mode', 'limited');
     await pickPreset(remembered, 'Slowed');
     await expect(remembered.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '0.84x');
     await expect(remembered.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
@@ -122,6 +122,7 @@ test.describe('limited controls', () => {
     await page.goto(blank);
     const cleared = await reopenPopup(remembered, mediaTab);
     await expect(cleared.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
-    await expect(status(cleared)).toContainText('Bypassed');
+    await expect(status(cleared)).toHaveAttribute('data-player-mode', 'full');
+    await expect(status(cleared)).toHaveAttribute('data-phase', 'off');
   });
 });

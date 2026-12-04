@@ -4,7 +4,7 @@ import { effectBypass } from '@/model/settings';
 import { warn } from '@/lib/log';
 import { millisecondsPerSecond } from '@/lib/units';
 import { pitchWorkletPath } from '../config/pitch-worklet-path';
-import { effectRampSeconds } from './timing';
+import { rampEffect } from './automation';
 
 export const pitchStatus = { idle: 'idle', loading: 'loading', ready: 'ready', error: 'error' } as const;
 type PitchStatus = (typeof pitchStatus)[keyof typeof pitchStatus];
@@ -43,7 +43,7 @@ export class PitchShift {
     const wet = this.state === pitchStatus.ready && this.target !== bypassSemitones;
     if (this.wet === wet) return;
     this.wet = wet;
-    this.output.fade.rampTo(Number(wet), effectRampSeconds);
+    rampEffect(this.output.fade, Number(wet));
   }
 
   private fail(error: unknown) {

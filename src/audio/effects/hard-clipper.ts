@@ -2,6 +2,7 @@ import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
 import { scopePoints, type ClipScope } from '@/model/clip-scope';
 import type { Settings } from '@/model/settings';
 import { dbToAmplitude, millisecondsPerSecond } from '@/lib/units';
+import { holdRampPoint } from './automation';
 import { bypassFadeSeconds } from './timing';
 
 const scopeWindowSamples = 512;
@@ -37,12 +38,12 @@ export class HardClipper {
     const end = start + bypassFadeSeconds;
     if (clipperEnabled) {
       if (this.drive !== clipperDrive) {
-        wet.drive.gain.setRampPoint(start).exponentialRampToValueAtTime(dbToAmplitude(clipperDrive), end);
+        holdRampPoint(wet.drive.gain, start).exponentialRampToValueAtTime(dbToAmplitude(clipperDrive), end);
         this.drive = clipperDrive;
       }
       if (this.ceiling !== clipperCeiling) {
-        wet.normalize.gain.setRampPoint(start).exponentialRampToValueAtTime(dbToAmplitude(-clipperCeiling), end);
-        wet.restore.gain.setRampPoint(start).exponentialRampToValueAtTime(dbToAmplitude(clipperCeiling), end);
+        holdRampPoint(wet.normalize.gain, start).exponentialRampToValueAtTime(dbToAmplitude(-clipperCeiling), end);
+        holdRampPoint(wet.restore.gain, start).exponentialRampToValueAtTime(dbToAmplitude(clipperCeiling), end);
         this.ceiling = clipperCeiling;
       }
     }
@@ -50,8 +51,8 @@ export class HardClipper {
     if (clipperEnabled !== this.enabled) {
       this.enabled = clipperEnabled;
       if (clipperEnabled && this.fadeOut === undefined) this.input.connect(wet.drive);
-      this.dry.gain.setRampPoint(start).linearRampToValueAtTime(Number(!clipperEnabled), end);
-      wet.level.gain.setRampPoint(start).linearRampToValueAtTime(Number(clipperEnabled), end);
+      holdRampPoint(this.dry.gain, start).linearRampToValueAtTime(Number(!clipperEnabled), end);
+      holdRampPoint(wet.level.gain, start).linearRampToValueAtTime(Number(clipperEnabled), end);
       clearTimeout(this.fadeOut);
       this.fadeOut = undefined;
 
