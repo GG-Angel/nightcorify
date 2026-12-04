@@ -49,6 +49,28 @@ test('EQ keeps its settings when bypassed and re-enabled', async ({ popup }) => 
   await expect(cutoff).toHaveValue('400');
 });
 
+test('the EQ graph keeps the player sample rate after power is turned off', async ({ popup }) => {
+  const graph = popup.locator('#eq-response');
+  const fallback = await graph.getAttribute('d');
+  await popup.evaluate(() => {
+    chrome.tabs.sendMessage = new Proxy(chrome.tabs.sendMessage, {
+      apply(target, receiver, args) {
+        return Reflect.apply(target, receiver, args).then((state: { phase: string; settings: { speed: number } }) => ({
+          ...state,
+          actual: state.phase === 'off' ? undefined : { speed: state.settings.speed, sampleRate: 32000 },
+        }));
+      },
+    });
+  });
+  const power = popup.getByRole('button', { name: 'Effects' });
+  await power.click();
+  await expect(graph).not.toHaveAttribute('d', fallback!);
+  const atPlayerRate = await graph.getAttribute('d');
+  await power.click();
+  await expect(status(popup)).toHaveAttribute('data-phase', 'off');
+  await expect(graph).toHaveAttribute('d', atPlayerRate!);
+});
+
 test('an EQ filter creation failure leaves the other effects active', async ({ mediaTab, popup, meter }) => {
   await pickPreset(popup, 'Slowed');
   await meter.expectPeak(toneHz * 0.84);

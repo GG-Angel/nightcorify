@@ -14,6 +14,7 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
   let tabId: number | undefined;
   let hasUnsentChanges = false;
   let isRequestInFlight = false;
+  let stopped = false;
 
   function markUnavailable(error: unknown) {
     tabId = undefined;
@@ -31,12 +32,13 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
     try {
       tabState = await sendCommand(tabId, command);
     } catch (error) {
-      markUnavailable(error);
+      if (!stopped) markUnavailable(error);
       return;
     } finally {
       isRequestInFlight = false;
     }
 
+    if (stopped) return;
     if (hasUnsentChanges) {
       void sync();
     } else {
@@ -54,17 +56,25 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
       return mix;
     },
     async connect() {
+      if (stopped) return false;
       try {
-        tabId = await openTab();
+        const openedTab = await openTab();
+        if (stopped) return false;
+        tabId = openedTab;
       } catch (error) {
-        markUnavailable(error);
+        if (!stopped) markUnavailable(error);
         return false;
       }
       await sync();
       return tabId !== undefined;
     },
+    stop() {
+      stopped = true;
+      tabId = undefined;
+    },
     sync,
     commit(nextMix: Mix) {
+      if (stopped) return;
       mix = nextMix;
       hasUnsentChanges = true;
       onMixChange(mix);

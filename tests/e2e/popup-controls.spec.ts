@@ -132,6 +132,88 @@ test.describe('popup controls', () => {
     await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveValue('m:Late night');
   });
 
+  test('Save as keeps the name after a failed write and restores focus on retry or cancel', async ({ popup }) => {
+    await popup.evaluate(() => {
+      let failed = false;
+      chrome.storage.local.set = new Proxy(chrome.storage.local.set, {
+        apply(target, receiver, args) {
+          if (!failed && args[0]?.presets) {
+            failed = true;
+            return Promise.reject(new Error('Test preset write failure'));
+          }
+          return Reflect.apply(target, receiver, args);
+        },
+      });
+    });
+
+    const open = async () => {
+      await popup.getByRole('button', { name: 'Menu' }).click();
+      await popup.getByRole('button', { name: 'Save as…' }).click();
+    };
+    const input = popup.getByRole('textbox', { name: 'Preset name' });
+    const submit = popup.getByRole('button', { name: 'OK' });
+    await open();
+    await input.fill('Late night');
+    await submit.click();
+    await expect(popup.getByRole('alert')).toHaveText('Could not save presets. Try again.');
+    await expect(input).toHaveValue('Late night');
+    await submit.click();
+    await expect(presetPicker(popup)).toHaveValue('m:Late night');
+    await expect(presetPicker(popup)).toBeFocused();
+
+    await open();
+    await input.press('Escape');
+    await expect(presetPicker(popup)).toBeFocused();
+  });
+
+  test('Save as keeps its draft across export and selects the saved name when reopened', async ({ popup }) => {
+    await saveAsPreset(popup, 'Late night');
+    const menu = popup.getByRole('button', { name: 'Menu' });
+    const saveAs = popup.getByRole('button', { name: 'Save as…' });
+    const name = popup.getByRole('textbox', { name: 'Preset name' });
+    await menu.click();
+    await saveAs.click();
+    await name.fill('Unfinished name');
+    await menu.click();
+    await popup.getByRole('button', { name: 'Export presets…' }).click();
+    await popup.getByRole('button', { name: 'Cancel' }).click();
+    await expect(name).toHaveValue('Unfinished name');
+
+    await menu.click();
+    await saveAs.click();
+    await expect(name).toHaveValue('Late night');
+    await expect(name).toBeFocused();
+    await expect(name).toHaveJSProperty('selectionEnd', 'Late night'.length);
+  });
+
+  test('Init keeps an exact matching saved preset deletable', async ({ popup }) => {
+    const menu = popup.getByRole('button', { name: 'Menu' });
+    const init = popup.getByRole('button', { name: 'Init settings' });
+    await menu.click();
+    await init.click();
+    await saveAsPreset(popup, 'Neutral');
+    await menu.click();
+    await init.click();
+    await expect(presetPicker(popup)).toHaveValue('m:Neutral');
+    await menu.click();
+    await popup.getByRole('button', { name: 'Delete preset' }).click();
+    await expect(presetPicker(popup)).toHaveValue('init');
+  });
+
+  test('a lost player disables the controls and shows an unavailable notice', async ({ popup }) => {
+    await popup.evaluate(() => {
+      chrome.tabs.sendMessage = new Proxy(chrome.tabs.sendMessage, {
+        apply(target, receiver, args) {
+          if (args[1]?.type === 'nightcorify:get') return Promise.reject(new Error('Test player disconnected'));
+          return Reflect.apply(target, receiver, args);
+        },
+      });
+    });
+    await expect(status(popup)).toContainText('Cannot mix this tab.');
+    await expect(popup.getByRole('slider', { name: 'Speed' })).toBeDisabled();
+    await expect(popup.getByRole('button', { name: 'Effects' })).toBeDisabled();
+  });
+
   test('a short export grid fills its frame and the bulk checkbox looks interactive', async ({ popup }) => {
     await saveAsPreset(popup, 'Late Night');
     await popup.getByRole('button', { name: 'Menu' }).click();

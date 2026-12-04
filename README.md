@@ -62,12 +62,17 @@ Install dependencies with `npm ci`.
 | Location           | Responsibility                                    |
 | ------------------ | ------------------------------------------------- |
 | `src/entrypoints/` | WXT startup files. File names set the built names |
-| `src/popup/`       | Popup UI                                          |
+| `src/popup/`       | React popup and its feature modules               |
 | `src/bridge/`      | Messages between the popup and the page           |
 | `src/audio/`       | Media playback and audio effects                  |
 | `src/model/`       | Shared settings, state, and presets               |
 | `src/lib/`         | Small shared helpers                              |
 | `tests/`           | Unit, browser component, and extension tests      |
+
+In `src/popup/`, `App.tsx` assembles the popup. Use `components/` for UI outside
+the feature folders, `hooks/` for popup-level hooks, `lib/` for non-React logic,
+and `styles/` for base styles. Keep feature-specific files in `presets/` or
+`skins/`.
 
 ## Privacy
 

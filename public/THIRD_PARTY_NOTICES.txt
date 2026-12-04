@@ -5,6 +5,10 @@ Nightcorify also bundles valibot (https://github.com/fabian-hiller/valibot) and
 AutoAnimate (https://github.com/formkit/auto-animate), both under the MIT
 License. Their licenses are in the licenses/ folder.
 
+The popup bundles React, React DOM, and Scheduler
+(https://github.com/facebook/react) under the MIT License. Their licenses are
+in the licenses/ folder.
+
 Nightcorify also bundles @audio/biquad (https://github.com/audiojs/filter):
 
 MIT License

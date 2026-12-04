@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { initSettings } from '../../src/model/settings';
 import { origin, playerState, reopenPopup, test } from './fixtures/extension';
 import { pickPreset, presetPicker, saveAsPreset, status } from './fixtures/popup';
 
@@ -90,6 +91,91 @@ test.describe('limited controls', () => {
     await popup.getByRole('button', { name: 'Effects' }).press('Space');
     await expect(status(popup)).toHaveAttribute('data-phase', 'off');
     await expect(speed).toBeVisible();
+  });
+
+  test('Save as does not write to the other mode before the popup updates', async ({ popup }) => {
+    await popup.getByRole('button', { name: 'Menu' }).click();
+    await popup.getByRole('button', { name: 'Save as…' }).click();
+    await popup.getByRole('textbox', { name: 'Preset name' }).fill('Limited draft');
+
+    const displayedMode = await popup.evaluate(
+      (settings) =>
+        new Promise<string | undefined>((resolve) => {
+          const send = chrome.tabs.sendMessage;
+          chrome.tabs.sendMessage = new Proxy(send, {
+            apply(target, receiver, args) {
+              if (args[1]?.type !== 'nightcorify:get') return Reflect.apply(target, receiver, args);
+              chrome.tabs.sendMessage = send;
+              return new Promise((reply) => {
+                setTimeout(async () => {
+                  reply({ mode: 'full', settings, enabled: false, phase: 'off' });
+                  await Promise.resolve();
+                  await Promise.resolve();
+                  const displayedMode = document.getElementById('status')?.dataset.playerMode;
+                  document.querySelector<HTMLButtonElement>('#save-form button[type="submit"]')?.click();
+                  resolve(displayedMode);
+                }, 0);
+              });
+            },
+          });
+        }),
+      initSettings,
+    );
+    expect(displayedMode).toBe('limited');
+    await expect(popup.getByRole('textbox', { name: 'Preset name' })).toBeHidden();
+    const stored = await popup.evaluate(() => chrome.storage.local.get(['presets', 'limitedPresets']));
+    expect(stored.presets).toBeUndefined();
+    expect(stored.limitedPresets).toBeUndefined();
+  });
+
+  test('a late Save as completion leaves the new mode’s form and focus alone', async ({ mediaTab, popup }) => {
+    await popup.evaluate(() => {
+      chrome.storage.local.set = new Proxy(chrome.storage.local.set, {
+        apply(target, receiver, args) {
+          if (!args[0]?.limitedPresets) return Reflect.apply(target, receiver, args);
+          return new Promise((resolve, reject) => {
+            document.addEventListener(
+              'complete-test-save',
+              () => void Reflect.apply(target, receiver, args).then(resolve, reject),
+              { once: true },
+            );
+          });
+        },
+      });
+    });
+    const open = async () => {
+      await popup.getByRole('button', { name: 'Menu' }).click();
+      await popup.getByRole('button', { name: 'Save as…' }).click();
+    };
+    const input = popup.getByRole('textbox', { name: 'Preset name' });
+    const submit = popup.getByRole('button', { name: 'OK' });
+    await open();
+    await input.fill('Limited preset');
+    await submit.click();
+    await expect(submit).toBeDisabled();
+
+    await mediaTab.page.locator('video').evaluate(async (media: HTMLMediaElement, src) => {
+      const audio = document.createElement('audio');
+      audio.src = src;
+      document.body.append(audio);
+      await audio.play();
+      media.pause();
+    }, `${origin}/tone.wav`);
+    await expect(status(popup)).toHaveAttribute('data-player-mode', 'full');
+    await expect(input).toBeHidden();
+    await open();
+    await input.fill('Full mode draft');
+
+    await popup.evaluate(() => document.dispatchEvent(new Event('complete-test-save')));
+    await expect
+      .poll(() =>
+        popup.evaluate(async () =>
+          Object.keys((await chrome.storage.local.get('limitedPresets')).limitedPresets ?? {}),
+        ),
+      )
+      .toEqual(['Limited preset']);
+    await expect(input).toHaveValue('Full mode draft');
+    await expect(input).toBeFocused();
   });
 
   test('remembers limited controls before playback and clears them for processable media', async ({

@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type UserManifest } from 'wxt';
 import { pitchWorkletPath } from './src/audio/config/pitch-worklet-path';
@@ -12,6 +13,9 @@ const licenses = {
   'babel-runtime.txt': '@babel/runtime/LICENSE',
   'valibot.txt': 'valibot/LICENSE.md',
   'auto-animate.txt': '@formkit/auto-animate/LICENSE',
+  'react.txt': 'react/LICENSE',
+  'react-dom.txt': 'react-dom/LICENSE',
+  'scheduler.txt': 'scheduler/LICENSE',
 };
 
 export default defineConfig({
@@ -43,7 +47,7 @@ export default defineConfig({
     return manifest;
   },
   vite: () => ({
-    plugins: [tailwindcss()],
+    plugins: [react(), tailwindcss()],
     build: { target: Object.entries(minVersions).map(([name, version]) => `${name}${version}`) },
   }),
   hooks: {

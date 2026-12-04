@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { defaultMix, type PlayerState } from '@/model/state';
-import { createMixSync } from '@/popup/mix-sync';
+import { createMixSync } from '@/popup/lib/mix-sync';
 import type { Command } from '@/bridge/protocol';
 
 const initialState: PlayerState = { ...defaultMix, phase: 'off' };
@@ -94,4 +94,43 @@ it('reports a lost tab once and stops sending even if there is a queued edit', a
 
   expect(onUnavailable).toHaveBeenCalledExactlyOnceWith(error);
   expect(sendCommand).toHaveBeenCalledTimes(2);
+});
+
+it('does not send an initial command if the popup closes during tab discovery', async () => {
+  const opened = Promise.withResolvers<number>();
+  const sendCommand = vi.fn().mockResolvedValue(initialState);
+  const sync = createMixSync({
+    openTab: () => opened.promise,
+    sendCommand,
+    onMixChange: vi.fn(),
+    onPlayerStatus: vi.fn(),
+    onUnavailable: vi.fn(),
+  });
+  const connection = sync.connect();
+  sync.stop();
+  opened.resolve(1);
+
+  await expect(connection).resolves.toBe(false);
+  expect(sendCommand).not.toHaveBeenCalled();
+});
+
+it('ignores a pending player response and discards queued edits after stop', async () => {
+  const { sync, sendCommand, onMixChange, onPlayerStatus, onUnavailable } = setup();
+  await sync.connect();
+  const pending = Promise.withResolvers<PlayerState>();
+  sendCommand.mockReturnValueOnce(pending.promise);
+  const poll = sync.sync();
+  sync.commit({ ...defaultMix, enabled: true });
+  onMixChange.mockClear();
+  onPlayerStatus.mockClear();
+
+  sync.stop();
+  pending.resolve(initialState);
+  await poll;
+
+  expect(sync.mix.enabled).toBe(true);
+  expect(sendCommand).toHaveBeenCalledTimes(2);
+  expect(onMixChange).not.toHaveBeenCalled();
+  expect(onPlayerStatus).not.toHaveBeenCalled();
+  expect(onUnavailable).not.toHaveBeenCalled();
 });

@@ -61,8 +61,17 @@ export class PresetLibrary<T> {
     const match = this.options().find((option) => this.config.matches(option.settings, settings))?.value;
     const selectedValue =
       match ?? (this.config.matches(this.config.initial, settings) ? (this.config.initialOption ?? '') : '');
-    if (isUserOptionValue(selectedValue)) this.setEditedName(userPresetNameOf(selectedValue));
-    return { selectedValue, canDelete: this.editedName !== undefined };
+    return { selectedValue, canDelete: isUserOptionValue(selectedValue) };
+  }
+
+  rememberSelection(value: string) {
+    if (
+      this.editedName === undefined &&
+      isUserOptionValue(value) &&
+      Object.hasOwn(this.userPresets, userPresetNameOf(value))
+    ) {
+      this.setEditedName(userPresetNameOf(value));
+    }
   }
 
   pick(optionValue: string) {

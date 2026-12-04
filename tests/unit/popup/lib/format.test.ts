@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { initSettings, type Effect, type Settings } from '@/model/settings';
-import { formatSetting, summarizeEffect } from '@/popup/controls/format';
+import { formatSetting, summarizeEffect } from '@/popup/lib/format';
 
 it('formats playback speed and signed pitch for the controls', () => {
   expect(formatSetting.speed(1)).toBe('1.00x');
