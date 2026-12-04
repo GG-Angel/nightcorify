@@ -36,26 +36,26 @@ For an older version of macOS, set the macOS deployment target of the two Xcode 
 
 ## Development
 
-| Command             | Description                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------- |
-| `npm run dev`       | starts the WXT development build                                                    |
-| `npm run build`     | checks the types and builds the Chrome, Firefox, and Safari extensions              |
-| `npm run test:unit` | runs the unit tests                                                                 |
-| `npm test`          | checks the three build outputs and runs the extension in a temporary Chrome profile |
+| Command             | Description                                                             |
+| ------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`       | starts the WXT development build                                        |
+| `npm run build`     | checks the types and builds the Chrome, Firefox, and Safari extensions  |
+| `npm run test:unit` | runs the unit tests                                                     |
+| `npm test`          | checks the build outputs and runs browser component and extension tests |
 
 Run `npm run build` before `npm test`.
 
 ### Source layout
 
-| Location           | Responsibility                                     |
-| ------------------ | -------------------------------------------------- |
-| `src/entrypoints/` | WXT startup files. File names set the built names  |
-| `src/popup/`       | Popup UI                                           |
-| `src/bridge/`      | Messages between the popup and the page            |
-| `src/audio/`       | Media playback and audio effects                   |
-| `src/model/`       | Shared settings, state, and presets                |
-| `src/lib/`         | Small shared helpers                               |
-| `tests/`           | Unit tests mirror `src/`; browser specs by feature |
+| Location           | Responsibility                                    |
+| ------------------ | ------------------------------------------------- |
+| `src/entrypoints/` | WXT startup files. File names set the built names |
+| `src/popup/`       | Popup UI                                          |
+| `src/bridge/`      | Messages between the popup and the page           |
+| `src/audio/`       | Media playback and audio effects                  |
+| `src/model/`       | Shared settings, state, and presets               |
+| `src/lib/`         | Small shared helpers                              |
+| `tests/`           | Unit, browser component, and extension tests      |
 
 ## Privacy
 

@@ -1,0 +1,176 @@
+import { fileURLToPath } from 'node:url';
+import { expect, test as playwright } from '@playwright/test';
+import { build } from 'vite';
+import { initEq } from '../../../src/model/eq-settings';
+
+declare const rackHarness: typeof import('./rack-harness');
+
+const test = playwright.extend<{ loadRack: void }, { rackScript: string }>({
+  rackScript: [
+    async ({}, use) => {
+      const result = await build({
+        configFile: false,
+        publicDir: false,
+        logLevel: 'error',
+        resolve: { alias: { '@': fileURLToPath(new URL('../../../src', import.meta.url)) } },
+        build: {
+          write: false,
+          lib: {
+            entry: fileURLToPath(new URL('./rack-harness.ts', import.meta.url)),
+            name: 'rackHarness',
+            formats: ['iife'],
+          },
+        },
+      });
+      const bundle = Array.isArray(result) ? result[0] : result;
+      if (!bundle || !('output' in bundle)) throw new Error('Expected one audio test bundle.');
+      const script = bundle.output.find((file) => file.type === 'chunk');
+      if (!script) throw new Error('Missing audio test bundle.');
+      await use(script.code);
+    },
+    { scope: 'worker' },
+  ],
+  loadRack: [
+    async ({ page, rackScript }, use) => {
+      await page.addScriptTag({ content: rackScript });
+      await use();
+    },
+    { auto: true },
+  ],
+});
+
+test.use({ channel: 'chrome' });
+
+const sampleRate = 48000;
+const windowAt = (samples: number[], start: number, end: number) => samples.slice(start * sampleRate, end * sampleRate);
+const peak = (samples: number[]) => Math.max(...samples.map(Math.abs));
+const rms = (samples: number[]) => Math.sqrt(samples.reduce((sum, value) => sum + value ** 2, 0) / samples.length);
+function longestGapSeconds(samples: number[]) {
+  let gap = 0;
+  let longest = 0;
+  for (const value of samples) {
+    gap = Math.abs(value) < 0.001 ? gap + 1 : 0;
+    longest = Math.max(longest, gap);
+  }
+  return longest / sampleRate;
+}
+
+function amplitude(samples: number[], frequency: number) {
+  let real = 0;
+  let imaginary = 0;
+  for (const [i, value] of samples.entries()) {
+    const phase = (2 * Math.PI * frequency * i) / sampleRate;
+    real += value * Math.cos(phase);
+    imaginary += value * Math.sin(phase);
+  }
+  return (2 * Math.hypot(real, imaginary)) / samples.length;
+}
+
+test('requires a gesture only for wet playback and returns the original signal on bypass', async ({ page }) => {
+  const result = await page.evaluate(() =>
+    rackHarness.renderRack({ distortionMix: 100 }, [
+      { at: 0.256, settings: {} },
+      { at: 0.512, settings: { distortionMix: 100 } },
+    ]),
+  );
+  expect(result.dryWhileSuspended).toBe('live');
+  expect(result.wetWhileSuspended).toBe('gesture');
+  expect(result.capturedWhileSuspended).toBe(0);
+  expect(result.phases).toEqual(['live', 'live', 'live']);
+  expect(result.captured).toEqual([0]);
+  expect(amplitude(windowAt(result.samples, 0.15, 0.25), 1500)).toBeGreaterThan(0.005);
+  const dry = windowAt(result.samples, 0.35, 0.45);
+  expect(amplitude(dry, 500)).toBeCloseTo(0.2, 3);
+  expect(amplitude(dry, 1500)).toBeLessThan(0.001);
+  expect(amplitude(windowAt(result.samples, 0.65, 0.75), 1500)).toBeGreaterThan(0.005);
+  expect(longestGapSeconds(windowAt(result.samples, 0.15, 0.75))).toBeLessThan(0.02);
+});
+
+test('changes signal order without recapturing media', async ({ page }) => {
+  const { samples, captured } = await page.evaluate(
+    (eq) => {
+      const clipper = { clipperEnabled: true, clipperDrive: 0, clipperCeiling: -6 };
+      return rackHarness.renderRack({ eq, ...clipper }, [
+        { at: 0.256, settings: { eq, ...clipper, chain: ['pitch', 'tape', 'distortion', 'clipper', 'eq', 'reverb'] } },
+      ]);
+    },
+    { ...initEq, enabled: true, high: { ...initEq.high, frequency: 100, gain: 12 } },
+  );
+  const clipAfterEq = windowAt(samples, 0.15, 0.25);
+  expect(Math.max(...clipAfterEq)).toBeCloseTo(0.501, 2);
+  expect(Math.min(...clipAfterEq)).toBeCloseTo(-0.501, 2);
+  expect(peak(windowAt(samples, 0.35, 0.45))).toBeGreaterThan(0.7);
+  expect(captured).toEqual([0]);
+});
+
+test('returns the previous media to the dry output when another player takes over', async ({ page }) => {
+  const { samples, captured } = await page.evaluate(() =>
+    rackHarness.renderRack({ distortionMix: 100 }, [{ at: 0.256, media: 1, settings: { distortionMix: 100 } }]),
+  );
+  const switched = windowAt(samples, 0.35, 0.45);
+  expect(amplitude(switched, 500)).toBeCloseTo(0.2, 3);
+  expect(amplitude(switched, 1500)).toBeLessThan(0.001);
+  expect(amplitude(switched, 3000)).toBeGreaterThan(0.005);
+  expect(captured).toEqual([0, 1]);
+});
+
+test('bypasses and restores clipping while the rack stays on', async ({ page }) => {
+  const { samples, captured } = await page.evaluate(
+    (eq) => {
+      const active = { eq, clipperEnabled: true, clipperDrive: 24, clipperCeiling: -6 };
+      return rackHarness.renderRack(active, [
+        { at: 0.256, settings: { eq } },
+        { at: 0.512, settings: active },
+      ]);
+    },
+    { ...initEq, enabled: true },
+  );
+  expect(peak(windowAt(samples, 0.15, 0.25))).toBeCloseTo(0.501, 2);
+  expect(peak(windowAt(samples, 0.35, 0.45))).toBeCloseTo(0.2, 3);
+  expect(peak(windowAt(samples, 0.65, 0.75))).toBeCloseTo(0.501, 2);
+  expect(captured).toEqual([0]);
+});
+
+test('distortion preamp increases harmonics, and lowering tone attenuates them', async ({ page }) => {
+  const { samples } = await page.evaluate(() => {
+    const wet = { distortionMix: 100, distortionDrive: 0, distortionTone: 8 };
+    const boosted = { ...wet, distortionPreamp: 24 };
+    return rackHarness.renderRack(wet, [
+      { at: 0.256, settings: boosted },
+      { at: 0.512, settings: { ...boosted, distortionTone: 0.5 } },
+      { at: 0.768, settings: {} },
+    ]);
+  });
+  const unity = amplitude(windowAt(samples, 0.15, 0.25), 1500);
+  const bright = amplitude(windowAt(samples, 0.4, 0.5), 1500);
+  const filtered = amplitude(windowAt(samples, 0.65, 0.75), 1500);
+  expect(bright).toBeGreaterThan(Math.max(unity * 4, 0.005));
+  expect(filtered).toBeLessThan(bright / 3);
+  expect(amplitude(windowAt(samples, 0.85, 0.95), 500)).toBeCloseTo(0.2, 3);
+});
+
+test('a high shelf boosts or cuts a tone above its cutoff by the requested gain', async ({ page }) => {
+  for (const gain of [-6, 6]) {
+    const eq = { ...initEq, enabled: true, high: { ...initEq.high, frequency: 50, gain } };
+    const { samples } = await page.evaluate((eq) => rackHarness.renderRack({ eq }), eq);
+    const measured = amplitude(windowAt(samples, 0.15, 0.25), 500);
+    expect(20 * Math.log10(measured / 0.2)).toBeCloseTo(gain, 1);
+  }
+});
+
+test('reverb has a tail after the input ends and fades back to silence', async ({ page }) => {
+  const samples = await page.evaluate(() => rackHarness.renderReverb('tail'));
+  expect(rms(windowAt(samples, 0.3, 0.4))).toBeGreaterThan(0.003);
+  expect(rms(windowAt(samples, 0.85, 0.95))).toBeLessThan(0.0001);
+});
+
+test('toggling reverb does not introduce pops or gaps', async ({ page }) => {
+  const samples = await page.evaluate(() => rackHarness.renderReverb('toggle'));
+  expect(amplitude(windowAt(samples, 0.4, 0.5), 500)).toBeCloseTo(0.2, 3);
+  for (const at of [0.256, 0.512]) {
+    const transition = windowAt(samples, at - 0.01, at + 0.07);
+    const steps = transition.slice(1).map((value, i) => Math.abs(value - transition[i]!));
+    expect(peak(steps)).toBeLessThan(0.06);
+    expect(longestGapSeconds(transition)).toBeLessThan(0.02);
+  }
+});

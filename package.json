@@ -34,6 +34,7 @@
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
+    "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "wavefile": "^11.0.0",
     "wxt": "^0.21.5"

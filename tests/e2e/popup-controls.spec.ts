@@ -2,6 +2,8 @@ import { expect, type Page } from '@playwright/test';
 import { playerState, reopenPopup, siteSpeed, test } from './fixtures/extension';
 import { pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
 
+declare const chrome: typeof import('wxt/browser').browser;
+
 test.describe('popup controls', () => {
   test('the popup loads its skin art', async ({ popup }) => {
     await expect
@@ -164,15 +166,29 @@ test.describe('popup controls', () => {
       (select) =>
         new Promise<number>((done) => {
           let count = 0;
-          new MutationObserver((records) => {
+          const observer = new MutationObserver((records) => {
             count += records.length;
-          }).observe(select, {
+          });
+          observer.observe(select, {
             subtree: true,
             childList: true,
             characterData: true,
             attributes: true,
           });
-          setTimeout(() => done(count), 2000);
+          const send = chrome.tabs.sendMessage;
+          let polls = 0;
+          chrome.tabs.sendMessage = new Proxy(send, {
+            apply(target, receiver, args) {
+              // Starting a third poll means the popup has rendered the first two responses.
+              if (args[1]?.type === 'nightcorify:get' && ++polls === 3) {
+                chrome.tabs.sendMessage = send;
+                count += observer.takeRecords().length;
+                observer.disconnect();
+                done(count);
+              }
+              return Reflect.apply(target, receiver, args);
+            },
+          });
         }),
     );
     expect(listChanges).toBe(0);

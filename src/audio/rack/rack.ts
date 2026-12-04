@@ -7,21 +7,32 @@ import { warn } from '@/lib/log';
 import { EffectChain } from './effect-chain';
 import { PitchShift, pitchStatus } from '../effects/pitch';
 
+type MediaSource = AudioNode & { readonly mediaElement: HTMLMediaElement };
+
 interface Route {
-  source: MediaElementAudioSourceNode;
+  source: MediaSource;
   order: readonly Effect[];
 }
 
 export class AudioRack {
-  private readonly nativeContext =
-    !import.meta.env.FIREFOX && typeof AudioContext === 'function' ? new AudioContext() : undefined;
-  private readonly context = new Context({ context: this.nativeContext, clockSource: 'offline', lookAhead: 0 });
-  private readonly sources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
+  private readonly nativeContext?: AudioContext;
+  private readonly context: Context;
+  private readonly createSource: (media: HTMLMediaElement) => MediaSource;
+  private readonly sources = new WeakMap<HTMLMediaElement, MediaSource>();
   private rack?: EffectChain;
   private pitch?: PitchShift;
   private route?: Route;
 
-  constructor(private readonly refresh: () => void) {
+  constructor(
+    private readonly refresh: () => void,
+    audio?: { context: AudioContext | OfflineAudioContext; createSource: (media: HTMLMediaElement) => MediaSource },
+  ) {
+    const context =
+      audio?.context ??
+      (!import.meta.env.FIREFOX && typeof AudioContext === 'function' ? new AudioContext() : undefined);
+    this.nativeContext = typeof AudioContext === 'function' && context instanceof AudioContext ? context : undefined;
+    this.context = new Context({ context, clockSource: 'offline', lookAhead: 0 });
+    this.createSource = audio?.createSource ?? ((media) => this.context.createMediaElementSource(media));
     setContext(this.context);
     this.context.on('statechange', refresh);
   }
@@ -91,7 +102,7 @@ export class AudioRack {
     let source = this.sources.get(media);
     if (source) source.disconnect();
     else {
-      source = this.context.createMediaElementSource(media);
+      source = this.createSource(media);
       this.sources.set(media, source);
     }
 
