@@ -25,7 +25,7 @@ function findMedia(current?: HTMLMediaElement) {
   return firstAudible ?? loaded[0];
 }
 
-export class Playback {
+export class MediaSelection {
   private selected?: HTMLMediaElement;
   private active?: { media: HTMLMediaElement; originalSpeed: number; originalPreservesPitch: boolean };
 

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { eqCoefficients, eqMagnitudeDb } from '../../src/audio/eq-response';
+import { eqCoefficients, eqMagnitudeDb } from '../../src/model/eq-response';
 import { test } from './fixtures/audio-meter';
 import { toneHz } from './fixtures/extension';
 import { pickPreset, status, unitOrder } from './fixtures/popup';

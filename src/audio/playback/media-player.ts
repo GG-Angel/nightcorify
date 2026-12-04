@@ -1,19 +1,19 @@
-import { initLimitedSettings, type Settings } from '@/mix/settings';
-import { defaultMix, mixMode, playerPhase, type Mix, type Mode, type PlayerState } from '@/mix/state';
-import { warn } from '@/utils/log';
-import { canRouteAudio, markEncrypted, Playback } from './playback';
-import { AudioRack } from './rack';
+import { initLimitedSettings, type Settings } from '@/model/settings';
+import { defaultMix, mixMode, playerPhase, type Mix, type Mode, type PlayerState } from '@/model/state';
+import { warn } from '@/lib/log';
+import { canRouteAudio, markEncrypted, MediaSelection } from './media-selection';
+import { AudioRack } from '../rack/rack';
 
 const speedReapplyEvents = new Set(['play', 'loadedmetadata']);
 const encryptedEvent = 'encrypted';
 const mediaEvents = [...speedReapplyEvents, 'pause', 'ended', 'emptied', 'ratechange', encryptedEvent];
 
-export class Player {
+export class MediaPlayer {
   private enabled: boolean = defaultMix.enabled;
   private fullSettings: Settings = defaultMix.settings;
   private limitedSettings = initLimitedSettings;
   private observedMode?: Mode;
-  private readonly playback = new Playback(() => this.rack?.bypass());
+  private readonly selection = new MediaSelection(() => this.rack?.bypass());
   private rack?: AudioRack;
   private readonly unroutableMedia = new WeakSet<HTMLMediaElement>();
 
@@ -46,7 +46,7 @@ export class Player {
   }
 
   update(shouldApplySpeed = false): PlayerState {
-    const { media, changed } = this.playback.refresh(this.enabled);
+    const { media, changed } = this.selection.refresh(this.enabled);
     let mode = this.mode;
     if (media) mode = canRouteAudio(media) ? mixMode.full : mixMode.limited;
     shouldApplySpeed ||= changed || mode !== this.mode;

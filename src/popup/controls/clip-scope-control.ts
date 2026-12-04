@@ -1,8 +1,8 @@
-import { scopePoints, type ClipScope } from '@/mix/clip-scope';
-import { mixMode, type Mix } from '@/mix/state';
-import { warn } from '@/utils/log';
-import { dbToAmplitude, millisecondsPerSecond } from '@/utils/units';
-import { getPopupElement } from '../element';
+import { scopePoints, type ClipScope } from '@/model/clip-scope';
+import { mixMode, type Mix } from '@/model/state';
+import { warn } from '@/lib/log';
+import { dbToAmplitude, millisecondsPerSecond } from '@/lib/units';
+import { getPopupElement } from '../shared/get-popup-element';
 
 const intervalMs = 50;
 const retryIntervalMs = millisecondsPerSecond;

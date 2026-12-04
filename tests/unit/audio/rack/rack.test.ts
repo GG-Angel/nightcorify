@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AudioRack } from '@/audio/rack';
-import { initSettings } from '@/mix/settings';
+import { AudioRack } from '@/audio/rack/rack';
+import { initSettings } from '@/model/settings';
 
 const { Node, Distortion, CrossFade, Reverb, Shaper, param } = vi.hoisted(() => {
   const param = () => ({
@@ -86,7 +86,7 @@ vi.mock('tone/build/esm/classes.js', () => ({
     for (let i = 1; i < nodes.length; i++) nodes[i - 1]!.connect(nodes[i]!);
   },
 }));
-vi.mock('@/utils/log', () => ({ warn: vi.fn() }));
+vi.mock('@/lib/log', () => ({ warn: vi.fn() }));
 
 class Source extends Node {
   constructor(readonly mediaElement: HTMLMediaElement) {

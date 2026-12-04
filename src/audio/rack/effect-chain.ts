@@ -1,4 +1,4 @@
-import './quiet-tone';
+import '../config/quiet-tone';
 import {
   type Context,
   CrossFade,
@@ -9,12 +9,12 @@ import {
   Vibrato,
   connectSeries,
 } from 'tone/build/esm/classes.js';
-import { effectBypass, effectId, initSettings, isEffectOn, type Effect, type Settings } from '@/mix/settings';
-import { warn } from '@/utils/log';
-import { hertzPerKilohertz, percentPerUnit } from '@/utils/units';
-import { Equalizer } from './eq';
-import { HardClipper } from './hard-clipper';
-import { effectRampSeconds } from './timing';
+import { effectBypass, effectId, initSettings, isEffectOn, type Effect, type Settings } from '@/model/settings';
+import { warn } from '@/lib/log';
+import { hertzPerKilohertz, percentPerUnit } from '@/lib/units';
+import { Equalizer } from '../effects/equalizer';
+import { HardClipper } from '../effects/hard-clipper';
+import { effectRampSeconds } from '../effects/timing';
 
 type RackEffect = Exclude<Effect, typeof effectId.pitch>;
 
@@ -31,7 +31,7 @@ function glide(param: { rampTo(value: number, time: number): unknown }, value: n
   targets.set(param, value);
 }
 
-export class Effects {
+export class EffectChain {
   readonly input: Record<RackEffect, Gain | Reverb>;
   readonly output: Record<RackEffect, CrossFade | Reverb | Gain>;
   readonly clipper: HardClipper;

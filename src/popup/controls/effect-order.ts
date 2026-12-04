@@ -1,8 +1,8 @@
 import autoAnimate from '@formkit/auto-animate';
-import { isEffectAvailable } from '@/mix/available-effects';
-import type { Effect } from '@/mix/settings';
-import { mixMode, type Mix } from '@/mix/state';
-import { effectChain, effectUnits, mixControls } from './dom';
+import { isEffectAvailable } from '@/model/effect-availability';
+import type { Effect } from '@/model/settings';
+import { mixMode, type Mix } from '@/model/state';
+import { effectChain, effectUnits, mixControls } from './control-elements';
 
 const dragThresholdPx = 4;
 const reorderAnimationMs = 150;

@@ -1,9 +1,9 @@
-import type { LimitedSettings, Settings } from '@/mix/settings';
-import { mixMode, type Mix, type Mode } from '@/mix/state';
-import { warn } from '@/utils/log';
-import { millisecondsPerSecond } from '@/utils/units';
-import { getPopupElement } from '../element';
-import { noticeLight, showStatus } from '../status';
+import type { LimitedSettings, Settings } from '@/model/settings';
+import { mixMode, type Mix, type Mode } from '@/model/state';
+import { warn } from '@/lib/log';
+import { millisecondsPerSecond } from '@/lib/units';
+import { getPopupElement } from '../shared/get-popup-element';
+import { noticeLight, showStatus } from '../shared/status';
 import { fullPresetConfig, limitedPresetConfig } from './config';
 import { PresetLibrary, userPresetNameOf, type PresetView } from './library';
 import { presetNameMaxLength } from './storage';

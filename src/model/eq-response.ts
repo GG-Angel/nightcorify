@@ -1,6 +1,6 @@
 import { highshelf, lowshelf, magnitude, peaking, type BiquadCoef } from '@audio/biquad';
-import { eqBandId, flatEqGainDb, type EqBand, type EqSettings } from '@/mix/eq';
-import { amplitudeToDb, dbToAmplitude } from '@/utils/units';
+import { eqBandId, flatEqGainDb, type EqBand, type EqSettings } from '@/model/eq-settings';
+import { amplitudeToDb, dbToAmplitude } from '@/lib/units';
 
 const maxCutoffFractionOfSampleRate = 0.499;
 

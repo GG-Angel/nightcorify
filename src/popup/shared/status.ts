@@ -1,6 +1,6 @@
-import { mixMode, playerPhase, type Phase, type PlayerState } from '@/mix/state';
-import { formatSetting } from './controls/format';
-import { getPopupElement } from './element';
+import { mixMode, playerPhase, type Phase, type PlayerState } from '@/model/state';
+import { formatSetting } from '../controls/format';
+import { getPopupElement } from './get-popup-element';
 
 export const noticeLight = 'notice';
 

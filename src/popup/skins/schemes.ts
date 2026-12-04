@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
-import { warn } from '@/utils/log';
-import { getPopupElement } from '../element';
+import { warn } from '@/lib/log';
+import { getPopupElement } from '../shared/get-popup-element';
 
 const schemeButtons = [...getPopupElement('schemes', HTMLFieldSetElement).querySelectorAll('button')];
 const schemeStorageKey = 'scheme';

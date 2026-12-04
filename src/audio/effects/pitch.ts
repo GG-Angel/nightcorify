@@ -1,9 +1,9 @@
 import { CrossFade, Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
 import { browser } from 'wxt/browser';
-import { effectBypass } from '@/mix/settings';
-import { warn } from '@/utils/log';
-import { millisecondsPerSecond } from '@/utils/units';
-import { pitchWorkletPath } from './pitch-worklet-path';
+import { effectBypass } from '@/model/settings';
+import { warn } from '@/lib/log';
+import { millisecondsPerSecond } from '@/lib/units';
+import { pitchWorkletPath } from '../config/pitch-worklet-path';
 import { effectRampSeconds } from './timing';
 
 export const pitchStatus = { idle: 'idle', loading: 'loading', ready: 'ready', error: 'error' } as const;

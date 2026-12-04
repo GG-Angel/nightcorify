@@ -1,8 +1,8 @@
-import { eqCoefficients, eqMagnitudeDb, eqParameters } from '@/audio/eq-response';
-import { eqBandId, eqBands, eqLimits, eqMatches, initEq, type EqBand, type EqSettings } from '@/mix/eq';
-import { mixMode, type Mix } from '@/mix/state';
-import { getPopupElement } from '../element';
-import { mixControls } from './dom';
+import { eqCoefficients, eqMagnitudeDb, eqParameters } from '@/model/eq-response';
+import { eqBandId, eqBands, eqLimits, eqMatches, initEq, type EqBand, type EqSettings } from '@/model/eq-settings';
+import { mixMode, type Mix } from '@/model/state';
+import { getPopupElement } from '../shared/get-popup-element';
+import { mixControls } from './control-elements';
 
 const graph = getPopupElement('eq-graph', SVGSVGElement);
 const response = getPopupElement('eq-response', SVGPathElement);

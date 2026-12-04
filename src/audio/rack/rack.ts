@@ -1,11 +1,11 @@
 import { Context, connectSeries } from 'tone/build/esm/classes.js';
 import { setContext } from 'tone/build/esm/core/Global.js';
-import { isEffectAvailable } from '@/mix/available-effects';
-import { effectBypass, effectId, isEffectOn, type Effect, type Settings } from '@/mix/settings';
-import { playerPhase, type Phase } from '@/mix/state';
-import { warn } from '@/utils/log';
-import { Effects } from './effects';
-import { PitchShift, pitchStatus } from './pitch';
+import { isEffectAvailable } from '@/model/effect-availability';
+import { effectBypass, effectId, isEffectOn, type Effect, type Settings } from '@/model/settings';
+import { playerPhase, type Phase } from '@/model/state';
+import { warn } from '@/lib/log';
+import { EffectChain } from './effect-chain';
+import { PitchShift, pitchStatus } from '../effects/pitch';
 
 interface Route {
   source: MediaElementAudioSourceNode;
@@ -17,7 +17,7 @@ export class AudioRack {
     !import.meta.env.FIREFOX && typeof AudioContext === 'function' ? new AudioContext() : undefined;
   private readonly context = new Context({ context: this.nativeContext, clockSource: 'offline', lookAhead: 0 });
   private readonly sources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
-  private rack?: Effects;
+  private rack?: EffectChain;
   private pitch?: PitchShift;
   private route?: Route;
 
@@ -53,7 +53,7 @@ export class AudioRack {
     }
 
     if (!import.meta.env.FIREFOX) this.pitch ??= new PitchShift(this.context, this.nativeContext, this.refresh);
-    this.rack ??= new Effects(this.context, settings.reverbDecay, this.refresh);
+    this.rack ??= new EffectChain(this.context, settings.reverbDecay, this.refresh);
     this.rack.tune(settings);
     this.rack.clipper.tune(settings);
     const eqState = this.rack.tuneEq(settings);
@@ -83,7 +83,7 @@ export class AudioRack {
     this.route = undefined;
   }
 
-  private rewire(media: HTMLMediaElement, order: readonly Effect[], rack: Effects) {
+  private rewire(media: HTMLMediaElement, order: readonly Effect[], rack: EffectChain) {
     const route = this.route;
     if (route?.source.mediaElement === media && route.order.join() === order.join()) return;
 
@@ -95,7 +95,7 @@ export class AudioRack {
       this.sources.set(media, source);
     }
 
-    let output: AudioNode | Effects['output'][keyof Effects['output']] = source;
+    let output: AudioNode | EffectChain['output'][keyof EffectChain['output']] = source;
     for (const effect of order) {
       if (effect === effectId.pitch) {
         if (!this.pitch) continue;

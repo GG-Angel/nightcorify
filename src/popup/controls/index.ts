@@ -1,6 +1,6 @@
-import { effectBypass, effectId, isEffectOn, type Effect, type SettingKey, type Settings } from '@/mix/settings';
-import { mixMode, type Mix } from '@/mix/state';
-import { semitonesPerOctave } from '@/utils/units';
+import { effectBypass, effectId, isEffectOn, type Effect, type SettingKey, type Settings } from '@/model/settings';
+import { mixMode, type Mix } from '@/model/state';
+import { semitonesPerOctave } from '@/lib/units';
 import {
   effectChain,
   effectsHeading,
@@ -10,7 +10,7 @@ import {
   preservePitchInput,
   resultingPitch,
   sliders,
-} from './dom';
+} from './control-elements';
 import { bindEffectOrder, renderEffectOrder } from './effect-order';
 import { formatSetting, summarizeEffect } from './format';
 

@@ -1,7 +1,7 @@
 import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
-import { scopePoints, type ClipScope } from '@/mix/clip-scope';
-import type { Settings } from '@/mix/settings';
-import { dbToAmplitude, millisecondsPerSecond } from '@/utils/units';
+import { scopePoints, type ClipScope } from '@/model/clip-scope';
+import type { Settings } from '@/model/settings';
+import { dbToAmplitude, millisecondsPerSecond } from '@/lib/units';
 import { bypassFadeSeconds } from './timing';
 
 const scopeWindowSamples = 512;

@@ -1,4 +1,4 @@
 import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
-import { installPlayer } from '@/tab-player/host';
+import { installPlayer } from '@/bridge/page-host';
 
 export default defineUnlistedScript(installPlayer);

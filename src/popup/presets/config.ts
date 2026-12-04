@@ -1,6 +1,6 @@
 import type { GenericSchema } from 'valibot';
-import { limitedPresets, presets } from '@/mix/built-in-presets';
-import { eqMatches } from '@/mix/eq';
+import { limitedPresets, presets } from '@/model/built-in-presets';
+import { eqMatches } from '@/model/eq-settings';
 import {
   initLimitedSettings,
   initSettings,
@@ -9,7 +9,7 @@ import {
   SettingsSchema,
   type LimitedSettings,
   type Settings,
-} from '@/mix/settings';
+} from '@/model/settings';
 
 export type PresetConfig<T> = {
   initial: T;

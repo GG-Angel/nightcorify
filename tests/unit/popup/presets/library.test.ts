@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { initEq } from '@/mix/eq';
-import { initSettings, type Settings } from '@/mix/settings';
+import { initEq } from '@/model/eq-settings';
+import { initSettings, type Settings } from '@/model/settings';
 import { fullPresetConfig } from '@/popup/presets/config';
 import { PresetLibrary } from '@/popup/presets/library';
 

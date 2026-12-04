@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import type { PlayerState } from '@/mix/state';
+import type { PlayerState } from '@/model/state';
 import { ClipScopeSchema, playerMarkerKey, playerMessage, PlayerStateSchema, type Command } from './protocol';
 
 const playerScript = '/player.js';

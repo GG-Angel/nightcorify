@@ -1,5 +1,5 @@
-import '@/popup/style.css';
+import '@/popup/base.css';
 import '@/popup/skins/schemes.css';
-import { startPopup } from '@/popup/start';
+import { startPopup } from '@/popup/popup-app';
 
 await startPopup();

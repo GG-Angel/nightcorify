@@ -1,13 +1,13 @@
-import type { Mix } from '@/mix/state';
-import { injectPlayerIntoActiveTab, readClipScope, sendCommandToPlayer } from '@/tab-player/client';
-import { warn } from '@/utils/log';
-import { bindControls, renderControls, renderResultingPitch, setControlsAvailable } from './controls/controls';
-import { bindClipScope } from './controls/clip-scope';
-import { bindEq } from './controls/eq';
+import type { Mix } from '@/model/state';
+import { injectPlayerIntoActiveTab, readClipScope, sendCommandToPlayer } from '@/bridge/popup-client';
+import { warn } from '@/lib/log';
+import { bindControls, renderControls, renderResultingPitch, setControlsAvailable } from './controls';
+import { bindClipScope } from './controls/clip-scope-control';
+import { bindEq } from './controls/eq-control';
 import { createMixSync } from './mix-sync';
 import { createPresetPicker } from './presets/picker';
-import { initSchemes } from './skins/scheme';
-import { noticeLight, renderPlayerStatus, showStatus } from './status';
+import { initSchemes } from './skins/schemes';
+import { noticeLight, renderPlayerStatus, showStatus } from './shared/status';
 
 const tabPollIntervalMs = 900;
 

@@ -1,13 +1,13 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { Player } from '@/audio/player';
-import { warn } from '@/utils/log';
+import { MediaPlayer } from '@/audio/playback/media-player';
+import { warn } from '@/lib/log';
 import { ClipScopeRequestSchema, CommandSchema, playerMarkerKey, playerMessage } from './protocol';
-import { siteMode } from './site-mode';
+import { siteMode } from './site-mode-storage';
 
 async function loadPlayer() {
   const { load, remember } = siteMode(location.origin);
-  return new Player(await load(), remember);
+  return new MediaPlayer(await load(), remember);
 }
 
 export function installPlayer() {

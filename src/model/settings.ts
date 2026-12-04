@@ -1,6 +1,6 @@
 import * as v from 'valibot';
-import { percentPerUnit, semitonesPerOctave } from '@/utils/units';
-import { EqSchema, initEq, type EqSettings } from './eq';
+import { percentPerUnit, semitonesPerOctave } from '@/lib/units';
+import { EqSchema, initEq, type EqSettings } from './eq-settings';
 import { numberInRange } from './limits';
 
 const percentSliderLimits = { min: 0, max: percentPerUnit, step: 1 } as const;

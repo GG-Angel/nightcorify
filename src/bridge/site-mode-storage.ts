@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
-import { mixMode, type Mode } from '@/mix/state';
-import { warn } from '@/utils/log';
+import { mixMode, type Mode } from '@/model/state';
+import { warn } from '@/lib/log';
 
 const limitedOriginPrefix = 'limitedOrigin:';
 

@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
-import { defaultMix, type PlayerState } from '@/mix/state';
+import { defaultMix, type PlayerState } from '@/model/state';
 import { createMixSync } from '@/popup/mix-sync';
-import type { Command } from '@/tab-player/protocol';
+import type { Command } from '@/bridge/protocol';
 
 const initialState: PlayerState = { ...defaultMix, phase: 'off' };
 

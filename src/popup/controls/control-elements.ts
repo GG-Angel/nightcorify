@@ -1,6 +1,6 @@
-import { availableEffects } from '@/mix/available-effects';
-import { effectId, limits, settingKeys, type SettingKey } from '@/mix/settings';
-import { getPopupElement } from '../element';
+import { availableEffects } from '@/model/effect-availability';
+import { effectId, limits, settingKeys, type SettingKey } from '@/model/settings';
+import { getPopupElement } from '../shared/get-popup-element';
 
 export const mixControls = getPopupElement('controls', HTMLFieldSetElement);
 export const powerButton = getPopupElement('power', HTMLButtonElement);

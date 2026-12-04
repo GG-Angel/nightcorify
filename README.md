@@ -47,15 +47,15 @@ Run `npm run build` before `npm test`.
 
 ### Source layout
 
-| Location           | Responsibility                                                           |
-| ------------------ | ------------------------------------------------------------------------ |
-| `src/entrypoints/` | WXT startup files and the popup document                                 |
-| `src/mix/`         | Mix settings, built-in presets, and state used by the popup and player   |
-| `src/audio/`       | Media playback, audio routing, and effect tuning                         |
-| `src/tab-player/`  | Tab injection, browser messages, and per-site playback mode              |
-| `src/popup/`       | Popup startup, mix synchronization, status, controls, presets, and skins |
-| `src/utils/`       | Shared unit conversions and logging                                      |
-| `tests/`           | Unit tests grouped by source module and browser specs grouped by feature |
+| Location           | Responsibility                                     |
+| ------------------ | -------------------------------------------------- |
+| `src/entrypoints/` | WXT startup files. File names set the built names  |
+| `src/popup/`       | Popup UI                                           |
+| `src/bridge/`      | Messages between the popup and the page            |
+| `src/audio/`       | Media playback and audio effects                   |
+| `src/model/`       | Shared settings, state, and presets                |
+| `src/lib/`         | Small shared helpers                               |
+| `tests/`           | Unit tests mirror `src/`; browser specs by feature |
 
 ## Privacy
 

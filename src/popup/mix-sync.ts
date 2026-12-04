@@ -1,5 +1,5 @@
-import { defaultMix, type Mix, type PlayerState } from '@/mix/state';
-import { playerMessage, type Command } from '@/tab-player/protocol';
+import { defaultMix, type Mix, type PlayerState } from '@/model/state';
+import { playerMessage, type Command } from '@/bridge/protocol';
 
 type MixSyncOptions = {
   openTab: () => Promise<number>;

@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { warn } from '@/utils/log';
+import { warn } from '@/lib/log';
 
 export const presetNameMaxLength = 24;
 const loadFailureMessage = 'Could not load presets.';
