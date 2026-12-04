@@ -2,6 +2,8 @@ import { mixMode, playerPhase, type Phase, type PlayerState } from '@/mix/state'
 import { formatSetting } from './controls/format';
 import { getPopupElement } from './element';
 
+export const noticeLight = 'notice';
+
 const statusOutput = getPopupElement('status', HTMLOutputElement);
 const statusLight = getPopupElement('status-light', HTMLSpanElement);
 const statusDetail = getPopupElement('status-detail', HTMLParagraphElement);
@@ -24,8 +26,6 @@ function describePlayerState({ phase, actual, settings }: PlayerState) {
   if (actual && phase === playerPhase.audioError) return `${text} ${formatSetting.speed(actual.speed)}.`;
   return text;
 }
-
-export const noticeLight = 'notice';
 
 export function showStatus(
   text: string,

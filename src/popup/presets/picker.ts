@@ -50,6 +50,14 @@ function renderPresetPicker({ selectedValue, unsavedValue, canDelete }: PresetVi
   deleteButton.disabled = !canDelete;
 }
 
+function markUnsavedOption(unsavedOptionValue: string | undefined) {
+  for (const option of userPresetGroup.children) {
+    if (!(option instanceof HTMLOptionElement)) continue;
+    const label = userPresetNameOf(option.value) + (option.value === unsavedOptionValue ? ' *' : '');
+    if (option.text !== label) option.text = label;
+  }
+}
+
 const marqueePixelsPerSecond = 25;
 const marqueePauseMs = 3000;
 const marqueeFadePx = 12;
@@ -92,14 +100,6 @@ new ResizeObserver(() => {
     timing,
   );
 }).observe(presetLabel);
-
-function markUnsavedOption(unsavedOptionValue: string | undefined) {
-  for (const option of userPresetGroup.children) {
-    if (!(option instanceof HTMLOptionElement)) continue;
-    const label = userPresetNameOf(option.value) + (option.value === unsavedOptionValue ? ' *' : '');
-    if (option.text !== label) option.text = label;
-  }
-}
 
 export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => void) {
   const fullPresets = new PresetLibrary(fullPresetConfig);

@@ -7,6 +7,8 @@ export const powerButton = getPopupElement('power', HTMLButtonElement);
 export const preservePitchInput = getPopupElement('preserve-pitch', HTMLInputElement);
 export const resultingPitch = getPopupElement('resulting-pitch', HTMLOutputElement);
 export const effectsHeading = getPopupElement('effects-heading', HTMLHeadingElement);
+export const effectChain = getPopupElement('chain', HTMLDivElement);
+
 const linearScale = (key: SettingKey) => ({
   ...limits[key],
   toSetting: (position: number) => position,
@@ -20,6 +22,7 @@ const toneScale = ({ min: lowestTone, max }: typeof limits.tapeTone) => ({
   toSetting: (octaves: number) => lowestTone * 2 ** octaves,
   toPosition: (kHz: number) => Math.log2(kHz / lowestTone),
 });
+
 if (import.meta.env.FIREFOX) getPopupElement(`${effectId.pitch}-unit`, HTMLDivElement).remove();
 
 export const sliders = settingKeys
@@ -38,4 +41,3 @@ export const effectUnits = availableEffects.map((effect) => ({
   moveHandle: getPopupElement(`${effect}-move`, HTMLButtonElement),
   header: getPopupElement(`${effect}-header`, HTMLElement),
 }));
-export const effectChain = getPopupElement('chain', HTMLDivElement);

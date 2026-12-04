@@ -23,6 +23,11 @@ export function bindEffectOrder(readMix: () => Mix, commit: (mix: Mix) => void) 
     if (chain.join() !== mix.settings.chain.join()) commit({ ...mix, settings: { ...mix.settings, chain } });
   }
 
+  function endPress() {
+    pressedUnit = undefined;
+    effectChain.removeAttribute(draggingAttribute);
+  }
+
   for (const { effect, moveHandle, header } of effectUnits) {
     moveHandle.addEventListener('keydown', (event) => {
       const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
@@ -37,11 +42,6 @@ export function bindEffectOrder(readMix: () => Mix, commit: (mix: Mix) => void) 
         pressedUnit = { effect, startY: event.clientY, isDragging: false };
       });
     }
-  }
-
-  function endPress() {
-    pressedUnit = undefined;
-    effectChain.removeAttribute(draggingAttribute);
   }
 
   document.addEventListener('pointermove', (event) => {

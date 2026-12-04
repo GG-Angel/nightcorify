@@ -1,6 +1,6 @@
 import * as v from 'valibot';
-import { MixSchema, PlayerStatusSchema } from '@/mix/state';
 import { scopePoints } from '@/mix/clip-scope';
+import { MixSchema, PlayerStatusSchema } from '@/mix/state';
 
 export const playerMarkerKey = 'nightcorify.player';
 export const playerMessage = {

@@ -1,5 +1,5 @@
-import { effectId, type Effect, type SettingKey, type Settings } from '@/mix/settings';
 import { eqBands, flatEqGainDb } from '@/mix/eq';
+import { effectId, type Effect, type SettingKey, type Settings } from '@/mix/settings';
 
 const percent = (value: number) => `${value}%`;
 const tenths = (value: number) => value.toFixed(1);

@@ -1,10 +1,10 @@
-import { Effects } from './effects';
 import { Context, connectSeries } from 'tone/build/esm/classes.js';
 import { setContext } from 'tone/build/esm/core/Global.js';
 import { isEffectAvailable } from '@/mix/available-effects';
 import { effectBypass, effectId, isEffectOn, type Effect, type Settings } from '@/mix/settings';
 import { playerPhase, type Phase } from '@/mix/state';
 import { warn } from '@/utils/log';
+import { Effects } from './effects';
 import { PitchShift, pitchStatus } from './pitch';
 
 interface Route {
