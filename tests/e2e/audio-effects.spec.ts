@@ -48,7 +48,7 @@ test.describe('Signalsmith audio', () => {
   });
 });
 
-test.describe('audio', () => {
+test.describe('audio effects', () => {
   test('Hard Clipper cuts both polarities and keeps a fixed, live scope', async ({ popup, meter }) => {
     await pickPreset(popup, 'Nightcore');
     const header = popup.locator('#clipper-header');
