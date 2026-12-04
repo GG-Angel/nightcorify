@@ -26,6 +26,10 @@ export class AudioRack {
     this.context.on('statechange', refresh);
   }
 
+  get sampleRate() {
+    return this.context.sampleRate;
+  }
+
   resume() {
     if (this.context.state !== 'running') {
       void this.context.resume().catch((error: unknown) => warn('Audio output did not resume.', error));
@@ -37,7 +41,7 @@ export class AudioRack {
     const hasEffects = order.some((effect) => isEffectOn(effect, settings));
     if (!hasEffects) {
       this.pitch?.tune(0);
-      this.bypass();
+      if (!this.rack?.tuneEq(settings).fadingOut || this.route?.source.mediaElement !== media) this.bypass();
       return 'live';
     }
     if (this.context.state !== 'running') {
@@ -45,11 +49,13 @@ export class AudioRack {
       return 'gesture';
     }
     if (!import.meta.env.FIREFOX) this.pitch ??= new PitchShift(this.context, this.nativeContext, this.refresh);
-    this.rack ??= new Effects(this.context, settings.reverbDecay);
+    this.rack ??= new Effects(this.context, settings.reverbDecay, this.refresh);
     this.rack.tune(settings);
+    const eqState = this.rack.tuneEq(settings);
     this.rewire(media, order, this.rack);
     const pitchState = this.pitch?.tune(settings.pitchShift);
     if (settings.pitchShift !== 0 && pitchState === 'error') return 'pitch-error';
+    if (settings.eq.enabled && eqState.failed) return 'eq-error';
     if (settings.pitchShift !== 0 && pitchState === 'loading') return 'pitch-loading';
     return 'live';
   }

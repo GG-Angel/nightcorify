@@ -59,7 +59,10 @@ export class Player {
     media.preservesPitch = mix.settings.preservePitch;
     if (shouldApplySpeed && media.playbackRate !== mix.settings.speed) media.playbackRate = mix.settings.speed;
     const actual = { speed: media.playbackRate };
-    if (mix.mode === 'full') return { ...mix, actual, phase: this.applyEffects(media, mix.settings, shouldApplySpeed) };
+    if (mix.mode === 'full') {
+      const phase = this.applyEffects(media, mix.settings, shouldApplySpeed);
+      return { ...mix, actual: { ...actual, sampleRate: this.rack?.sampleRate }, phase };
+    }
 
     this.rack?.bypass();
     return { ...mix, actual, phase: 'live' };

@@ -14,6 +14,7 @@ const statusTextByPhase: Record<Phase, string> = {
   'audio-error': 'Audio effects unavailable for this player.',
   'pitch-loading': 'Loading pitch shift.',
   'pitch-error': 'Pitch shift unavailable. Other effects are still active.',
+  'eq-error': 'EQ unavailable. Other effects are still active.',
 };
 
 function describePlayerState({ phase, actual, settings }: PlayerState) {

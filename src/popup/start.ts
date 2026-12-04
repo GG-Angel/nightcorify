@@ -2,6 +2,7 @@ import type { Mix } from '@/mix/state';
 import { injectPlayerIntoActiveTab, sendCommandToPlayer } from '@/tab-player/client';
 import { warn } from '@/utils/log';
 import { bindControls, renderControls, renderResultingPitch, setControlsAvailable } from './controls/controls';
+import { bindEq } from './controls/eq';
 import { createMixSync } from './mix-sync';
 import { createPresetPicker } from './presets/picker';
 import { initSchemes } from './skins/scheme';
@@ -16,6 +17,7 @@ export async function startPopup() {
     onMixChange: render,
     onPlayerStatus(state) {
       if (state.actual) renderResultingPitch(state.actual.speed, state.settings.preservePitch);
+      if (state.actual?.sampleRate) eq.setSampleRate(state.actual.sampleRate);
       renderPlayerStatus(state);
     },
     onUnavailable(error) {
@@ -25,6 +27,7 @@ export async function startPopup() {
     },
   });
   const readMix = () => mixSync.mix;
+  const eq = bindEq(readMix, mixSync.commit);
   const presets = createPresetPicker(readMix, mixSync.commit);
   await Promise.all([presets.load(), initSchemes()]);
   bindControls(readMix, mixSync.commit);
@@ -32,6 +35,7 @@ export async function startPopup() {
 
   function render(mix: Mix) {
     renderControls(mix);
+    eq.render(mix);
     presets.render(mix);
   }
 

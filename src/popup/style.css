@@ -148,6 +148,33 @@
     );
   }
 
+  .eq-handle {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .eq-handle:active {
+    cursor: grabbing;
+  }
+
+  .eq-handle circle:last-of-type {
+    fill: var(--color-button);
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+
+  .eq-handle[aria-pressed='true'] circle:last-of-type {
+    fill: var(--color-on);
+  }
+
+  .eq-handle text {
+    fill: var(--color-ink);
+    font: 10px sans-serif;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
   .slider {
     width: 100%;
     height: 26px;

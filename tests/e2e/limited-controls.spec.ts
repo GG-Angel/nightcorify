@@ -16,6 +16,7 @@ test.describe('limited controls', () => {
     await expect(status(popup)).toHaveText('Limited controls');
     await expect(popup.getByText('Audio effects are not available for this site.')).toBeVisible();
     await expect(popup.getByRole('heading', { name: 'Effects chain' })).toBeHidden();
+    await expect(popup.getByRole('checkbox', { name: 'EQ on' })).toBeHidden();
     await expect(presetPicker(popup).locator('optgroup[label="Built-in"] option')).toHaveText([
       'Sped up',
       'Nightcore',

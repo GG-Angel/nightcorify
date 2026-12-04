@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { initSettings, type Settings } from '@/mix/settings';
+import { initEq } from '@/mix/eq';
 import { fullPresetConfig } from '@/popup/presets/config';
 import { PresetLibrary } from '@/popup/presets/library';
 
@@ -27,6 +28,25 @@ it('loads a saved Distortion preset without a Preamp setting at unity gain', asy
   await library.load();
 
   expect(library.pick('m:Late night')).toEqual({ ...legacy, distortionPreamp: 0 });
+});
+
+it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values while off', async () => {
+  const { eq: _eq, ...legacy } = original;
+  get.mockResolvedValueOnce({
+    presets: { 'Late night': { ...legacy, chain: ['tape', 'reverb', 'distortion', 'pitch'] } },
+  });
+  const library = new PresetLibrary(fullPresetConfig);
+  await library.load();
+  const migrated = library.pick('m:Late night')!;
+  expect(migrated.chain).toEqual(['tape', 'eq', 'reverb', 'distortion', 'pitch']);
+  expect(migrated.eq).toEqual(initEq);
+
+  const edited = { ...migrated, eq: { ...initEq, low: { ...initEq.low, gain: 4, slope: 0.6 } } };
+  expect(library.view(edited).unsavedValue).toBe('m:Late night');
+  await library.save(edited);
+  get.mockResolvedValueOnce({ presets: { 'Late night': edited } });
+  await library.load();
+  expect(library.pick('m:Late night')).toEqual(edited);
 });
 
 it('keeps edits unsaved after a rejected write and allows retrying', async () => {

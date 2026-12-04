@@ -172,7 +172,7 @@ describe('routing', () => {
     const { rack, media, context, source } = setup();
     rack.apply(media, distortionOn);
     expect(first(first(source(), Distortion), Reverb)).toBeInstanceOf(Reverb);
-    rack.apply(media, { ...distortionOn, chain: ['reverb', 'distortion', 'tape', 'pitch'] });
+    rack.apply(media, { ...distortionOn, chain: ['reverb', 'distortion', 'tape', 'pitch', 'eq'] });
     expect(first(first(source(), Reverb), Distortion)).toBeInstanceOf(Distortion);
     expect(context.sources.size).toBe(1);
   });

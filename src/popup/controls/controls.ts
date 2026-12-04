@@ -13,7 +13,7 @@ import {
 import { bindEffectOrder, renderEffectOrder } from './effect-order';
 import { formatSetting, summarizeEffect } from './format';
 
-const firstTurnedOnSettings: Record<Effect, Partial<Settings>> = {
+const firstTurnedOnSettings: Record<keyof typeof effectBypass, Partial<Settings>> = {
   reverb: { reverb: 30 },
   tape: { tapeTone: 10.7, tapeWow: 30 },
   distortion: { distortionMix: 35 },
@@ -45,6 +45,10 @@ export function bindControls(readMix: () => Mix, commit: (mix: Mix) => void) {
     toggle.addEventListener('change', () => {
       const mix = readMix();
       if (mix.mode !== 'full') return;
+      if (effect === 'eq') {
+        commit({ ...mix, settings: { ...mix.settings, eq: { ...mix.settings.eq, enabled: toggle.checked } } });
+        return;
+      }
       const bypass: Partial<Settings> = effectBypass[effect];
       if (!toggle.checked) {
         const keys = Object.keys(bypass) as SettingKey[];

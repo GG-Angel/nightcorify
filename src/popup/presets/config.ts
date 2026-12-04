@@ -1,5 +1,6 @@
 import type { GenericSchema } from 'valibot';
 import { limitedPresets, presets } from '@/mix/built-in-presets';
+import { eqMatches } from '@/mix/eq';
 import {
   initLimitedSettings,
   initSettings,
@@ -27,6 +28,7 @@ export const fullPresetConfig: PresetConfig<Settings> = {
   storageKey: 'presets',
   matches: (a, b) =>
     a.preservePitch === b.preservePitch &&
+    eqMatches(a.eq, b.eq) &&
     settingKeys.every((key) => a[key] === b[key]) &&
     a.chain.join() === b.chain.join(),
 };

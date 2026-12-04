@@ -316,6 +316,114 @@
               </div>
             </details>
           </div>
+          <div class="relative mt-0.75 border border-line bg-panel text-text" id="eq-unit">
+            <button
+              id="eq-move"
+              class="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade select-none"
+              type="button"
+              aria-label="Move EQ"
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              title="Drag, or press ↑ ↓, to reorder"
+            >
+              &#x283F;
+            </button>
+            <input
+              id="eq-on"
+              class="peer absolute top-1.5 left-6 size-3.25 accent-on"
+              type="checkbox"
+              aria-label="EQ on"
+            />
+            <details class="group text-title peer-not-checked:text-shade" name="fx">
+              <summary
+                id="eq-header"
+                class="select-none flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+              >
+                EQ <span id="eq-summary" class="ml-auto text-text"></span>
+              </summary>
+              <div class="grid gap-1 border-t border-dashed border-shade p-1.5 text-text">
+                <svg
+                  id="eq-graph"
+                  class="block w-full border border-line bg-button text-ink select-none"
+                  viewBox="0 0 300 148"
+                  role="group"
+                  aria-label="EQ frequency response"
+                >
+                  <path
+                    d="M37 14V126H286M37 70H286M95 14V126M178 14V126M261 14V126"
+                    fill="none"
+                    stroke="currentColor"
+                    opacity=".3"
+                  />
+                  <g font-size="9" fill="currentColor">
+                    <text x="2" y="17">+12 dB</text>
+                    <text x="11" y="73">0 dB</text>
+                    <text x="4" y="129">-12 dB</text>
+                    <text x="82" y="143">100 Hz</text>
+                    <text x="168" y="143">1 kHz</text>
+                    <text x="247" y="143">10 kHz</text>
+                    <text id="eq-overflow" x="281" y="27" text-anchor="end"></text>
+                  </g>
+                  <defs>
+                    <clipPath id="eq-plot"><rect x="37" y="14" width="249" height="112" /></clipPath>
+                  </defs>
+                  <path
+                    id="eq-response"
+                    clip-path="url(#eq-plot)"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                  <g id="eq-handles">
+                    <g role="button" tabindex="0" data-band="low" class="eq-handle">
+                      <circle r="13" fill="transparent" />
+                      <circle r="9" />
+                      <text>1</text>
+                    </g>
+                    <g role="button" tabindex="0" data-band="mid" class="eq-handle">
+                      <circle r="13" fill="transparent" />
+                      <circle r="9" />
+                      <text>2</text>
+                    </g>
+                    <g role="button" tabindex="0" data-band="high" class="eq-handle">
+                      <circle r="13" fill="transparent" />
+                      <circle r="9" />
+                      <text>3</text>
+                    </g>
+                  </g>
+                </svg>
+                <div id="eq-band-selectors" class="grid grid-cols-3 gap-1" role="group" aria-label="EQ bands">
+                  <button class="key" type="button" data-band="low">Low shelf</button>
+                  <button class="key" type="button" data-band="mid">Mid bell</button>
+                  <button class="key" type="button" data-band="high">High shelf</button>
+                </div>
+                <div class="grid grid-cols-3 gap-1">
+                  <label for="eq-frequency"
+                    >Freq (Hz)<input
+                      class="block w-full border border-line bg-button px-1 text-ink"
+                      id="eq-frequency"
+                      type="number"
+                      required
+                  /></label>
+                  <label for="eq-gain"
+                    >Gain (dB)<input
+                      class="block w-full border border-line bg-button px-1 text-ink"
+                      id="eq-gain"
+                      type="number"
+                      required
+                  /></label>
+                  <label for="eq-shape"
+                    ><span id="eq-shape-label">Slope</span
+                    ><input
+                      class="block w-full border border-line bg-button px-1 text-ink"
+                      id="eq-shape"
+                      type="number"
+                      required
+                  /></label>
+                </div>
+                <button id="eq-reset" class="key justify-self-start px-2" type="button">Reset to flat</button>
+              </div>
+            </details>
+          </div>
           <div class="relative mt-0.75 border border-line bg-panel text-text" id="reverb-unit">
             <button
               id="reverb-move"

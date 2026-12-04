@@ -8,8 +8,13 @@ export const MixSchema = v.variant('mode', [
 ]);
 
 export const PlayerStatusSchema = v.object({
-  phase: v.picklist(['off', 'waiting', 'live', 'gesture', 'audio-error', 'pitch-loading', 'pitch-error']),
-  actual: v.optional(v.object({ speed: v.pipe(v.number(), v.finite()) })),
+  phase: v.picklist(['off', 'waiting', 'live', 'gesture', 'audio-error', 'pitch-loading', 'pitch-error', 'eq-error']),
+  actual: v.optional(
+    v.object({
+      speed: v.pipe(v.number(), v.finite()),
+      sampleRate: v.optional(v.pipe(v.number(), v.finite(), v.minValue(1))),
+    }),
+  ),
 });
 
 export type Mix = v.InferOutput<typeof MixSchema>;

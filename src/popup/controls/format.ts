@@ -1,4 +1,5 @@
 import type { Effect, SettingKey, Settings } from '@/mix/settings';
+import { eqBands } from '@/mix/eq';
 
 const percent = (value: number) => `${value}%`;
 const kilohertz = (value: number) => `${value.toFixed(1)} kHz`;
@@ -16,11 +17,16 @@ export const formatSetting = {
   pitchShift: (semitones: number) => `${semitones > 0 ? '+' : ''}${semitones} st`,
 } satisfies Record<SettingKey, (value: number) => string>;
 
-const summaryKeys: Record<Effect, SettingKey[]> = {
+const summaryKeys: Record<Exclude<Effect, 'eq'>, SettingKey[]> = {
   reverb: ['reverb', 'reverbDecay'],
   tape: ['tapeTone', 'tapeWow'],
   distortion: ['distortionDrive', 'distortionMix'],
   pitch: ['pitchShift'],
 };
-export const summarizeEffect = (effect: Effect, settings: Settings) =>
-  summaryKeys[effect].map((key) => formatSetting[key](settings[key])).join(' · ');
+export function summarizeEffect(effect: Effect, settings: Settings) {
+  if (effect === 'eq') {
+    const adjusted = eqBands.filter((band) => settings.eq[band].gain !== 0).length;
+    return adjusted === 0 ? 'flat' : `${adjusted} ${adjusted === 1 ? 'band' : 'bands'} adjusted`;
+  }
+  return summaryKeys[effect].map((key) => formatSetting[key](settings[key])).join(' · ');
+}

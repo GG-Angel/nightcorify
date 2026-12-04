@@ -29,6 +29,8 @@ npm run build
 
 Distortion is off by default. Preamp boosts the signal before distortion, from 0 to +24 dB, without changing the dry signal. Drive sets the Tone.js distortion amount, Tone sets the low-pass cutoff on the distorted signal, and Mix blends it with the original signal. You can move Distortion like any other effect in the chain.
 
+EQ is off by default. Drag the low shelf, mid bell, or high shelf on the graph to change frequency and gain. Use the fields below the graph for exact values, shelf slope, or bell Q. Turning EQ off keeps its band settings. You can move EQ like any other effect in the chain.
+
 <details>
 
 <summary>Make the Safari app</summary>

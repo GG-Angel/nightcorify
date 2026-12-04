@@ -1,0 +1,82 @@
+import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
+import { eqBands, eqMatches, initEq, type EqSettings } from '@/mix/eq';
+import { warn } from '@/utils/log';
+import { eqCoefficients, eqParameters } from './eq-response';
+
+const fadeSeconds = 0.025;
+
+export class Equalizer {
+  readonly input: Gain;
+  readonly output: Gain;
+  private readonly dry: Gain;
+  private wet?: { filters: IIRFilterNode[]; level: Gain };
+  private target = initEq;
+  private applied = initEq;
+  private transition?: ReturnType<typeof setTimeout>;
+  private failed = false;
+
+  constructor(
+    private readonly context: Context,
+    private readonly refresh: () => void,
+  ) {
+    this.input = new Gain({ context });
+    this.output = new Gain({ context });
+    this.dry = new Gain({ context });
+    connectSeries(this.input, this.dry, this.output);
+  }
+
+  tune(eq: EqSettings) {
+    this.target = eq;
+    this.apply();
+    return { failed: this.failed, fadingOut: !eq.enabled && this.transition !== undefined };
+  }
+
+  private apply() {
+    if (this.transition !== undefined || this.failed || eqMatches(this.target, this.applied)) return;
+    const previous = this.wet;
+    const target = this.target;
+    this.applied = target;
+    try {
+      this.wet = this.createWet(target);
+    } catch (error) {
+      this.failed = true;
+      this.wet = undefined;
+      warn('The equalizer could not run.', error);
+    }
+    if (!previous && !this.wet) return;
+
+    // IIR coefficients are immutable. Fade between at most two filter chains and apply only the latest pending edit.
+    const start = this.context.immediate();
+    const end = start + fadeSeconds;
+    (previous?.level ?? this.dry).gain.setRampPoint(start).linearRampToValueAtTime(0, end);
+    (this.wet?.level ?? this.dry).gain.setRampPoint(start).linearRampToValueAtTime(1, end);
+    const finish = () => {
+      const remaining = end - this.context.immediate();
+      if (remaining > 0 && this.context.state === 'running') {
+        this.transition = setTimeout(finish, remaining * 1000);
+        return;
+      }
+      this.transition = undefined;
+      if (previous) {
+        this.input.disconnect(previous.filters[0]);
+        for (const filter of previous.filters) filter.disconnect();
+        previous.level.dispose();
+      }
+      this.apply();
+      if (!this.target.enabled || this.failed) this.refresh();
+    };
+    this.transition = setTimeout(finish, fadeSeconds * 1000);
+  }
+
+  private createWet(eq: EqSettings) {
+    const bands = eq.enabled ? eqBands.filter((band) => eq[band].gain !== 0) : [];
+    if (!bands.length) return undefined;
+    const filters = bands.map((band) => {
+      const [b0, b1, b2, a1, a2] = eqCoefficients(band, eqParameters(eq, band), this.context.sampleRate);
+      return this.context.rawContext.createIIRFilter([b0, b1, b2], [1, a1, a2]);
+    });
+    const level = new Gain({ context: this.context, gain: 0 });
+    connectSeries(this.input, ...filters, level, this.output);
+    return { filters, level };
+  }
+}
