@@ -7,7 +7,7 @@ import { bindClipScope } from './controls/clip-scope';
 import { createMixSync } from './mix-sync';
 import { createPresetPicker } from './presets/picker';
 import { initSchemes } from './skins/scheme';
-import { renderPlayerStatus, showStatus } from './status';
+import { noticeLight, renderPlayerStatus, showStatus } from './status';
 
 const tabPollIntervalMs = 900;
 
@@ -25,7 +25,7 @@ export async function startPopup() {
       warn('Could not reach the tab player.', error);
       setControlsAvailable(false);
       clipScope.render();
-      showStatus('Cannot mix this tab. Open a media page and allow site access if asked.', 'notice');
+      showStatus('Cannot mix this tab. Open a media page and allow site access if asked.', noticeLight);
     },
   });
   const readMix = () => mixSync.mix;

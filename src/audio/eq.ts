@@ -1,9 +1,9 @@
 import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
 import { eqBands, eqMatches, initEq, type EqSettings } from '@/mix/eq';
 import { warn } from '@/utils/log';
+import { millisecondsPerSecond } from '@/utils/units';
 import { eqCoefficients, eqParameters } from './eq-response';
-
-const fadeSeconds = 0.025;
+import { bypassFadeSeconds } from './timing';
 
 export class Equalizer {
   readonly input: Gain;
@@ -46,13 +46,13 @@ export class Equalizer {
     if (!previous && !this.wet) return;
 
     const start = this.context.immediate();
-    const end = start + fadeSeconds;
+    const end = start + bypassFadeSeconds;
     (previous?.level ?? this.dry).gain.setRampPoint(start).linearRampToValueAtTime(0, end);
     (this.wet?.level ?? this.dry).gain.setRampPoint(start).linearRampToValueAtTime(1, end);
     const finish = () => {
       const remaining = end - this.context.immediate();
       if (remaining > 0 && this.context.state === 'running') {
-        this.transition = setTimeout(finish, remaining * 1000);
+        this.transition = setTimeout(finish, remaining * millisecondsPerSecond);
         return;
       }
       this.transition = undefined;
@@ -64,7 +64,7 @@ export class Equalizer {
       this.apply();
       if (!this.target.enabled || this.failed) this.refresh();
     };
-    this.transition = setTimeout(finish, fadeSeconds * 1000);
+    this.transition = setTimeout(finish, bypassFadeSeconds * millisecondsPerSecond);
   }
 
   private createWet(eq: EqSettings) {

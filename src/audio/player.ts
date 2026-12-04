@@ -1,10 +1,12 @@
 import { initLimitedSettings, type Settings } from '@/mix/settings';
-import { defaultMix, type Mix, type Mode, type PlayerState } from '@/mix/state';
+import { defaultMix, mixMode, playerPhase, type Mix, type Mode, type PlayerState } from '@/mix/state';
 import { AudioRack } from './rack';
 import { warn } from '@/utils/log';
 import { canRouteAudio, markEncrypted, Playback } from './playback';
 
-const mediaEvents = ['play', 'pause', 'ended', 'loadedmetadata', 'emptied', 'ratechange', 'encrypted'];
+const speedReapplyEvents = new Set(['play', 'loadedmetadata']);
+const encryptedEvent = 'encrypted';
+const mediaEvents = [...speedReapplyEvents, 'pause', 'ended', 'emptied', 'ratechange', encryptedEvent];
 
 export class Player {
   private enabled: boolean = defaultMix.enabled;
@@ -33,20 +35,20 @@ export class Player {
 
   setMix(mix: Mix): PlayerState {
     this.enabled = mix.enabled;
-    if (mix.mode === 'limited') this.limitedSettings = mix.settings;
+    if (mix.mode === mixMode.limited) this.limitedSettings = mix.settings;
     else this.fullSettings = mix.settings;
     return this.update(true);
   }
 
   readClipScope() {
-    if (!this.enabled || this.mode !== 'full') return null;
+    if (!this.enabled || this.mode !== mixMode.full) return null;
     return this.rack?.readClipScope() ?? null;
   }
 
   update(shouldApplySpeed = false): PlayerState {
     const { media, changed } = this.playback.refresh(this.enabled);
     let mode = this.mode;
-    if (media) mode = canRouteAudio(media) ? 'full' : 'limited';
+    if (media) mode = canRouteAudio(media) ? mixMode.full : mixMode.limited;
     shouldApplySpeed ||= changed || mode !== this.mode;
     this.mode = mode;
     if (media && mode !== this.observedMode) {
@@ -55,28 +57,28 @@ export class Player {
     }
 
     const mix: Mix =
-      mode === 'limited'
+      mode === mixMode.limited
         ? { enabled: this.enabled, mode, settings: this.limitedSettings }
         : { enabled: this.enabled, mode, settings: this.fullSettings };
-    if (!this.enabled) return { ...mix, phase: 'off' };
-    if (!media) return { ...mix, phase: 'waiting' };
+    if (!this.enabled) return { ...mix, phase: playerPhase.off };
+    if (!media) return { ...mix, phase: playerPhase.waiting };
 
     media.preservesPitch = mix.settings.preservePitch;
     if (shouldApplySpeed && media.playbackRate !== mix.settings.speed) media.playbackRate = mix.settings.speed;
     const actual = { speed: media.playbackRate };
-    if (mix.mode === 'full') {
+    if (mix.mode === mixMode.full) {
       const phase = this.applyEffects(media, mix.settings, shouldApplySpeed);
       return { ...mix, actual: { ...actual, sampleRate: this.rack?.sampleRate }, phase };
     }
 
     this.rack?.bypass();
-    return { ...mix, actual, phase: 'live' };
+    return { ...mix, actual, phase: playerPhase.live };
   }
 
   private onMediaEvent({ target, type }: Event) {
     if (!(target instanceof HTMLMediaElement)) return;
-    if (type === 'encrypted') markEncrypted(target);
-    this.update(type === 'play' || type === 'loadedmetadata');
+    if (type === encryptedEvent) markEncrypted(target);
+    this.update(speedReapplyEvents.has(type));
   }
 
   private applyEffects(media: HTMLMediaElement, settings: Settings, shouldResumeAudio: boolean): PlayerState['phase'] {
@@ -93,6 +95,6 @@ export class Player {
         warn('Could not route this player through Web Audio.', error);
       }
     }
-    return 'audio-error';
+    return playerPhase.audioError;
   }
 }

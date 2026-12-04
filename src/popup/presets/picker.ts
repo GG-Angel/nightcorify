@@ -1,12 +1,15 @@
 import type { LimitedSettings, Settings } from '@/mix/settings';
-import type { Mix, Mode } from '@/mix/state';
+import { mixMode, type Mix, type Mode } from '@/mix/state';
 import { warn } from '@/utils/log';
+import { millisecondsPerSecond } from '@/utils/units';
 import { getPopupElement } from '../element';
-import { showStatus } from '../status';
+import { noticeLight, showStatus } from '../status';
 import { fullPresetConfig, limitedPresetConfig } from './config';
 import { PresetLibrary, userPresetNameOf, type PresetView } from './library';
+import { presetNameMaxLength } from './storage';
 
 const presetPicker = getPopupElement('preset', HTMLSelectElement);
+const initialPresetOption = getPopupElement('preset-initial', HTMLOptionElement);
 const presetLabel = getPopupElement('preset-label', HTMLSpanElement);
 const presetLabelClip = getPopupElement('preset-clip', HTMLSpanElement);
 const builtinPresetGroup = getPopupElement('builtin', HTMLOptGroupElement);
@@ -22,6 +25,9 @@ const saveForm = getPopupElement('save-form', HTMLFormElement);
 const saveNameInput = getPopupElement('save-name', HTMLInputElement);
 const deleteButton = getPopupElement('delete', HTMLButtonElement);
 const optionsMenu = getPopupElement('menu', HTMLDivElement);
+
+initialPresetOption.value = fullPresetConfig.initialOption ?? '';
+saveNameInput.maxLength = presetNameMaxLength;
 
 const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
@@ -46,14 +52,17 @@ function renderPresetPicker({ selectedValue, unsavedValue, canDelete }: PresetVi
 const marqueePixelsPerSecond = 25;
 const marqueePauseMs = 3000;
 const marqueeFadePx = 12;
+const fadeLeft = '--fade-left';
+const fadeRight = '--fade-right';
+const noFade = '0px';
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 new ResizeObserver(() => {
   for (const animation of [...presetLabel.getAnimations(), ...presetLabelClip.getAnimations()]) animation.cancel();
   const overflow = presetLabel.offsetWidth - presetLabelClip.clientWidth;
   const fade = `${marqueeFadePx}px`;
-  presetLabelClip.style.setProperty('--fade-right', overflow > 0 ? fade : '0px');
+  presetLabelClip.style.setProperty(fadeRight, overflow > 0 ? fade : noFade);
   if (overflow <= 0 || prefersReducedMotion.matches) return;
-  const passMs = (overflow / marqueePixelsPerSecond) * 1000 + marqueePauseMs;
+  const passMs = (overflow / marqueePixelsPerSecond) * millisecondsPerSecond + marqueePauseMs;
   const hold = marqueePauseMs / 2 / passMs;
   const timing = { duration: passMs, iterations: Infinity, direction: 'alternate' } as const;
   const end = `${-overflow}px`;
@@ -69,12 +78,12 @@ new ResizeObserver(() => {
   const fadeTurn = hold + (1 - 2 * hold) * Math.min(marqueeFadePx / overflow, 0.5);
   presetLabelClip.animate(
     [
-      { '--fade-left': '0px', '--fade-right': fade, offset: 0 },
-      { '--fade-left': '0px', '--fade-right': fade, offset: hold },
-      { '--fade-left': fade, '--fade-right': fade, offset: fadeTurn },
-      { '--fade-left': fade, '--fade-right': fade, offset: 1 - fadeTurn },
-      { '--fade-left': fade, '--fade-right': '0px', offset: 1 - hold },
-      { '--fade-left': fade, '--fade-right': '0px', offset: 1 },
+      { [fadeLeft]: noFade, [fadeRight]: fade, offset: 0 },
+      { [fadeLeft]: noFade, [fadeRight]: fade, offset: hold },
+      { [fadeLeft]: fade, [fadeRight]: fade, offset: fadeTurn },
+      { [fadeLeft]: fade, [fadeRight]: fade, offset: 1 - fadeTurn },
+      { [fadeLeft]: fade, [fadeRight]: noFade, offset: 1 - hold },
+      { [fadeLeft]: fade, [fadeRight]: noFade, offset: 1 },
     ],
     timing,
   );
@@ -94,24 +103,24 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
   let renderedMode: Mode | undefined;
 
   function currentLibrary() {
-    return readMix().mode === 'full' ? fullPresets : limitedPresets;
+    return readMix().mode === mixMode.full ? fullPresets : limitedPresets;
   }
 
   function render(mix: Mix) {
     if (renderedMode !== mix.mode) {
       renderedMode = mix.mode;
       setSaveFormOpen(false);
-      const library = mix.mode === 'full' ? fullPresets : limitedPresets;
+      const library = mix.mode === mixMode.full ? fullPresets : limitedPresets;
       renderBuiltinPresetOptions(library.builtins());
       renderUserPresetOptions(library.userOptions());
     }
-    renderPresetPicker(mix.mode === 'full' ? fullPresets.view(mix.settings) : limitedPresets.view(mix.settings));
+    renderPresetPicker(mix.mode === mixMode.full ? fullPresets.view(mix.settings) : limitedPresets.view(mix.settings));
   }
 
   function applyPreset(settings: Settings | LimitedSettings | undefined, enabled = true) {
     if (!settings) return;
-    if ('chain' in settings) commit({ enabled, mode: 'full', settings });
-    else commit({ enabled, mode: 'limited', settings });
+    if ('chain' in settings) commit({ enabled, mode: mixMode.full, settings });
+    else commit({ enabled, mode: mixMode.limited, settings });
   }
 
   async function updateStoredPresets(write: Promise<void>) {
@@ -119,7 +128,7 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
       await write;
     } catch (error) {
       warn('Could not store presets.', error);
-      showStatus('Could not save presets.', 'notice');
+      showStatus('Could not save presets.', noticeLight);
       return;
     }
     renderUserPresetOptions(currentLibrary().userOptions());
@@ -138,7 +147,7 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
   function saveUserPreset(name?: string) {
     const mix = readMix();
     void updateStoredPresets(
-      mix.mode === 'full' ? fullPresets.save(mix.settings, name) : limitedPresets.save(mix.settings, name),
+      mix.mode === mixMode.full ? fullPresets.save(mix.settings, name) : limitedPresets.save(mix.settings, name),
     );
   }
 

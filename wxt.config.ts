@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type UserManifest } from 'wxt';
 import { pitchWorkletPath } from './src/audio/pitch-worklet-path';
 
-const minVersions = { chrome: 120, firefox: 128, safari: 17 };
+const firefox = 'firefox';
+const minVersions = { chrome: 120, [firefox]: 128, safari: 17 };
 const licenses = {
   'Tone.js.txt': 'tone/LICENSE.md',
   'standardized-audio-context.txt': 'standardized-audio-context/LICENSE',
@@ -26,9 +27,9 @@ export default defineConfig({
       permissions: ['activeTab', 'scripting', 'storage'],
       minimum_chrome_version: browser === 'chrome' ? String(minVersions.chrome) : undefined,
       web_accessible_resources:
-        browser === 'firefox' ? undefined : [{ resources: [pitchWorkletPath], matches: ['*://*/*'] }],
+        browser === firefox ? undefined : [{ resources: [pitchWorkletPath], matches: ['*://*/*'] }],
     };
-    if (browser === 'firefox') {
+    if (browser === firefox) {
       manifest.browser_specific_settings = {
         gecko: {
           id: '@nightcorify',
@@ -47,7 +48,7 @@ export default defineConfig({
   }),
   hooks: {
     'build:publicAssets': ({ config }, files) => {
-      if (config.browser !== 'firefox') {
+      if (config.browser !== firefox) {
         files.push({
           absoluteSrc: fileURLToPath(import.meta.resolve('signalsmith-stretch')),
           relativeDest: pitchWorkletPath,

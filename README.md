@@ -54,6 +54,7 @@ Run `npm run build` before `npm test`.
 | `src/audio/`       | Media playback, audio routing, and effect tuning                         |
 | `src/tab-player/`  | Tab injection, browser messages, and per-site playback mode              |
 | `src/popup/`       | Popup startup, mix synchronization, status, controls, presets, and skins |
+| `src/utils/`       | Shared unit conversions and logging                                      |
 | `tests/`           | Unit tests grouped by source module and browser specs grouped by feature |
 
 ## Privacy

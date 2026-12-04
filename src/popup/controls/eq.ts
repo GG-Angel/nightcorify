@@ -1,6 +1,6 @@
 import { eqCoefficients, eqMagnitudeDb, eqParameters } from '@/audio/eq-response';
-import { eqBands, eqLimits, eqMatches, initEq, type EqBand, type EqSettings } from '@/mix/eq';
-import type { Mix } from '@/mix/state';
+import { eqBandId, eqBands, eqLimits, eqMatches, initEq, type EqBand, type EqSettings } from '@/mix/eq';
+import { mixMode, type Mix } from '@/mix/state';
 import { getPopupElement } from '../element';
 import { mixControls } from './dom';
 
@@ -14,17 +14,26 @@ const gainInput = getPopupElement('eq-gain', HTMLInputElement);
 const shapeInput = getPopupElement('eq-shape', HTMLInputElement);
 const shapeLabel = getPopupElement('eq-shape-label', HTMLSpanElement);
 const reset = getPopupElement('eq-reset', HTMLButtonElement);
-const left = 37;
-const top = 14;
-const width = 249;
-const height = 112;
+const plot = getPopupElement('eq-plot-bounds', SVGRectElement);
+const { x, y, width: plotWidth, height: plotHeight } = plot;
+const left = x.baseVal.value;
+const top = y.baseVal.value;
+const width = plotWidth.baseVal.value;
+const height = plotHeight.baseVal.value;
 const { min: minFrequency, max: maxFrequency } = eqLimits.frequency;
 const maxGain = eqLimits.gain.max;
 const span = maxFrequency / minFrequency;
 const toX = (frequency: number) => left + (width * Math.log(frequency / minFrequency)) / Math.log(span);
 const toY = (gain: number) => top + (height * (maxGain - gain)) / (2 * maxGain);
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const frequencySamples = Array.from({ length: 192 }, (_, i) => minFrequency * span ** (i / 191));
+const frequencySampleCount = 192;
+const graphFallbackSampleRateHz = 48000;
+const overflowToleranceDb = 0.0001;
+const frequencySamples = Array.from(
+  { length: frequencySampleCount },
+  (_, i) => minFrequency * span ** (i / (frequencySampleCount - 1)),
+);
+const shapeKey = (band: EqBand) => (band === eqBandId.mid ? 'q' : 'slope');
 
 function traceResponse(filters: ReturnType<typeof eqCoefficients>[], sampleRate: number) {
   let above = false;
@@ -33,8 +42,8 @@ function traceResponse(filters: ReturnType<typeof eqCoefficients>[], sampleRate:
     .filter((frequency) => frequency <= sampleRate / 2)
     .map((frequency, index) => {
       const gain = filters.reduce((total, filter) => total + eqMagnitudeDb(filter, frequency, sampleRate), 0);
-      above ||= gain > maxGain + 0.0001;
-      below ||= gain < -maxGain - 0.0001;
+      above ||= gain > maxGain + overflowToleranceDb;
+      below ||= gain < -maxGain - overflowToleranceDb;
       return `${index === 0 ? 'M' : 'L'}${toX(frequency).toFixed(2)} ${toY(gain).toFixed(2)}`;
     });
   return { path: commands.join(' '), above, below };
@@ -48,8 +57,8 @@ function overflowMarker(above: boolean, below: boolean) {
 }
 
 export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
-  let selected: EqBand = 'low';
-  let sampleRate = 48000;
+  let selected: EqBand = eqBandId.low;
+  let sampleRate = graphFallbackSampleRateHz;
   let lastRendered: EqSettings | undefined;
   let drag: { id: number; band: EqBand; x: number; y: number } | undefined;
   const bands = eqBands.map((band) => ({
@@ -59,22 +68,22 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
   }));
   function update(edit: (eq: EqSettings) => EqSettings) {
     const mix = readMix();
-    if (mix.mode !== 'full' || mixControls.disabled) return;
+    if (mix.mode !== mixMode.full || mixControls.disabled) return;
     const eq = edit(mix.settings.eq);
     if (!eqMatches(eq, mix.settings.eq)) commit({ ...mix, settings: { ...mix.settings, eq } });
   }
 
   function render(mix: Mix) {
-    if (mix.mode !== 'full') return;
+    if (mix.mode !== mixMode.full) return;
     const { eq } = mix.settings;
     if (lastRendered && eqMatches(eq, lastRendered)) return;
     lastRendered = eq;
-    const shape = selected === 'mid' ? 'q' : 'slope';
-    const values = eqParameters(eq, selected);
+    const shape = shapeKey(selected);
+    const [frequency, gain, shapeValue] = eqParameters(eq, selected);
     const fields = [
-      [frequencyInput, eqLimits.frequency, values[0]],
-      [gainInput, eqLimits.gain, values[1]],
-      [shapeInput, eqLimits[shape], values[2]],
+      [frequencyInput, eqLimits.frequency, frequency],
+      [gainInput, eqLimits.gain, gain],
+      [shapeInput, eqLimits[shape], shapeValue],
     ] as const;
     for (const [input, { min, max, step }, value] of fields) {
       input.min = String(min);
@@ -82,7 +91,7 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
       input.step = String(step);
       input.value = String(value);
     }
-    shapeLabel.textContent = shape === 'q' ? 'Q' : 'Slope';
+    shapeLabel.textContent = selected === eqBandId.mid ? 'Q' : 'Slope';
 
     for (const { band, handle, selector } of bands) {
       const { frequency, gain } = eq[band];
@@ -119,7 +128,7 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
       let key: 'frequency' | 'gain' | 'q' | 'slope';
       if (input === frequencyInput) key = 'frequency';
       else if (input === gainInput) key = 'gain';
-      else key = selected === 'mid' ? 'q' : 'slope';
+      else key = shapeKey(selected);
       update((eq) => ({ ...eq, [selected]: { ...eq[selected], [key]: value } }));
     };
     input.addEventListener('change', commitField);
@@ -141,7 +150,7 @@ export function bindEq(readMix: () => Mix, commit: (mix: Mix) => void) {
     selector.addEventListener('click', () => select(band));
     handle.addEventListener('pointerdown', (event) => {
       const mix = readMix();
-      if (mix.mode !== 'full' || mixControls.disabled || !event.isPrimary || event.button !== 0 || drag) return;
+      if (mix.mode !== mixMode.full || mixControls.disabled || !event.isPrimary || event.button !== 0 || drag) return;
       const start = point(event);
       if (!start) return;
       const { frequency, gain } = mix.settings.eq[band];

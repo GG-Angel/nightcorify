@@ -9,19 +9,25 @@ import {
   Vibrato,
   connectSeries,
 } from 'tone/build/esm/classes.js';
-import { isEffectOn, type Effect, type Settings } from '@/mix/settings';
+import { effectBypass, effectId, initSettings, isEffectOn, type Effect, type Settings } from '@/mix/settings';
 import { warn } from '@/utils/log';
+import { hertzPerKilohertz, percentPerUnit } from '@/utils/units';
 import { Equalizer } from './eq';
 import { HardClipper } from './hard-clipper';
+import { effectRampSeconds } from './timing';
 
-type RackEffect = Exclude<Effect, 'pitch'>;
+type RackEffect = Exclude<Effect, typeof effectId.pitch>;
 
 const targets = new WeakMap<object, number>();
-const fadeInSeconds = 0.05;
+const tapeWowFrequencyHz = 0.5;
+const tapeWowMaxDelaySeconds = 0.02;
+const tapeWowMaxDepth = 0.3;
+const lowPass = { type: 'lowpass', Q: 0 } as const;
+const distortionOversampling = '2x';
 
 function glide(param: { rampTo(value: number, time: number): unknown }, value: number) {
   if (targets.get(param) === value) return;
-  param.rampTo(value, fadeInSeconds);
+  param.rampTo(value, effectRampSeconds);
   targets.set(param, value);
 }
 
@@ -45,12 +51,12 @@ export class Effects {
     this.clipper = new HardClipper(context, refresh);
     const tape = new Gain({ context });
     this.tapeMix = new CrossFade({ context, fade: 0 });
-    this.filter = new Filter({ context, type: 'lowpass', frequency: 20000, Q: 0 });
-    this.wobble = new Vibrato({ context, frequency: 0.5, depth: 0, maxDelay: 0.02 });
+    this.filter = new Filter({ context, ...lowPass, frequency: effectBypass.tape.tapeTone * hertzPerKilohertz });
+    this.wobble = new Vibrato({ context, frequency: tapeWowFrequencyHz, depth: 0, maxDelay: tapeWowMaxDelaySeconds });
     const distortionInput = new Gain({ context });
-    this.distortionPreamp = new Gain({ context, gain: 0, units: 'decibels' });
-    this.distortion = new Distortion({ context, wet: 1, oversample: '2x' });
-    this.distortionTone = new Filter({ context, type: 'lowpass', Q: 0 });
+    this.distortionPreamp = new Gain({ context, gain: initSettings.distortionPreamp, units: 'decibels' });
+    this.distortion = new Distortion({ context, wet: 1, oversample: distortionOversampling });
+    this.distortionTone = new Filter({ context, ...lowPass });
     this.distortionMix = new CrossFade({ context, fade: 0 });
     this.reverb = new Reverb({ context, decay, wet: 0 });
     tape.connect(this.tapeMix.a);
@@ -78,16 +84,16 @@ export class Effects {
   }
 
   tune(settings: Settings) {
-    glide(this.tapeMix.fade, Number(isEffectOn('tape', settings)));
-    glide(this.filter.frequency, settings.tapeTone * 1000);
-    glide(this.wobble.depth, (0.3 * settings.tapeWow) / 100);
+    glide(this.tapeMix.fade, Number(isEffectOn(effectId.tape, settings)));
+    glide(this.filter.frequency, settings.tapeTone * hertzPerKilohertz);
+    glide(this.wobble.depth, (tapeWowMaxDepth * settings.tapeWow) / percentPerUnit);
     glide(this.distortionPreamp.gain, settings.distortionPreamp);
-    const drive = settings.distortionDrive / 100;
+    const drive = settings.distortionDrive / percentPerUnit;
     if (this.distortion.distortion !== drive) this.distortion.distortion = drive;
-    glide(this.distortionTone.frequency, settings.distortionTone * 1000);
-    glide(this.distortionMix.fade, settings.distortionMix / 100);
+    glide(this.distortionTone.frequency, settings.distortionTone * hertzPerKilohertz);
+    glide(this.distortionMix.fade, settings.distortionMix / percentPerUnit);
 
-    const wet = settings.reverb / 100;
+    const wet = settings.reverb / percentPerUnit;
     const decayChanged = wet > 0 && this.reverb.decay !== settings.reverbDecay;
     if (decayChanged) this.reverb.decay = settings.reverbDecay;
     if (!decayChanged && wet === this.reverbWet) return;

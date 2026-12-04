@@ -1,7 +1,7 @@
 const encryptedMedia = new WeakSet<HTMLMediaElement>();
 
 const isLoaded = (media: HTMLMediaElement) =>
-  (media.currentSrc || media.srcObject) && media.readyState >= 1 && !media.error;
+  (media.currentSrc || media.srcObject) && media.readyState >= HTMLMediaElement.HAVE_METADATA && !media.error;
 const isAudible = (media: HTMLMediaElement) => !media.paused && !media.ended && !media.muted && media.volume > 0;
 
 export function markEncrypted(media: HTMLMediaElement) {

@@ -18,7 +18,8 @@ export const EqSchema = v.object({
   high: shelf,
 });
 export type EqSettings = v.InferOutput<typeof EqSchema>;
-export const eqBands = ['low', 'mid', 'high'] as const;
+export const eqBandId = { low: 'low', mid: 'mid', high: 'high' } as const;
+export const eqBands = Object.values(eqBandId);
 export type EqBand = (typeof eqBands)[number];
 export const initEq: EqSettings = {
   enabled: false,

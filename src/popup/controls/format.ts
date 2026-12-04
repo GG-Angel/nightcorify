@@ -1,26 +1,28 @@
-import type { Effect, SettingKey, Settings } from '@/mix/settings';
+import { effectId, type Effect, type SettingKey, type Settings } from '@/mix/settings';
 import { eqBands } from '@/mix/eq';
 
 const percent = (value: number) => `${value}%`;
-const kilohertz = (value: number) => `${value.toFixed(1)} kHz`;
-const decibels = (db: number) => `${db > 0 ? '+' : ''}${db} dB`;
+const tenths = (value: number) => value.toFixed(1);
+const kilohertz = (value: number) => `${tenths(value)} kHz`;
+const signed = (value: number) => `${value > 0 ? '+' : ''}${value}`;
+const decibels = (db: number) => `${signed(db)} dB`;
 
 export const formatSetting = {
   speed: (speed: number) => `${speed.toFixed(2)}x`,
   reverb: percent,
-  reverbDecay: (decay: number) => `${decay.toFixed(1)} s`,
+  reverbDecay: (decay: number) => `${tenths(decay)} s`,
   tapeTone: kilohertz,
   tapeWow: percent,
   distortionMix: percent,
   distortionPreamp: decibels,
   distortionDrive: percent,
   distortionTone: kilohertz,
-  pitchShift: (semitones: number) => `${semitones > 0 ? '+' : ''}${semitones} st`,
+  pitchShift: (semitones: number) => `${signed(semitones)} st`,
   clipperDrive: decibels,
   clipperCeiling: decibels,
 } satisfies Record<SettingKey, (value: number) => string>;
 
-const summaryKeys: Record<Exclude<Effect, 'eq'>, SettingKey[]> = {
+const summaryKeys: Record<Exclude<Effect, typeof effectId.eq>, SettingKey[]> = {
   reverb: ['reverb', 'reverbDecay'],
   tape: ['tapeTone', 'tapeWow'],
   distortion: ['distortionDrive', 'distortionMix'],
@@ -28,7 +30,7 @@ const summaryKeys: Record<Exclude<Effect, 'eq'>, SettingKey[]> = {
   clipper: ['clipperCeiling'],
 };
 export function summarizeEffect(effect: Effect, settings: Settings) {
-  if (effect === 'eq') {
+  if (effect === effectId.eq) {
     const adjusted = eqBands.filter((band) => settings.eq[band].gain !== 0).length;
     if (adjusted === 0) return 'flat';
     const noun = adjusted === 1 ? 'band' : 'bands';

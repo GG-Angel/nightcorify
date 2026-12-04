@@ -1,0 +1,8 @@
+export const millisecondsPerSecond = 1000;
+export const hertzPerKilohertz = 1000;
+export const percentPerUnit = 100;
+export const semitonesPerOctave = 12;
+
+const amplitudeDbFactor = 20;
+export const dbToAmplitude = (db: number) => 10 ** (db / amplitudeDbFactor);
+export const amplitudeToDb = (amplitude: number) => amplitudeDbFactor * Math.log10(amplitude);

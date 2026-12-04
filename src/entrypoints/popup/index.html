@@ -98,7 +98,7 @@
               aria-label="Preset"
             >
               <option value="" hidden disabled>Custom</option>
-              <option value="init" hidden disabled>Init</option>
+              <option id="preset-initial" hidden disabled>Init</option>
               <optgroup id="builtin" label="Built-in"></optgroup>
               <optgroup id="mine" label="Mine" hidden></optgroup>
             </select>
@@ -121,7 +121,6 @@
             type="text"
             aria-label="Preset name"
             placeholder="Preset name"
-            maxlength="24"
             required
           />
           <button class="key h-6.5 px-2.5" type="submit">OK</button>
@@ -364,7 +363,9 @@
                     <text id="eq-overflow" x="281" y="27" text-anchor="end"></text>
                   </g>
                   <defs>
-                    <clipPath id="eq-plot"><rect x="37" y="14" width="249" height="112" /></clipPath>
+                    <clipPath id="eq-plot">
+                      <rect id="eq-plot-bounds" x="37" y="14" width="249" height="112" />
+                    </clipPath>
                   </defs>
                   <path
                     id="eq-response"

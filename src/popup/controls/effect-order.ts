@@ -1,19 +1,21 @@
 import autoAnimate from '@formkit/auto-animate';
 import { isEffectAvailable } from '@/mix/available-effects';
 import type { Effect } from '@/mix/settings';
-import type { Mix } from '@/mix/state';
+import { mixMode, type Mix } from '@/mix/state';
 import { effectChain, effectUnits, mixControls } from './dom';
 
 const dragThresholdPx = 4;
+const reorderAnimationMs = 150;
+const draggingAttribute = 'data-dragging';
 
 export function bindEffectOrder(readMix: () => Mix, commit: (mix: Mix) => void) {
-  autoAnimate(effectChain, { duration: 150 });
+  autoAnimate(effectChain, { duration: reorderAnimationMs });
   let pressedUnit: { effect: Effect; startY: number; isDragging: boolean } | undefined;
   let isClickAfterDrag = false;
 
   function moveEffect(effect: Effect, index: number) {
     const mix = readMix();
-    if (mix.mode !== 'full') return;
+    if (mix.mode !== mixMode.full) return;
     const visible = mix.settings.chain.filter((other) => isEffectAvailable(other) && other !== effect);
     visible.splice(Math.max(0, index), 0, effect);
     let next = 0;
@@ -25,7 +27,7 @@ export function bindEffectOrder(readMix: () => Mix, commit: (mix: Mix) => void) 
     moveHandle.addEventListener('keydown', (event) => {
       const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
       const mix = readMix();
-      if (step === undefined || mix.mode !== 'full') return;
+      if (step === undefined || mix.mode !== mixMode.full) return;
       event.preventDefault();
       moveEffect(effect, mix.settings.chain.filter(isEffectAvailable).indexOf(effect) + step);
     });
@@ -39,7 +41,7 @@ export function bindEffectOrder(readMix: () => Mix, commit: (mix: Mix) => void) 
 
   function endPress() {
     pressedUnit = undefined;
-    effectChain.toggleAttribute('data-dragging', false);
+    effectChain.removeAttribute(draggingAttribute);
   }
 
   document.addEventListener('pointermove', (event) => {
@@ -50,7 +52,7 @@ export function bindEffectOrder(readMix: () => Mix, commit: (mix: Mix) => void) 
     }
     if (!pressedUnit.isDragging && Math.abs(event.clientY - pressedUnit.startY) < dragThresholdPx) return;
     pressedUnit.isDragging = true;
-    effectChain.toggleAttribute('data-dragging', true);
+    effectChain.toggleAttribute(draggingAttribute, true);
     const draggedEffect = pressedUnit.effect;
     const index = effectUnits.filter(({ effect, unit }) => {
       const { top, height } = unit.getBoundingClientRect();

@@ -3,6 +3,7 @@ import { warn } from '@/utils/log';
 import { getPopupElement } from '../element';
 
 const schemeButtons = [...getPopupElement('schemes', HTMLFieldSetElement).querySelectorAll('button')];
+const schemeStorageKey = 'scheme';
 
 function applyScheme(scheme: string) {
   if (scheme) document.documentElement.dataset.scheme = scheme;
@@ -11,14 +12,17 @@ function applyScheme(scheme: string) {
 }
 
 export async function initSchemes() {
-  const stored = await browser.storage.local.get('scheme').catch(() => ({}) as Record<string, unknown>);
+  const stored = await browser.storage.local.get(schemeStorageKey).catch(() => ({}) as Record<string, unknown>);
   for (const button of schemeButtons) {
     button.addEventListener('click', () => {
       const scheme = button.dataset.scheme ?? '';
       applyScheme(scheme);
-      void browser.storage.local.set({ scheme }).catch((error: unknown) => warn('Could not store skin.', error));
+      void browser.storage.local
+        .set({ [schemeStorageKey]: scheme })
+        .catch((error: unknown) => warn('Could not store skin.', error));
     });
   }
-  const isStoredSchemeOffered = schemeButtons.some((button) => button.dataset.scheme === stored.scheme);
-  applyScheme(isStoredSchemeOffered ? String(stored.scheme) : '');
+  const storedScheme = stored[schemeStorageKey];
+  const isStoredSchemeOffered = schemeButtons.some((button) => button.dataset.scheme === storedScheme);
+  applyScheme(isStoredSchemeOffered ? String(storedScheme) : '');
 }

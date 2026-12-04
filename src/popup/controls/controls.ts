@@ -1,5 +1,6 @@
-import { effectBypass, isEffectOn, type Effect, type SettingKey, type Settings } from '@/mix/settings';
-import type { Mix } from '@/mix/state';
+import { effectBypass, effectId, isEffectOn, type Effect, type SettingKey, type Settings } from '@/mix/settings';
+import { mixMode, type Mix } from '@/mix/state';
+import { semitonesPerOctave } from '@/utils/units';
 import {
   effectChain,
   effectsHeading,
@@ -29,7 +30,7 @@ export function bindControls(readMix: () => Mix, commit: (mix: Mix) => void) {
     input.addEventListener('input', () => {
       const mix = readMix();
       const value = toSetting(input.valueAsNumber);
-      if (mix.mode === 'full') commit({ ...mix, settings: { ...mix.settings, [key]: value } });
+      if (mix.mode === mixMode.full) commit({ ...mix, settings: { ...mix.settings, [key]: value } });
       else if (key === 'speed') commit({ ...mix, settings: { ...mix.settings, speed: value } });
     });
   }
@@ -44,12 +45,12 @@ export function bindControls(readMix: () => Mix, commit: (mix: Mix) => void) {
   for (const { effect, toggle } of effectUnits) {
     toggle.addEventListener('change', () => {
       const mix = readMix();
-      if (mix.mode !== 'full') return;
-      if (effect === 'eq') {
+      if (mix.mode !== mixMode.full) return;
+      if (effect === effectId.eq) {
         commit({ ...mix, settings: { ...mix.settings, eq: { ...mix.settings.eq, enabled: toggle.checked } } });
         return;
       }
-      if (effect === 'clipper') {
+      if (effect === effectId.clipper) {
         commit({ ...mix, settings: { ...mix.settings, clipperEnabled: toggle.checked } });
         return;
       }
@@ -77,25 +78,25 @@ export function setControlsAvailable(available: boolean) {
 }
 
 export function renderResultingPitch(speed: number, preservePitch: boolean) {
-  const semitones = preservePitch || speed <= 0 ? 0 : Number((12 * Math.log2(speed)).toFixed(1));
-  resultingPitch.value = `${semitones > 0 ? '+' : ''}${semitones} st`;
+  const semitones = preservePitch || speed <= 0 ? 0 : Number((semitonesPerOctave * Math.log2(speed)).toFixed(1));
+  resultingPitch.value = formatSetting.pitchShift(semitones);
 }
 
 export function renderControls(mix: Mix) {
-  const limited = mix.mode === 'limited';
+  const limited = mix.mode === mixMode.limited;
   effectsHeading.hidden = effectChain.hidden = limited;
   powerButton.setAttribute('aria-pressed', String(mix.enabled));
   const powerLabel = limited ? 'Playback controls' : 'Effects';
   powerButton.setAttribute('aria-label', powerLabel);
   powerButton.title = powerLabel;
   for (const { key, input, output, scale } of sliders) {
-    if (mix.mode === 'limited' && key !== 'speed') continue;
-    const value = mix.mode === 'full' ? mix.settings[key] : mix.settings.speed;
+    if (mix.mode === mixMode.limited && key !== 'speed') continue;
+    const value = mix.mode === mixMode.full ? mix.settings[key] : mix.settings.speed;
     input.value = String(scale.toPosition(value));
     output.value = formatSetting[key](value);
     input.setAttribute('aria-valuetext', output.value);
   }
-  if (mix.mode === 'full') {
+  if (mix.mode === mixMode.full) {
     for (const { effect, toggle, summary } of effectUnits) {
       toggle.checked = isEffectOn(effect, mix.settings);
       summary.textContent = toggle.checked ? summarizeEffect(effect, mix.settings) : 'off';

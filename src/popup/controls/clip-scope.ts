@@ -1,14 +1,18 @@
 import { scopePoints, type ClipScope } from '@/mix/clip-scope';
-import type { Mix } from '@/mix/state';
+import { mixMode, type Mix } from '@/mix/state';
 import { warn } from '@/utils/log';
+import { dbToAmplitude, millisecondsPerSecond } from '@/utils/units';
 import { getPopupElement } from '../element';
 
 const intervalMs = 50;
-const retryIntervalMs = 1000;
-const midpoint = 40;
-const scale = 36 / 1.25;
+const retryIntervalMs = millisecondsPerSecond;
+const verticalInset = 4;
+const amplitudeLimit = 1.25;
+const { x: left, y: top, width, height } = getPopupElement('clipper-scope', SVGSVGElement).viewBox.baseVal;
+const midpoint = top + height / 2;
+const scale = (height / 2 - verticalInset) / amplitudeLimit;
 const y = (sample: number) => midpoint - sample * scale;
-const pointX = Array.from({ length: scopePoints }, (_, i) => ((80 * i) / (scopePoints - 1)).toFixed(2));
+const pointX = Array.from({ length: scopePoints }, (_, i) => (left + (width * i) / (scopePoints - 1)).toFixed(2));
 const plot = (trace: number[]) =>
   trace.map((sample, i) => `${i ? 'L' : 'M'}${pointX[i]} ${y(sample).toFixed(2)}`).join(' ');
 
@@ -73,12 +77,13 @@ export function bindClipScope(
 
   function render() {
     const mix = readMix();
-    const settings = mix.mode === 'full' ? mix.settings : undefined;
+    const settings = mix.mode === mixMode.full ? mix.settings : undefined;
     const enabled = settings?.clipperEnabled === true;
     drive.disabled = ceiling.disabled = !enabled;
     if (enabled) {
-      const limit = 10 ** (settings.clipperCeiling / 20);
-      guides.setAttribute('d', `M0 ${y(limit)}H80 M0 ${y(-limit)}H80`);
+      const limit = dbToAmplitude(settings.clipperCeiling);
+      const right = left + width;
+      guides.setAttribute('d', `M${left} ${y(limit)}H${right} M${left} ${y(-limit)}H${right}`);
     } else {
       guides.setAttribute('d', '');
     }

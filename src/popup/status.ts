@@ -1,4 +1,4 @@
-import type { Phase, PlayerState } from '@/mix/state';
+import { mixMode, playerPhase, type Phase, type PlayerState } from '@/mix/state';
 import { formatSetting } from './controls/format';
 import { getPopupElement } from './element';
 
@@ -7,24 +7,31 @@ const statusLight = getPopupElement('status-light', HTMLSpanElement);
 const statusDetail = getPopupElement('status-detail', HTMLParagraphElement);
 
 const statusTextByPhase: Record<Phase, string> = {
-  off: 'Disabled. Pick a preset or press power.',
-  waiting: 'Ready. Start audio or video.',
-  live: 'Live.',
-  gesture: 'Click the page to unlock audio effects.',
-  'audio-error': 'Audio effects unavailable for this player.',
-  'pitch-loading': 'Loading pitch shift.',
-  'pitch-error': 'Pitch shift unavailable. Other effects are still active.',
-  'eq-error': 'EQ unavailable. Other effects are still active.',
+  [playerPhase.off]: 'Disabled. Pick a preset or press power.',
+  [playerPhase.waiting]: 'Ready. Start audio or video.',
+  [playerPhase.live]: 'Live.',
+  [playerPhase.gesture]: 'Click the page to unlock audio effects.',
+  [playerPhase.audioError]: 'Audio effects unavailable for this player.',
+  [playerPhase.pitchLoading]: 'Loading pitch shift.',
+  [playerPhase.pitchError]: 'Pitch shift unavailable. Other effects are still active.',
+  [playerPhase.eqError]: 'EQ unavailable. Other effects are still active.',
 };
 
 function describePlayerState({ phase, actual, settings }: PlayerState) {
-  if (actual && phase === 'live' && actual.speed !== settings.speed)
-    return `Live. Player set to ${formatSetting.speed(actual.speed)}.`;
-  if (actual && phase === 'audio-error') return `${statusTextByPhase[phase]} ${formatSetting.speed(actual.speed)}.`;
-  return statusTextByPhase[phase];
+  const text = statusTextByPhase[phase];
+  if (actual && phase === playerPhase.live && actual.speed !== settings.speed)
+    return `${text} Player set to ${formatSetting.speed(actual.speed)}.`;
+  if (actual && phase === playerPhase.audioError) return `${text} ${formatSetting.speed(actual.speed)}.`;
+  return text;
 }
 
-export function showStatus(text: string, lightMode: 'off' | 'live' | 'notice', detail = '') {
+export const noticeLight = 'notice';
+
+export function showStatus(
+  text: string,
+  lightMode: typeof playerPhase.off | typeof playerPhase.live | typeof noticeLight,
+  detail = '',
+) {
   if (statusOutput.value !== text) statusOutput.value = text;
   statusOutput.classList.toggle('font-bold', !!detail);
   if (statusDetail.textContent !== detail) statusDetail.textContent = detail;
@@ -33,9 +40,10 @@ export function showStatus(text: string, lightMode: 'off' | 'live' | 'notice', d
 }
 
 export function renderPlayerStatus(state: PlayerState) {
-  if (state.mode === 'limited') {
-    showStatus('Limited controls', 'notice', 'Audio effects are not available for this site.');
+  if (state.mode === mixMode.limited) {
+    showStatus('Limited controls', noticeLight, 'Audio effects are not available for this site.');
     return;
   }
-  showStatus(describePlayerState(state), state.phase === 'off' || state.phase === 'live' ? state.phase : 'notice');
+  const { phase } = state;
+  showStatus(describePlayerState(state), phase === playerPhase.off || phase === playerPhase.live ? phase : noticeLight);
 }

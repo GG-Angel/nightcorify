@@ -1,5 +1,5 @@
 import { availableEffects } from '@/mix/available-effects';
-import { limits, settingKeys, type SettingKey } from '@/mix/settings';
+import { effectId, limits, settingKeys, type SettingKey } from '@/mix/settings';
 import { getPopupElement } from '../element';
 
 export const mixControls = getPopupElement('controls', HTMLFieldSetElement);
@@ -12,14 +12,15 @@ const linearScale = (key: SettingKey) => ({
   toSetting: (position: number) => position,
   toPosition: (value: number) => value,
 });
+const toneStepOctaves = 0.01;
 const toneScale = ({ min: lowestTone, max }: typeof limits.tapeTone) => ({
   min: 0,
   max: Math.log2(max / lowestTone),
-  step: 0.01,
+  step: toneStepOctaves,
   toSetting: (octaves: number) => lowestTone * 2 ** octaves,
   toPosition: (kHz: number) => Math.log2(kHz / lowestTone),
 });
-if (import.meta.env.FIREFOX) getPopupElement('pitch-unit', HTMLDivElement).remove();
+if (import.meta.env.FIREFOX) getPopupElement(`${effectId.pitch}-unit`, HTMLDivElement).remove();
 
 export const sliders = settingKeys
   .filter((key) => !import.meta.env.FIREFOX || key !== 'pitchShift')

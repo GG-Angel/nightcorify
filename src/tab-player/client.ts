@@ -1,7 +1,10 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import type { PlayerState } from '@/mix/state';
-import { ClipScopeSchema, PlayerStateSchema, type Command } from './protocol';
+import { ClipScopeSchema, playerMarkerKey, playerMessage, PlayerStateSchema, type Command } from './protocol';
+
+const playerScript = '/player.js';
+const topFrame = { frameId: 0 };
 
 export async function injectPlayerIntoActiveTab() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -10,10 +13,11 @@ export async function injectPlayerIntoActiveTab() {
   const target = { tabId: tab.id };
   const [probe] = await browser.scripting.executeScript({
     target,
-    func: () => Reflect.has(globalThis, Symbol.for('nightcorify.player')),
+    func: (key: string) => Reflect.has(globalThis, Symbol.for(key)),
+    args: [playerMarkerKey],
   });
   if (probe?.result === true) return tab.id;
-  const injectionResults = await browser.scripting.executeScript({ target, files: ['/player.js'] });
+  const injectionResults = await browser.scripting.executeScript({ target, files: [playerScript] });
   if (!injectionResults.length || injectionResults.some((result) => 'error' in result && result.error !== undefined)) {
     throw new Error('Player injection failed.');
   }
@@ -21,14 +25,14 @@ export async function injectPlayerIntoActiveTab() {
 }
 
 export async function sendCommandToPlayer(tabId: number, command: Command): Promise<PlayerState> {
-  const state: unknown = await browser.tabs.sendMessage(tabId, command, { frameId: 0 });
+  const state: unknown = await browser.tabs.sendMessage(tabId, command, topFrame);
   const parsed = v.safeParse(PlayerStateSchema, state);
   if (!parsed.success) throw new Error('Invalid response from the tab player.');
   return parsed.output;
 }
 
 export async function readClipScope(tabId: number) {
-  const response: unknown = await browser.tabs.sendMessage(tabId, { type: 'nightcorify:clip-scope' }, { frameId: 0 });
+  const response: unknown = await browser.tabs.sendMessage(tabId, { type: playerMessage.clipScope }, topFrame);
   const parsed = v.safeParse(ClipScopeSchema, response);
   if (!parsed.success) throw new Error('Invalid clip scope response from the tab player.');
   return parsed.output;

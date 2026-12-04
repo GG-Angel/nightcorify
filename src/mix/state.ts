@@ -2,13 +2,25 @@ import * as v from 'valibot';
 import { presets } from './built-in-presets';
 import { LimitedSettingsSchema, SettingsSchema } from './settings';
 
+export const mixMode = { full: 'full', limited: 'limited' } as const;
+export const playerPhase = {
+  off: 'off',
+  waiting: 'waiting',
+  live: 'live',
+  gesture: 'gesture',
+  audioError: 'audio-error',
+  pitchLoading: 'pitch-loading',
+  pitchError: 'pitch-error',
+  eqError: 'eq-error',
+} as const;
+
 export const MixSchema = v.variant('mode', [
-  v.object({ enabled: v.boolean(), mode: v.literal('full'), settings: SettingsSchema }),
-  v.object({ enabled: v.boolean(), mode: v.literal('limited'), settings: LimitedSettingsSchema }),
+  v.object({ enabled: v.boolean(), mode: v.literal(mixMode.full), settings: SettingsSchema }),
+  v.object({ enabled: v.boolean(), mode: v.literal(mixMode.limited), settings: LimitedSettingsSchema }),
 ]);
 
 export const PlayerStatusSchema = v.object({
-  phase: v.picklist(['off', 'waiting', 'live', 'gesture', 'audio-error', 'pitch-loading', 'pitch-error', 'eq-error']),
+  phase: v.picklist(Object.values(playerPhase)),
   actual: v.optional(
     v.object({
       speed: v.pipe(v.number(), v.finite()),
@@ -22,4 +34,4 @@ export type Mode = Mix['mode'];
 export type PlayerState = Mix & v.InferOutput<typeof PlayerStatusSchema>;
 export type Phase = PlayerState['phase'];
 
-export const defaultMix = { enabled: false, mode: 'full', settings: presets.nightcore } satisfies Mix;
+export const defaultMix = { enabled: false, mode: mixMode.full, settings: presets.nightcore } satisfies Mix;

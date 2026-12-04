@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { Player } from '@/audio/player';
 import { warn } from '@/utils/log';
-import { ClipScopeRequestSchema, CommandSchema } from './protocol';
+import { ClipScopeRequestSchema, CommandSchema, playerMarkerKey, playerMessage } from './protocol';
 import { siteMode } from './site-mode';
 
 async function loadPlayer() {
@@ -11,7 +11,7 @@ async function loadPlayer() {
 }
 
 export function installPlayer() {
-  const installed = Symbol.for('nightcorify.player');
+  const installed = Symbol.for(playerMarkerKey);
   if (Reflect.has(globalThis, installed)) return;
   const playerReady = loadPlayer();
 
@@ -33,7 +33,7 @@ export function installPlayer() {
     }
     const command = parsed.output;
     void playerReady
-      .then((player) => respond(command.type === 'nightcorify:set' ? player.setMix(command) : player.update()))
+      .then((player) => respond(command.type === playerMessage.set ? player.setMix(command) : player.update()))
       .catch((error: unknown) => {
         warn('Could not update tab playback.', error);
         respond(undefined);

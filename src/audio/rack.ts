@@ -2,10 +2,10 @@ import { Effects } from './effects';
 import { Context, connectSeries } from 'tone/build/esm/classes.js';
 import { setContext } from 'tone/build/esm/core/Global.js';
 import { isEffectAvailable } from '@/mix/available-effects';
-import { isEffectOn, type Effect, type Settings } from '@/mix/settings';
-import type { Phase } from '@/mix/state';
+import { effectBypass, effectId, isEffectOn, type Effect, type Settings } from '@/mix/settings';
+import { playerPhase, type Phase } from '@/mix/state';
 import { warn } from '@/utils/log';
-import { PitchShift } from './pitch';
+import { PitchShift, pitchStatus } from './pitch';
 
 interface Route {
   source: MediaElementAudioSourceNode;
@@ -39,15 +39,15 @@ export class AudioRack {
     const order = settings.chain.filter(isEffectAvailable);
     const hasEffects = order.some((effect) => isEffectOn(effect, settings));
     if (!hasEffects) {
-      this.pitch?.tune(0);
+      this.pitch?.tune(effectBypass.pitch.pitchShift);
       const eqFading = this.rack?.tuneEq(settings).fadingOut;
       const clipperFading = this.rack?.clipper.tune(settings);
       if ((!eqFading && !clipperFading) || this.route?.source.mediaElement !== media) this.bypass();
-      return 'live';
+      return playerPhase.live;
     }
     if (this.context.state !== 'running') {
       this.bypass();
-      return 'gesture';
+      return playerPhase.gesture;
     }
     if (!import.meta.env.FIREFOX) this.pitch ??= new PitchShift(this.context, this.nativeContext, this.refresh);
     this.rack ??= new Effects(this.context, settings.reverbDecay, this.refresh);
@@ -56,10 +56,11 @@ export class AudioRack {
     const eqState = this.rack.tuneEq(settings);
     this.rewire(media, order, this.rack);
     const pitchState = this.pitch?.tune(settings.pitchShift);
-    if (settings.pitchShift !== 0 && pitchState === 'error') return 'pitch-error';
-    if (settings.eq.enabled && eqState.failed) return 'eq-error';
-    if (settings.pitchShift !== 0 && pitchState === 'loading') return 'pitch-loading';
-    return 'live';
+    const pitchEnabled = isEffectOn(effectId.pitch, settings);
+    if (pitchEnabled && pitchState === pitchStatus.error) return playerPhase.pitchError;
+    if (settings.eq.enabled && eqState.failed) return playerPhase.eqError;
+    if (pitchEnabled && pitchState === pitchStatus.loading) return playerPhase.pitchLoading;
+    return playerPhase.live;
   }
 
   readClipScope() {
@@ -91,7 +92,7 @@ export class AudioRack {
     }
     let output: AudioNode | Effects['output'][keyof Effects['output']] = source;
     for (const effect of order) {
-      if (effect === 'pitch') {
+      if (effect === effectId.pitch) {
         if (!this.pitch) continue;
         connectSeries(output, this.pitch.input);
         output = this.pitch.output;

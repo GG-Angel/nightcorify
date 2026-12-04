@@ -1,5 +1,5 @@
 import { defaultMix, type Mix, type PlayerState } from '@/mix/state';
-import type { Command } from '@/tab-player/protocol';
+import { playerMessage, type Command } from '@/tab-player/protocol';
 
 type MixSyncOptions = {
   openTab: () => Promise<number>;
@@ -22,7 +22,7 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
 
   async function sync() {
     if (tabId === undefined || isRequestInFlight) return;
-    const command: Command = hasUnsentChanges ? { type: 'nightcorify:set', ...mix } : { type: 'nightcorify:get' };
+    const command: Command = hasUnsentChanges ? { type: playerMessage.set, ...mix } : { type: playerMessage.get };
     isRequestInFlight = true;
     hasUnsentChanges = false;
     let tabState: PlayerState;
