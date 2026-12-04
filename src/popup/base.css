@@ -89,6 +89,121 @@
 }
 
 @layer components {
+  .preset-export-grid {
+    --export-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
+    min-height: 144px;
+    max-height: 310px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: 34px;
+    border: 1px solid var(--color-shade);
+    border-radius: 4px;
+    background: var(--color-button);
+  }
+
+  .preset-export-grid :is(th, td) {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--export-rule);
+  }
+
+  .preset-export-grid th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--color-chrome);
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .preset-export-grid tr {
+    position: relative;
+  }
+
+  .preset-export-grid tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .preset-export-grid tbody tr:has(input):hover {
+    background: color-mix(in srgb, var(--color-on) 12%, var(--color-button));
+  }
+
+  .preset-export-grid tbody tr:has(input:checked) {
+    background: color-mix(in srgb, var(--color-on) 18%, var(--color-button));
+  }
+
+  .preset-export-grid tbody tr:has(input:checked):hover {
+    background: color-mix(in srgb, var(--color-on) 26%, var(--color-button));
+  }
+
+  .preset-export-grid label {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .preset-export-grid label::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    cursor: pointer;
+  }
+
+  .preset-export-check {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin-left: 2px;
+    accent-color: var(--color-on);
+  }
+
+  .preset-export-check:not(:disabled) {
+    cursor: pointer;
+  }
+
+  #preset-export-all:is(:checked, :indeterminate) {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    border-radius: 3px;
+    background: var(--color-on);
+  }
+
+  #preset-export-all:is(:checked, :indeterminate)::after {
+    width: 10px;
+    border-top: 2px solid var(--color-white);
+    content: '';
+  }
+
+  .preset-export-sort {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    text-align: left;
+  }
+
+  .preset-export-sort:hover {
+    text-decoration: underline;
+  }
+
+  .preset-export-sort span::before {
+    content: '\2195';
+  }
+
+  th[aria-sort='ascending'] .preset-export-sort span::before {
+    content: '\2191';
+  }
+
+  th[aria-sort='descending'] .preset-export-sort span::before {
+    content: '\2193';
+  }
+
+  #preset-export-submit:not(:disabled) {
+    background: var(--color-on);
+    color: var(--color-on-ink);
+  }
+
   .status-light {
     flex: none;
     width: 0.75rem;

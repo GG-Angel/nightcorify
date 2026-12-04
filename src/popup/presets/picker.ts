@@ -5,6 +5,7 @@ import { millisecondsPerSecond } from '@/lib/units';
 import { getPopupElement } from '../shared/get-popup-element';
 import { noticeLight, showStatus } from '../shared/status';
 import { fullPresetConfig, limitedPresetConfig } from './config';
+import { bindPresetExport } from './export';
 import { PresetLibrary, userPresetNameOf, type PresetView } from './library';
 import { presetNameMaxLength } from './storage';
 
@@ -158,6 +159,10 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
   }
 
   function bind() {
+    bindPresetExport(() => [
+      ...fullPresets.userOptions().map(({ name, settings }) => ({ name, settings, mode: 'full' as const })),
+      ...limitedPresets.userOptions().map(({ name, settings }) => ({ name, settings, mode: 'limited' as const })),
+    ]);
     presetPicker.addEventListener('change', () => applyPreset(currentLibrary().pick(presetPicker.value)));
     for (const [button, step] of [
       [prevPresetButton, -1],
@@ -173,7 +178,7 @@ export function createPresetPicker(readMix: () => Mix, commit: (mix: Mix) => voi
     document.addEventListener('keydown', (event) => {
       if (event.key.toLowerCase() !== 's' || !(event.ctrlKey || event.metaKey)) return;
       event.preventDefault();
-      if (!saveButton.disabled) saveUserPreset();
+      if (!saveButton.disabled && !saveButton.closest('main')?.hidden) saveUserPreset();
     });
 
     saveAsButton.addEventListener('click', () => {

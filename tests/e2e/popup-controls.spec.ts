@@ -1,4 +1,6 @@
+import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
+import { initSettings } from '../../src/model/settings';
 import { playerState, reopenPopup, siteSpeed, test } from './fixtures/extension';
 import { pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
 
@@ -128,6 +130,93 @@ test.describe('popup controls', () => {
     await popup.getByRole('slider', { name: 'Speed' }).press('ArrowRight');
     await saveAsPreset(popup, 'Late night');
     await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveValue('m:Late night');
+  });
+
+  test('a short export grid fills its frame and the bulk checkbox looks interactive', async ({ popup }) => {
+    await saveAsPreset(popup, 'Late Night');
+    await popup.getByRole('button', { name: 'Menu' }).click();
+    await popup.getByRole('button', { name: 'Export presets…' }).click();
+    const list = popup.getByRole('region', { name: 'Preset list' });
+    expect(await list.evaluate((grid) => grid.getBoundingClientRect().height)).toBeGreaterThanOrEqual(144);
+    const gridRight = await list.evaluate((grid) => grid.getBoundingClientRect().right - grid.clientLeft);
+    const tableRight = await list.getByRole('table').evaluate((table) => table.getBoundingClientRect().right);
+    expect.soft(tableRight).toBeCloseTo(gridRight);
+    const all = list.getByRole('checkbox', { name: 'Select all presets' });
+    await expect.soft(all).toHaveCSS('cursor', 'pointer');
+    await all.check();
+    await expect.soft(all).toHaveCSS('border-top-width', '0px');
+    expect(await all.evaluate((checkbox) => getComputedStyle(checkbox, '::after').borderTopColor)).toBe(
+      'rgb(255, 255, 255)',
+    );
+  });
+
+  test('exports selected saved presets across modes without changing the mix', async ({ mediaTab, popup }) => {
+    const full = { ...initSettings, speed: 1.26 };
+    const limited = { speed: 0.9, preservePitch: true };
+    await popup.evaluate(
+      ({ full, limited }) =>
+        chrome.storage.local.set({
+          presets: {
+            'Late Night': full,
+            ...Object.fromEntries(Array.from({ length: 20 }, (_, index) => [`Tape ${index + 1}`, full])),
+          },
+          limitedPresets: { 'Late Night': limited },
+        }),
+      { full, limited },
+    );
+    const reopened = await reopenPopup(popup, mediaTab);
+    const mixBefore = await playerState(mediaTab);
+    const menu = reopened.getByRole('button', { name: 'Menu' });
+    const openExport = async () => {
+      await menu.click();
+      await reopened.getByRole('button', { name: 'Export presets…' }).click();
+    };
+    await openExport();
+    const screen = reopened.getByRole('main', { name: 'Export presets' });
+    await expect(menu).toBeHidden();
+    await expect(screen.getByRole('button', { name: 'Export', exact: true })).toBeDisabled();
+    const list = screen.getByRole('region', { name: 'Preset list' });
+    const header = list.getByRole('columnheader', { name: 'Preset name' });
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    const headerY = (await header.boundingBox())?.y;
+    const cancelY = (await cancel.boundingBox())?.y;
+    expect(await list.evaluate((element) => (element.scrollTop = element.scrollHeight))).toBeGreaterThan(0);
+    expect((await header.boundingBox())?.y).toBe(headerY);
+    expect((await cancel.boundingBox())?.y).toBe(cancelY);
+    const all = screen.locator('#preset-export-all');
+    await all.check();
+    await expect(screen.getByRole('button', { name: 'Export 22 presets' })).toBeEnabled();
+    await all.uncheck();
+    await screen
+      .getByRole('row', { name: /Late Night Full/ })
+      .getByRole('checkbox')
+      .check();
+    await screen
+      .getByRole('row', { name: /Late Night Limited/ })
+      .getByRole('checkbox')
+      .check();
+    await expect(all).toHaveJSProperty('indeterminate', true);
+    const controls = screen.getByRole('button', { name: 'Controls', exact: true });
+    await controls.click();
+    await controls.click();
+    await expect(screen.getByRole('row').nth(1)).toContainText('Limited');
+    const downloadReady = reopened.waitForEvent('download');
+    await screen.getByRole('button', { name: 'Export 2 presets' }).click();
+    const download = await downloadReady;
+    expect(download.suggestedFilename()).toBe('nightcorify-presets.json');
+    expect(JSON.parse(await readFile(await download.path(), 'utf8'))).toEqual({
+      version: 1,
+      presets: { 'Late Night': full },
+      limitedPresets: { 'Late Night': limited },
+    });
+    await expect(menu).toBeFocused();
+    await expect.poll(() => playerState(mediaTab)).toEqual(mixBefore);
+    await openExport();
+    await list.evaluate((element) => (element.scrollTop = element.scrollHeight));
+    await cancel.click();
+    await expect(menu).toBeFocused();
+    await openExport();
+    await expect(list).toHaveJSProperty('scrollTop', 0);
   });
 
   test('editing a user preset marks it unsaved until Save', async ({ popup }) => {

@@ -7,7 +7,7 @@
     <title>Nightcorify</title>
   </head>
   <body class="m-0 w-88.5 bg-desk p-2">
-    <main class="raised p-0.75">
+    <main id="popup-main" class="raised p-0.75">
       <header
         class="flex min-h-6.5 items-center justify-between bg-bar py-0.5 pr-0.5 pl-1.75 font-pixel text-xs/normal font-bold tracking-[.04em] text-bar-text"
       >
@@ -73,6 +73,15 @@
           type="button"
         >
           Delete preset
+        </button>
+        <hr class="my-0.5 border-shade" />
+        <button
+          id="open-preset-export"
+          class="block w-full py-0.75 pr-1.5 pl-5 text-left enabled:hover:bg-on enabled:hover:text-on-ink"
+          type="button"
+          disabled
+        >
+          Export presets…
         </button>
       </div>
 
@@ -564,6 +573,48 @@
         </div>
         <p id="status-detail" class="mt-0.5" hidden></p>
       </footer>
+    </main>
+    <main id="preset-export" class="raised p-0.75" aria-labelledby="preset-export-title" hidden>
+      <header class="bg-bar px-1.75 py-1 font-pixel text-xs/normal font-bold text-bar-text">
+        <h1 id="preset-export-title" tabindex="-1">Export presets</h1>
+      </header>
+      <form id="preset-export-form" class="grid gap-2.5 p-3 font-sans text-[13px]/[1.4]">
+        <p>Choose presets to export in one JSON file.</p>
+        <section id="preset-export-grid" class="preset-export-grid" aria-label="Preset list">
+          <table class="w-full table-fixed border-separate border-spacing-0 text-left" aria-label="Saved presets">
+            <thead>
+              <tr>
+                <th scope="col" class="w-9" aria-label="Selection">
+                  <input
+                    id="preset-export-all"
+                    type="checkbox"
+                    class="preset-export-check"
+                    aria-label="Select all presets"
+                  />
+                </th>
+                <th scope="col" aria-sort="ascending">
+                  <button type="button" class="preset-export-sort" data-sort="name">
+                    Preset name <span aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="w-22">
+                  <button type="button" class="preset-export-sort" data-sort="controls">
+                    Controls <span aria-hidden="true"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="preset-export-rows"></tbody>
+          </table>
+        </section>
+        <p id="preset-export-error" role="alert" hidden>Could not export presets. Try again.</p>
+        <div class="flex flex-wrap justify-end gap-1.25">
+          <button type="button" id="preset-export-cancel" class="key min-h-7.5 px-2">Cancel</button>
+          <button type="submit" id="preset-export-submit" class="key min-h-7.5 px-2 font-semibold" disabled>
+            Export
+          </button>
+        </div>
+      </form>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>
