@@ -45,7 +45,6 @@ export class Equalizer {
     }
     if (!previous && !this.wet) return;
 
-    // IIR coefficients are immutable. Fade between at most two filter chains and apply only the latest pending edit.
     const start = this.context.immediate();
     const end = start + fadeSeconds;
     (previous?.level ?? this.dry).gain.setRampPoint(start).linearRampToValueAtTime(0, end);
@@ -72,7 +71,7 @@ export class Equalizer {
     const bands = eq.enabled ? eqBands.filter((band) => eq[band].gain !== 0) : [];
     if (!bands.length) return undefined;
     const filters = bands.map((band) => {
-      const [b0, b1, b2, a1, a2] = eqCoefficients(band, eqParameters(eq, band), this.context.sampleRate);
+      const { b0, b1, b2, a1, a2 } = eqCoefficients(band, eqParameters(eq, band), this.context.sampleRate);
       return this.context.rawContext.createIIRFilter([b0, b1, b2], [1, a1, a2]);
     });
     const level = new Gain({ context: this.context, gain: 0 });

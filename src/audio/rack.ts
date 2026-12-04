@@ -13,7 +13,6 @@ interface Route {
 }
 
 export class AudioRack {
-  // Firefox uses Tone's audio context wrapper for the remaining effects.
   private readonly nativeContext =
     !import.meta.env.FIREFOX && typeof AudioContext === 'function' ? new AudioContext() : undefined;
   private readonly context = new Context({ context: this.nativeContext, clockSource: 'offline', lookAhead: 0 });
