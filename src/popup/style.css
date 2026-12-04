@@ -61,12 +61,17 @@
 @layer base {
   :root {
     color-scheme: light;
+    scrollbar-width: none;
     font: 16px/18px var(--font-ds);
     font-synthesis: none;
     letter-spacing: -0.01171875em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color: var(--color-ink);
+  }
+
+  :root::-webkit-scrollbar {
+    display: none;
   }
 
   :is(button, select):not(:disabled) {
