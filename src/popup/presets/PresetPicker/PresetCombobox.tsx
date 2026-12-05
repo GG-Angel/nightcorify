@@ -7,14 +7,29 @@ import { PresetLabel } from './PresetLabel';
 
 const listId = 'preset-options';
 const optionId = (value: string) => `${listId}-${encodeURIComponent(value)}`;
+const preferredListHeightPx = 150;
+const listViewportGapPx = 2;
+
+function placePresetList(list: HTMLElement, trigger: HTMLElement) {
+  const { top: spaceAbove, bottom, left, width } = trigger.getBoundingClientRect();
+  const viewportHeight = document.documentElement.clientHeight;
+  const spaceBelow = viewportHeight - bottom;
+  const opensAbove = spaceBelow < Math.min(preferredListHeightPx, spaceAbove);
+  const { style } = list;
+  style.left = `${left}px`;
+  style.width = `${width}px`;
+  style.top = opensAbove ? 'auto' : `${bottom}px`;
+  style.bottom = opensAbove ? `${viewportHeight - spaceAbove}px` : 'auto';
+  style.maxHeight = `${(opensAbove ? spaceAbove : spaceBelow) - listViewportGapPx}px`;
+}
 
 type PresetComboboxProps = Readonly<{
   presets: ReturnType<typeof usePresets>;
   selector: RefObject<HTMLButtonElement | null>;
-  hidden: boolean;
+  inactive: boolean;
 }>;
 
-export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProps) {
+export function PresetCombobox({ presets, selector, inactive }: PresetComboboxProps) {
   const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState<string>();
@@ -34,18 +49,8 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
   function show(index: number) {
     const trigger = selector.current;
     const popup = list.current;
-    if (!trigger || !popup || !options.length) return;
-    const rect = trigger.getBoundingClientRect();
-    const above = rect.top;
-    const below = document.documentElement.clientHeight - rect.bottom;
-    const attachAbove = below < Math.min(150, above);
-    Object.assign(popup.style, {
-      left: `${rect.left}px`,
-      width: `${rect.width}px`,
-      top: attachAbove ? 'auto' : `${rect.bottom}px`,
-      bottom: attachAbove ? `${document.documentElement.clientHeight - rect.top}px` : 'auto',
-      maxHeight: `${(attachAbove ? above : below) - 2}px`,
-    });
+    if (inactive || !trigger || !popup || !options.length) return;
+    placePresetList(popup, trigger);
     search.current.text = '';
     setActiveValue(options[index]?.value ?? options[0]?.value);
     popup.showPopover();
@@ -58,8 +63,8 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
   }
 
   useLayoutEffect(() => {
-    if (hidden) hide();
-  }, [hidden]);
+    if (inactive) hide();
+  }, [inactive]);
 
   useLayoutEffect(() => {
     if (open && activeValue) document.getElementById(optionId(activeValue))?.scrollIntoView({ block: 'nearest' });
@@ -168,14 +173,14 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
         popover="auto"
         role="listbox"
         aria-label="Presets"
-        className="preset-options"
+        className="fixed inset-auto m-0 overflow-y-auto overscroll-contain border border-line bg-button text-ink"
         onToggle={(event) => setOpen(event.currentTarget.matches(':popover-open'))}
       >
         {open
           ? groups.map(({ label, options }) =>
               options.length ? (
                 <div key={label} role="group" aria-label={label}>
-                  <div className="preset-option-group" aria-hidden="true">
+                  <div className="bg-bar px-1.25 py-0.5 text-bar-text" aria-hidden="true">
                     {label}
                   </div>
                   {options.map((option) => (

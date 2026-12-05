@@ -1,11 +1,12 @@
+import { useEffect, useState } from 'react';
 import { eqMatches, type EqSettings } from '@/domain/eq-settings';
 import { effectId, type Effect, type SettingKey, type Settings } from '@/domain/settings';
-import { Equalizer } from './equalizer/Equalizer';
+import { warn } from '@/lib/log';
 import { Slider } from '../ui/Slider';
 import { ClipScope } from './ClipScope';
+import { EffectPanel } from './EffectPanel';
 
-const sliderGrid =
-  'grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-x-2 border-t border-dashed border-shade px-2.5 py-0.5 text-text';
+const sliderPanelClass = 'slider-grid py-0.5';
 
 type EffectControlsProps = Readonly<{
   effect: Effect;
@@ -16,7 +17,42 @@ type EffectControlsProps = Readonly<{
   edit: (update: (settings: Settings) => Settings) => void;
 }>;
 
-export function EffectControls({ effect, settings, disabled, tabId, sampleRate, edit }: EffectControlsProps) {
+type EqualizerLoad =
+  | { status: 'loading' }
+  | { status: 'ready'; component: typeof import('./equalizer/Equalizer').Equalizer }
+  | { status: 'failed' };
+type EqualizerControlsProps = Pick<EffectControlsProps, 'sampleRate' | 'disabled' | 'edit'> &
+  Readonly<{ eq: EqSettings }>;
+
+function EqualizerControls({ eq, sampleRate, disabled, edit }: EqualizerControlsProps) {
+  const [load, setLoad] = useState<EqualizerLoad>({ status: 'loading' });
+
+  useEffect(() => {
+    let active = true;
+    void import('./equalizer/Equalizer').then(
+      ({ Equalizer }) => {
+        if (active) setLoad({ status: 'ready', component: Equalizer });
+      },
+      (error: unknown) => {
+        if (!active) return;
+        warn('Could not load EQ controls.', error);
+        setLoad({ status: 'failed' });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (load.status !== 'ready') {
+    const failed = load.status === 'failed';
+    return (
+      <EffectPanel className="py-2" role={failed ? 'alert' : 'status'}>
+        {failed ? 'Could not load EQ controls. Reopen the popup to try again.' : 'Loading EQ controls...'}
+      </EffectPanel>
+    );
+  }
+
   function updateEq(update: (eq: EqSettings) => EqSettings) {
     edit((current) => {
       const next = update(current.eq);
@@ -24,6 +60,11 @@ export function EffectControls({ effect, settings, disabled, tabId, sampleRate, 
     });
   }
 
+  const Equalizer = load.component;
+  return <Equalizer eq={eq} sampleRate={sampleRate} disabled={disabled} update={updateEq} />;
+}
+
+export function EffectControls({ effect, settings, disabled, tabId, sampleRate, edit }: EffectControlsProps) {
   function slider(setting: SettingKey, label: string, accessibleLabel: string, stacked = false) {
     return (
       <Slider
@@ -40,35 +81,39 @@ export function EffectControls({ effect, settings, disabled, tabId, sampleRate, 
 
   switch (effect) {
     case effectId.pitch:
-      return <div className={sliderGrid}>{slider('pitchShift', 'Shift', 'Pitch shift in semitones')}</div>;
+      return (
+        <EffectPanel className={sliderPanelClass}>
+          {slider('pitchShift', 'Shift', 'Pitch shift in semitones')}
+        </EffectPanel>
+      );
     case effectId.tape:
       return (
-        <div className={sliderGrid}>
+        <EffectPanel className={sliderPanelClass}>
           {slider('tapeTone', 'Tone', 'Tape tone')}
           {slider('tapeWow', 'Wow', 'Tape wow')}
-        </div>
+        </EffectPanel>
       );
     case effectId.distortion:
       return (
-        <div className={sliderGrid}>
+        <EffectPanel className={sliderPanelClass}>
           {slider('distortionPreamp', 'Preamp', 'Distortion preamp')}
           {slider('distortionDrive', 'Drive', 'Distortion drive')}
           {slider('distortionTone', 'Tone', 'Distortion tone')}
           {slider('distortionMix', 'Mix', 'Distortion mix')}
-        </div>
+        </EffectPanel>
       );
     case effectId.eq:
-      return <Equalizer eq={settings.eq} sampleRate={sampleRate} disabled={disabled} update={updateEq} />;
+      return <EqualizerControls eq={settings.eq} sampleRate={sampleRate} disabled={disabled} edit={edit} />;
     case effectId.reverb:
       return (
-        <div className={sliderGrid}>
+        <EffectPanel className={sliderPanelClass}>
           {slider('reverb', 'Mix', 'Reverb mix')}
           {slider('reverbDecay', 'Decay', 'Reverb decay')}
-        </div>
+        </EffectPanel>
       );
     case effectId.clipper:
       return (
-        <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 border-t border-dashed border-shade px-2.5 py-1.5 text-text">
+        <EffectPanel className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 py-1.5">
           <ClipScope
             tabId={settings.clipperEnabled ? tabId : undefined}
             ceiling={settings.clipperEnabled ? settings.clipperCeiling : undefined}
@@ -77,7 +122,7 @@ export function EffectControls({ effect, settings, disabled, tabId, sampleRate, 
             {slider('clipperDrive', 'Drive', 'Hard Clipper drive', true)}
             {slider('clipperCeiling', 'Ceiling', 'Hard Clipper ceiling', true)}
           </div>
-        </div>
+        </EffectPanel>
       );
   }
 }

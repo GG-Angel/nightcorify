@@ -161,7 +161,12 @@ export function PresetExport({ presets, close }: PresetExportProps) {
           <Button id="preset-export-cancel" className="min-h-7.5 px-2" onClick={leave}>
             Cancel
           </Button>
-          <Button type="submit" id="preset-export-submit" className="min-h-7.5 px-2 font-semibold" disabled={!count}>
+          <Button
+            type="submit"
+            id="preset-export-submit"
+            className="min-h-7.5 px-2 font-semibold enabled:bg-on enabled:text-on-ink"
+            disabled={!count}
+          >
             {submitLabel}
           </Button>
         </div>

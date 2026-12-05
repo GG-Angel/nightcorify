@@ -351,7 +351,13 @@ test.describe('popup controls', () => {
     await expect(popup.getByRole('button', { name: 'Delete preset' })).toBeDisabled();
   });
 
-  test('a lost player disables the controls and shows an unavailable notice', async ({ popup }) => {
+  test('a lost player closes the preset list, disables the controls, and shows an unavailable notice', async ({
+    popup,
+  }) => {
+    const picker = presetPicker(popup);
+    const list = popup.getByRole('listbox', { name: 'Presets' });
+    await picker.click();
+    await expect(list).toBeVisible();
     await popup.evaluate(() => {
       chrome.tabs.sendMessage = new Proxy(chrome.tabs.sendMessage, {
         apply(target, receiver, args) {
@@ -361,6 +367,8 @@ test.describe('popup controls', () => {
       });
     });
     await expect(status(popup)).toContainText('Cannot mix this tab.');
+    await expect(list).toBeHidden();
+    await expect(picker).toHaveAttribute('aria-expanded', 'false');
     await expect(popup.getByRole('slider', { name: 'Speed' })).toBeDisabled();
     await expect(popup.getByRole('button', { name: 'Effects' })).toBeDisabled();
   });

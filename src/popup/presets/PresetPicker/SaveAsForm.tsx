@@ -56,7 +56,7 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
         <input
           ref={input}
           id="save-name"
-          className="h-6.5 min-w-0 flex-1 border border-t-shade border-r-white border-b-white border-l-shade bg-white px-1"
+          className="sunken h-6.5 min-w-0 flex-1 bg-white px-1"
           type="text"
           aria-label="Preset name"
           aria-describedby={failed ? 'save-error' : undefined}

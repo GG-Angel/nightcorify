@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'r
 import { eqParameters } from '@/domain/eq-response';
 import { eqBandId, eqBands, eqLimits, initEq, type EqBand, type EqSettings } from '@/domain/eq-settings';
 import { Button } from '../../ui/Button';
+import { EffectPanel } from '../EffectPanel';
 import { fromPlot, plot, toX, toY, traceResponse } from './eq-plot';
 import { ExactField } from './ExactField';
 
@@ -61,7 +62,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
   }
 
   return (
-    <div className="grid gap-2 border-t border-dashed border-shade px-2.5 py-2 text-text">
+    <EffectPanel className="grid gap-2 py-2">
       <svg
         ref={graph}
         id="eq-graph"
@@ -228,6 +229,6 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
       >
         Reset to flat
       </Button>
-    </div>
+    </EffectPanel>
   );
 }

@@ -5,6 +5,8 @@ import { pickPreset, status, unitOrder } from './fixtures/popup';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
+const equalizerChunk = /\/chunks\/Equalizer-[^/]+\.js$/;
+
 test('dragging a band updates the graph and exact fields without reordering the chain', async ({ popup }) => {
   await popup.locator('#eq-header').click();
   const order = await unitOrder(popup);
@@ -30,15 +32,24 @@ test('dragging a band updates the graph and exact fields without reordering the 
   await expect(curve).toHaveAttribute('d', flat!);
 });
 
-test('EQ mounts on first open and keeps its settings and selected band', async ({ popup }) => {
+test('EQ loads on first open and keeps its settings and selected band', async ({ popup }) => {
+  const cdp = await popup.context().newCDPSession(popup);
+  let loads = 0;
+  cdp.on('Debugger.scriptParsed', ({ url }) => {
+    if (equalizerChunk.test(url)) loads++;
+  });
+  await cdp.send('Debugger.enable');
+
   await pickPreset(popup, 'Nightcore');
   const header = popup.locator('#eq-header');
   await expect(popup.locator('#eq-graph')).toHaveCount(0);
+  expect(loads).toBe(0);
   await header.click();
   const toggle = popup.getByRole('checkbox', { name: 'EQ on' });
   const gain = popup.getByRole('spinbutton', { name: 'Gain (dB)' });
   const high = popup.getByRole('button', { name: 'High shelf', exact: true });
   await high.click();
+  await expect.poll(() => loads).toBe(1);
   const cutoff = popup.getByRole('spinbutton', { name: 'Freq (Hz)' });
   await cutoff.fill('400');
   await cutoff.press('Tab');
@@ -55,6 +66,22 @@ test('EQ mounts on first open and keeps its settings and selected band', async (
   await header.click();
   await expect(high).toHaveAttribute('aria-pressed', 'true');
   await expect(cutoff).toHaveValue('400');
+  expect(loads).toBe(1);
+  await cdp.detach();
+});
+
+test('an EQ controls load failure leaves the rest of the popup usable', async ({ popup }) => {
+  await popup.evaluate(() => {
+    const policy = document.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "script-src 'none'";
+    document.head.append(policy);
+  });
+  await popup.locator('#eq-header').click();
+  await expect(popup.locator('#eq-unit').getByRole('alert')).toHaveText(
+    'Could not load EQ controls. Reopen the popup to try again.',
+  );
+  await expect(popup.getByRole('slider', { name: 'Speed' })).toBeEnabled();
 });
 
 test('the EQ graph keeps the player sample rate after power is turned off', async ({ popup }) => {

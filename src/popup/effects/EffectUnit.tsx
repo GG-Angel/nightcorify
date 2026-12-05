@@ -53,14 +53,14 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
       />
       <details
         id={effect === effectId.clipper ? 'clipper-panel' : undefined}
-        className="group text-title peer-not-checked:text-shade"
+        className="text-title peer-not-checked:text-shade"
         name="fx"
         onToggle={changeOpen ? ({ currentTarget }) => changeOpen(currentTarget.open) : undefined}
       >
         <summary
           id={`${effect}-header`}
           title={effect === effectId.pitch ? 'Experimental Signalsmith Stretch effect' : undefined}
-          className="select-none flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 group-open:after:content-['▾'] after:content-['▸'] focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden"
+          className="effect-summary"
           onPointerDown={startPress}
         >
           {title}{' '}

@@ -161,6 +161,7 @@ export function App() {
           </div>
           <PresetPicker
             presets={presets}
+            available={available}
             saveAs={saveAs?.mode === mode ? saveAs : undefined}
             showingExport={exportRows !== undefined}
             closeSaveAs={() => {

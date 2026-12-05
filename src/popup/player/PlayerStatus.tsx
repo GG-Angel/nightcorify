@@ -38,9 +38,14 @@ type PlayerStatusProps = Readonly<{
 export function PlayerStatus({ player, unavailable, presetError, dismissPresetError }: PlayerStatusProps) {
   const { text, light, detail } = statusMessage(player, unavailable);
   return (
-    <footer className="mt-0.75 border border-t-shade border-r-white border-b-white border-l-shade px-2 py-1">
+    <footer className="sunken mt-0.75 px-2 py-1">
       <div className="flex items-center gap-1.75">
-        <span id="status-light" className="status-light" aria-hidden="true" data-mode={light} />
+        <span
+          id="status-light"
+          className="size-3 flex-none border border-line bg-shade data-[mode=live]:bg-live data-[mode=notice]:bg-notice"
+          aria-hidden="true"
+          data-mode={light}
+        />
         <output
           id="status"
           className={detail ? 'flex-1 font-bold' : 'flex-1'}

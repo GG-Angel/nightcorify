@@ -6,12 +6,13 @@ import { SaveAsForm } from './SaveAsForm';
 
 type PresetPickerProps = Readonly<{
   presets: ReturnType<typeof usePresets>;
+  available: boolean;
   saveAs?: { name: string; key: number };
   closeSaveAs: () => boolean;
   showingExport: boolean;
 }>;
 
-export function PresetPicker({ presets, saveAs, closeSaveAs, showingExport }: PresetPickerProps) {
+export function PresetPicker({ presets, available, saveAs, closeSaveAs, showingExport }: PresetPickerProps) {
   const selector = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
   const savingAs = saveAs !== undefined;
@@ -33,7 +34,7 @@ export function PresetPicker({ presets, saveAs, closeSaveAs, showingExport }: Pr
         >
           &#x25c0;&#xfe0e;
         </Button>
-        <PresetCombobox presets={presets} selector={selector} hidden={savingAs || showingExport} />
+        <PresetCombobox presets={presets} selector={selector} inactive={!available || savingAs || showingExport} />
         <Button
           id="next"
           className="h-6.5 w-6 text-[10px]"
