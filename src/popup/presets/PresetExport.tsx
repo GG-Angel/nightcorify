@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type SubmitEvent } from 'react';
 import { warn } from '@/lib/log';
-import { PresetNameLabel } from './PresetName';
+import { PresetNameLabel } from './PresetNameLabel';
 import type { ExportPreset } from './types';
 
 const controlsLabel = { full: 'Full', limited: 'Limited' };
@@ -25,7 +25,12 @@ function downloadPresets(presets: ExportPreset[]) {
   }
 }
 
-export function PresetExport({ presets, close }: Readonly<{ presets?: ExportPreset[]; close: () => void }>) {
+type PresetExportProps = Readonly<{
+  presets?: ExportPreset[];
+  close: () => void;
+}>;
+
+export function PresetExport({ presets, close }: PresetExportProps) {
   const all = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const grid = useRef<HTMLElement>(null);

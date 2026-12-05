@@ -81,7 +81,10 @@ Install dependencies with `bun install --frozen-lockfile`.
 In `src/popup/`, `App.tsx` assembles the popup. Use `components/` for UI outside
 the feature folders, `hooks/` for popup-level hooks, `lib/` for non-React logic,
 and `styles/` for base styles. Keep feature-specific files in `presets/` or
-`skins/`.
+`skins/`. Put each React component in its own file. When a component has
+several private subcomponents, keep them together in a folder named after the
+parent component. For a component with props, declare a separate type or
+interface named after the component, such as `SliderProps`.
 
 ## Privacy
 

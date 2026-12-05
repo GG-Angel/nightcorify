@@ -5,7 +5,13 @@ import type { EditMix } from '../hooks/use-player';
 import { formatSetting } from '../lib/format';
 import { outputClass, Slider } from './Slider';
 
-export function Playback({ mix, player, editMix }: Readonly<{ mix: Mix; player?: PlayerState; editMix: EditMix }>) {
+type PlaybackProps = Readonly<{
+  mix: Mix;
+  player?: PlayerState;
+  editMix: EditMix;
+}>;
+
+export function Playback({ mix, player, editMix }: PlaybackProps) {
   const { speed, preservePitch } = mix.settings;
   const useActual = mix === player && player.actual;
   const effectiveSpeed = useActual ? useActual.speed : speed;

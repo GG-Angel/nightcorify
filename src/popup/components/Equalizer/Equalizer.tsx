@@ -1,76 +1,20 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { eqParameters } from '@/model/eq-response';
 import { eqBandId, eqBands, eqLimits, initEq, type EqBand, type EqSettings } from '@/model/eq-settings';
 import { fromPlot, plot, toX, toY, traceResponse } from './eq-plot';
+import { ExactField } from './ExactField';
 
 const bandLabel = { low: 'Low shelf', mid: 'Mid bell', high: 'High shelf' } satisfies Record<EqBand, string>;
 const graphFallbackSampleRateHz = 48000;
 
-function ExactField({
-  id,
-  label,
-  value,
-  limits,
-  band,
-  reset,
-  change,
-}: Readonly<{
-  id: string;
-  label: React.ReactNode;
-  value: number;
-  limits: (typeof eqLimits)[keyof typeof eqLimits];
-  band: EqBand;
-  reset: number;
-  change: (value: number) => void;
-}>) {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useLayoutEffect(() => {
-    if (inputRef.current) inputRef.current.value = String(value);
-  }, [value, band, reset]);
-
-  const commit = (input: HTMLInputElement) => {
-    if (input.reportValidity()) change(input.valueAsNumber);
-  };
-  const commitNativeChange = useEffectEvent(commit);
-  useEffect(() => {
-    const input = inputRef.current;
-    if (!input) return;
-    const onChange = () => commitNativeChange(input);
-    input.addEventListener('change', onChange);
-    return () => input.removeEventListener('change', onChange);
-  }, []);
-
-  return (
-    <label htmlFor={id}>
-      {label}
-      <input
-        ref={inputRef}
-        className="block w-full border border-line bg-button px-1 text-ink"
-        id={id}
-        type="number"
-        required
-        {...limits}
-        defaultValue={value}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') commit(event.currentTarget);
-        }}
-      />
-    </label>
-  );
-}
-
-export function Equalizer({
-  eq,
-  sampleRate = graphFallbackSampleRateHz,
-  disabled,
-  update,
-}: Readonly<{
+type EqualizerProps = Readonly<{
   eq: EqSettings;
   sampleRate?: number;
   disabled: boolean;
   update: (edit: (eq: EqSettings) => EqSettings) => void;
-}>) {
+}>;
+
+export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled, update }: EqualizerProps) {
   const [selected, setSelected] = useState<EqBand>(eqBandId.low);
   const [front, setFront] = useState<EqBand>(eqBandId.low);
   const [reset, setReset] = useState(0);

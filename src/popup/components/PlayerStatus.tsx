@@ -28,15 +28,13 @@ function statusMessage(player?: PlayerState, unavailable?: boolean, notice?: str
   return { text, light: phase === playerPhase.off || phase === playerPhase.live ? phase : 'notice' };
 }
 
-export function PlayerStatus({
-  player,
-  unavailable,
-  notice,
-}: {
+type PlayerStatusProps = {
   player?: PlayerState;
   unavailable?: boolean;
   notice?: string;
-}) {
+};
+
+export function PlayerStatus({ player, unavailable, notice }: PlayerStatusProps) {
   const { text, light, detail } = statusMessage(player, unavailable, notice);
   return (
     <footer className="mt-0.75 border border-t-shade border-r-white border-b-white border-l-shade px-2 py-1">

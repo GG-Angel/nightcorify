@@ -13,7 +13,12 @@ const pointX = Array.from({ length: scopePoints }, (_, i) => ((size * i) / (scop
 const plot = (trace: number[]) =>
   trace.map((sample, i) => `${i ? 'L' : 'M'}${pointX[i]} ${y(sample).toFixed(2)}`).join(' ');
 
-export function ClipScope({ tabId, ceiling }: Readonly<{ tabId?: number; ceiling?: number }>) {
+type ClipScopeProps = Readonly<{
+  tabId?: number;
+  ceiling?: number;
+}>;
+
+export function ClipScope({ tabId, ceiling }: ClipScopeProps) {
   const [scope, setScope] = useState<Scope | null>(null);
   const inFlight = useRef<Promise<Scope | null> | null>(null);
 

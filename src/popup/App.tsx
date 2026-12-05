@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { warn } from '@/lib/log';
 import { mixMode, type Mode } from '@/model/state';
-import { Effects } from './components/Effects';
+import { Effects } from './components/Effects/Effects';
 import { Playback } from './components/Playback';
 import { PlayerStatus } from './components/PlayerStatus';
 import { usePlayer } from './hooks/use-player';
 import { PresetExport } from './presets/PresetExport';
-import { PresetPicker } from './presets/PresetPicker';
+import { PresetPicker } from './presets/PresetPicker/PresetPicker';
 import type { ExportPreset } from './presets/types';
 import { usePresets } from './presets/use-presets';
 import { schemes, useScheme } from './skins/use-scheme';
