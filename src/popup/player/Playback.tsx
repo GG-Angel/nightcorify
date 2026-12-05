@@ -24,12 +24,14 @@ export function Playback({ mix, player, editMix }: PlaybackProps) {
     preservePitch || effectiveSpeed <= 0
       ? 0
       : Number((semitonesPerOctave * Math.log2(effectiveSpeed)).toFixed(pitchDecimalPlaces));
+
   function update(settings: Partial<LimitedSettings>) {
     editMix((current) => {
       if (current.mode === mixMode.full) return { ...current, settings: { ...current.settings, ...settings } };
       return { ...current, settings: { ...current.settings, ...settings } };
     });
   }
+
   return (
     <>
       <SectionHeading>Playback</SectionHeading>

@@ -63,6 +63,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
   const graph = useRef<SVGSVGElement>(null);
   const drag = useRef<{ id: number; band: EqBand; x: number; y: number } | null>(null);
   const refocus = useRef<SVGGElement | null>(null);
+
   const { low, mid, high } = eq;
   const response = useMemo(
     () => traceResponse({ enabled: false, low, mid, high }, sampleRate),
@@ -79,6 +80,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
       sampleRate,
     ],
   );
+
   const [frequency, gain, shape] = eqParameters(eq, selected);
   const bands = [...eqBands.filter((band) => band !== front), front];
   const isMid = selected === eqBandId.mid;
@@ -96,6 +98,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
   function finishDrag(event: PointerEvent<SVGGElement>) {
     const active = drag.current;
     if (active?.id !== event.pointerId) return;
+
     drag.current = null;
     if (front !== active.band && document.activeElement === event.currentTarget) refocus.current = event.currentTarget;
     setFront(active.band);
@@ -152,12 +155,14 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
                   if (disabled || !event.isPrimary || event.button !== 0 || drag.current) return;
                   const start = point(event);
                   if (!start) return;
+
                   drag.current = {
                     id: event.pointerId,
                     band,
                     x: start.x - toX(values.frequency),
                     y: start.y - toY(values.gain),
                   };
+
                   event.currentTarget.setPointerCapture(event.pointerId);
                   event.currentTarget.focus();
                   setSelected(band);

@@ -17,6 +17,7 @@ function placePresetList(list: HTMLElement, trigger: HTMLElement) {
   const viewportHeight = document.documentElement.clientHeight;
   const spaceBelow = viewportHeight - bottom;
   const opensAbove = spaceBelow < Math.min(preferredListHeightPx, spaceAbove);
+
   const { style } = list;
   style.left = `${left}px`;
   style.width = `${width}px`;
@@ -36,6 +37,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState<string>();
   const search = useRef({ text: '', time: 0 });
+
   const { builtins, users } = presets;
   const { groups, options } = useMemo(() => {
     const groups: { label: string; options: readonly (PresetName & { value: string })[] }[] = [
@@ -52,6 +54,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
     const trigger = selector.current;
     const popup = list.current;
     if (inactive || !trigger || !popup || !options.length) return;
+
     placePresetList(popup, trigger);
     search.current.text = '';
     setActiveValue(options[index]?.value ?? options[0]?.value);
@@ -106,6 +109,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
     const previous = timeStamp - search.current.time > typeaheadTimeoutMs ? '' : search.current.text;
     const text = previous === letter ? letter : `${previous}${letter}`;
     search.current = { text, time: timeStamp };
+
     const start = text.length === 1 ? activeIndex + 1 : Math.max(activeIndex, 0);
     const match = [...options.slice(start), ...options.slice(0, start)].find(({ name }) =>
       name.toLowerCase().startsWith(text),
@@ -120,11 +124,13 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
       hide();
       return;
     }
+
     if (isActivationKey(key)) {
       event.preventDefault();
       if (activeOption) select(activeOption.value);
       return;
     }
+
     const next = navigationTarget(key);
     if (next !== undefined) {
       event.preventDefault();

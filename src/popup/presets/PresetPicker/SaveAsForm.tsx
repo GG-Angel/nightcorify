@@ -19,6 +19,7 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
   const input = useRef<HTMLInputElement>(null);
   const active = useRef(false);
   const viewVersion = useRef(0);
+
   useLayoutEffect(() => {
     active.current = true;
     input.current?.select();
@@ -26,6 +27,7 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
       active.current = false;
     };
   }, []);
+
   useLayoutEffect(() => {
     if (showingExport) viewVersion.current++;
   }, [showingExport]);
@@ -38,9 +40,11 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed || saving) return;
+
     const submittedFrom = viewVersion.current;
     setSaving(true);
     setFailed(false);
+
     try {
       const saved = await save(trimmed);
       if (saved && active.current && submittedFrom === viewVersion.current) close();

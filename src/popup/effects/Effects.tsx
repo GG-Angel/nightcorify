@@ -33,6 +33,7 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
   const [dragging, setDragging] = useState(false);
   const [eqOpened, setEqOpened] = useState(false);
   const [clipperOpen, setClipperOpen] = useState(false);
+
   const edit = useCallback(
     (update: (settings: Settings) => Settings) => {
       editMix((mix) => {
@@ -50,11 +51,14 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
         const visible = current.chain.filter(isEffectAvailable);
         const index = target(visible);
         if (!visible.includes(effect)) return current;
+
         const reordered = visible.filter((item) => item !== effect);
         reordered.splice(Math.max(0, index), 0, effect);
         if (visible.every((item, i) => item === reordered[i])) return current;
+
         const focused = document.activeElement;
         if (focused instanceof HTMLElement && chain.current?.contains(focused)) restoreFocus.current = focused;
+
         let next = 0;
         return {
           ...current,
@@ -80,10 +84,12 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
   useEffect(() => {
     let afterDrag = false;
     let timer: ReturnType<typeof setTimeout>;
+
     function cancel() {
       press.current = null;
       setDragging(false);
     }
+
     function onMove(event: PointerEvent) {
       if (press.current?.pointer !== event.pointerId) return;
       if (!event.buttons) return cancel();
@@ -93,6 +99,7 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
         press.current.dragging = true;
         setDragging(true);
       }
+
       const index = Array.from(chain.current?.children ?? []).filter((item) => {
         if (item.id === effectUnitId(effect)) return false;
         const { top, height } = item.getBoundingClientRect();
@@ -100,6 +107,7 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
       }).length;
       move(effect, () => index);
     }
+
     function onUp(event: PointerEvent) {
       if (press.current?.pointer !== event.pointerId) return;
       if (press.current.dragging) {
@@ -110,20 +118,24 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
       }
       cancel();
     }
+
     function onClick(event: MouseEvent) {
       if (!afterDrag) return;
       afterDrag = false;
       event.preventDefault();
       event.stopPropagation();
     }
+
     if (disabled || hidden) {
       cancel();
       return;
     }
+
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', cancel);
     document.addEventListener('click', onClick, true);
+
     return () => {
       clearTimeout(timer);
       document.removeEventListener('pointermove', onMove);
@@ -137,6 +149,7 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
     edit((current) => {
       if (effect === effectId.eq) return { ...current, eq: { ...current.eq, enabled } };
       if (effect === effectId.clipper) return { ...current, clipperEnabled: enabled };
+
       const bypass = effectBypass[effect];
       if (!enabled) {
         const keys = Object.keys(bypass) as SettingKey[];

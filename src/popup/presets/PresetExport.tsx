@@ -27,12 +27,14 @@ export function PresetExport({ presets, close }: PresetExportProps) {
   const all = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const grid = useRef<HTMLElement>(null);
+
   const [sort, setSort] = useState<{ by: SortColumn; descending: boolean }>({
     by: sortColumn.name,
     descending: false,
   });
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [failed, setFailed] = useState(false);
+
   const open = presets !== undefined;
   const rows = useMemo(() => {
     if (!presets) return empty;
@@ -42,6 +44,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
       return direction * a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name);
     });
   }, [presets, sort]);
+
   const count = selected.size;
   const allSelected = count > 0 && count === rows.length;
   const bulkLabel = allSelected ? 'Deselect all presets' : 'Select all presets';
@@ -51,6 +54,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
   useLayoutEffect(() => {
     if (all.current) all.current.indeterminate = count > 0 && !allSelected;
   }, [count, allSelected]);
+
   useLayoutEffect(() => {
     if (!open) return;
     if (grid.current) grid.current.scrollTop = 0;
@@ -60,6 +64,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
   function sortBy(by: SortColumn) {
     setSort((current) => ({ by, descending: current.by === by && !current.descending }));
   }
+
   function sortDirection(by: SortColumn) {
     if (sort.by !== by) return undefined;
     return sort.descending ? 'descending' : 'ascending';
@@ -70,9 +75,11 @@ export function PresetExport({ presets, close }: PresetExportProps) {
     setFailed(false);
     close();
   }
+
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!count) return;
+
     try {
       downloadPresets(rows.filter((preset) => selected.has(rowKey(preset))));
       leave();

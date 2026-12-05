@@ -33,6 +33,7 @@ const summaryKeys: Record<Exclude<Effect, typeof effectId.eq>, SettingKey[]> = {
   pitch: ['pitchShift'],
   clipper: ['clipperCeiling'],
 };
+
 export function summarizeEffect(effect: Effect, settings: Settings) {
   if (effect === effectId.eq) {
     const adjusted = eqBands.filter((band) => settings.eq[band].gain !== flatEqGainDb).length;

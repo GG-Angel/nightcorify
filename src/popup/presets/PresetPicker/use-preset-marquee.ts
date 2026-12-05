@@ -57,20 +57,24 @@ export function usePresetMarquee() {
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let animations: Animation[] = [];
+
     function cancel() {
       for (const animation of animations) animation.cancel();
       animations = [];
     }
+
     const update = () => {
       const overflow = text.offsetWidth - frame.clientWidth;
       cancel();
       frame.style.setProperty(fadeRightProperty, overflow > 0 ? fade : noFade);
       if (overflow > 0 && !reducedMotion.matches) animations = animateMarquee(text, frame, overflow);
     };
+
     const observer = new ResizeObserver(update);
     observer.observe(text);
     observer.observe(frame);
     reducedMotion.addEventListener('change', update);
+
     return () => {
       observer.disconnect();
       reducedMotion.removeEventListener('change', update);

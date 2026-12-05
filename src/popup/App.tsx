@@ -28,12 +28,14 @@ export function App() {
   const player = usePlayer();
   const presets = usePresets(player.mix, player.tabId, player.readMix, player.editMix);
   const skin = useScheme();
+
   const menu = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const focusMenu = useRef(false);
   const [exportRows, setExportRows] = useState<ExportPreset[]>();
   const [saveAs, setSaveAs] = useState<{ mode: Mode; name: string; key: number }>();
   const [presetError, setPresetError] = useState<PresetAction>();
+
   const mode = player.mix.mode;
   const limited = mode === mixMode.limited;
   const available = player.tabId !== undefined && presets.ready;
@@ -44,6 +46,7 @@ export function App() {
       menuButton.current?.focus();
     }
   }, [exportRows]);
+
   useLayoutEffect(() => {
     setSaveAs((current) => (current?.mode === mode ? current : undefined));
   }, [mode]);
@@ -60,6 +63,7 @@ export function App() {
       },
     );
   }
+
   const shortcut = useEffectEvent((event: KeyboardEvent) => {
     if (event.key.toLowerCase() !== saveShortcutKey || !(event.ctrlKey || event.metaKey)) return;
     event.preventDefault();

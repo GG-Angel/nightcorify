@@ -21,6 +21,7 @@ export function ExactField({ id, label, value, limits, band, reset, change }: Ex
   const commit = (input: HTMLInputElement) => {
     if (input.reportValidity()) change(input.valueAsNumber);
   };
+
   const commitNativeChange = useEffectEvent(commit);
   useEffect(() => {
     const input = inputRef.current;
