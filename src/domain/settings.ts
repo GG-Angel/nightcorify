@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { percentPerUnit, semitonesPerOctave } from '@/lib/units';
-import { EqSchema, initEq, type EqSettings } from './eq-settings';
+import { EqSchema, eqMatches, initEq, type EqSettings } from './eq-settings';
 import { numberInRange } from './limits';
 
 const percentSliderLimits = { min: 0, max: percentPerUnit, step: 1 } as const;
@@ -128,3 +128,18 @@ export const SettingsSchema = v.object({
 
 export const LimitedSettingsSchema = v.object({ speed: numberInRange(limits.speed), preservePitch: v.boolean() });
 export type LimitedSettings = v.InferOutput<typeof LimitedSettingsSchema>;
+
+export function limitedSettingsMatch(a: LimitedSettings, b: LimitedSettings) {
+  return a.speed === b.speed && a.preservePitch === b.preservePitch;
+}
+
+export function settingsMatch(a: Settings, b: Settings) {
+  return (
+    a.preservePitch === b.preservePitch &&
+    a.clipperEnabled === b.clipperEnabled &&
+    eqMatches(a.eq, b.eq) &&
+    settingKeys.every((key) => a[key] === b[key]) &&
+    a.chain.length === b.chain.length &&
+    a.chain.every((effect, index) => effect === b.chain[index])
+  );
+}

@@ -1,16 +1,33 @@
-import { defaultMix, type Mix, type PlayerState } from '@/domain/state';
+import { limitedSettingsMatch, settingsMatch } from '@/domain/settings';
+import { defaultMix, mixMode, type Mix, type PlayerState } from '@/domain/state';
 import { playerMessage, type Command } from '@/extension/protocol';
 
 type MixSyncOptions = {
   openTab: () => Promise<number>;
   sendCommand: (tabId: number, command: Command) => Promise<PlayerState>;
-  onMixChange: (mix: Mix) => void;
-  onPlayerStatus: (state: PlayerState) => void;
+  onEdit: (mix: Mix) => void;
+  onPlayerState: (state: PlayerState) => void;
   onUnavailable: (error: unknown) => void;
 };
 
-export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatus, onUnavailable }: MixSyncOptions) {
+function playerStatesMatch(a: PlayerState, b: PlayerState) {
+  if (
+    a.enabled !== b.enabled ||
+    a.userPresetId !== b.userPresetId ||
+    a.phase !== b.phase ||
+    a.actual?.speed !== b.actual?.speed ||
+    a.actual?.sampleRate !== b.actual?.sampleRate
+  )
+    return false;
+
+  return a.mode === mixMode.full
+    ? b.mode === mixMode.full && settingsMatch(a.settings, b.settings)
+    : b.mode === mixMode.limited && limitedSettingsMatch(a.settings, b.settings);
+}
+
+export function createMixSync({ openTab, sendCommand, onEdit, onPlayerState, onUnavailable }: MixSyncOptions) {
   let mix: Mix = defaultMix;
+  let confirmed: PlayerState | undefined;
   let tabId: number | undefined;
   let hasUnsentChanges = false;
   let isRequestInFlight = false;
@@ -41,10 +58,10 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
     if (stopped) return;
     if (hasUnsentChanges) {
       void sync();
-    } else {
+    } else if (command.type === playerMessage.set || !confirmed || !playerStatesMatch(confirmed, tabState)) {
+      confirmed = tabState;
       mix = tabState;
-      onMixChange(mix);
-      onPlayerStatus(tabState);
+      onPlayerState(tabState);
     }
   }
 
@@ -77,7 +94,7 @@ export function createMixSync({ openTab, sendCommand, onMixChange, onPlayerStatu
       if (stopped) return;
       mix = nextMix;
       hasUnsentChanges = true;
-      onMixChange(mix);
+      onEdit(mix);
       void sync();
     },
   };

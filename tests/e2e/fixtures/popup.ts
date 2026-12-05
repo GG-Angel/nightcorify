@@ -6,6 +6,13 @@ export async function pickPreset(popup: Page, label: string) {
   await presetPicker(popup).click();
   await popup.getByRole('option', { name: label, exact: true }).click();
 }
+export async function expectNoUserPresets(popup: Page) {
+  const picker = presetPicker(popup);
+  await picker.click();
+  await expect(popup.getByRole('group', { name: 'Built-in' })).toBeVisible();
+  await expect(popup.getByRole('group', { name: 'Mine' })).toHaveCount(0);
+  await picker.press('Escape');
+}
 export const status = (popup: Page) => popup.locator('#status');
 export const unitOrder = (popup: Page) =>
   popup.locator('#chain > div').evaluateAll((units) => units.map((unit) => unit.id));

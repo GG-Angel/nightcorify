@@ -42,14 +42,6 @@ bun run build
 2. Run the app.
 3. Enable **Nightcorify** in **Safari → Settings → Extensions**.
 
-## Presets
-
-**Save as** always creates a new preset, even if the name is already in use.
-**Save** updates only the selected preset. The picker and export list show a
-muted number after each duplicate name in the same mode. **Export presets**
-keeps each selected preset as a separate record with its original name in the
-version 2 JSON file.
-
 ## Development
 
 Install dependencies with `bun install --frozen-lockfile`.

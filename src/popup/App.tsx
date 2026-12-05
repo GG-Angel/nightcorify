@@ -14,6 +14,12 @@ import { schemes, useScheme } from './appearance/use-scheme';
 import { MenuItem, MenuLabel, PopupMenu } from './ui/PopupMenu';
 import { PopupWindow, TitleBar, ToolbarButton } from './ui/PopupWindow';
 
+const presetErrorMessage = {
+  save: 'Could not save presets.',
+  delete: 'Could not delete preset.',
+};
+type PresetAction = keyof typeof presetErrorMessage;
+
 export function App() {
   const player = usePlayer();
   const presets = usePresets(player.mix, player.tabId, player.readMix, player.editMix);
@@ -23,9 +29,10 @@ export function App() {
   const focusMenu = useRef(false);
   const [exportRows, setExportRows] = useState<ExportPreset[]>();
   const [saveAs, setSaveAs] = useState<{ mode: Mode; name: string; key: number }>();
+  const [presetError, setPresetError] = useState<PresetAction>();
   const mode = player.mix.mode;
   const limited = mode === mixMode.limited;
-  const available = player.tabId !== undefined && presets.ready && skin.ready;
+  const available = player.tabId !== undefined && presets.ready;
 
   useLayoutEffect(() => {
     if (!exportRows && focusMenu.current) {
@@ -37,16 +44,22 @@ export function App() {
     setSaveAs((current) => (current?.mode === mode ? current : undefined));
   }, [mode]);
 
-  function updatePresets(action: () => Promise<unknown>) {
-    void action().catch((error: unknown) => {
-      warn('Could not store presets.', error);
-      player.showNotice('Could not save presets.');
-    });
+  function updatePresets(action: PresetAction) {
+    const operation = action === 'save' ? presets.save : presets.deletePreset;
+    void operation().then(
+      (success) => {
+        if (success) setPresetError((current) => (current === action ? undefined : current));
+      },
+      (error: unknown) => {
+        warn(presetErrorMessage[action], error);
+        setPresetError(action);
+      },
+    );
   }
   const shortcut = useEffectEvent((event: KeyboardEvent) => {
     if (event.key.toLowerCase() !== 's' || !(event.ctrlKey || event.metaKey)) return;
     event.preventDefault();
-    if (!exportRows && presets.view.unsavedValue !== undefined) updatePresets(presets.save);
+    if (!exportRows && presets.view.unsavedValue !== undefined) updatePresets('save');
   });
   useEffect(() => {
     const handle = (event: KeyboardEvent) => shortcut(event);
@@ -94,7 +107,7 @@ export function App() {
             id="save"
             aria-keyshortcuts="Control+S Meta+S"
             disabled={presets.view.unsavedValue === undefined}
-            onClick={() => chooseMenuAction(() => updatePresets(presets.save))}
+            onClick={() => chooseMenuAction(() => updatePresets('save'))}
           >
             Save
           </MenuItem>
@@ -121,14 +134,14 @@ export function App() {
           <MenuItem
             id="delete"
             disabled={!presets.view.canDelete}
-            onClick={() => chooseMenuAction(() => updatePresets(presets.deletePreset))}
+            onClick={() => chooseMenuAction(() => updatePresets('delete'))}
           >
             Delete preset
           </MenuItem>
           <hr className="my-0.5 border-shade" />
           <MenuItem
             id="open-preset-export"
-            disabled={!presets.ready}
+            disabled={!presets.exportReady}
             onClick={() => chooseMenuAction(() => setExportRows(presets.exportRows()))}
           >
             Export presets&hellip;
@@ -166,7 +179,15 @@ export function App() {
             editMix={player.editMix}
           />
         </fieldset>
-        <PlayerStatus player={player.player} unavailable={player.unavailable} notice={player.notice} />
+        <PlayerStatus
+          player={player.player}
+          unavailable={player.unavailable}
+          presetError={presetError === undefined ? undefined : presetErrorMessage[presetError]}
+          dismissPresetError={() => {
+            menuButton.current?.focus();
+            setPresetError(undefined);
+          }}
+        />
       </PopupWindow>
       <PresetExport
         presets={exportRows}

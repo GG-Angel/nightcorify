@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest';
+import { initLimitedSettings } from '@/domain/settings';
 import { defaultMix, type PlayerState } from '@/domain/state';
 import { createMixSync } from '@/features/player/mix-sync';
 import type { Command } from '@/extension/protocol';
@@ -9,26 +10,25 @@ function setup() {
   const sendCommand = vi
     .fn<(tabId: number, command: Command) => Promise<PlayerState>>()
     .mockResolvedValue(initialState);
-  const onMixChange = vi.fn();
-  const onPlayerStatus = vi.fn();
+  const onEdit = vi.fn();
+  const onPlayerState = vi.fn();
   const onUnavailable = vi.fn();
   const sync = createMixSync({
     openTab: async () => 1,
     sendCommand,
-    onMixChange,
-    onPlayerStatus,
+    onEdit,
+    onPlayerState,
     onUnavailable,
   });
-  return { sync, sendCommand, onMixChange, onPlayerStatus, onUnavailable };
+  return { sync, sendCommand, onEdit, onPlayerState, onUnavailable };
 }
 
 it.each(['get', 'set'] as const)(
   'coalesces newer edits behind a pending %s and ignores its stale reply',
   async (kind) => {
-    const { sync, sendCommand, onMixChange, onPlayerStatus } = setup();
+    const { sync, sendCommand, onEdit, onPlayerState } = setup();
     await sync.connect();
-    onMixChange.mockClear();
-    onPlayerStatus.mockClear();
+    onPlayerState.mockClear();
     const pending = Promise.withResolvers<PlayerState>();
     const resent = Promise.withResolvers<PlayerState>();
     sendCommand.mockReturnValueOnce(pending.promise).mockReturnValueOnce(resent.promise);
@@ -46,27 +46,72 @@ it.each(['get', 'set'] as const)(
       1,
       kind === 'get' ? { type: 'nightcorify:get' } : { type: 'nightcorify:set', ...firstEdit },
     );
-    expect(onMixChange).toHaveBeenLastCalledWith(latestEdit);
-    onMixChange.mockClear();
+    expect(onEdit).toHaveBeenLastCalledWith(latestEdit);
+    onEdit.mockClear();
 
     pending.resolve({ ...firstEdit, phase: 'gesture' });
     await pending.promise;
     expect(sync.mix).toEqual(latestEdit);
-    expect(onMixChange).not.toHaveBeenCalled();
-    expect(onPlayerStatus).not.toHaveBeenCalled();
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onPlayerState).not.toHaveBeenCalled();
     expect(sendCommand).toHaveBeenCalledTimes(3);
     expect(sendCommand).toHaveBeenLastCalledWith(1, { type: 'nightcorify:set', ...latestEdit });
 
     const confirmedState: PlayerState = { ...latestEdit, phase: 'live' };
     resent.resolve(confirmedState);
     await resent.promise;
-    expect(onMixChange).toHaveBeenCalledWith(confirmedState);
-    expect(onPlayerStatus).toHaveBeenCalledWith(confirmedState);
+    expect(sync.mix).toBe(confirmedState);
+    expect(onPlayerState).toHaveBeenCalledWith(confirmedState);
   },
 );
 
+it.each([initialState, { ...initialState, mode: 'limited', settings: initLimitedSettings }] satisfies PlayerState[])(
+  'keeps the confirmed snapshot on an unchanged $mode poll',
+  async (state) => {
+    const { sync, sendCommand, onPlayerState } = setup();
+    sendCommand.mockResolvedValueOnce(state).mockResolvedValueOnce(structuredClone(state));
+    await sync.connect();
+    onPlayerState.mockClear();
+
+    await sync.sync();
+
+    expect(sync.mix).toBe(state);
+    expect(onPlayerState).not.toHaveBeenCalled();
+  },
+);
+
+it('publishes an edit acknowledgment even if it matches the previous confirmed state', async () => {
+  const { sync, sendCommand, onPlayerState } = setup();
+  await sync.connect();
+  onPlayerState.mockClear();
+  const pending = Promise.withResolvers<PlayerState>();
+  sendCommand.mockReturnValueOnce(pending.promise);
+
+  sync.commit(structuredClone(initialState));
+  const acknowledgment = structuredClone(initialState);
+  pending.resolve(acknowledgment);
+  await pending.promise;
+
+  expect(sync.mix).toBe(acknowledgment);
+  expect(onPlayerState).toHaveBeenCalledExactlyOnceWith(acknowledgment);
+});
+
+it('publishes actual-speed changes even when the mix is unchanged', async () => {
+  const { sync, sendCommand, onPlayerState } = setup();
+  const state = { ...initialState, phase: 'live', actual: { speed: 1 } } satisfies PlayerState;
+  sendCommand.mockResolvedValueOnce(state);
+  await sync.connect();
+  onPlayerState.mockClear();
+  const next = { ...state, actual: { speed: 1.25 } };
+  sendCommand.mockResolvedValueOnce(next);
+
+  await sync.sync();
+
+  expect(onPlayerState).toHaveBeenCalledExactlyOnceWith(next);
+});
+
 it('adopts external mix changes on a poll with no pending edits', async () => {
-  const { sync, sendCommand, onMixChange, onPlayerStatus } = setup();
+  const { sync, sendCommand, onPlayerState } = setup();
   expect(await sync.connect()).toBe(true);
   const externalState: PlayerState = { ...defaultMix, enabled: true, phase: 'live' };
   sendCommand.mockResolvedValueOnce(externalState);
@@ -75,8 +120,7 @@ it('adopts external mix changes on a poll with no pending edits', async () => {
 
   expect(sendCommand).toHaveBeenLastCalledWith(1, { type: 'nightcorify:get' });
   expect(sync.mix).toEqual(externalState);
-  expect(onMixChange).toHaveBeenLastCalledWith(externalState);
-  expect(onPlayerStatus).toHaveBeenLastCalledWith(externalState);
+  expect(onPlayerState).toHaveBeenLastCalledWith(externalState);
 });
 
 it('reports a lost tab once and stops sending even if there is a queued edit', async () => {
@@ -102,8 +146,8 @@ it('does not send an initial command if the popup closes during tab discovery', 
   const sync = createMixSync({
     openTab: () => opened.promise,
     sendCommand,
-    onMixChange: vi.fn(),
-    onPlayerStatus: vi.fn(),
+    onEdit: vi.fn(),
+    onPlayerState: vi.fn(),
     onUnavailable: vi.fn(),
   });
   const connection = sync.connect();
@@ -115,14 +159,14 @@ it('does not send an initial command if the popup closes during tab discovery', 
 });
 
 it('ignores a pending player response and discards queued edits after stop', async () => {
-  const { sync, sendCommand, onMixChange, onPlayerStatus, onUnavailable } = setup();
+  const { sync, sendCommand, onEdit, onPlayerState, onUnavailable } = setup();
   await sync.connect();
   const pending = Promise.withResolvers<PlayerState>();
   sendCommand.mockReturnValueOnce(pending.promise);
   const poll = sync.sync();
   sync.commit({ ...defaultMix, enabled: true });
-  onMixChange.mockClear();
-  onPlayerStatus.mockClear();
+  onEdit.mockClear();
+  onPlayerState.mockClear();
 
   sync.stop();
   pending.resolve(initialState);
@@ -130,7 +174,7 @@ it('ignores a pending player response and discards queued edits after stop', asy
 
   expect(sync.mix.enabled).toBe(true);
   expect(sendCommand).toHaveBeenCalledTimes(2);
-  expect(onMixChange).not.toHaveBeenCalled();
-  expect(onPlayerStatus).not.toHaveBeenCalled();
+  expect(onEdit).not.toHaveBeenCalled();
+  expect(onPlayerState).not.toHaveBeenCalled();
   expect(onUnavailable).not.toHaveBeenCalled();
 });

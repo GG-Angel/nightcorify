@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type SubmitEvent } from 'react';
 import { downloadPresets } from '@/features/presets/export';
 import type { ExportPreset } from '@/features/presets/types';
 import { warn } from '@/lib/log';
@@ -23,12 +23,14 @@ export function PresetExport({ presets, close }: PresetExportProps) {
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [failed, setFailed] = useState(false);
   const open = presets !== undefined;
-  const rows = [...(presets ?? empty)].sort((a, b) => {
+  const rows = useMemo(() => {
+    if (!presets) return empty;
     const direction = sort.descending ? -1 : 1;
-    const byName = a.name.localeCompare(b.name);
-    if (sort.by === 'name') return direction * byName;
-    return direction * a.mode.localeCompare(b.mode) || byName;
-  });
+    return [...presets].sort((a, b) => {
+      if (sort.by === 'name') return direction * a.name.localeCompare(b.name);
+      return direction * a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name);
+    });
+  }, [presets, sort]);
   const count = selected.size;
   const allSelected = count > 0 && count === rows.length;
   const bulkLabel = allSelected ? 'Deselect all presets' : 'Select all presets';

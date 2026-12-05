@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { initLimitedSettings } from '@/domain/settings';
 import { defaultMix, mixMode, type EditMix, type Mix, type Mode } from '@/domain/state';
 import { fullPresetConfig, limitedPresetConfig } from './config';
@@ -22,25 +22,38 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
     full: new PresetLibrary(fullPresetConfig),
     limited: new PresetLibrary(limitedPresetConfig),
   }));
-  const [loaded, setLoaded] = useState<Record<Mode, boolean>>();
+  const [loaded, setLoaded] = useState<Partial<Record<Mode, boolean>>>({});
   const [, refresh] = useReducer((version: number) => version + 1, 0);
   const checkedModes = useRef(new Set<Mode>());
   const selectionVersions = useRef({ full: 0, limited: 0 });
   const library = mix.mode === mixMode.full ? full : limited;
+  const loadedForMode = loaded[mix.mode];
   const id = mix.userPresetId;
   const view = mix.mode === mixMode.full ? full.view(mix.settings, id) : limited.view(mix.settings, id);
   const editedName = id === undefined ? undefined : library.find(id)?.name;
-  const builtins = library.builtins().map(({ name, value }) => ({ name: capitalize(name), value }));
-  const users = library.userOptions().map(({ name, value, duplicateNumber }) => ({ name, value, duplicateNumber }));
-  const label = [...builtins, ...users].find(({ value }) => value === view.selectedValue) ?? {
-    name: view.selectedValue === fullPresetConfig.initialOption ? 'Init' : 'Custom',
-  };
+  const builtins = useMemo(
+    () => library.builtins().map(({ name, value }) => ({ name: capitalize(name), value })),
+    [library],
+  );
+  const users = library.userOptions();
+  const { canDelete, selectedValue } = view;
+  const label = useMemo(
+    () =>
+      (canDelete ? users : builtins).find(({ value }) => value === selectedValue) ?? {
+        name: selectedValue === fullPresetConfig.initialOption ? 'Init' : 'Custom',
+      },
+    [builtins, canDelete, selectedValue, users],
+  );
 
   useEffect(() => {
     let active = true;
-    void Promise.all([full.load(), limited.load()]).then(([full, limited]) => {
-      if (active) setLoaded({ full, limited });
-    });
+    function trackLoad(mode: Mode, pending: Promise<boolean>) {
+      void pending.then((success) => {
+        if (active) setLoaded((current) => ({ ...current, [mode]: success }));
+      });
+    }
+    trackLoad(mixMode.full, full.load());
+    trackLoad(mixMode.limited, limited.load());
     return () => {
       active = false;
     };
@@ -48,7 +61,7 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
 
   useEffect(() => {
     const mode = mix.mode;
-    if (tabId === undefined || !loaded?.[mode] || checkedModes.current.has(mode)) return;
+    if (tabId === undefined || !loadedForMode || checkedModes.current.has(mode)) return;
     if (readMix().mode !== mode || readMix().userPresetId !== id) return;
     checkedModes.current.add(mode);
     if (id === undefined || library.has(id)) return;
@@ -58,7 +71,7 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
         ? { ...current, settings: { ...defaultMix.settings }, userPresetId: undefined }
         : { ...current, settings: { ...initLimitedSettings }, userPresetId: undefined };
     });
-  }, [editMix, id, library, loaded, mix.mode, readMix, tabId]);
+  }, [editMix, id, library, loadedForMode, mix.mode, readMix, tabId]);
 
   function choose(action: PickAction) {
     editMix((current) => {
@@ -80,7 +93,7 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
   async function save(name?: string) {
     const current = readMix();
     const mode = current.mode;
-    if (mode !== mix.mode || !loaded?.[mode]) return false;
+    if (mode !== mix.mode || !loadedForMode) return false;
     if (name !== undefined) {
       const version = ++selectionVersions.current[mode];
       const savedId =
@@ -108,10 +121,11 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
 
   async function deletePreset() {
     const current = readMix();
-    if (current.mode !== mix.mode || id === undefined || current.userPresetId !== id || !view.canDelete) return;
-    if (!(await library.delete(id))) return;
+    if (current.mode !== mix.mode || id === undefined || current.userPresetId !== id || !view.canDelete) return false;
+    if (!(await library.delete(id))) return false;
     checkedModes.current.add(current.mode);
     refresh();
+    return true;
   }
 
   function exportRows(): ExportPreset[] {
@@ -122,8 +136,9 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
   }
 
   return {
-    ready: loaded !== undefined,
-    canSaveAs: loaded?.[mix.mode] === true,
+    ready: loadedForMode !== undefined,
+    exportReady: loaded.full !== undefined && loaded.limited !== undefined,
+    canSaveAs: loadedForMode === true,
     builtins,
     users,
     view,

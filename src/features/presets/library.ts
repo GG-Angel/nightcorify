@@ -6,6 +6,7 @@ const builtinOptionValue = (name: string) => `b:${name}`;
 const userOptionValue = (id: string) => `m:${id}`;
 
 type PresetOption<T> = SavedPreset<T> & PresetName & { value: string; id?: string };
+type UserPresetOption<T> = PresetOption<T> & { id: string };
 
 export type PresetView = {
   selectedValue: string;
@@ -16,7 +17,8 @@ export type PresetView = {
 export class PresetLibrary<T> {
   private userPresets: Record<string, SavedPreset<T>> = {};
   private pendingWrite = Promise.resolve();
-  private readonly builtinOptions: PresetOption<T>[];
+  private readonly builtinOptions: readonly PresetOption<T>[];
+  private savedOptions: readonly UserPresetOption<T>[] = [];
 
   constructor(private readonly config: PresetConfig<T>) {
     this.builtinOptions = Object.entries(config.builtins).map(([name, settings]) => ({
@@ -29,7 +31,7 @@ export class PresetLibrary<T> {
   async load() {
     const stored = await loadPresets(this.config.storageKey, this.config.schema);
     if (stored === undefined) return false;
-    this.userPresets = stored;
+    this.replaceUserPresets(stored);
     return true;
   }
 
@@ -38,16 +40,7 @@ export class PresetLibrary<T> {
   }
 
   userOptions() {
-    const entries = Object.entries(this.userPresets);
-    const counts = new Map<string, number>();
-    const numbers = new Map<string, number>();
-    for (const [, { name }] of entries) counts.set(name, (counts.get(name) ?? 0) + 1);
-    return entries.map(([id, preset]) => {
-      const { name } = preset;
-      const duplicateNumber = counts.get(name) === 1 ? undefined : (numbers.get(name) ?? 0) + 1;
-      if (duplicateNumber !== undefined) numbers.set(name, duplicateNumber);
-      return { ...preset, id, value: userOptionValue(id), duplicateNumber };
-    });
+    return this.savedOptions;
   }
 
   find(id: string) {
@@ -105,7 +98,21 @@ export class PresetLibrary<T> {
   }
 
   private options(): PresetOption<T>[] {
-    return [...this.builtinOptions, ...this.userOptions()];
+    return [...this.builtinOptions, ...this.savedOptions];
+  }
+
+  private replaceUserPresets(presets: Record<string, SavedPreset<T>>) {
+    const entries = Object.entries(presets);
+    const counts = new Map<string, number>();
+    const numbers = new Map<string, number>();
+    for (const [, { name }] of entries) counts.set(name, (counts.get(name) ?? 0) + 1);
+    this.savedOptions = entries.map(([id, preset]) => {
+      const { name } = preset;
+      const duplicateNumber = counts.get(name) === 1 ? undefined : (numbers.get(name) ?? 0) + 1;
+      if (duplicateNumber !== undefined) numbers.set(name, duplicateNumber);
+      return { ...preset, id, value: userOptionValue(id), duplicateNumber };
+    });
+    this.userPresets = presets;
   }
 
   private write(change: (current: Record<string, SavedPreset<T>>) => Record<string, SavedPreset<T>> | undefined) {
@@ -113,7 +120,7 @@ export class PresetLibrary<T> {
       const next = change(this.userPresets);
       if (!next) return false;
       await writePresets(this.config.storageKey, next);
-      this.userPresets = next;
+      this.replaceUserPresets(next);
       return true;
     });
     this.pendingWrite = result.then(

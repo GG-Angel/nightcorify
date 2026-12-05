@@ -30,6 +30,7 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
   const beforeBypass = useRef<Partial<Record<Effect, Partial<Settings>>>>({});
   const press = useRef<{ effect: Effect; pointer: number; startY: number; dragging: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [eqOpened, setEqOpened] = useState(false);
   const [clipperOpen, setClipperOpen] = useState(false);
   const edit = useCallback(
     (update: (settings: Settings) => Settings) => {
@@ -144,6 +145,10 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
     });
   }
 
+  function mountEq(open: boolean) {
+    if (open) setEqOpened(true);
+  }
+
   return (
     <>
       <SectionHeading id="effects-heading" hidden={hidden}>
@@ -167,16 +172,20 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
             }}
             moveBy={(step) => move(effect, (visible) => visible.indexOf(effect) + step)}
             toggle={(checked) => toggle(effect, checked)}
-            changeOpen={effect === effectId.clipper ? setClipperOpen : undefined}
+            changeOpen={
+              effect === effectId.clipper ? setClipperOpen : effect === effectId.eq && !eqOpened ? mountEq : undefined
+            }
           >
-            <EffectControls
-              effect={effect}
-              settings={settings}
-              disabled={disabled || hidden}
-              tabId={clipperOpen ? tabId : undefined}
-              sampleRate={sampleRate}
-              edit={edit}
-            />
+            {effect !== effectId.eq || eqOpened ? (
+              <EffectControls
+                effect={effect}
+                settings={settings}
+                disabled={disabled || hidden}
+                tabId={clipperOpen ? tabId : undefined}
+                sampleRate={sampleRate}
+                edit={edit}
+              />
+            ) : null}
           </EffectUnit>
         ))}
       </div>

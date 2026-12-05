@@ -30,12 +30,15 @@ test('dragging a band updates the graph and exact fields without reordering the 
   await expect(curve).toHaveAttribute('d', flat!);
 });
 
-test('EQ keeps its settings when bypassed and re-enabled', async ({ popup }) => {
+test('EQ mounts on first open and keeps its settings and selected band', async ({ popup }) => {
   await pickPreset(popup, 'Nightcore');
-  await popup.locator('#eq-header').click();
+  const header = popup.locator('#eq-header');
+  await expect(popup.locator('#eq-graph')).toHaveCount(0);
+  await header.click();
   const toggle = popup.getByRole('checkbox', { name: 'EQ on' });
   const gain = popup.getByRole('spinbutton', { name: 'Gain (dB)' });
-  await popup.getByRole('button', { name: 'High shelf', exact: true }).click();
+  const high = popup.getByRole('button', { name: 'High shelf', exact: true });
+  await high.click();
   const cutoff = popup.getByRole('spinbutton', { name: 'Freq (Hz)' });
   await cutoff.fill('400');
   await cutoff.press('Tab');
@@ -47,9 +50,15 @@ test('EQ keeps its settings when bypassed and re-enabled', async ({ popup }) => 
   await toggle.check();
   await expect(gain).toHaveValue('-6');
   await expect(cutoff).toHaveValue('400');
+  await header.click();
+  await expect(high).toBeHidden();
+  await header.click();
+  await expect(high).toHaveAttribute('aria-pressed', 'true');
+  await expect(cutoff).toHaveValue('400');
 });
 
 test('the EQ graph keeps the player sample rate after power is turned off', async ({ popup }) => {
+  await popup.locator('#eq-header').click();
   const graph = popup.locator('#eq-response');
   const fallback = await graph.getAttribute('d');
   await popup.evaluate(() => {

@@ -14,7 +14,6 @@ type PlayerView = {
   tabId?: number;
   sampleRate?: number;
   unavailable?: boolean;
-  notice?: string;
 };
 
 export function usePlayer() {
@@ -26,19 +25,20 @@ export function usePlayer() {
     const sync = createMixSync({
       openTab: injectPlayerIntoActiveTab,
       sendCommand: sendCommandToPlayer,
-      onMixChange: (mix) =>
+      onEdit: (mix) =>
         setView((current) => ({
           ...current,
           mix,
           fullSettings: mix.mode === mixMode.full ? mix.settings : current.fullSettings,
         })),
-      onPlayerStatus: (player) =>
+      onPlayerState: (player) =>
         setView((current) => ({
           ...current,
+          mix: player,
+          fullSettings: player.mode === mixMode.full ? player.settings : current.fullSettings,
           player,
           tabId: sync.tabId,
           sampleRate: player.actual?.sampleRate ?? current.sampleRate,
-          notice: undefined,
         })),
       onUnavailable(error) {
         clearInterval(timer);
@@ -47,7 +47,6 @@ export function usePlayer() {
           ...current,
           tabId: undefined,
           unavailable: true,
-          notice: undefined,
         }));
       },
     });
@@ -75,6 +74,5 @@ export function usePlayer() {
     const next = edit(current);
     if (next !== current) sync.commit(next);
   }, []);
-  const showNotice = useCallback((notice: string) => setView((current) => ({ ...current, notice })), []);
-  return { ...view, readMix, editMix, showNotice };
+  return { ...view, readMix, editMix };
 }

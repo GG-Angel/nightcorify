@@ -1,11 +1,11 @@
 import type { GenericSchema } from 'valibot';
 import { limitedPresets, presets } from '@/domain/built-in-presets';
-import { eqMatches } from '@/domain/eq-settings';
 import {
   initLimitedSettings,
   initSettings,
+  limitedSettingsMatch,
   LimitedSettingsSchema,
-  settingKeys,
+  settingsMatch,
   SettingsSchema,
   type LimitedSettings,
   type Settings,
@@ -26,12 +26,7 @@ export const fullPresetConfig: PresetConfig<Settings> = {
   builtins: presets,
   schema: SettingsSchema,
   storageKey: 'userPresetsFull',
-  matches: (a, b) =>
-    a.preservePitch === b.preservePitch &&
-    a.clipperEnabled === b.clipperEnabled &&
-    eqMatches(a.eq, b.eq) &&
-    settingKeys.every((key) => a[key] === b[key]) &&
-    a.chain.join() === b.chain.join(),
+  matches: settingsMatch,
 };
 
 export const limitedPresetConfig: PresetConfig<LimitedSettings> = {
@@ -39,5 +34,5 @@ export const limitedPresetConfig: PresetConfig<LimitedSettings> = {
   builtins: limitedPresets,
   schema: LimitedSettingsSchema,
   storageKey: 'userPresetsLimited',
-  matches: (a, b) => a.speed === b.speed && a.preservePitch === b.preservePitch,
+  matches: limitedSettingsMatch,
 };

@@ -86,15 +86,18 @@ it('treats a different effect order as an unsaved edit and matches again when re
 it('keeps edits unsaved after a rejected write and allows retrying', async () => {
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
+  const options = library.userOptions();
   const error = new Error('Storage unavailable');
   set.mockRejectedValueOnce(error);
 
   await expect(library.save(id, edited)).rejects.toBe(error);
   expect(library.view(edited, id)).toMatchObject({ selectedValue: value, unsavedValue: value });
   expect(library.pick(value)?.settings).toEqual(original);
+  expect(library.userOptions()).toBe(options);
 
   await library.save(id, edited);
   expect(library.view(edited, id).unsavedValue).toBeUndefined();
+  expect(library.userOptions()[0]?.settings).toEqual(edited);
   expect(set).toHaveBeenLastCalledWith(stored(edited));
 });
 

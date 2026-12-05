@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { PresetDuplicateNumber } from '../PresetDuplicateNumber';
 import type { PresetName } from '../../../features/presets/types';
 import type { usePresets } from '../../../features/presets/use-presets';
@@ -19,13 +19,16 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState<string>();
   const search = useRef({ text: '', time: 0 });
-  const groups: { label: string; options: (PresetName & { value: string })[] }[] = [
-    { label: 'Built-in', options: presets.builtins },
-    { label: 'Mine', options: presets.users },
-  ];
-  const options = groups.flatMap(({ options }) => options);
+  const { builtins, users } = presets;
+  const { groups, options } = useMemo(() => {
+    const groups: { label: string; options: readonly (PresetName & { value: string })[] }[] = [
+      { label: 'Built-in', options: builtins },
+      { label: 'Mine', options: users },
+    ];
+    return { groups, options: groups.flatMap(({ options }) => options) };
+  }, [builtins, users]);
   const selectedValue = presets.view.selectedValue;
-  const activeIndex = options.findIndex(({ value }) => value === activeValue);
+  const activeIndex = open ? options.findIndex(({ value }) => value === activeValue) : -1;
   const activeOption = options[activeIndex];
 
   function show(index: number) {
@@ -168,39 +171,41 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
         className="preset-options"
         onToggle={(event) => setOpen(event.currentTarget.matches(':popover-open'))}
       >
-        {groups.map(({ label, options }) =>
-          options.length ? (
-            <div key={label} role="group" aria-label={label}>
-              <div className="preset-option-group" aria-hidden="true">
-                {label}
-              </div>
-              {options.map((option) => (
-                <div
-                  key={option.value}
-                  id={optionId(option.value)}
-                  role="option"
-                  tabIndex={-1}
-                  aria-selected={option.value === selectedValue}
-                  data-active={option.value === activeValue}
-                  className="preset-option"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => select(option.value)}
-                  onKeyDown={(event) => {
-                    if (event.key !== 'Enter' && event.key !== ' ') return;
-                    event.preventDefault();
-                    select(option.value);
-                  }}
-                >
-                  <span className="min-w-0">
-                    {option.name}
-                    {option.value === presets.view.unsavedValue && ' *'}
-                  </span>{' '}
-                  <PresetDuplicateNumber number={option.duplicateNumber} />
+        {open
+          ? groups.map(({ label, options }) =>
+              options.length ? (
+                <div key={label} role="group" aria-label={label}>
+                  <div className="preset-option-group" aria-hidden="true">
+                    {label}
+                  </div>
+                  {options.map((option) => (
+                    <div
+                      key={option.value}
+                      id={optionId(option.value)}
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={option.value === selectedValue}
+                      data-active={option.value === activeValue}
+                      className="preset-option"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => select(option.value)}
+                      onKeyDown={(event) => {
+                        if (event.key !== 'Enter' && event.key !== ' ') return;
+                        event.preventDefault();
+                        select(option.value);
+                      }}
+                    >
+                      <span className="min-w-0">
+                        {option.name}
+                        {option.value === presets.view.unsavedValue && ' *'}
+                      </span>{' '}
+                      <PresetDuplicateNumber number={option.duplicateNumber} />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          ) : null,
-        )}
+              ) : null,
+            )
+          : null}
       </div>
     </div>
   );

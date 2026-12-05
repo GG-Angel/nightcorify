@@ -1,5 +1,6 @@
 import { mixMode, playerPhase, type Phase, type PlayerState } from '@/domain/state';
 import { formatSetting } from '../format';
+import { Button } from '../ui/Button';
 
 const statusTextByPhase: Record<Phase, string> = {
   [playerPhase.off]: 'Disabled. Pick a preset or press power.',
@@ -12,8 +13,7 @@ const statusTextByPhase: Record<Phase, string> = {
   [playerPhase.eqError]: 'EQ unavailable. Other effects are still active.',
 };
 
-function statusMessage(player?: PlayerState, unavailable?: boolean, notice?: string) {
-  if (notice) return { text: notice, light: 'notice' };
+function statusMessage(player?: PlayerState, unavailable?: boolean) {
   if (unavailable)
     return { text: 'Cannot mix this tab. Open a media page and allow site access if asked.', light: 'notice' };
   if (!player) return { text: 'Connecting to this tab…' };
@@ -31,11 +31,12 @@ function statusMessage(player?: PlayerState, unavailable?: boolean, notice?: str
 type PlayerStatusProps = Readonly<{
   player?: PlayerState;
   unavailable?: boolean;
-  notice?: string;
+  presetError?: string;
+  dismissPresetError: () => void;
 }>;
 
-export function PlayerStatus({ player, unavailable, notice }: PlayerStatusProps) {
-  const { text, light, detail } = statusMessage(player, unavailable, notice);
+export function PlayerStatus({ player, unavailable, presetError, dismissPresetError }: PlayerStatusProps) {
+  const { text, light, detail } = statusMessage(player, unavailable);
   return (
     <footer className="mt-0.75 border border-t-shade border-r-white border-b-white border-l-shade px-2 py-1">
       <div className="flex items-center gap-1.75">
@@ -53,6 +54,14 @@ export function PlayerStatus({ player, unavailable, notice }: PlayerStatusProps)
       <p id="status-detail" className="mt-0.5" hidden={!detail}>
         {detail}
       </p>
+      {presetError ? (
+        <div className="mt-0.5 flex items-center justify-between gap-1.5">
+          <p role="alert">{presetError}</p>
+          <Button className="px-1.5" onClick={dismissPresetError}>
+            Dismiss
+          </Button>
+        </div>
+      ) : null}
     </footer>
   );
 }
