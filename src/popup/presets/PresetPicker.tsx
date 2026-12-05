@@ -1,15 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
 import { warn } from '@/lib/log';
 import { millisecondsPerSecond } from '@/lib/units';
-import { fullPresetConfig } from './config';
+import { PresetDuplicateNumber } from './PresetName';
 import { presetNameMaxLength } from './storage';
+import type { PresetName } from './types';
 import { type usePresets } from './use-presets';
 
 const marqueePixelsPerSecond = 25;
 const marqueePauseMs = 3000;
 const marqueeFadePx = 12;
 
-function PresetLabel({ text }: { text: string }) {
+function PresetLabel({ label: preset, unsaved }: { label: PresetName; unsaved: boolean }) {
   const label = useRef<HTMLSpanElement>(null);
   const clip = useRef<HTMLSpanElement>(null);
 
@@ -71,14 +72,16 @@ function PresetLabel({ text }: { text: string }) {
 
   return (
     <span
-      ref={clip}
-      id="preset-clip"
-      className="pointer-events-none absolute inset-y-0 right-5 left-1.25 flex items-center overflow-hidden font-pixel text-[14px] font-bold whitespace-nowrap"
-      aria-hidden="true"
+      id="preset-label"
+      className="pointer-events-none absolute inset-y-0 right-5 left-1.25 flex items-center gap-1.5 font-pixel text-[14px] font-bold whitespace-nowrap"
     >
-      <span ref={label} id="preset-label" className="inline-block">
-        {text}
-      </span>
+      <span ref={clip} id="preset-clip" className="flex min-w-0 flex-1 overflow-hidden">
+        <span ref={label} className="shrink-0">
+          {preset.name}
+          {unsaved && ' *'}
+        </span>
+      </span>{' '}
+      <PresetDuplicateNumber number={preset.duplicateNumber} />
     </span>
   );
 }
@@ -174,6 +177,187 @@ function SaveAsForm({
   );
 }
 
+const listId = 'preset-options';
+const optionId = (value: string) => `${listId}-${encodeURIComponent(value)}`;
+
+function PresetCombobox({
+  presets,
+  selector,
+  hidden,
+}: {
+  presets: ReturnType<typeof usePresets>;
+  selector: React.RefObject<HTMLButtonElement | null>;
+  hidden: boolean;
+}) {
+  const list = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [activeValue, setActiveValue] = useState<string>();
+  const search = useRef({ text: '', time: 0 });
+  const groups: { label: string; options: (PresetName & { value: string })[] }[] = [
+    { label: 'Built-in', options: presets.builtins },
+    { label: 'Mine', options: presets.users },
+  ];
+  const options = groups.flatMap(({ options }) => options);
+  const selectedValue = presets.view.selectedValue;
+  const activeIndex = options.findIndex(({ value }) => value === activeValue);
+  const activeOption = options[activeIndex];
+
+  function show(index: number) {
+    const trigger = selector.current;
+    const popup = list.current;
+    if (!trigger || !popup || !options.length) return;
+    const rect = trigger.getBoundingClientRect();
+    const above = rect.top;
+    const below = document.documentElement.clientHeight - rect.bottom;
+    const attachAbove = below < Math.min(150, above);
+    Object.assign(popup.style, {
+      left: `${rect.left}px`,
+      width: `${rect.width}px`,
+      top: attachAbove ? 'auto' : `${rect.bottom}px`,
+      bottom: attachAbove ? `${document.documentElement.clientHeight - rect.top}px` : 'auto',
+      maxHeight: `${(attachAbove ? above : below) - 2}px`,
+    });
+    search.current.text = '';
+    setActiveValue(options[index]?.value ?? options[0]?.value);
+    popup.showPopover();
+    setOpen(true);
+  }
+
+  function hide() {
+    list.current?.hidePopover();
+    setOpen(false);
+  }
+
+  useLayoutEffect(() => {
+    if (hidden) hide();
+  }, [hidden]);
+
+  useLayoutEffect(() => {
+    if (open && activeValue) document.getElementById(optionId(activeValue))?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeValue]);
+
+  function select(value: string) {
+    presets.choose({ value });
+    hide();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const { key } = event;
+    const selectedIndex = options.findIndex(({ value }) => value === selectedValue);
+    if (!open) {
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Enter' && key !== ' ') return;
+      event.preventDefault();
+      show(selectedIndex >= 0 ? selectedIndex : key === 'ArrowUp' ? options.length - 1 : 0);
+      return;
+    }
+    if (key === 'Tab' || key === 'Escape') {
+      if (key === 'Escape') event.preventDefault();
+      hide();
+      return;
+    }
+    if (key === 'Enter' || key === ' ') {
+      event.preventDefault();
+      if (activeOption) select(activeOption.value);
+      return;
+    }
+    const next =
+      key === 'Home'
+        ? 0
+        : key === 'End'
+          ? options.length - 1
+          : key === 'ArrowDown'
+            ? Math.min(activeIndex + 1, options.length - 1)
+            : key === 'ArrowUp'
+              ? Math.max(activeIndex - 1, 0)
+              : undefined;
+    if (next !== undefined) {
+      event.preventDefault();
+      setActiveValue(options[next]?.value);
+    } else if (key.length === 1) {
+      event.preventDefault();
+      const letter = key.toLowerCase();
+      const previous = event.timeStamp - search.current.time > 500 ? '' : search.current.text;
+      const text = previous === letter ? letter : `${previous}${letter}`;
+      search.current = { text, time: event.timeStamp };
+      const start = text.length === 1 ? activeIndex + 1 : Math.max(activeIndex, 0);
+      const match = [...options.slice(start), ...options.slice(0, start)].find(({ name }) =>
+        name.toLowerCase().startsWith(text),
+      );
+      if (match) setActiveValue(match.value);
+    }
+  }
+
+  return (
+    <div className="relative flex min-w-0 flex-1">
+      <button
+        ref={selector}
+        id="preset"
+        type="button"
+        role="combobox"
+        popoverTarget={listId}
+        aria-label="Preset"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-activedescendant={open && activeOption ? optionId(activeOption.value) : undefined}
+        data-value={selectedValue}
+        className="key relative block h-6.5 min-w-0 flex-1"
+        onClick={(event) => {
+          event.preventDefault();
+          if (open) hide();
+          else show(options.findIndex(({ value }) => value === selectedValue));
+        }}
+        onKeyDown={onKeyDown}
+      >
+        <PresetLabel label={presets.label} unsaved={presets.view.unsavedValue !== undefined} />
+        <span
+          className="pointer-events-none absolute inset-y-0 right-1.25 flex items-center text-[10px]"
+          aria-hidden="true"
+        >
+          &#x25bc;&#xfe0e;
+        </span>
+      </button>
+      <div
+        ref={list}
+        id={listId}
+        popover="auto"
+        role="listbox"
+        aria-label="Presets"
+        className="preset-options"
+        onToggle={(event) => setOpen(event.currentTarget.matches(':popover-open'))}
+      >
+        {groups.map(({ label, options }) =>
+          options.length ? (
+            <div key={label} role="group" aria-label={label}>
+              <div className="preset-option-group" aria-hidden="true">
+                {label}
+              </div>
+              {options.map((option) => (
+                <div
+                  key={option.value}
+                  id={optionId(option.value)}
+                  role="option"
+                  aria-selected={option.value === selectedValue}
+                  data-active={option.value === activeValue}
+                  className="preset-option"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => select(option.value)}
+                >
+                  <span className="min-w-0">
+                    {option.name}
+                    {option.value === presets.view.unsavedValue && ' *'}
+                  </span>{' '}
+                  <PresetDuplicateNumber number={option.duplicateNumber} />
+                </div>
+              ))}
+            </div>
+          ) : null,
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function PresetPicker({
   presets,
   saveAs,
@@ -185,7 +369,7 @@ export function PresetPicker({
   closeSaveAs: () => boolean;
   showingExport: boolean;
 }) {
-  const selector = useRef<HTMLSelectElement>(null);
+  const selector = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
   const savingAs = saveAs !== undefined;
   useLayoutEffect(() => {
@@ -207,38 +391,7 @@ export function PresetPicker({
         >
           &#x25c0;&#xfe0e;
         </button>
-        <div className="relative flex min-w-0 flex-1">
-          <select
-            ref={selector}
-            id="preset"
-            className="key block h-6.5 min-w-0 flex-1 px-1 font-pixel text-[14px] font-bold text-transparent"
-            aria-label="Preset"
-            value={presets.view.selectedValue}
-            onChange={(event) => presets.choose({ value: event.currentTarget.value })}
-          >
-            <option value="" hidden disabled>
-              Custom
-            </option>
-            <option id="preset-initial" value={fullPresetConfig.initialOption} hidden disabled>
-              Init
-            </option>
-            <optgroup id="builtin" label="Built-in">
-              {presets.builtins.map(({ label, value }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup id="mine" label="Mine" hidden={presets.users.length === 0}>
-              {presets.users.map(({ label, value }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-          <PresetLabel text={presets.label} />
-        </div>
+        <PresetCombobox presets={presets} selector={selector} hidden={savingAs || showingExport} />
         <button
           id="next"
           className="key h-6.5 w-6 text-[10px]"

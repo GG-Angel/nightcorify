@@ -12,6 +12,8 @@ export class MediaPlayer {
   private enabled: boolean = defaultMix.enabled;
   private fullSettings: Settings = defaultMix.settings;
   private limitedSettings = initLimitedSettings;
+  private fullPresetId?: string;
+  private limitedPresetId?: string;
   private observedMode?: Mode;
   private readonly selection = new MediaSelection(() => this.rack?.bypass());
   private rack?: AudioRack;
@@ -35,8 +37,13 @@ export class MediaPlayer {
 
   setMix(mix: Mix): PlayerState {
     this.enabled = mix.enabled;
-    if (mix.mode === mixMode.limited) this.limitedSettings = mix.settings;
-    else this.fullSettings = mix.settings;
+    if (mix.mode === mixMode.limited) {
+      this.limitedSettings = mix.settings;
+      this.limitedPresetId = mix.userPresetId;
+    } else {
+      this.fullSettings = mix.settings;
+      this.fullPresetId = mix.userPresetId;
+    }
     return this.update(true);
   }
 
@@ -59,8 +66,8 @@ export class MediaPlayer {
 
     const mix: Mix =
       mode === mixMode.limited
-        ? { enabled: this.enabled, mode, settings: this.limitedSettings }
-        : { enabled: this.enabled, mode, settings: this.fullSettings };
+        ? { enabled: this.enabled, mode, settings: this.limitedSettings, userPresetId: this.limitedPresetId }
+        : { enabled: this.enabled, mode, settings: this.fullSettings, userPresetId: this.fullPresetId };
     if (!this.enabled) return { ...mix, phase: playerPhase.off };
     if (!media) return { ...mix, phase: playerPhase.waiting };
 

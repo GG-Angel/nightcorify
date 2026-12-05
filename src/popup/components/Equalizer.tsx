@@ -14,7 +14,7 @@ function ExactField({
   band,
   reset,
   change,
-}: {
+}: Readonly<{
   id: string;
   label: React.ReactNode;
   value: number;
@@ -22,7 +22,7 @@ function ExactField({
   band: EqBand;
   reset: number;
   change: (value: number) => void;
-}) {
+}>) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useLayoutEffect(() => {
@@ -65,12 +65,12 @@ export function Equalizer({
   sampleRate = graphFallbackSampleRateHz,
   disabled,
   update,
-}: {
+}: Readonly<{
   eq: EqSettings;
   sampleRate?: number;
   disabled: boolean;
   update: (edit: (eq: EqSettings) => EqSettings) => void;
-}) {
+}>) {
   const [selected, setSelected] = useState<EqBand>(eqBandId.low);
   const [front, setFront] = useState<EqBand>(eqBandId.low);
   const [reset, setReset] = useState(0);

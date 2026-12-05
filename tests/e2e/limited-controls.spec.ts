@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { initSettings } from '../../src/model/settings';
 import { origin, playerState, reopenPopup, test } from './fixtures/extension';
-import { pickPreset, presetPicker, saveAsPreset, status } from './fixtures/popup';
+import { pickPreset, presetPicker, saveAsPreset, selectedPreset, status } from './fixtures/popup';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
@@ -18,14 +18,14 @@ test.describe('limited controls', () => {
     await expect(popup.getByText('Audio effects are not available for this site.')).toBeVisible();
     await expect(popup.getByRole('heading', { name: 'Effects chain' })).toBeHidden();
     await expect(popup.getByRole('checkbox', { name: 'EQ on' })).toBeHidden();
-    await expect(presetPicker(popup).locator('optgroup[label="Built-in"] option')).toHaveText([
+    await expect(popup.locator('#preset-options [role="group"][aria-label="Built-in"] [role="option"]')).toHaveText([
       'Sped up',
       'Nightcore',
       'Hyper nightcore',
       'Slowed',
       'Ultra slowed',
     ]);
-    await expect(presetPicker(popup)).toHaveValue('');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', '');
     await expect(speed).toHaveAttribute('aria-valuetext', '1.00x');
     await expect(preservePitch).not.toBeChecked();
 
@@ -43,7 +43,7 @@ test.describe('limited controls', () => {
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.67, preservesPitch: true });
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Init settings' }).click();
-    await expect(presetPicker(popup)).toHaveValue('');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', '');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
   });
 
@@ -52,11 +52,11 @@ test.describe('limited controls', () => {
     const video = mediaTab.page.locator('video');
     await pickPreset(popup, 'Hyper nightcore');
     await speed.fill('1.67');
-    await saveAsPreset(popup, 'Late night');
+    const limitedId = await saveAsPreset(popup, 'Late night');
     await popup.getByRole('checkbox', { name: 'Preserve pitch' }).check();
-    await expect(presetPicker(popup).locator('option:checked')).toHaveText('Late night *');
+    await expect(selectedPreset(popup)).toHaveText('Late night *');
     await popup.keyboard.press('ControlOrMeta+S');
-    await expect(presetPicker(popup).locator('option:checked')).toHaveText('Late night');
+    await expect(selectedPreset(popup)).toHaveText('Late night');
 
     await video.evaluate(async (media: HTMLMediaElement, src) => {
       const audio = document.createElement('audio');
@@ -67,25 +67,25 @@ test.describe('limited controls', () => {
     }, `${origin}/tone.wav`);
     const audio = mediaTab.page.locator('audio');
     await expect(speed).toHaveAttribute('aria-valuetext', '1.26x');
-    await expect(presetPicker(popup).locator('option[value="m:Late night"]')).toHaveCount(0);
+    await expect(popup.locator('#preset-options [role="group"][aria-label="Mine"]')).toHaveCount(0);
     await speed.fill('1.35');
-    await saveAsPreset(popup, 'Late night');
+    const fullId = await saveAsPreset(popup, 'Late night');
 
     await video.evaluate((media: HTMLMediaElement) => media.play());
     await audio.evaluate((media: HTMLMediaElement) => media.pause());
     await expect(status(popup)).toHaveAttribute('data-player-mode', 'limited');
     await expect(speed).toHaveAttribute('aria-valuetext', '1.67x');
     await expect(popup.getByRole('checkbox', { name: 'Preserve pitch' })).toBeChecked();
-    await expect(presetPicker(popup)).toHaveValue('m:Late night');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', limitedId);
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Delete preset' }).click();
-    await expect(presetPicker(popup).locator('option[value="m:Late night"]')).toHaveCount(0);
+    await expect(popup.locator('#preset-options [role="group"][aria-label="Mine"]')).toHaveCount(0);
 
     await audio.evaluate((media: HTMLMediaElement) => media.play());
     await video.evaluate((media: HTMLMediaElement) => media.pause());
     await expect(speed).toHaveAttribute('aria-valuetext', '1.35x');
     await expect(popup.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
-    await expect(presetPicker(popup)).toHaveValue('m:Late night');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', fullId);
 
     await audio.evaluate((media: HTMLMediaElement) => media.pause());
     await popup.getByRole('button', { name: 'Effects' }).press('Space');
@@ -123,16 +123,30 @@ test.describe('limited controls', () => {
     );
     expect(displayedMode).toBe('limited');
     await expect(popup.getByRole('textbox', { name: 'Preset name' })).toBeHidden();
-    const stored = await popup.evaluate(() => chrome.storage.local.get(['presets', 'limitedPresets']));
-    expect(stored.presets).toBeUndefined();
-    expect(stored.limitedPresets).toBeUndefined();
+    const stored = await popup.evaluate(() => chrome.storage.local.get(['userPresetsFull', 'userPresetsLimited']));
+    expect(stored.userPresetsFull).toBeUndefined();
+    expect(stored.userPresetsLimited).toBeUndefined();
+  });
+
+  test('reopening with a deleted Limited preset resets speed and pitch preservation', async ({ mediaTab, popup }) => {
+    await pickPreset(popup, 'Hyper nightcore');
+    await popup.getByRole('checkbox', { name: 'Preserve pitch' }).check();
+    await saveAsPreset(popup, 'Late night');
+    await popup.getByRole('button', { name: 'Menu' }).click();
+    await popup.getByRole('button', { name: 'Delete preset' }).click();
+    await expect(popup.locator('#preset-options [role="group"][aria-label="Mine"]')).toHaveCount(0);
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.5, preservesPitch: true });
+
+    const reopened = await reopenPopup(popup, mediaTab);
+    await expect(reopened.getByRole('button', { name: 'Playback controls' })).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
   });
 
   test('a late Save as completion leaves the new mode’s form and focus alone', async ({ mediaTab, popup }) => {
     await popup.evaluate(() => {
       chrome.storage.local.set = new Proxy(chrome.storage.local.set, {
         apply(target, receiver, args) {
-          if (!args[0]?.limitedPresets) return Reflect.apply(target, receiver, args);
+          if (!args[0]?.userPresetsLimited) return Reflect.apply(target, receiver, args);
           return new Promise((resolve, reject) => {
             document.addEventListener(
               'complete-test-save',
@@ -169,9 +183,11 @@ test.describe('limited controls', () => {
     await popup.evaluate(() => document.dispatchEvent(new Event('complete-test-save')));
     await expect
       .poll(() =>
-        popup.evaluate(async () =>
-          Object.keys((await chrome.storage.local.get('limitedPresets')).limitedPresets ?? {}),
-        ),
+        popup.evaluate(async () => {
+          const { userPresetsLimited } = await chrome.storage.local.get('userPresetsLimited');
+          const library = userPresetsLimited as { entries: Record<string, { name: string }> } | undefined;
+          return Object.values(library?.entries ?? {}).map(({ name }) => name);
+        }),
       )
       .toEqual(['Limited preset']);
     await expect(input).toHaveValue('Full mode draft');

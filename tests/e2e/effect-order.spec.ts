@@ -11,7 +11,12 @@ test.describe('Firefox-targeted build', () => {
   test('hides Pitch Shift and keeps it in saved presets after reordering', async ({ mediaTab, popup }) => {
     const { eq: _eq, ...legacy } = initSettings;
     const stored = { ...legacy, pitchShift: -3, chain: ['tape', 'distortion', 'pitch', 'reverb'] };
-    await popup.evaluate((settings) => chrome.storage.local.set({ presets: { 'Shifted mix': settings } }), stored);
+    await popup.evaluate((settings) => {
+      const id = crypto.randomUUID();
+      return chrome.storage.local.set({
+        userPresetsFull: { order: [id], entries: { [id]: { name: 'Shifted mix', settings } } },
+      });
+    }, stored);
 
     const reopened = await reopenPopup(popup, mediaTab);
     await pickPreset(reopened, 'Shifted mix');
@@ -30,9 +35,14 @@ test.describe('Firefox-targeted build', () => {
       .toEqual(['distortion-unit', 'reverb-unit', 'tape-unit', 'eq-unit', 'clipper-unit']);
 
     await saveAsPreset(reopened, 'Reordered mix');
-    const { presets } = await reopened.evaluate(() => chrome.storage.local.get('presets'));
-    expect(presets).toMatchObject({
-      'Reordered mix': { pitchShift: -3, chain: ['distortion', 'reverb', 'pitch', 'tape', 'eq', 'clipper'] },
+    const settings = await reopened.evaluate(async () => {
+      const { userPresetsFull } = await chrome.storage.local.get('userPresetsFull');
+      const { entries } = userPresetsFull as { entries: Record<string, { name: string; settings: unknown }> };
+      return Object.values(entries).find(({ name }) => name === 'Reordered mix')?.settings;
+    });
+    expect(settings).toMatchObject({
+      pitchShift: -3,
+      chain: ['distortion', 'reverb', 'pitch', 'tape', 'eq', 'clipper'],
     });
   });
 });
@@ -98,7 +108,7 @@ test.describe('effect chain order', () => {
   test('a reordered chain no longer matches its preset', async ({ popup }) => {
     await pickPreset(popup, 'Nightcore');
     await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
-    await expect(presetPicker(popup)).toHaveValue('');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', '');
   });
 
   test('the tab keeps the chain order when the popup reopens', async ({ mediaTab, popup }) => {

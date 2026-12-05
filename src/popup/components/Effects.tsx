@@ -35,14 +35,14 @@ export function Effects({
   tabId,
   sampleRate,
   editMix,
-}: {
+}: Readonly<{
   settings: Settings;
   hidden: boolean;
   disabled: boolean;
   tabId?: number;
   sampleRate?: number;
   editMix: EditMix;
-}) {
+}>) {
   const chain = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef<HTMLElement | null>(null);
   const beforeBypass = useRef<Partial<Record<Effect, Partial<Settings>>>>({});

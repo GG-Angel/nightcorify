@@ -1,15 +1,23 @@
 import { expect, type Page } from '@playwright/test';
 
 export const presetPicker = (popup: Page) => popup.getByRole('combobox', { name: 'Preset' });
-export const pickPreset = (popup: Page, label: string) => presetPicker(popup).selectOption({ label });
+export const selectedPreset = (popup: Page) => popup.locator('#preset-label');
+export async function pickPreset(popup: Page, label: string) {
+  await presetPicker(popup).click();
+  await popup.getByRole('option', { name: label, exact: true }).click();
+}
 export const status = (popup: Page) => popup.locator('#status');
 export const unitOrder = (popup: Page) =>
   popup.locator('#chain > div').evaluateAll((units) => units.map((unit) => unit.id));
 
 export async function saveAsPreset(popup: Page, name: string) {
+  const picker = presetPicker(popup);
+  const previous = await picker.getAttribute('data-value');
   await popup.getByRole('button', { name: 'Menu' }).click();
   await popup.getByRole('button', { name: 'Save as…' }).click();
   await popup.getByRole('textbox', { name: 'Preset name' }).fill(name);
   await popup.getByRole('button', { name: 'OK' }).click();
-  await expect(presetPicker(popup)).toHaveValue(`m:${name}`);
+  await expect(picker).toHaveAttribute('data-value', /^m:/);
+  await expect(picker).not.toHaveAttribute('data-value', previous ?? '');
+  return (await picker.getAttribute('data-value'))!;
 }

@@ -1,12 +1,11 @@
 import type { PresetConfig } from './config';
 import { loadPresets, writePresets } from './storage';
+import type { PresetName, SavedPreset } from './types';
 
-const builtinOptionPrefix = 'b:';
-const userOptionPrefix = 'm:';
-const builtinOptionValue = (name: string) => `${builtinOptionPrefix}${name}`;
-const userOptionValue = (name: string) => `${userOptionPrefix}${name}`;
-const isUserOptionValue = (optionValue: string) => optionValue.startsWith(userOptionPrefix);
-export const userPresetNameOf = (userOptionValue: string) => userOptionValue.slice(userOptionPrefix.length);
+const builtinOptionValue = (name: string) => `b:${name}`;
+const userOptionValue = (id: string) => `m:${id}`;
+
+type PresetOption<T> = SavedPreset<T> & PresetName & { value: string; id?: string };
 
 export type PresetView = {
   selectedValue: string;
@@ -15,11 +14,9 @@ export type PresetView = {
 };
 
 export class PresetLibrary<T> {
-  private userPresets: Record<string, T> = {};
-  private editedName?: string;
-  private selectionVersion = 0;
+  private userPresets: Record<string, SavedPreset<T>> = {};
   private pendingWrite = Promise.resolve();
-  private readonly builtinOptions: { name: string; value: string; settings: T }[];
+  private readonly builtinOptions: PresetOption<T>[];
 
   constructor(private readonly config: PresetConfig<T>) {
     this.builtinOptions = Object.entries(config.builtins).map(([name, settings]) => ({
@@ -29,13 +26,11 @@ export class PresetLibrary<T> {
     }));
   }
 
-  get editedPresetName() {
-    return this.editedName;
-  }
-
   async load() {
     const stored = await loadPresets(this.config.storageKey, this.config.schema);
-    if (stored !== undefined) this.userPresets = stored;
+    if (stored === undefined) return false;
+    this.userPresets = stored;
+    return true;
   }
 
   builtins() {
@@ -43,91 +38,84 @@ export class PresetLibrary<T> {
   }
 
   userOptions() {
-    return Object.entries(this.userPresets).map(([name, settings]) => ({
-      name,
-      value: userOptionValue(name),
-      settings,
-    }));
+    const entries = Object.entries(this.userPresets);
+    const counts = new Map<string, number>();
+    const numbers = new Map<string, number>();
+    for (const [, { name }] of entries) counts.set(name, (counts.get(name) ?? 0) + 1);
+    return entries.map(([id, preset]) => {
+      const { name } = preset;
+      const duplicateNumber = counts.get(name) === 1 ? undefined : (numbers.get(name) ?? 0) + 1;
+      if (duplicateNumber !== undefined) numbers.set(name, duplicateNumber);
+      return { ...preset, id, value: userOptionValue(id), duplicateNumber };
+    });
   }
 
-  view(settings: T): PresetView {
-    if (this.editedName !== undefined) {
-      const selectedValue = userOptionValue(this.editedName);
-      const saved = this.userPresets[this.editedName];
-      const unsavedValue = saved !== undefined && this.config.matches(saved, settings) ? undefined : selectedValue;
+  find(id: string) {
+    return Object.hasOwn(this.userPresets, id) ? this.userPresets[id] : undefined;
+  }
+
+  view(settings: T, id?: string): PresetView {
+    const saved = id === undefined ? undefined : this.find(id);
+    if (id !== undefined && saved) {
+      const selectedValue = userOptionValue(id);
+      const unsavedValue = this.config.matches(saved.settings, settings) ? undefined : selectedValue;
       return { selectedValue, unsavedValue, canDelete: true };
     }
 
-    const match = this.options().find((option) => this.config.matches(option.settings, settings))?.value;
+    const match = this.builtinOptions.find((option) => this.config.matches(option.settings, settings));
     const selectedValue =
-      match ?? (this.config.matches(this.config.initial, settings) ? (this.config.initialOption ?? '') : '');
-    return { selectedValue, canDelete: isUserOptionValue(selectedValue) };
+      match?.value ?? (this.config.matches(this.config.initial, settings) ? (this.config.initialOption ?? '') : '');
+    return { selectedValue, canDelete: false };
   }
 
-  rememberSelection(value: string) {
-    if (
-      this.editedName === undefined &&
-      isUserOptionValue(value) &&
-      Object.hasOwn(this.userPresets, userPresetNameOf(value))
-    ) {
-      this.setEditedName(userPresetNameOf(value));
-    }
+  pick(value: string) {
+    return this.options().find((option) => option.value === value);
   }
 
-  pick(optionValue: string) {
-    const option = this.options().find((candidate) => candidate.value === optionValue);
-    if (!option) return;
-    this.setEditedName(isUserOptionValue(optionValue) ? userPresetNameOf(optionValue) : undefined);
-    return { ...option.settings };
-  }
-
-  pickNeighbor(optionValue: string, step: number) {
+  pickNeighbor(value: string, step: number) {
     const options = this.options();
-    const index = options.findIndex((option) => option.value === optionValue);
+    const index = options.findIndex((option) => option.value === value);
     const startIndex = index < 0 && step < 0 ? 0 : index;
-    const option = options[(startIndex + step + options.length) % options.length];
-    if (option) return this.pick(option.value);
+    return options[(startIndex + step + options.length) % options.length];
   }
 
   init() {
-    this.setEditedName(undefined);
     return { ...this.config.initial };
   }
 
-  async save(settings: T, name = this.editedName) {
-    if (name === undefined) return;
-    const selectionVersion = this.selectionVersion;
-    await this.write((current) => ({ ...current, [name]: { ...settings } }), name, selectionVersion);
+  async saveAs(settings: T, name: string) {
+    const id = crypto.randomUUID();
+    await this.write((current) => ({ ...current, [id]: { name, settings: { ...settings } } }));
+    return id;
   }
 
-  async deleteEdited() {
-    const name = this.editedName;
-    if (name === undefined) return;
-    await this.write(({ [name]: _deleted, ...remaining }) => remaining, undefined, this.selectionVersion);
+  save(id: string, settings: T) {
+    return this.write((current) => {
+      const preset = this.find(id);
+      return preset && { ...current, [id]: { ...preset, settings: { ...settings } } };
+    });
   }
 
-  private options() {
+  delete(id: string) {
+    return this.write(({ [id]: deleted, ...remaining }) => (deleted ? remaining : undefined));
+  }
+
+  private options(): PresetOption<T>[] {
     return [...this.builtinOptions, ...this.userOptions()];
   }
 
-  private setEditedName(name: string | undefined) {
-    this.editedName = name;
-    this.selectionVersion++;
-  }
-
-  private write(
-    change: (current: Record<string, T>) => Record<string, T>,
-    editedName: string | undefined,
-    selectionVersion: number,
-  ) {
+  private write(change: (current: Record<string, SavedPreset<T>>) => Record<string, SavedPreset<T>> | undefined) {
     const result = this.pendingWrite.then(async () => {
       const next = change(this.userPresets);
+      if (!next) return false;
       await writePresets(this.config.storageKey, next);
       this.userPresets = next;
-      if (this.selectionVersion === selectionVersion) this.editedName = editedName;
-      else if (this.editedName !== undefined && !Object.hasOwn(next, this.editedName)) this.editedName = undefined;
+      return true;
     });
-    this.pendingWrite = result.catch(() => {});
+    this.pendingWrite = result.then(
+      () => {},
+      () => {},
+    );
     return result;
   }
 }

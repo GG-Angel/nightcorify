@@ -14,9 +14,12 @@ export const playerPhase = {
   eqError: 'eq-error',
 } as const;
 
+export const presetIdSchema = v.pipe(v.string(), v.uuid());
+const mixFields = { enabled: v.boolean(), userPresetId: v.optional(presetIdSchema) };
+
 export const MixSchema = v.variant('mode', [
-  v.object({ enabled: v.boolean(), mode: v.literal(mixMode.full), settings: SettingsSchema }),
-  v.object({ enabled: v.boolean(), mode: v.literal(mixMode.limited), settings: LimitedSettingsSchema }),
+  v.object({ ...mixFields, mode: v.literal(mixMode.full), settings: SettingsSchema }),
+  v.object({ ...mixFields, mode: v.literal(mixMode.limited), settings: LimitedSettingsSchema }),
 ]);
 
 export const PlayerStatusSchema = v.object({

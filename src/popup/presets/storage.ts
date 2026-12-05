@@ -1,6 +1,8 @@
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { warn } from '@/lib/log';
+import { presetIdSchema } from '@/model/state';
+import type { SavedPreset } from './types';
 
 export const presetNameMaxLength = 24;
 const loadFailureMessage = 'Could not load presets.';
@@ -13,12 +15,35 @@ export async function loadPresets<T>(key: string, schema: v.GenericSchema<unknow
     warn(loadFailureMessage, error);
     return;
   }
-  if (stored === undefined) return;
-  const parsed = v.safeParse(v.record(v.pipe(v.string(), v.maxLength(presetNameMaxLength)), schema), stored);
-  if (parsed.success) return parsed.output;
-  warn(loadFailureMessage, parsed.issues);
+  if (stored === undefined) return {};
+  const entry = v.object({
+    name: v.pipe(v.string(), v.minLength(1), v.maxLength(presetNameMaxLength)),
+    settings: schema,
+  });
+  const library = v.object({ order: v.array(presetIdSchema), entries: v.record(presetIdSchema, entry) });
+  const parsed = v.safeParse(library, stored);
+  if (!parsed.success) {
+    warn(loadFailureMessage, parsed.issues);
+    return;
+  }
+  const { order, entries } = parsed.output;
+  const presets: Record<string, SavedPreset<T>> = {};
+  for (const id of order) {
+    const preset = entries[id];
+    if (!preset || Object.hasOwn(presets, id)) {
+      warn(loadFailureMessage, 'Invalid preset order.');
+      return;
+    }
+    presets[id] = preset;
+  }
+  if (order.length !== Object.keys(entries).length) {
+    warn(loadFailureMessage, 'Incomplete preset order.');
+    return;
+  }
+  return presets;
 }
 
-export function writePresets<T>(key: string, presets: Record<string, T>) {
-  return browser.storage.local.set({ [key]: presets });
+export function writePresets<T>(key: string, presets: Record<string, SavedPreset<T>>) {
+  // Browser storage does not preserve object key order.
+  return browser.storage.local.set({ [key]: { order: Object.keys(presets), entries: presets } });
 }

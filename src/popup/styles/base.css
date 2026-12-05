@@ -89,6 +89,50 @@
 }
 
 @layer components {
+  .preset-options {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--color-line);
+    background: var(--color-button);
+    color: var(--color-ink);
+  }
+
+  .preset-option-group {
+    padding: 2px 5px;
+    background: var(--color-bar);
+    color: var(--color-bar-text);
+  }
+
+  .preset-option {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 5px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  .preset-option:is([data-active='true'], :hover) {
+    --preset-number-surface: color-mix(in srgb, var(--color-on) 24%, var(--color-button));
+    background: var(--preset-number-surface);
+  }
+
+  .preset-option[aria-selected='true'] {
+    font-weight: bold;
+  }
+
+  .preset-duplicate-number {
+    color: color-mix(in srgb, currentColor 82%, var(--color-button));
+  }
+
+  :is(#preset-label, .preset-option) .preset-duplicate-number {
+    flex: none;
+    color: color-mix(in srgb, currentColor 72%, var(--preset-number-surface, var(--color-button)));
+  }
+
   .preset-export-grid {
     --export-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
     min-height: 144px;
@@ -252,10 +296,6 @@
   }
   .key:active:not(:disabled, select) {
     translate: 0 1px;
-  }
-
-  #preset :is(option, optgroup) {
-    color: var(--color-ink);
   }
 
   #preset-clip {

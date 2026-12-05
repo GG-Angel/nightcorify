@@ -10,6 +10,15 @@ it('accepts a limited-mode command but requires full settings for full mode', ()
   expect(safeParse(CommandSchema, { ...command, mode: 'full' }).success).toBe(false);
 });
 
+it('round-trips the selected preset ID in commands and tab snapshots', () => {
+  const mix = { ...limited, userPresetId: 'fb03a75c-349c-4b09-9b11-75504c3bea05' };
+  const command = { type: 'nightcorify:set', ...mix };
+  const state = { ...mix, phase: 'live' };
+  expect(safeParse(CommandSchema, command)).toMatchObject({ success: true, output: command });
+  expect(safeParse(PlayerStateSchema, state)).toMatchObject({ success: true, output: state });
+  expect(safeParse(PlayerStateSchema, { ...state, userPresetId: 'Late night' }).success).toBe(false);
+});
+
 it('allows measured speed outside the slider range but rejects invalid measurements', () => {
   const state = { ...limited, phase: 'off', actual: { speed: 2.5, sampleRate: 48000 } };
   expect(safeParse(PlayerStateSchema, state)).toMatchObject({ success: true, output: state });

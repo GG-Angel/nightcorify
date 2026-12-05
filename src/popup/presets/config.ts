@@ -25,7 +25,7 @@ export const fullPresetConfig: PresetConfig<Settings> = {
   initialOption: 'init',
   builtins: presets,
   schema: SettingsSchema,
-  storageKey: 'presets',
+  storageKey: 'userPresetsFull',
   matches: (a, b) =>
     a.preservePitch === b.preservePitch &&
     a.clipperEnabled === b.clipperEnabled &&
@@ -38,6 +38,6 @@ export const limitedPresetConfig: PresetConfig<LimitedSettings> = {
   initial: initLimitedSettings,
   builtins: limitedPresets,
   schema: LimitedSettingsSchema,
-  storageKey: 'limitedPresets',
+  storageKey: 'userPresetsLimited',
   matches: (a, b) => a.speed === b.speed && a.preservePitch === b.preservePitch,
 };

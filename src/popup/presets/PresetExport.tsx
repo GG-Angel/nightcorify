@@ -1,20 +1,16 @@
 import { useLayoutEffect, useRef, useState, type SubmitEvent } from 'react';
 import { warn } from '@/lib/log';
+import { PresetNameLabel } from './PresetName';
 import type { ExportPreset } from './types';
 
 const controlsLabel = { full: 'Full', limited: 'Limited' };
 const empty: ExportPreset[] = [];
-const rowKey = ({ mode, name }: ExportPreset) => `${mode}:${name}`;
+const rowKey = ({ mode, id }: ExportPreset) => `${mode}:${id}`;
 
 function downloadPresets(presets: ExportPreset[]) {
   const file = {
-    version: 1,
-    presets: Object.fromEntries(
-      presets.filter((preset) => preset.mode === 'full').map(({ name, settings }) => [name, settings]),
-    ),
-    limitedPresets: Object.fromEntries(
-      presets.filter((preset) => preset.mode === 'limited').map(({ name, settings }) => [name, settings]),
-    ),
+    version: 2,
+    presets: presets.map(({ mode, name, settings }) => ({ mode, name, settings })),
   };
   const url = URL.createObjectURL(new Blob([`${JSON.stringify(file, null, 2)}\n`], { type: 'application/json' }));
   const link = document.createElement('a');
@@ -29,7 +25,7 @@ function downloadPresets(presets: ExportPreset[]) {
   }
 }
 
-export function PresetExport({ presets, close }: { presets?: ExportPreset[]; close: () => void }) {
+export function PresetExport({ presets, close }: Readonly<{ presets?: ExportPreset[]; close: () => void }>) {
   const all = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const grid = useRef<HTMLElement>(null);
@@ -155,7 +151,9 @@ export function PresetExport({ presets, close }: { presets?: ExportPreset[]; clo
                       />
                     </td>
                     <td>
-                      <label htmlFor={id}>{preset.name}</label>
+                      <label htmlFor={id}>
+                        <PresetNameLabel {...preset} />
+                      </label>
                     </td>
                     <td id={`${id}-mode`}>{controlsLabel[preset.mode]}</td>
                   </tr>

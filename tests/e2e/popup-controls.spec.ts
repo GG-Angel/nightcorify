@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
 import { initSettings } from '../../src/model/settings';
 import { playerState, reopenPopup, siteSpeed, test } from './fixtures/extension';
-import { pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
+import { pickPreset, presetPicker, saveAsPreset, selectedPreset, status, unitOrder } from './fixtures/popup';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
@@ -14,7 +14,7 @@ test.describe('popup controls', () => {
   });
 
   test('a fresh popup starts on Nightcore', async ({ popup }) => {
-    await expect(presetPicker(popup)).toHaveValue('b:nightcore');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', 'b:nightcore');
   });
 
   test('the Nightcore preset speeds up the player with its pitch', async ({ mediaTab, popup }) => {
@@ -25,7 +25,7 @@ test.describe('popup controls', () => {
 
   test('a reopened popup shows the preset the tab is playing', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Nightcore');
-    await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveValue('b:nightcore');
+    await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveAttribute('data-value', 'b:nightcore');
   });
 
   test('full presets restore their saved Preserve pitch setting', async ({ mediaTab, popup }) => {
@@ -34,7 +34,7 @@ test.describe('popup controls', () => {
     await preserve.check();
     await saveAsPreset(popup, 'Original pitch');
     await preserve.uncheck();
-    await expect(presetPicker(popup).locator('option:checked')).toHaveText('Original pitch *');
+    await expect(selectedPreset(popup)).toHaveText('Original pitch *');
     await pickPreset(popup, 'Nightcore');
     const reopened = await reopenPopup(popup, mediaTab);
     await pickPreset(reopened, 'Original pitch');
@@ -59,19 +59,19 @@ test.describe('popup controls', () => {
     await expect
       .poll(() => unitOrder(popup))
       .toEqual(['pitch-unit', 'tape-unit', 'distortion-unit', 'eq-unit', 'reverb-unit', 'clipper-unit']);
-    await expect(presetPicker(popup)).toHaveValue('init');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', 'init');
     await expect(popup.locator('#preset-label')).toHaveText('Init');
     await popup.getByRole('button', { name: 'Menu' }).click();
     await expect(popup.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
     await popup.keyboard.press('Escape');
     await popup.getByRole('slider', { name: 'Speed' }).press('ArrowRight');
-    await expect(presetPicker(popup)).toHaveValue('');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', '');
   });
 
   test('the next preset button flips to the following preset', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Nightcore');
     await popup.getByRole('button', { name: 'Next preset' }).click();
-    await expect(presetPicker(popup)).toHaveValue('b:hyper nightcore');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', 'b:hyper nightcore');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.5, preservesPitch: false });
   });
 
@@ -128,8 +128,73 @@ test.describe('popup controls', () => {
 
   test('Save as keeps the mix as a user preset', async ({ mediaTab, popup }) => {
     await popup.getByRole('slider', { name: 'Speed' }).press('ArrowRight');
-    await saveAsPreset(popup, 'Late night');
-    await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveValue('m:Late night');
+    const id = await saveAsPreset(popup, 'Late night');
+    await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveAttribute('data-value', id);
+  });
+
+  test('selects same-name copies by ID and restores an unsaved edit after reopening', async ({ mediaTab, popup }) => {
+    const first = await saveAsPreset(popup, 'Late night');
+    const second = await saveAsPreset(popup, 'Late night');
+    expect(second).not.toBe(first);
+    await expect(selectedPreset(popup)).toHaveText('Late night 2');
+    const selectedNumber = selectedPreset(popup).locator('.preset-duplicate-number');
+    expect(
+      await selectedNumber.evaluate(
+        (node) => node.getBoundingClientRect().right - node.parentElement!.getBoundingClientRect().right,
+      ),
+    ).toBeCloseTo(0);
+
+    const picker = presetPicker(popup);
+    await picker.press('Enter');
+    const number = popup.getByRole('option', { name: 'Late night 1' }).locator('.preset-duplicate-number');
+    await expect(number).toHaveText('1');
+    expect(
+      await number.evaluate((node) => {
+        const row = node.parentElement!;
+        return (
+          row.getBoundingClientRect().right -
+          node.getBoundingClientRect().right -
+          parseFloat(getComputedStyle(row).paddingRight)
+        );
+      }),
+    ).toBeCloseTo(0);
+    expect(
+      await number.evaluate((node) => getComputedStyle(node).color !== getComputedStyle(node.parentElement!).color),
+    ).toBe(true);
+    await picker.press('ArrowUp');
+    await picker.press('Enter');
+    await expect(picker).toHaveAttribute('data-value', first);
+    await expect(picker).toBeFocused();
+    await picker.press('Enter');
+    await picker.press('ArrowDown');
+    await picker.press('Escape');
+    await expect(picker).toHaveAttribute('data-value', first);
+    await expect(picker).toHaveAttribute('aria-expanded', 'false');
+
+    await pickPreset(popup, 'Late night 2');
+    await expect.poll(() => playerState(mediaTab)).toMatchObject({ speed: 1.26 });
+    const saved = await reopenPopup(popup, mediaTab);
+    await expect(presetPicker(saved)).toHaveAttribute('data-value', second);
+    await expect(selectedPreset(saved)).toHaveText('Late night 2');
+
+    const speed = saved.getByRole('slider', { name: 'Speed' });
+    await speed.press('ArrowRight');
+    const editedSpeed = await speed.getAttribute('aria-valuetext');
+    await expect.poll(() => playerState(mediaTab)).toMatchObject({ speed: 1.27 });
+    const reopened = await reopenPopup(saved, mediaTab);
+    await expect(presetPicker(reopened)).toHaveAttribute('data-value', second);
+    await expect(selectedPreset(reopened)).toHaveText('Late night * 2');
+    await expect(reopened.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', editedSpeed!);
+
+    await reopened.keyboard.press('ControlOrMeta+S');
+    await expect(selectedPreset(reopened)).toHaveText('Late night 2');
+    await pickPreset(reopened, 'Late night 1');
+    await expect(reopened.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '1.26x');
+    await reopened.getByRole('button', { name: 'Menu' }).click();
+    await reopened.getByRole('button', { name: 'Delete preset' }).click();
+    await pickPreset(reopened, 'Late night');
+    await expect(presetPicker(reopened)).toHaveAttribute('data-value', second);
+    await expect(reopened.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', editedSpeed!);
   });
 
   test('Save as keeps the name after a failed write and restores focus on retry or cancel', async ({ popup }) => {
@@ -137,7 +202,7 @@ test.describe('popup controls', () => {
       let failed = false;
       chrome.storage.local.set = new Proxy(chrome.storage.local.set, {
         apply(target, receiver, args) {
-          if (!failed && args[0]?.presets) {
+          if (!failed && args[0]?.userPresetsFull) {
             failed = true;
             return Promise.reject(new Error('Test preset write failure'));
           }
@@ -158,7 +223,8 @@ test.describe('popup controls', () => {
     await expect(popup.getByRole('alert')).toHaveText('Could not save presets. Try again.');
     await expect(input).toHaveValue('Late night');
     await submit.click();
-    await expect(presetPicker(popup)).toHaveValue('m:Late night');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', /^m:/);
+    await expect(selectedPreset(popup)).toHaveText('Late night');
     await expect(presetPicker(popup)).toBeFocused();
 
     await open();
@@ -186,7 +252,7 @@ test.describe('popup controls', () => {
     await expect(name).toHaveJSProperty('selectionEnd', 'Late night'.length);
   });
 
-  test('Init keeps an exact matching saved preset deletable', async ({ popup }) => {
+  test('Init does not select a user preset with identical settings', async ({ popup }) => {
     const menu = popup.getByRole('button', { name: 'Menu' });
     const init = popup.getByRole('button', { name: 'Init settings' });
     await menu.click();
@@ -194,10 +260,9 @@ test.describe('popup controls', () => {
     await saveAsPreset(popup, 'Neutral');
     await menu.click();
     await init.click();
-    await expect(presetPicker(popup)).toHaveValue('m:Neutral');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', 'init');
     await menu.click();
-    await popup.getByRole('button', { name: 'Delete preset' }).click();
-    await expect(presetPicker(popup)).toHaveValue('init');
+    await expect(popup.getByRole('button', { name: 'Delete preset' })).toBeDisabled();
   });
 
   test('a lost player disables the controls and shows an unavailable notice', async ({ popup }) => {
@@ -236,15 +301,24 @@ test.describe('popup controls', () => {
     const full = { ...initSettings, speed: 1.26 };
     const limited = { speed: 0.9, preservePitch: true };
     await popup.evaluate(
-      ({ full, limited }) =>
-        chrome.storage.local.set({
-          presets: {
-            'Late Night': full,
-            ...Object.fromEntries(Array.from({ length: 20 }, (_, index) => [`Tape ${index + 1}`, full])),
+      ({ full, duplicate, limited }) => {
+        const entries = Object.fromEntries(
+          [
+            { name: 'Late Night', settings: full },
+            { name: 'Late Night', settings: duplicate },
+            ...Array.from({ length: 20 }, (_, index) => ({ name: `Tape ${index + 1}`, settings: full })),
+          ].map((preset) => [crypto.randomUUID(), preset]),
+        );
+        const limitedId = crypto.randomUUID();
+        return chrome.storage.local.set({
+          userPresetsFull: { order: Object.keys(entries), entries },
+          userPresetsLimited: {
+            order: [limitedId],
+            entries: { [limitedId]: { name: 'Late Night', settings: limited } },
           },
-          limitedPresets: { 'Late Night': limited },
-        }),
-      { full, limited },
+        });
+      },
+      { full, duplicate: { ...full, speed: 1.5 }, limited },
     );
     const reopened = await reopenPopup(popup, mediaTab);
     const mixBefore = await playerState(mediaTab);
@@ -267,29 +341,30 @@ test.describe('popup controls', () => {
     expect((await cancel.boundingBox())?.y).toBe(cancelY);
     const all = screen.locator('#preset-export-all');
     await all.check();
-    await expect(screen.getByRole('button', { name: 'Export 22 presets' })).toBeEnabled();
+    await expect(screen.getByRole('button', { name: 'Export 23 presets' })).toBeEnabled();
     await all.uncheck();
-    await screen
-      .getByRole('row', { name: /Late Night Full/ })
-      .getByRole('checkbox')
-      .check();
-    await screen
-      .getByRole('row', { name: /Late Night Limited/ })
-      .getByRole('checkbox')
-      .check();
+    const first = list.getByRole('checkbox', { name: 'Late Night 1', exact: true });
+    const second = list.getByRole('checkbox', { name: 'Late Night 2', exact: true });
+    await first.check();
+    await expect(second).not.toBeChecked();
+    await second.check();
+    await list.getByRole('checkbox', { name: 'Late Night', exact: true }).check();
     await expect(all).toHaveJSProperty('indeterminate', true);
     const controls = screen.getByRole('button', { name: 'Controls', exact: true });
     await controls.click();
     await controls.click();
     await expect(screen.getByRole('row').nth(1)).toContainText('Limited');
     const downloadReady = reopened.waitForEvent('download');
-    await screen.getByRole('button', { name: 'Export 2 presets' }).click();
+    await screen.getByRole('button', { name: 'Export 3 presets' }).click();
     const download = await downloadReady;
     expect(download.suggestedFilename()).toBe('nightcorify-presets.json');
     expect(JSON.parse(await readFile(await download.path(), 'utf8'))).toEqual({
-      version: 1,
-      presets: { 'Late Night': full },
-      limitedPresets: { 'Late Night': limited },
+      version: 2,
+      presets: [
+        { mode: 'limited', name: 'Late Night', settings: limited },
+        { mode: 'full', name: 'Late Night', settings: full },
+        { mode: 'full', name: 'Late Night', settings: { ...full, speed: 1.5 } },
+      ],
     });
     await expect(menu).toBeFocused();
     await expect.poll(() => playerState(mediaTab)).toEqual(mixBefore);
@@ -302,11 +377,11 @@ test.describe('popup controls', () => {
   });
 
   test('editing a user preset marks it unsaved until Save', async ({ popup }) => {
-    await saveAsPreset(popup, 'Late night');
+    const id = await saveAsPreset(popup, 'Late night');
     const speed = popup.getByRole('slider', { name: 'Speed' });
-    const selected = presetPicker(popup).locator('option:checked');
+    const selected = selectedPreset(popup);
     await speed.press('ArrowRight');
-    await expect(presetPicker(popup)).toHaveValue('m:Late night');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', id);
     await expect(selected).toHaveText('Late night *');
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Save', exact: true }).click();
@@ -324,23 +399,25 @@ test.describe('popup controls', () => {
     await saveAsPreset(popup, 'Late night');
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Delete preset' }).click();
-    await expect(presetPicker(popup)).toHaveValue('');
+    await expect(presetPicker(popup)).toHaveAttribute('data-value', '');
     expect(await speed.getAttribute('aria-valuetext')).toBe(editedSpeed);
 
     const reopened = await reopenPopup(popup, mediaTab);
-    await expect(presetPicker(reopened).locator('option[value="m:Late night"]')).toHaveCount(0);
+    await expect(reopened.locator('#preset-options [role="group"][aria-label="Mine"]')).toHaveCount(0);
+    await expect(presetPicker(reopened)).toHaveAttribute('data-value', 'b:nightcore');
+    await expect(reopened.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '1.26x');
   });
 
   test('polling the tab leaves the preset list alone', async ({ popup }) => {
     await saveAsPreset(popup, 'Late night');
-    const listChanges = await presetPicker(popup).evaluate(
-      (select) =>
+    const listChanges = await popup.locator('#preset-options').evaluate(
+      (list) =>
         new Promise<number>((done) => {
           let count = 0;
           const observer = new MutationObserver((records) => {
             count += records.length;
           });
-          observer.observe(select, {
+          observer.observe(list, {
             subtree: true,
             childList: true,
             characterData: true,

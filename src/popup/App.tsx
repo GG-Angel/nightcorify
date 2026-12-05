@@ -16,7 +16,7 @@ const toolbarButtonClass = 'key h-5.5 min-w-7 px-1.5';
 
 export function App() {
   const player = usePlayer();
-  const presets = usePresets(player.mix, player.readMix, player.editMix);
+  const presets = usePresets(player.mix, player.tabId, player.readMix, player.editMix);
   const skin = useScheme();
   const menu = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -134,7 +134,7 @@ export function App() {
             id="save-as"
             className={menuButtonClass}
             type="button"
-            disabled={!presets.ready}
+            disabled={!presets.canSaveAs}
             onClick={() =>
               chooseMenuAction(() => {
                 const name = presets.editedName ?? '';
