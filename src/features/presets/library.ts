@@ -54,6 +54,10 @@ export class PresetLibrary<T> {
     return Object.hasOwn(this.userPresets, id) ? this.userPresets[id] : undefined;
   }
 
+  has(id: string) {
+    return Object.hasOwn(this.userPresets, id);
+  }
+
   view(settings: T, id?: string): PresetView {
     const saved = id === undefined ? undefined : this.find(id);
     if (id !== undefined && saved) {

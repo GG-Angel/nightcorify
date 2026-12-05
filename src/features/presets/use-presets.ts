@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { initLimitedSettings } from '@/domain/settings';
 import { defaultMix, mixMode, type EditMix, type Mix, type Mode } from '@/domain/state';
 import { fullPresetConfig, limitedPresetConfig } from './config';
@@ -23,7 +23,7 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
     limited: new PresetLibrary(limitedPresetConfig),
   }));
   const [loaded, setLoaded] = useState<Record<Mode, boolean>>();
-  const [, refresh] = useState(0);
+  const [, refresh] = useReducer((version: number) => version + 1, 0);
   const checkedModes = useRef(new Set<Mode>());
   const selectionVersions = useRef({ full: 0, limited: 0 });
   const library = mix.mode === mixMode.full ? full : limited;
@@ -51,7 +51,7 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
     if (tabId === undefined || !loaded?.[mode] || checkedModes.current.has(mode)) return;
     if (readMix().mode !== mode || readMix().userPresetId !== id) return;
     checkedModes.current.add(mode);
-    if (id === undefined || library.find(id)) return;
+    if (id === undefined || library.has(id)) return;
     editMix((current) => {
       if (current.mode !== mode || current.userPresetId !== id) return current;
       return current.mode === mixMode.full
@@ -102,7 +102,7 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
           : await limited.save(id, current.settings);
       if (!saved) return false;
     }
-    refresh((version) => version + 1);
+    refresh();
     return true;
   }
 
@@ -111,7 +111,7 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
     if (current.mode !== mix.mode || id === undefined || current.userPresetId !== id || !view.canDelete) return;
     if (!(await library.delete(id))) return;
     checkedModes.current.add(current.mode);
-    refresh((version) => version + 1);
+    refresh();
   }
 
   function exportRows(): ExportPreset[] {
