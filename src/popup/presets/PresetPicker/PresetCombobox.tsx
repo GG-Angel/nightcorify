@@ -13,7 +13,7 @@ type PresetComboboxProps = {
   hidden: boolean;
 };
 
-export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProps) {
+export function PresetCombobox({ presets, selector, hidden }: Readonly<PresetComboboxProps>) {
   const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState<string>();
@@ -66,16 +66,44 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
     hide();
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+  function onClosedKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const { key } = event;
+    if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Enter' && key !== ' ') return;
+    event.preventDefault();
     const selectedIndex = options.findIndex(({ value }) => value === selectedValue);
-    if (!open) {
-      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Enter' && key !== ' ') return;
-      event.preventDefault();
-      show(selectedIndex >= 0 ? selectedIndex : key === 'ArrowUp' ? options.length - 1 : 0);
-      return;
+    if (selectedIndex >= 0) show(selectedIndex);
+    else show(key === 'ArrowUp' ? options.length - 1 : 0);
+  }
+
+  function navigationTarget(key: string): number | undefined {
+    switch (key) {
+      case 'Home':
+        return 0;
+      case 'End':
+        return options.length - 1;
+      case 'ArrowDown':
+        return Math.min(activeIndex + 1, options.length - 1);
+      case 'ArrowUp':
+        return Math.max(activeIndex - 1, 0);
+      default:
+        return undefined;
     }
+  }
+
+  function typeahead(key: string, timeStamp: number) {
+    const letter = key.toLowerCase();
+    const previous = timeStamp - search.current.time > 500 ? '' : search.current.text;
+    const text = previous === letter ? letter : `${previous}${letter}`;
+    search.current = { text, time: timeStamp };
+    const start = text.length === 1 ? activeIndex + 1 : Math.max(activeIndex, 0);
+    const match = [...options.slice(start), ...options.slice(0, start)].find(({ name }) =>
+      name.toLowerCase().startsWith(text),
+    );
+    if (match) setActiveValue(match.value);
+  }
+
+  function onOpenKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const { key } = event;
     if (key === 'Tab' || key === 'Escape') {
       if (key === 'Escape') event.preventDefault();
       hide();
@@ -86,31 +114,20 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
       if (activeOption) select(activeOption.value);
       return;
     }
-    const next =
-      key === 'Home'
-        ? 0
-        : key === 'End'
-          ? options.length - 1
-          : key === 'ArrowDown'
-            ? Math.min(activeIndex + 1, options.length - 1)
-            : key === 'ArrowUp'
-              ? Math.max(activeIndex - 1, 0)
-              : undefined;
+    const next = navigationTarget(key);
     if (next !== undefined) {
       event.preventDefault();
       setActiveValue(options[next]?.value);
     } else if (key.length === 1) {
       event.preventDefault();
-      const letter = key.toLowerCase();
-      const previous = event.timeStamp - search.current.time > 500 ? '' : search.current.text;
-      const text = previous === letter ? letter : `${previous}${letter}`;
-      search.current = { text, time: event.timeStamp };
-      const start = text.length === 1 ? activeIndex + 1 : Math.max(activeIndex, 0);
-      const match = [...options.slice(start), ...options.slice(0, start)].find(({ name }) =>
-        name.toLowerCase().startsWith(text),
-      );
-      if (match) setActiveValue(match.value);
+      typeahead(key, event.timeStamp);
     }
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (open) onOpenKeyDown(event);
+    else onClosedKeyDown(event);
   }
 
   return (
@@ -162,11 +179,17 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
                   key={option.value}
                   id={optionId(option.value)}
                   role="option"
+                  tabIndex={-1}
                   aria-selected={option.value === selectedValue}
                   data-active={option.value === activeValue}
                   className="preset-option"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => select(option.value)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    select(option.value);
+                  }}
                 >
                   <span className="min-w-0">
                     {option.name}

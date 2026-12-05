@@ -12,7 +12,7 @@ type PresetLabelProps = {
   unsaved: boolean;
 };
 
-export function PresetLabel({ label: preset, unsaved }: PresetLabelProps) {
+export function PresetLabel({ label: preset, unsaved }: Readonly<PresetLabelProps>) {
   const label = useRef<HTMLSpanElement>(null);
   const clip = useRef<HTMLSpanElement>(null);
 
