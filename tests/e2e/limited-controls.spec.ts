@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { initSettings } from '../../src/model/settings';
+import { initSettings } from '../../src/domain/settings';
 import { origin, playerState, reopenPopup, test } from './fixtures/extension';
 import { pickPreset, presetPicker, saveAsPreset, selectedPreset, status } from './fixtures/popup';
 

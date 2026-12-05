@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
-import { initSettings } from '../../src/model/settings';
+import { initSettings } from '../../src/domain/settings';
 import { playerState, reopenPopup, siteSpeed, test } from './fixtures/extension';
 import { pickPreset, presetPicker, saveAsPreset, selectedPreset, status, unitOrder } from './fixtures/popup';
 

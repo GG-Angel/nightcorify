@@ -1,4 +1,4 @@
-import '../config/quiet-tone';
+import './quiet-tone';
 import {
   type Context,
   CrossFade,
@@ -9,7 +9,7 @@ import {
   Vibrato,
   connectSeries,
 } from 'tone/build/esm/classes.js';
-import { effectBypass, effectId, initSettings, isEffectOn, type Effect, type Settings } from '@/model/settings';
+import { effectBypass, effectId, initSettings, isEffectOn, type Effect, type Settings } from '@/domain/settings';
 import { warn } from '@/lib/log';
 import { hertzPerKilohertz, percentPerUnit } from '@/lib/units';
 import { rampEffect } from '../effects/automation';

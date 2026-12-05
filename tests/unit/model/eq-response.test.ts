@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { eqCoefficients, eqMagnitudeDb, type EqParameters } from '@/model/eq-response';
-import type { EqBand } from '@/model/eq-settings';
+import { eqCoefficients, eqMagnitudeDb, type EqParameters } from '@/domain/eq-response';
+import type { EqBand } from '@/domain/eq-settings';
 
 const sampleRate = 48000;
 const response = (band: EqBand, parameters: EqParameters, frequency: number) =>

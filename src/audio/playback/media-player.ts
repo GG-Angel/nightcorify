@@ -1,5 +1,5 @@
-import { initLimitedSettings, type Settings } from '@/model/settings';
-import { defaultMix, mixMode, playerPhase, type Mix, type Mode, type PlayerState } from '@/model/state';
+import { initLimitedSettings, type Settings } from '@/domain/settings';
+import { defaultMix, mixMode, playerPhase, type Mix, type Mode, type PlayerState } from '@/domain/state';
 import { warn } from '@/lib/log';
 import { canRouteAudio, markEncrypted, MediaSelection } from './media-selection';
 import { AudioRack } from '../rack/rack';

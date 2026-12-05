@@ -1,11 +1,11 @@
 import { Context, connectSeries } from 'tone/build/esm/classes.js';
 import { setContext } from 'tone/build/esm/core/Global.js';
-import { isEffectAvailable } from '@/model/effect-availability';
-import { effectBypass, effectId, isEffectOn, type Effect, type Settings } from '@/model/settings';
-import { playerPhase, type Phase } from '@/model/state';
+import { isEffectAvailable } from '@/domain/effect-availability';
+import { effectBypass, effectId, isEffectOn, type Effect, type Settings } from '@/domain/settings';
+import { playerPhase, type Phase } from '@/domain/state';
 import { warn } from '@/lib/log';
 import { EffectChain } from './effect-chain';
-import { PitchShift, pitchStatus } from '../effects/pitch';
+import { PitchShift, pitchStatus } from '../effects/pitch/pitch';
 
 type MediaSource = AudioNode & { readonly mediaElement: HTMLMediaElement };
 

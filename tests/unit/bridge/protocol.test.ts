@@ -1,6 +1,6 @@
 import { safeParse } from 'valibot';
 import { expect, it } from 'vitest';
-import { ClipScopeSchema, CommandSchema, PlayerStateSchema } from '@/bridge/protocol';
+import { ClipScopeSchema, CommandSchema, PlayerStateSchema } from '@/extension/protocol';
 
 const limited = { enabled: true, mode: 'limited', settings: { speed: 0.84, preservePitch: false } };
 

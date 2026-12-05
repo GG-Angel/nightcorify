@@ -1,6 +1,6 @@
 import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
-import { scopePoints, type ClipScope } from '@/model/clip-scope';
-import type { Settings } from '@/model/settings';
+import { scopePoints, type ClipScope } from '@/domain/clip-scope';
+import type { Settings } from '@/domain/settings';
 import { dbToAmplitude, millisecondsPerSecond } from '@/lib/units';
 import { holdRampPoint } from './automation';
 import { bypassFadeSeconds } from './timing';

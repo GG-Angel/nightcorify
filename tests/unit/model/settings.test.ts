@@ -1,6 +1,6 @@
 import { safeParse } from 'valibot';
 import { expect, it } from 'vitest';
-import { initSettings, isEffectOn, SettingsSchema } from '@/model/settings';
+import { initSettings, isEffectOn, SettingsSchema } from '@/domain/settings';
 
 it.each([
   { speed: 2.01 },

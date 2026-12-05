@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import '@/styles/base.css';
-import '@/skins/schemes.css';
-import { App } from '@/App';
+import '@/popup/base.css';
+import '@/popup/appearance/schemes.css';
+import { App } from '@/popup/App';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing popup root.');

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { siteMode } from '@/bridge/site-mode-storage';
+import { siteMode } from '@/extension/site-mode-storage';
 
 const { get, set, remove } = vi.hoisted(() => ({
   get: vi.fn<(key: string) => Promise<Record<string, unknown>>>(),

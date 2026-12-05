@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type UserManifest } from 'wxt';
-import { pitchWorkletPath } from './src/audio/config/pitch-worklet-path';
+import { pitchWorkletPath } from './src/audio/effects/pitch/pitch-worklet-path';
 
 const firefox = 'firefox';
 const minVersions = { chrome: 120, [firefox]: 128, safari: 17 };
