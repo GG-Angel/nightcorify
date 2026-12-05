@@ -191,7 +191,7 @@ export function App() {
             saveAs={saveAs?.mode === mode ? saveAs : undefined}
             showingExport={exportRows !== undefined}
             closeSaveAs={() => {
-              if (!saveAs || player.readMix().mode !== saveAs.mode || exportRows) return false;
+              if (player.readMix().mode !== saveAs?.mode || exportRows) return false;
               setSaveAs((current) => (current === saveAs ? undefined : current));
               return true;
             }}

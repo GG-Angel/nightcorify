@@ -66,26 +66,6 @@ Install dependencies with `bun install --frozen-lockfile`.
 > [!NOTE]
 > If Chrome is not installed, run `bun run playwright install chrome` before running the browser tests.
 
-### Source layout
-
-| Location           | Responsibility                                    |
-| ------------------ | ------------------------------------------------- |
-| `src/entrypoints/` | WXT startup files. File names set the built names |
-| `src/popup/`       | React popup and its feature modules               |
-| `src/bridge/`      | Messages between the popup and the page           |
-| `src/audio/`       | Media playback and audio effects                  |
-| `src/model/`       | Shared settings, state, and presets               |
-| `src/lib/`         | Small shared helpers                              |
-| `tests/`           | Unit, browser component, and extension tests      |
-
-In `src/popup/`, `App.tsx` assembles the popup. Use `components/` for UI outside
-the feature folders, `hooks/` for popup-level hooks, `lib/` for non-React logic,
-and `styles/` for base styles. Keep feature-specific files in `presets/` or
-`skins/`. Put each React component in its own file. When a component has
-several private subcomponents, keep them together in a folder named after the
-parent component. For a component with props, declare a separate type or
-interface named after the component, such as `SliderProps`.
-
 ## Privacy
 
 - Nightcorify gets access only to the tab where you open the popup.

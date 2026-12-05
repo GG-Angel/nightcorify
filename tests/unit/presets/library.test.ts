@@ -1,9 +1,9 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { initEq } from '@/model/eq-settings';
 import { initSettings, type Settings } from '@/model/settings';
-import { fullPresetConfig } from '@/popup/presets/config';
-import { PresetLibrary } from '@/popup/presets/library';
-import type { SavedPreset } from '@/popup/presets/types';
+import { fullPresetConfig } from '@/presets/config';
+import { PresetLibrary } from '@/presets/library';
+import type { SavedPreset } from '@/presets/types';
 
 const { get, set } = vi.hoisted(() => ({
   get: vi.fn<() => Promise<{ userPresetsFull?: { order: string[]; entries: Record<string, unknown> } }>>(),

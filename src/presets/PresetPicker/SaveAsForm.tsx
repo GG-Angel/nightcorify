@@ -2,12 +2,12 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type SubmitEvent
 import { warn } from '@/lib/log';
 import { presetNameMaxLength } from '../storage';
 
-type SaveAsFormProps = {
+type SaveAsFormProps = Readonly<{
   initialName: string;
   save: (name: string) => Promise<boolean>;
   close: () => void;
   showingExport: boolean;
-};
+}>;
 
 export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFormProps) {
   const [name, setName] = useState(initialName);
