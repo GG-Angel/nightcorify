@@ -60,6 +60,7 @@
 
 @layer base {
   :root {
+    --slider-value-width: 60px;
     color-scheme: light;
     scrollbar-width: none;
     font: 16px/18px var(--font-ds);
@@ -118,11 +119,12 @@
 
   .preset-export-grid {
     --export-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
+    --export-header-clearance: 34px;
     min-height: 144px;
     max-height: 310px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scroll-padding-top: 34px;
+    scroll-padding-top: var(--export-header-clearance);
     border: 1px solid var(--color-shade);
     border-radius: 4px;
     background: var(--color-button);
@@ -276,7 +278,7 @@
   }
 
   .slider-grid {
-    @apply grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-x-2;
+    @apply grid grid-cols-[48px_minmax(0,1fr)_var(--slider-value-width)] items-center gap-x-2;
   }
 
   .effect-summary {
@@ -327,6 +329,9 @@
   }
 
   .slider {
+    --slider-track-border-width: 1px;
+    --webkit-slider-track-height: 6px;
+    --webkit-slider-thumb-height: 18px;
     width: 100%;
     height: 26px;
     appearance: none;
@@ -339,15 +344,15 @@
   }
 
   .slider::-webkit-slider-runnable-track {
-    height: 6px;
-    border: 1px solid;
+    height: var(--webkit-slider-track-height);
+    border: var(--slider-track-border-width) solid;
     border-color: var(--color-line) var(--color-shade) var(--color-shade) var(--color-line);
     background: var(--color-groove);
   }
 
   .slider::-moz-range-track {
     height: 4px;
-    border: 1px solid;
+    border: var(--slider-track-border-width) solid;
     border-color: var(--color-line) var(--color-shade) var(--color-shade) var(--color-line);
     background: var(--color-groove);
   }
@@ -355,8 +360,11 @@
   .slider::-webkit-slider-thumb {
     appearance: none;
     width: 11px;
-    height: 18px;
-    margin-top: -7px;
+    height: var(--webkit-slider-thumb-height);
+    /* WebKit positions the thumb inside the track borders. */
+    margin-top: calc(
+      (var(--webkit-slider-track-height) - 2 * var(--slider-track-border-width) - var(--webkit-slider-thumb-height)) / 2
+    );
     border: 1px solid var(--color-line);
     background: var(--color-button);
     box-shadow: inset -1px -1px var(--color-thumb);

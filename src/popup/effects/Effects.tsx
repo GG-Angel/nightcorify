@@ -5,7 +5,7 @@ import { effectBypass, effectId, type Effect, type SettingKey, type Settings } f
 import { mixMode, type EditMix } from '@/domain/state';
 import { SectionHeading } from '../ui/SectionHeading';
 import { EffectControls } from './EffectControls';
-import { EffectUnit } from './EffectUnit';
+import { EffectUnit, effectUnitId } from './EffectUnit';
 
 const firstTurnedOnSettings: Record<keyof typeof effectBypass, Partial<Settings>> = {
   reverb: { reverb: 30 },
@@ -14,6 +14,7 @@ const firstTurnedOnSettings: Record<keyof typeof effectBypass, Partial<Settings>
   pitch: { pitchShift: 3 },
 };
 const dragThresholdPx = 4;
+const reorderAnimationMs = 150;
 
 type EffectsProps = Readonly<{
   settings: Settings;
@@ -72,7 +73,7 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
 
   useEffect(() => {
     if (!chain.current) return;
-    const animation = autoAnimate(chain.current, { duration: 150 });
+    const animation = autoAnimate(chain.current, { duration: reorderAnimationMs });
     return () => animation.destroy?.();
   }, []);
 
@@ -93,7 +94,7 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
         setDragging(true);
       }
       const index = Array.from(chain.current?.children ?? []).filter((item) => {
-        if (item.id === `${effect}-unit`) return false;
+        if (item.id === effectUnitId(effect)) return false;
         const { top, height } = item.getBoundingClientRect();
         return top + height / 2 < event.clientY;
       }).length;

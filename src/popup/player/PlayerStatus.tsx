@@ -2,6 +2,8 @@ import { mixMode, playerPhase, type Phase, type PlayerState } from '@/domain/sta
 import { formatSetting } from '../format';
 import { Button } from '../ui/Button';
 
+const detailId = 'status-detail';
+const noticeLight = 'notice';
 const statusTextByPhase: Record<Phase, string> = {
   [playerPhase.off]: 'Disabled. Pick a preset or press power.',
   [playerPhase.waiting]: 'Ready. Start audio or video.',
@@ -15,17 +17,17 @@ const statusTextByPhase: Record<Phase, string> = {
 
 function statusMessage(player?: PlayerState, unavailable?: boolean) {
   if (unavailable)
-    return { text: 'Cannot mix this tab. Open a media page and allow site access if asked.', light: 'notice' };
+    return { text: 'Cannot mix this tab. Open a media page and allow site access if asked.', light: noticeLight };
   if (!player) return { text: 'Connecting to this tab…' };
   const { phase, actual, settings, mode } = player;
   if (mode === mixMode.limited)
-    return { text: 'Limited controls', light: 'notice', detail: 'Audio effects are not available for this site.' };
+    return { text: 'Limited controls', light: noticeLight, detail: 'Audio effects are not available for this site.' };
 
   let text = statusTextByPhase[phase];
   if (actual && phase === playerPhase.live && actual.speed !== settings.speed)
     text += ` Player set to ${formatSetting.speed(actual.speed)}.`;
   if (actual && phase === playerPhase.audioError) text += ` ${formatSetting.speed(actual.speed)}.`;
-  return { text, light: phase === playerPhase.off || phase === playerPhase.live ? phase : 'notice' };
+  return { text, light: phase === playerPhase.off || phase === playerPhase.live ? phase : noticeLight };
 }
 
 type PlayerStatusProps = Readonly<{
@@ -49,14 +51,14 @@ export function PlayerStatus({ player, unavailable, presetError, dismissPresetEr
         <output
           id="status"
           className={detail ? 'flex-1 font-bold' : 'flex-1'}
-          aria-describedby="status-detail"
+          aria-describedby={detailId}
           data-phase={player?.phase}
           data-player-mode={player?.mode}
         >
           {text}
         </output>
       </div>
-      <p id="status-detail" className="mt-0.5" hidden={!detail}>
+      <p id={detailId} className="mt-0.5" hidden={!detail}>
         {detail}
       </p>
       {presetError ? (

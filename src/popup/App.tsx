@@ -14,11 +14,15 @@ import { schemes, useScheme } from './appearance/use-scheme';
 import { MenuItem, MenuLabel, PopupMenu } from './ui/PopupMenu';
 import { PopupWindow, TitleBar, ToolbarButton } from './ui/PopupWindow';
 
-const presetErrorMessage = {
-  save: 'Could not save presets.',
-  delete: 'Could not delete preset.',
+const menuId = 'menu';
+const saveShortcutKey = 's';
+const saveShortcutLabel = saveShortcutKey.toUpperCase();
+const presetAction = { save: 'save', delete: 'delete' } as const;
+type PresetAction = (typeof presetAction)[keyof typeof presetAction];
+const presetErrorMessage: Record<PresetAction, string> = {
+  [presetAction.save]: 'Could not save presets.',
+  [presetAction.delete]: 'Could not delete preset.',
 };
-type PresetAction = keyof typeof presetErrorMessage;
 
 export function App() {
   const player = usePlayer();
@@ -45,7 +49,7 @@ export function App() {
   }, [mode]);
 
   function updatePresets(action: PresetAction) {
-    const operation = action === 'save' ? presets.save : presets.deletePreset;
+    const operation = action === presetAction.save ? presets.save : presets.deletePreset;
     void operation().then(
       (success) => {
         if (success) setPresetError((current) => (current === action ? undefined : current));
@@ -57,9 +61,9 @@ export function App() {
     );
   }
   const shortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key.toLowerCase() !== 's' || !(event.ctrlKey || event.metaKey)) return;
+    if (event.key.toLowerCase() !== saveShortcutKey || !(event.ctrlKey || event.metaKey)) return;
     event.preventDefault();
-    if (!exportRows && presets.view.unsavedValue !== undefined) updatePresets('save');
+    if (!exportRows && presets.view.unsavedValue !== undefined) updatePresets(presetAction.save);
   });
   useEffect(() => {
     const handle = (event: KeyboardEvent) => shortcut(event);
@@ -78,7 +82,7 @@ export function App() {
         <TitleBar
           actions={
             <>
-              <ToolbarButton ref={menuButton} popoverTarget="menu" aria-label="Menu" title="Menu">
+              <ToolbarButton ref={menuButton} popoverTarget={menuId} aria-label="Menu" title="Menu">
                 &#x2630;&#xfe0e;
               </ToolbarButton>
               <PowerButton
@@ -93,7 +97,7 @@ export function App() {
           <h1>nightcorify.exe</h1>
         </TitleBar>
 
-        <PopupMenu ref={menu} id="menu">
+        <PopupMenu ref={menu} id={menuId}>
           <fieldset id="schemes" disabled={!skin.ready}>
             <MenuLabel as="legend">Skin</MenuLabel>
             {Object.entries(schemes).map(([id, name]) => (
@@ -104,10 +108,10 @@ export function App() {
           </fieldset>
           <MenuLabel>Presets</MenuLabel>
           <MenuItem
-            id="save"
-            aria-keyshortcuts="Control+S Meta+S"
+            id={presetAction.save}
+            aria-keyshortcuts={`Control+${saveShortcutLabel} Meta+${saveShortcutLabel}`}
             disabled={presets.view.unsavedValue === undefined}
-            onClick={() => chooseMenuAction(() => updatePresets('save'))}
+            onClick={() => chooseMenuAction(() => updatePresets(presetAction.save))}
           >
             Save
           </MenuItem>
@@ -132,9 +136,9 @@ export function App() {
             Init settings
           </MenuItem>
           <MenuItem
-            id="delete"
+            id={presetAction.delete}
             disabled={!presets.view.canDelete}
-            onClick={() => chooseMenuAction(() => updatePresets('delete'))}
+            onClick={() => chooseMenuAction(() => updatePresets(presetAction.delete))}
           >
             Delete preset
           </MenuItem>

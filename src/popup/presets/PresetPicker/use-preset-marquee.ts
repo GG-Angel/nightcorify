@@ -4,13 +4,21 @@ import { millisecondsPerSecond } from '@/lib/units';
 const scrollPixelsPerSecond = 25;
 const pauseMs = 3000;
 const fadeWidthPx = 12;
+const maxFadeTravelFraction = 0.5;
+const fadeRightProperty = '--fade-right';
 const fade = `${fadeWidthPx}px`;
 const noFade = '0px';
+
+const fadeEdges = (left: string, right: string, offset: number) => ({
+  '--fade-left': left,
+  [fadeRightProperty]: right,
+  offset,
+});
 
 function animateMarquee(text: HTMLElement, frame: HTMLElement, overflow: number) {
   const duration = (overflow / scrollPixelsPerSecond) * millisecondsPerSecond + pauseMs;
   const hold = pauseMs / 2 / duration;
-  const fadeTurn = hold + (1 - 2 * hold) * Math.min(fadeWidthPx / overflow, 0.5);
+  const fadeTurn = hold + (1 - 2 * hold) * Math.min(fadeWidthPx / overflow, maxFadeTravelFraction);
   const timing = { duration, iterations: Infinity, direction: 'alternate' } as const;
   const end = `${-overflow}px`;
 
@@ -26,12 +34,12 @@ function animateMarquee(text: HTMLElement, frame: HTMLElement, overflow: number)
     ),
     frame.animate(
       [
-        { '--fade-left': noFade, '--fade-right': fade, offset: 0 },
-        { '--fade-left': noFade, '--fade-right': fade, offset: hold },
-        { '--fade-left': fade, '--fade-right': fade, offset: fadeTurn },
-        { '--fade-left': fade, '--fade-right': fade, offset: 1 - fadeTurn },
-        { '--fade-left': fade, '--fade-right': noFade, offset: 1 - hold },
-        { '--fade-left': fade, '--fade-right': noFade, offset: 1 },
+        fadeEdges(noFade, fade, 0),
+        fadeEdges(noFade, fade, hold),
+        fadeEdges(fade, fade, fadeTurn),
+        fadeEdges(fade, fade, 1 - fadeTurn),
+        fadeEdges(fade, noFade, 1 - hold),
+        fadeEdges(fade, noFade, 1),
       ],
       timing,
     ),
@@ -56,7 +64,7 @@ export function usePresetMarquee() {
     const update = () => {
       const overflow = text.offsetWidth - frame.clientWidth;
       cancel();
-      frame.style.setProperty('--fade-right', overflow > 0 ? fade : noFade);
+      frame.style.setProperty(fadeRightProperty, overflow > 0 ? fade : noFade);
       if (overflow > 0 && !reducedMotion.matches) animations = animateMarquee(text, frame, overflow);
     };
     const observer = new ResizeObserver(update);

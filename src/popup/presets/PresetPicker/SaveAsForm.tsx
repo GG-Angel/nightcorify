@@ -3,6 +3,8 @@ import { warn } from '@/lib/log';
 import { presetNameMaxLength } from '../../../features/presets/storage';
 import { Button } from '../../ui/Button';
 
+const saveErrorId = 'save-error';
+
 type SaveAsFormProps = Readonly<{
   initialName: string;
   save: (name: string) => Promise<boolean>;
@@ -59,7 +61,7 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
           className="sunken h-6.5 min-w-0 flex-1 bg-white px-1"
           type="text"
           aria-label="Preset name"
-          aria-describedby={failed ? 'save-error' : undefined}
+          aria-describedby={failed ? saveErrorId : undefined}
           placeholder="Preset name"
           maxLength={presetNameMaxLength}
           value={name}
@@ -76,7 +78,7 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
         </Button>
       </form>
       {failed && (
-        <p id="save-error" className="mt-0.75 px-1" role="alert">
+        <p id={saveErrorId} className="mt-0.75 px-1" role="alert">
           Could not save presets. Try again.
         </p>
       )}

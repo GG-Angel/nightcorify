@@ -1,13 +1,53 @@
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { eqParameters } from '@/domain/eq-response';
-import { eqBandId, eqBands, eqLimits, initEq, type EqBand, type EqSettings } from '@/domain/eq-settings';
+import { eqBandId, eqBands, eqLimits, flatEqGainDb, initEq, type EqBand, type EqSettings } from '@/domain/eq-settings';
+import { hertzPerKilohertz } from '@/lib/units';
+import { formatDecibels } from '../../format';
 import { Button } from '../../ui/Button';
 import { EffectPanel } from '../EffectPanel';
 import { fromPlot, plot, toX, toY, traceResponse } from './eq-plot';
 import { ExactField } from './ExactField';
 
 const bandLabel = { low: 'Low shelf', mid: 'Mid bell', high: 'High shelf' } satisfies Record<EqBand, string>;
-const graphFallbackSampleRateHz = 48000;
+const graphFallbackSampleRateHz = 48_000;
+const plotClipId = 'eq-plot';
+const plotRight = plot.x + plot.width;
+const plotBottom = plot.y + plot.height;
+const plotMargins = { top: 14, right: 14, bottom: 23, left: 45 };
+const graphViewBox = [
+  plot.x - plotMargins.left,
+  plot.y - plotMargins.top,
+  plot.width + plotMargins.left + plotMargins.right,
+  plot.height + plotMargins.top + plotMargins.bottom,
+].join(' ');
+const axisLabelGap = { gain: 8, frequency: 18 };
+const gainLabelBaselineOffset = 3;
+const overflowLabelInset = { x: 5, y: 13 };
+const gainTicks = [eqLimits.gain.max, flatEqGainDb, eqLimits.gain.min];
+const frequencyTicks = [100, 1_000, 10_000].map((hz) => ({
+  x: Math.round(toX(hz)),
+  label: hz < hertzPerKilohertz ? `${hz} Hz` : `${hz / hertzPerKilohertz} kHz`,
+}));
+const gridPath = [
+  `M${plot.x} ${plot.y}V${plotBottom}H${plotRight}`,
+  `M${plot.x} ${toY(flatEqGainDb)}H${plotRight}`,
+  ...frequencyTicks.map(({ x }) => `M${x} ${plot.y}V${plotBottom}`),
+].join('');
+
+const axisLabels = (
+  <>
+    {gainTicks.map((gain) => (
+      <text key={gain} x={plot.x - axisLabelGap.gain} y={toY(gain) + gainLabelBaselineOffset} textAnchor="end">
+        {formatDecibels(gain)}
+      </text>
+    ))}
+    {frequencyTicks.map(({ x, label }) => (
+      <text key={label} x={x} y={plotBottom + axisLabelGap.frequency} textAnchor="middle">
+        {label}
+      </text>
+    ))}
+  </>
+);
 
 type EqualizerProps = Readonly<{
   eq: EqSettings;
@@ -67,39 +107,17 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
         ref={graph}
         id="eq-graph"
         className="block w-full border border-line bg-button text-ink select-none"
-        viewBox="-8 0 308 149"
+        viewBox={graphViewBox}
         role="img"
         aria-label="EQ frequency response"
       >
-        <path
-          d="M37 14V126H286M37 70H286M95 14V126M178 14V126M261 14V126"
-          fill="none"
-          stroke="currentColor"
-          opacity=".3"
-        />
+        <path d={gridPath} fill="none" stroke="currentColor" opacity=".3" />
         <g className="font-sans" fontSize="9" fill="currentColor">
-          <text x="29" y="17" textAnchor="end">
-            +12 dB
-          </text>
-          <text x="29" y="73" textAnchor="end">
-            0 dB
-          </text>
-          <text x="29" y="129" textAnchor="end">
-            -12 dB
-          </text>
-          <text x="95" y="144" textAnchor="middle">
-            100 Hz
-          </text>
-          <text x="178" y="144" textAnchor="middle">
-            1 kHz
-          </text>
-          <text x="261" y="144" textAnchor="middle">
-            10 kHz
-          </text>
+          {axisLabels}
           <text
             id="eq-overflow"
-            x="281"
-            y="27"
+            x={plotRight - overflowLabelInset.x}
+            y={plot.y + overflowLabelInset.y}
             textAnchor="end"
             aria-label={response.overflow ? 'Combined response extends beyond the graph scale' : undefined}
           >
@@ -107,14 +125,14 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
           </text>
         </g>
         <defs>
-          <clipPath id="eq-plot">
+          <clipPath id={plotClipId}>
             <rect id="eq-plot-bounds" {...plot} />
           </clipPath>
         </defs>
         <path
           id="eq-response"
           d={response.path}
-          clipPath="url(#eq-plot)"
+          clipPath={`url(#${plotClipId})`}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"

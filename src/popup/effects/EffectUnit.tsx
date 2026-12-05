@@ -11,6 +11,8 @@ const panelTitle: Record<Effect, string> = {
   clipper: 'Hard Clipper',
 };
 
+export const effectUnitId = (effect: Effect) => `${effect}-unit`;
+
 type EffectUnitProps = Readonly<{
   effect: Effect;
   settings: Settings;
@@ -26,7 +28,7 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
   const enabled = isEffectOn(effect, settings);
 
   return (
-    <div className="relative mt-0.75 border border-line bg-panel text-text" id={`${effect}-unit`}>
+    <div className="relative mt-0.75 border border-line bg-panel text-text" id={effectUnitId(effect)}>
       <button
         id={`${effect}-move`}
         className="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade select-none"

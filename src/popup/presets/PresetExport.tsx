@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type SubmitEvent } from 'react';
+import { mixMode, type Mode } from '@/domain/state';
 import { downloadPresets } from '@/features/presets/export';
 import type { ExportPreset } from '@/features/presets/types';
 import { warn } from '@/lib/log';
@@ -6,9 +7,16 @@ import { Button } from '../ui/Button';
 import { PopupWindow, TitleBar } from '../ui/PopupWindow';
 import { PresetNameLabel } from './PresetNameLabel';
 
-const controlsLabel = { full: 'Full', limited: 'Limited' };
+const controlsLabel: Record<Mode, string> = { [mixMode.full]: 'Full', [mixMode.limited]: 'Limited' };
 const empty: ExportPreset[] = [];
 const rowKey = ({ mode, id }: ExportPreset) => `${mode}:${id}`;
+const exportTitleId = 'preset-export-title';
+const sortColumn = { name: 'name', controls: 'controls' } as const;
+type SortColumn = (typeof sortColumn)[keyof typeof sortColumn];
+const sortableColumns: ReadonlyArray<{ key: SortColumn; label: string; className?: string }> = [
+  { key: sortColumn.name, label: 'Preset name' },
+  { key: sortColumn.controls, label: 'Controls', className: 'w-22' },
+];
 
 type PresetExportProps = Readonly<{
   presets?: ExportPreset[];
@@ -19,7 +27,10 @@ export function PresetExport({ presets, close }: PresetExportProps) {
   const all = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const grid = useRef<HTMLElement>(null);
-  const [sort, setSort] = useState<{ by: 'name' | 'controls'; descending: boolean }>({ by: 'name', descending: false });
+  const [sort, setSort] = useState<{ by: SortColumn; descending: boolean }>({
+    by: sortColumn.name,
+    descending: false,
+  });
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [failed, setFailed] = useState(false);
   const open = presets !== undefined;
@@ -27,7 +38,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
     if (!presets) return empty;
     const direction = sort.descending ? -1 : 1;
     return [...presets].sort((a, b) => {
-      if (sort.by === 'name') return direction * a.name.localeCompare(b.name);
+      if (sort.by === sortColumn.name) return direction * a.name.localeCompare(b.name);
       return direction * a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name);
     });
   }, [presets, sort]);
@@ -46,10 +57,10 @@ export function PresetExport({ presets, close }: PresetExportProps) {
     title.current?.focus();
   }, [open]);
 
-  function sortBy(by: typeof sort.by) {
+  function sortBy(by: SortColumn) {
     setSort((current) => ({ by, descending: current.by === by && !current.descending }));
   }
-  function sortDirection(by: typeof sort.by) {
+  function sortDirection(by: SortColumn) {
     if (sort.by !== by) return undefined;
     return sort.descending ? 'descending' : 'ascending';
   }
@@ -72,9 +83,9 @@ export function PresetExport({ presets, close }: PresetExportProps) {
   }
 
   return (
-    <PopupWindow id="preset-export" aria-labelledby="preset-export-title" hidden={!open}>
+    <PopupWindow id="preset-export" aria-labelledby={exportTitleId} hidden={!open}>
       <TitleBar>
-        <h1 ref={title} id="preset-export-title" tabIndex={-1}>
+        <h1 ref={title} id={exportTitleId} tabIndex={-1}>
           Export presets
         </h1>
       </TitleBar>
@@ -97,32 +108,25 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                     onChange={({ currentTarget: { checked } }) => setSelected(new Set(checked ? rows.map(rowKey) : []))}
                   />
                 </th>
-                <th scope="col" aria-sort={sortDirection('name')}>
-                  <button type="button" className="preset-export-sort" data-sort="name" onClick={() => sortBy('name')}>
-                    Preset name <span aria-hidden="true" />
-                  </button>
-                </th>
-                <th scope="col" className="w-22" aria-sort={sortDirection('controls')}>
-                  <button
-                    type="button"
-                    className="preset-export-sort"
-                    data-sort="controls"
-                    onClick={() => sortBy('controls')}
-                  >
-                    Controls <span aria-hidden="true" />
-                  </button>
-                </th>
+                {sortableColumns.map(({ key, label, className }) => (
+                  <th key={key} scope="col" className={className} aria-sort={sortDirection(key)}>
+                    <button type="button" className="preset-export-sort" data-sort={key} onClick={() => sortBy(key)}>
+                      {label} <span aria-hidden="true" />
+                    </button>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody id="preset-export-rows">
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={3}>No saved presets to export.</td>
+                  <td colSpan={sortableColumns.length + 1}>No saved presets to export.</td>
                 </tr>
               )}
               {rows.map((preset, index) => {
                 const key = rowKey(preset);
                 const id = `preset-export-option-${index}`;
+                const modeId = `${id}-mode`;
                 return (
                   <tr key={key}>
                     <td>
@@ -130,7 +134,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                         id={id}
                         type="checkbox"
                         className="preset-export-check"
-                        aria-describedby={`${id}-mode`}
+                        aria-describedby={modeId}
                         checked={selected.has(key)}
                         onChange={({ currentTarget: { checked } }) =>
                           setSelected((previous) => {
@@ -147,7 +151,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                         <PresetNameLabel {...preset} />
                       </label>
                     </td>
-                    <td id={`${id}-mode`}>{controlsLabel[preset.mode]}</td>
+                    <td id={modeId}>{controlsLabel[preset.mode]}</td>
                   </tr>
                 );
               })}

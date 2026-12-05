@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { loadScheme, saveScheme } from '@/extension/scheme-storage';
 import { warn } from '@/lib/log';
 
+const defaultScheme = '';
 export const schemes = {
-  '': 'Cassette',
+  [defaultScheme]: 'Cassette',
   'night-drive': 'Night drive',
   nightpunk: 'Nightpunk',
   ramune: 'Ramune',
@@ -15,7 +16,7 @@ function isScheme(value: unknown): value is Scheme {
 }
 
 export function useScheme() {
-  const [scheme, setScheme] = useState<Scheme>('');
+  const [scheme, setScheme] = useState<Scheme>(defaultScheme);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function useScheme() {
   }, []);
 
   useEffect(() => {
-    if (scheme) document.documentElement.dataset.scheme = scheme;
+    if (scheme !== defaultScheme) document.documentElement.dataset.scheme = scheme;
     else delete document.documentElement.dataset.scheme;
   }, [scheme]);
 

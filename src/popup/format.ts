@@ -5,21 +5,25 @@ const percent = (value: number) => `${value}%`;
 const tenths = (value: number) => value.toFixed(1);
 const kilohertz = (value: number) => `${tenths(value)} kHz`;
 const signed = (value: number) => `${value > 0 ? '+' : ''}${value}`;
-const decibels = (db: number) => `${signed(db)} dB`;
+const speedDecimalPlaces = 2;
+const svgCoordinateDecimalPlaces = 2;
+
+export const formatDecibels = (db: number) => `${signed(db)} dB`;
+export const formatSvgCoordinate = (coordinate: number) => coordinate.toFixed(svgCoordinateDecimalPlaces);
 
 export const formatSetting = {
-  speed: (speed: number) => `${speed.toFixed(2)}x`,
+  speed: (speed: number) => `${speed.toFixed(speedDecimalPlaces)}x`,
   reverb: percent,
   reverbDecay: (decay: number) => `${tenths(decay)} s`,
   tapeTone: kilohertz,
   tapeWow: percent,
   distortionMix: percent,
-  distortionPreamp: decibels,
+  distortionPreamp: formatDecibels,
   distortionDrive: percent,
   distortionTone: kilohertz,
   pitchShift: (semitones: number) => `${signed(semitones)} st`,
-  clipperDrive: decibels,
-  clipperCeiling: decibels,
+  clipperDrive: formatDecibels,
+  clipperCeiling: formatDecibels,
 } satisfies Record<SettingKey, (value: number) => string>;
 
 const summaryKeys: Record<Exclude<Effect, typeof effectId.eq>, SettingKey[]> = {

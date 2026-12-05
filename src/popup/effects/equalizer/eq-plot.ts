@@ -1,5 +1,6 @@
 import { eqCoefficients, eqMagnitudeDb, eqParameters } from '@/domain/eq-response';
 import { eqBands, eqLimits, type EqSettings } from '@/domain/eq-settings';
+import { formatSvgCoordinate } from '../../format';
 
 export const plot = { x: 37, y: 14, width: 249, height: 112 };
 const { min: minFrequency, max: maxFrequency } = eqLimits.frequency;
@@ -27,13 +28,14 @@ export function traceResponse(eq: EqSettings, sampleRate: number) {
   const filters = eqBands.map((band) => eqCoefficients(band, eqParameters(eq, band), sampleRate));
   let above = false;
   let below = false;
+  const nyquistHz = sampleRate / 2;
   const commands = frequencySamples
-    .filter((frequency) => frequency <= sampleRate / 2)
+    .filter((frequency) => frequency <= nyquistHz)
     .map((frequency, index) => {
       const gain = filters.reduce((total, filter) => total + eqMagnitudeDb(filter, frequency, sampleRate), 0);
       above ||= gain > maxGain + overflowToleranceDb;
       below ||= gain < -maxGain - overflowToleranceDb;
-      return `${index === 0 ? 'M' : 'L'}${toX(frequency).toFixed(2)} ${toY(gain).toFixed(2)}`;
+      return `${index === 0 ? 'M' : 'L'}${formatSvgCoordinate(toX(frequency))} ${formatSvgCoordinate(toY(gain))}`;
     });
   return { path: commands.join(' '), overflow: overflowMarker(above, below) };
 }

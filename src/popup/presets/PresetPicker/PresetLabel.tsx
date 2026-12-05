@@ -2,6 +2,8 @@ import { PresetDuplicateNumber } from '../PresetDuplicateNumber';
 import type { PresetName } from '../../../features/presets/types';
 import { usePresetMarquee } from './use-preset-marquee';
 
+export const unsavedPresetMarker = ' *';
+
 type PresetLabelProps = Readonly<{
   label: PresetName;
   unsaved: boolean;
@@ -18,7 +20,7 @@ export function PresetLabel({ label: preset, unsaved }: PresetLabelProps) {
       <span ref={frameRef} id="preset-clip" className="flex min-w-0 flex-1 overflow-hidden">
         <span ref={textRef} className="shrink-0">
           {preset.name}
-          {unsaved && ' *'}
+          {unsaved && unsavedPresetMarker}
         </span>
       </span>{' '}
       <PresetDuplicateNumber number={preset.duplicateNumber} />

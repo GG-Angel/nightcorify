@@ -3,12 +3,14 @@ import { PresetDuplicateNumber } from '../PresetDuplicateNumber';
 import type { PresetName } from '../../../features/presets/types';
 import type { usePresets } from '../../../features/presets/use-presets';
 import { Button } from '../../ui/Button';
-import { PresetLabel } from './PresetLabel';
+import { PresetLabel, unsavedPresetMarker } from './PresetLabel';
 
 const listId = 'preset-options';
 const optionId = (value: string) => `${listId}-${encodeURIComponent(value)}`;
 const preferredListHeightPx = 150;
 const listViewportGapPx = 2;
+const typeaheadTimeoutMs = 500;
+const isActivationKey = (key: string) => key === 'Enter' || key === ' ';
 
 function placePresetList(list: HTMLElement, trigger: HTMLElement) {
   const { top: spaceAbove, bottom, left, width } = trigger.getBoundingClientRect();
@@ -77,7 +79,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
 
   function onClosedKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const { key } = event;
-    if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Enter' && key !== ' ') return;
+    if (key !== 'ArrowDown' && key !== 'ArrowUp' && !isActivationKey(key)) return;
     event.preventDefault();
     const selectedIndex = options.findIndex(({ value }) => value === selectedValue);
     if (selectedIndex >= 0) show(selectedIndex);
@@ -101,7 +103,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
 
   function typeahead(key: string, timeStamp: number) {
     const letter = key.toLowerCase();
-    const previous = timeStamp - search.current.time > 500 ? '' : search.current.text;
+    const previous = timeStamp - search.current.time > typeaheadTimeoutMs ? '' : search.current.text;
     const text = previous === letter ? letter : `${previous}${letter}`;
     search.current = { text, time: timeStamp };
     const start = text.length === 1 ? activeIndex + 1 : Math.max(activeIndex, 0);
@@ -118,7 +120,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
       hide();
       return;
     }
-    if (key === 'Enter' || key === ' ') {
+    if (isActivationKey(key)) {
       event.preventDefault();
       if (activeOption) select(activeOption.value);
       return;
@@ -195,14 +197,14 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => select(option.value)}
                       onKeyDown={(event) => {
-                        if (event.key !== 'Enter' && event.key !== ' ') return;
+                        if (!isActivationKey(event.key)) return;
                         event.preventDefault();
                         select(option.value);
                       }}
                     >
                       <span className="min-w-0">
                         {option.name}
-                        {option.value === presets.view.unsavedValue && ' *'}
+                        {option.value === presets.view.unsavedValue && unsavedPresetMarker}
                       </span>{' '}
                       <PresetDuplicateNumber number={option.duplicateNumber} />
                     </div>
