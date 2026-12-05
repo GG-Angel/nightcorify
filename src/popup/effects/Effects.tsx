@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { isEffectAvailable } from '@/domain/effect-availability';
 import { effectBypass, effectId, type Effect, type SettingKey, type Settings } from '@/domain/settings';
 import { mixMode, type EditMix } from '@/domain/state';
+import { SectionHeading } from '../ui/SectionHeading';
 import { EffectControls } from './EffectControls';
 import { EffectUnit } from './EffectUnit';
 
@@ -145,9 +146,9 @@ export function Effects({ settings, hidden, disabled, tabId, sampleRate, editMix
 
   return (
     <>
-      <h2 id="effects-heading" className="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5" hidden={hidden}>
+      <SectionHeading id="effects-heading" hidden={hidden}>
         Effects chain
-      </h2>
+      </SectionHeading>
       <div
         ref={chain}
         id="chain"

@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState, type SubmitEvent } from 'react';
 import { downloadPresets } from '@/features/presets/export';
 import type { ExportPreset } from '@/features/presets/types';
 import { warn } from '@/lib/log';
+import { Button } from '../ui/Button';
+import { PopupWindow, TitleBar } from '../ui/PopupWindow';
 import { PresetNameLabel } from './PresetNameLabel';
 
 const controlsLabel = { full: 'Full', limited: 'Limited' };
@@ -68,12 +70,12 @@ export function PresetExport({ presets, close }: PresetExportProps) {
   }
 
   return (
-    <main id="preset-export" className="raised p-0.75" aria-labelledby="preset-export-title" hidden={!open}>
-      <header className="bg-bar px-1.75 py-1 font-pixel text-xs/normal font-bold text-bar-text">
+    <PopupWindow id="preset-export" aria-labelledby="preset-export-title" hidden={!open}>
+      <TitleBar>
         <h1 ref={title} id="preset-export-title" tabIndex={-1}>
           Export presets
         </h1>
-      </header>
+      </TitleBar>
       <form id="preset-export-form" className="grid gap-2.5 p-3 font-sans text-[13px]/[1.4]" onSubmit={submit}>
         <p>Choose presets to export in one JSON file.</p>
         <section ref={grid} id="preset-export-grid" className="preset-export-grid" aria-label="Preset list">
@@ -154,19 +156,14 @@ export function PresetExport({ presets, close }: PresetExportProps) {
           Could not export presets. Try again.
         </p>
         <div className="flex flex-wrap justify-end gap-1.25">
-          <button type="button" id="preset-export-cancel" className="key min-h-7.5 px-2" onClick={leave}>
+          <Button id="preset-export-cancel" className="min-h-7.5 px-2" onClick={leave}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            id="preset-export-submit"
-            className="key min-h-7.5 px-2 font-semibold"
-            disabled={!count}
-          >
+          </Button>
+          <Button type="submit" id="preset-export-submit" className="min-h-7.5 px-2 font-semibold" disabled={!count}>
             {submitLabel}
-          </button>
+          </Button>
         </div>
       </form>
-    </main>
+    </PopupWindow>
   );
 }

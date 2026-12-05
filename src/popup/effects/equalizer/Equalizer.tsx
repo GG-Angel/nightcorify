@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { eqParameters } from '@/domain/eq-response';
 import { eqBandId, eqBands, eqLimits, initEq, type EqBand, type EqSettings } from '@/domain/eq-settings';
+import { Button } from '../../ui/Button';
 import { fromPlot, plot, toX, toY, traceResponse } from './eq-plot';
 import { ExactField } from './ExactField';
 
@@ -165,10 +166,8 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
       <fieldset id="eq-band-selectors" className="grid grid-cols-3 gap-1.5">
         <legend className="sr-only">EQ bands</legend>
         {eqBands.map((band) => (
-          <button
+          <Button
             key={band}
-            className="key"
-            type="button"
             data-band={band}
             aria-pressed={band === selected}
             onClick={() => {
@@ -179,7 +178,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
             }}
           >
             {bandLabel[band]}
-          </button>
+          </Button>
         ))}
       </fieldset>
       <div className="grid grid-cols-3 gap-1.5 [&_input]:mt-0.5">
@@ -219,17 +218,16 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
           }
         />
       </div>
-      <button
+      <Button
         id="eq-reset"
-        className="key justify-self-start px-2"
-        type="button"
+        className="justify-self-start px-2"
         onClick={() => {
           update((current) => ({ ...initEq, enabled: current.enabled }));
           setReset((version) => version + 1);
         }}
       >
         Reset to flat
-      </button>
+      </Button>
     </div>
   );
 }

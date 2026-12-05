@@ -1,8 +1,8 @@
 import { limits, type SettingKey } from '@/domain/settings';
 import { formatSetting } from '../format';
+import { ValueOutput } from './ValueOutput';
 
 const toneStepOctaves = 0.01;
-const outputClass = 'rounded-xs bg-button px-1 py-px text-center whitespace-nowrap text-ink';
 
 type SliderProps = Readonly<{
   setting: SettingKey;
@@ -36,9 +36,9 @@ export function Slider({ setting, label, accessibleLabel, value, change, stacked
     />
   );
   const output = (
-    <output id={`${setting}-value`} className={outputClass} htmlFor={setting} aria-live="off">
+    <ValueOutput id={`${setting}-value`} htmlFor={setting}>
       {displayed}
-    </output>
+    </ValueOutput>
   );
   return (
     <>
@@ -48,5 +48,3 @@ export function Slider({ setting, label, accessibleLabel, value, change, stacked
     </>
   );
 }
-
-export { outputClass };

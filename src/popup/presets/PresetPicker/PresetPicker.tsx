@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { usePresets } from '../../../features/presets/use-presets';
+import { Button } from '../../ui/Button';
 import { PresetCombobox } from './PresetCombobox';
 import { SaveAsForm } from './SaveAsForm';
 
@@ -24,25 +25,23 @@ export function PresetPicker({ presets, saveAs, closeSaveAs, showingExport }: Pr
   return (
     <>
       <div id="preset-row" className="mt-0.75 flex gap-0.75" hidden={savingAs}>
-        <button
+        <Button
           id="prev"
-          className="key h-6.5 w-6 text-[10px]"
-          type="button"
+          className="h-6.5 w-6 text-[10px]"
           aria-label="Previous preset"
           onClick={() => presets.choose({ step: -1 })}
         >
           &#x25c0;&#xfe0e;
-        </button>
+        </Button>
         <PresetCombobox presets={presets} selector={selector} hidden={savingAs || showingExport} />
-        <button
+        <Button
           id="next"
-          className="key h-6.5 w-6 text-[10px]"
-          type="button"
+          className="h-6.5 w-6 text-[10px]"
           aria-label="Next preset"
           onClick={() => presets.choose({ step: 1 })}
         >
           &#x25b6;&#xfe0e;
-        </button>
+        </Button>
       </div>
       {saveAs && (
         <SaveAsForm

@@ -2,7 +2,9 @@ import { semitonesPerOctave } from '@/lib/units';
 import type { LimitedSettings } from '@/domain/settings';
 import { mixMode, type EditMix, type Mix, type PlayerState } from '@/domain/state';
 import { formatSetting } from '../format';
-import { outputClass, Slider } from '../ui/Slider';
+import { SectionHeading } from '../ui/SectionHeading';
+import { Slider } from '../ui/Slider';
+import { ValueOutput } from '../ui/ValueOutput';
 
 type PlaybackProps = Readonly<{
   mix: Mix;
@@ -24,7 +26,7 @@ export function Playback({ mix, player, editMix }: PlaybackProps) {
   }
   return (
     <>
-      <h2 className="mt-1.5 mb-0.75 border-b border-line px-0.5 pb-0.5">Playback</h2>
+      <SectionHeading>Playback</SectionHeading>
       <div className="mt-0.75 border border-line bg-panel px-2.5 pt-1.5 pb-2.25 text-text outline -outline-offset-3 outline-focus">
         <div className="grid grid-cols-[48px_minmax(0,1fr)_60px] items-center gap-2">
           <Slider setting="speed" label="Speed" value={speed} change={(_, value) => update({ speed: value })} />
@@ -40,16 +42,14 @@ export function Playback({ mix, player, editMix }: PlaybackProps) {
             />
             <span>Preserve pitch</span>
           </label>
-          <output
+          <ValueOutput
             id="resulting-pitch"
             htmlFor="speed preserve-pitch"
             aria-label="Resulting pitch"
             title="Playback pitch change before effects"
-            aria-live="off"
-            className={outputClass}
           >
             {formatSetting.pitchShift(semitones)}
-          </output>
+          </ValueOutput>
         </div>
       </div>
     </>

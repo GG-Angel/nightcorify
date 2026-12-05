@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject }
 import { PresetDuplicateNumber } from '../PresetDuplicateNumber';
 import type { PresetName } from '../../../features/presets/types';
 import type { usePresets } from '../../../features/presets/use-presets';
+import { Button } from '../../ui/Button';
 import { PresetLabel } from './PresetLabel';
 
 const listId = 'preset-options';
@@ -132,10 +133,9 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
 
   return (
     <div className="relative flex min-w-0 flex-1">
-      <button
+      <Button
         ref={selector}
         id="preset"
-        type="button"
         role="combobox"
         popoverTarget={listId}
         aria-label="Preset"
@@ -143,7 +143,7 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
         aria-controls={listId}
         aria-activedescendant={open && activeOption ? optionId(activeOption.value) : undefined}
         data-value={selectedValue}
-        className="key relative block h-6.5 min-w-0 flex-1"
+        className="relative block h-6.5 min-w-0 flex-1"
         onClick={(event) => {
           event.preventDefault();
           if (open) hide();
@@ -158,7 +158,7 @@ export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProp
         >
           &#x25bc;&#xfe0e;
         </span>
-      </button>
+      </Button>
       <div
         ref={list}
         id={listId}

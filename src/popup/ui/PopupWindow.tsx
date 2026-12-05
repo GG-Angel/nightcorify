@@ -1,0 +1,36 @@
+import type { ComponentProps, ReactNode } from 'react';
+import { Button } from './Button';
+
+export function PopupWindow({ children, ...props }: Readonly<Omit<ComponentProps<'main'>, 'className'>>) {
+  return (
+    <main {...props} className="raised p-0.75">
+      {children}
+    </main>
+  );
+}
+
+type TitleBarProps = Readonly<{
+  children: ReactNode;
+  actions?: ReactNode;
+}>;
+
+export function TitleBar({ children, actions }: TitleBarProps) {
+  const layout = actions
+    ? 'flex min-h-6.5 items-center justify-between py-0.5 pr-0.5 pl-1.75 tracking-[.04em]'
+    : 'px-1.75 py-1';
+
+  return (
+    <header className={`bg-bar font-pixel text-xs/normal font-bold text-bar-text ${layout}`}>
+      {children}
+      {actions && <span className="flex gap-0.75">{actions}</span>}
+    </header>
+  );
+}
+
+export function ToolbarButton({ children, ...props }: Readonly<Omit<ComponentProps<typeof Button>, 'className'>>) {
+  return (
+    <Button {...props} className="h-5.5 min-w-7 px-1.5">
+      {children}
+    </Button>
+  );
+}

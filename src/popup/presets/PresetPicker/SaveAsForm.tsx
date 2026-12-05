@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
 import { warn } from '@/lib/log';
 import { presetNameMaxLength } from '../../../features/presets/storage';
+import { Button } from '../../ui/Button';
 
 type SaveAsFormProps = Readonly<{
   initialName: string;
@@ -67,19 +68,12 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
           onKeyDown={closeOnEscape}
           required
         />
-        <button className="key h-6.5 px-2.5" type="submit" disabled={saving} onKeyDown={closeOnEscape}>
+        <Button className="h-6.5 px-2.5" type="submit" disabled={saving} onKeyDown={closeOnEscape}>
           OK
-        </button>
-        <button
-          id="save-cancel"
-          className="key h-6.5 px-2.5"
-          type="button"
-          aria-label="Cancel"
-          onClick={close}
-          onKeyDown={closeOnEscape}
-        >
+        </Button>
+        <Button id="save-cancel" className="h-6.5 px-2.5" aria-label="Cancel" onClick={close} onKeyDown={closeOnEscape}>
           &#x2715;&#xfe0e;
-        </button>
+        </Button>
       </form>
       {failed && (
         <p id="save-error" className="mt-0.75 px-1" role="alert">
