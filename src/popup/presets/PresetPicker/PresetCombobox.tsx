@@ -7,13 +7,13 @@ import { PresetLabel } from './PresetLabel';
 const listId = 'preset-options';
 const optionId = (value: string) => `${listId}-${encodeURIComponent(value)}`;
 
-type PresetComboboxProps = {
+type PresetComboboxProps = Readonly<{
   presets: ReturnType<typeof usePresets>;
   selector: RefObject<HTMLButtonElement | null>;
   hidden: boolean;
-};
+}>;
 
-export function PresetCombobox({ presets, selector, hidden }: Readonly<PresetComboboxProps>) {
+export function PresetCombobox({ presets, selector, hidden }: PresetComboboxProps) {
   const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState<string>();

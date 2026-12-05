@@ -3,12 +3,12 @@ import type { usePresets } from '../../../features/presets/use-presets';
 import { PresetCombobox } from './PresetCombobox';
 import { SaveAsForm } from './SaveAsForm';
 
-type PresetPickerProps = {
+type PresetPickerProps = Readonly<{
   presets: ReturnType<typeof usePresets>;
   saveAs?: { name: string; key: number };
   closeSaveAs: () => boolean;
   showingExport: boolean;
-};
+}>;
 
 export function PresetPicker({ presets, saveAs, closeSaveAs, showingExport }: PresetPickerProps) {
   const selector = useRef<HTMLButtonElement>(null);

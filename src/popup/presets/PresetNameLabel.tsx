@@ -1,7 +1,7 @@
 import { PresetDuplicateNumber } from './PresetDuplicateNumber';
 import type { PresetName } from '../../features/presets/types';
 
-type PresetNameLabelProps = PresetName;
+type PresetNameLabelProps = Readonly<PresetName>;
 
 export function PresetNameLabel({ name, duplicateNumber }: PresetNameLabelProps) {
   return (

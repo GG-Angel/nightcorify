@@ -7,12 +7,12 @@ const marqueePixelsPerSecond = 25;
 const marqueePauseMs = 3000;
 const marqueeFadePx = 12;
 
-type PresetLabelProps = {
+type PresetLabelProps = Readonly<{
   label: PresetName;
   unsaved: boolean;
-};
+}>;
 
-export function PresetLabel({ label: preset, unsaved }: Readonly<PresetLabelProps>) {
+export function PresetLabel({ label: preset, unsaved }: PresetLabelProps) {
   const label = useRef<HTMLSpanElement>(null);
   const clip = useRef<HTMLSpanElement>(null);
 
