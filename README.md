@@ -4,13 +4,13 @@ Real-time nightcore, slowed, and reverb for the audio and video in your browser 
 
 ## Installation
 
-**Prerequisite:** Node.js 22.18 or later.
+**Prerequisites:** Bun (use the version in `package.json`) and Node.js 22.18 or later.
 
 ### 1. Build the extension
 
 ```sh
-npm ci
-npm run build
+bun install --frozen-lockfile
+bun run build
 ```
 
 ### 2. Load the extension in your browser
@@ -38,24 +38,25 @@ npm run build
    ```
 
    For an older version of macOS, set the macOS deployment target of both Xcode targets. For example, use macOS 14 for Safari 17.
+
 2. Run the app.
 3. Enable **Nightcorify** in **Safari → Settings → Extensions**.
 
 ## Development
 
-Install dependencies with `npm ci`.
+Install dependencies with `bun install --frozen-lockfile`.
 
 | Command              | Description                                                            |
 | -------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`        | starts the WXT development build                                       |
-| `npm run build`      | checks the types and builds the Chrome, Firefox, and Safari extensions |
-| `npm run test:unit`  | runs the unit tests                                                    |
-| `npm test`           | builds the extensions and runs the browser tests                       |
-| `npm run test:build` | checks the build outputs after a build                                 |
-| `npm run test:all`   | runs the unit, browser, and build-output tests                         |
+| `bun run dev`        | starts the WXT development build                                       |
+| `bun run build`      | checks the types and builds the Chrome, Firefox, and Safari extensions |
+| `bun run test:unit`  | runs the unit tests                                                    |
+| `bun run test`       | builds the extensions and runs the browser tests                       |
+| `bun run test:build` | checks the build outputs after a build                                 |
+| `bun run test:all`   | runs the unit, browser, and build-output tests                         |
 
 > [!NOTE]
-> If Chrome is not installed, run `npx playwright install chrome` before running the browser tests.
+> If Chrome is not installed, run `bun run playwright install chrome` before running the browser tests.
 
 ### Source layout
 
