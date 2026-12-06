@@ -17,6 +17,8 @@ const licenses = {
   'react-dom.txt': 'react-dom/LICENSE',
   'react-hook-form.txt': 'react-hook-form/LICENSE',
   'scheduler.txt': 'scheduler/LICENSE',
+  'clsx.txt': 'clsx/license',
+  'tailwind-merge.txt': 'tailwind-merge/LICENSE.md',
 };
 
 export default defineConfig({
