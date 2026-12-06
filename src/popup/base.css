@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './appearance/schemes.css';
 
 @property --fade-left {
   syntax: '<length>';
@@ -56,28 +57,26 @@
 @custom-variant marked (&:is(:checked, :indeterminate));
 
 @theme {
-  --color-*: initial;
-  --color-white: #fff;
-  --color-desk: #ff5fa2;
-  --color-chrome: #ece4ef;
-  --color-bar: #2a1435;
-  --color-bar-text: #fff5f9;
-  --color-panel: #2a1435;
-  --color-text: #e9dff0;
-  --color-title: #fff5f9;
-  --color-button: #fff5f9;
-  --color-ink: #2a1435;
-  --color-bevel: #ecbfd6;
-  --color-on: #ff5fa2;
-  --color-on-ink: #2a1435;
-  --color-drop: #7a1d4c;
-  --color-groove: #160a1d;
-  --color-thumb: #ff9cc6;
-  --color-focus: #7ff0cf;
-  --color-shade: #8a7c93;
-  --color-live: #5fe3b8;
-  --color-notice: #ffb86b;
-  --color-line: #000;
+  --color-desk: var(--color-pink-400);
+  --color-chrome: var(--color-mauve-200);
+  --color-bar: var(--color-fuchsia-950);
+  --color-bar-text: var(--color-pink-50);
+  --color-panel: var(--color-fuchsia-950);
+  --color-text: var(--color-mauve-200);
+  --color-title: var(--color-pink-50);
+  --color-button: var(--color-pink-50);
+  --color-ink: var(--color-fuchsia-950);
+  --color-bevel: var(--color-pink-200);
+  --color-on: var(--color-pink-400);
+  --color-on-ink: var(--color-fuchsia-950);
+  --color-drop: var(--color-pink-900);
+  --color-groove: var(--color-mauve-950);
+  --color-thumb: var(--color-pink-300);
+  --color-focus: var(--color-emerald-200);
+  --color-shade: var(--color-mauve-500);
+  --color-live: var(--color-emerald-300);
+  --color-notice: var(--color-orange-300);
+  --color-line: var(--color-black);
   --color-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
 
   --font-pixel: 'sunnexo 45', Tahoma, sans-serif;
