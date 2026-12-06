@@ -40,7 +40,7 @@ export function MenuItem({ children, ...props }: Readonly<Omit<ComponentProps<'b
       className={cn(
         'block w-full py-0.75 pr-1.5 pl-5 text-left',
         toggle
-          ? "relative hover:bg-on hover:text-on-ink aria-pressed:before:absolute aria-pressed:before:-translate-x-3.5 aria-pressed:before:content-['✓']"
+          ? "relative hover:bg-on hover:text-on-ink aria-pressed:before:absolute aria-pressed:before:-translate-x-3.5 aria-pressed:before:text-xs/4.5 aria-pressed:before:content-['✓']"
           : 'enabled:hover:bg-on enabled:hover:text-on-ink',
       )}
     >
