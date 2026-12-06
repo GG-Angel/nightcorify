@@ -322,9 +322,8 @@
 
   .eq-handle text {
     fill: var(--color-ink);
-    font: 10px sans-serif;
+    letter-spacing: normal;
     text-anchor: middle;
-    dominant-baseline: central;
     pointer-events: none;
   }
 

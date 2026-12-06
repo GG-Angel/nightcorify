@@ -109,13 +109,13 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
       <svg
         ref={graph}
         id="eq-graph"
-        className="block w-full border border-line bg-button text-ink select-none"
+        className="block w-full border border-line bg-button font-ds text-ink select-none"
         viewBox={graphViewBox}
         role="img"
         aria-label="EQ frequency response"
       >
         <path d={gridPath} fill="none" stroke="currentColor" opacity=".3" />
-        <g className="font-sans" fontSize="9" fill="currentColor">
+        <g fill="currentColor">
           {axisLabels}
           <text
             id="eq-overflow"
@@ -181,7 +181,9 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
               >
                 <circle r="13" fill="transparent" />
                 <circle r="9" />
-                <text>{eqBands.indexOf(band) + 1}</text>
+                <text x="0.0375em" y="0.28125em">
+                  {eqBands.indexOf(band) + 1}
+                </text>
               </g>
             );
           })}
