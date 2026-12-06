@@ -31,7 +31,8 @@ beforeEach(() => {
 });
 
 it('loads a saved Distortion preset without a Preamp setting at unity gain', async () => {
-  const { distortionPreamp: _preamp, ...legacy } = { ...original, distortionMix: 35 };
+  const legacy: Partial<Settings> = { ...original, distortionMix: 35 };
+  delete legacy.distortionPreamp;
   get.mockResolvedValueOnce(stored(legacy));
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
@@ -40,7 +41,8 @@ it('loads a saved Distortion preset without a Preamp setting at unity gain', asy
 });
 
 it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values while off', async () => {
-  const { eq: _eq, ...legacy } = original;
+  const legacy: Partial<Settings> = { ...original };
+  delete legacy.eq;
   get.mockResolvedValueOnce(stored({ ...legacy, chain: ['tape', 'reverb', 'distortion', 'pitch'] }));
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();

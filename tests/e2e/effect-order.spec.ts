@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { initSettings } from '../../src/domain/settings';
+import { initSettings, type Settings } from '../../src/domain/settings';
 import { reopenPopup, test } from './fixtures/extension';
 import { pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
 
@@ -9,7 +9,8 @@ test.describe('Firefox-targeted build', () => {
   test.use({ extensionTarget: 'firefox' });
 
   test('hides Pitch Shift and keeps it in saved presets after reordering', async ({ mediaTab, popup }) => {
-    const { eq: _eq, ...legacy } = initSettings;
+    const legacy: Partial<Settings> = { ...initSettings };
+    delete legacy.eq;
     const stored = { ...legacy, pitchShift: -3, chain: ['tape', 'distortion', 'pitch', 'reverb'] };
     await popup.evaluate((settings) => {
       const id = crypto.randomUUID();

@@ -57,7 +57,7 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
 
   return (
     <>
-      <form id="save-form" className="mt-0.75 flex gap-0.75" onSubmit={handleSubmit(submit)}>
+      <form id="save-form" className="mt-0.75 flex gap-0.75" onSubmit={(event) => void handleSubmit(submit)(event)}>
         <input
           {...register('name', { validate: (name) => name.trim().length > 0 || 'Enter a preset name.' })}
           id="save-name"

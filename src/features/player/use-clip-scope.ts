@@ -8,10 +8,15 @@ const intervalMs = 50;
 
 export function useClipScope(tabId?: number) {
   const [scope, setScope] = useState<ClipScope | null>(null);
+  const [scopeTabId, setScopeTabId] = useState(tabId);
   const inFlight = useRef<Promise<ClipScope | null> | null>(null);
 
-  useEffect(() => {
+  if (scopeTabId !== tabId) {
+    setScopeTabId(tabId);
     setScope(null);
+  }
+
+  useEffect(() => {
     if (tabId === undefined) return;
     const tab = tabId;
     let active = true;

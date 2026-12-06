@@ -47,9 +47,7 @@ export function App() {
     }
   }, [exportRows]);
 
-  useLayoutEffect(() => {
-    setSaveAs((current) => (current?.mode === mode ? current : undefined));
-  }, [mode]);
+  if (saveAs && saveAs.mode !== mode) setSaveAs(undefined);
 
   function updatePresets(action: PresetAction) {
     const operation = action === presetAction.save ? presets.save : presets.deletePreset;

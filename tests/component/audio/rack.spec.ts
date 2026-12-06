@@ -5,34 +5,36 @@ import { initEq } from '../../../src/domain/eq-settings';
 
 declare const rackHarness: typeof import('./rack-harness');
 
-const test = playwright.extend<{ loadRack: void }, { rackScript: string }>({
-  rackScript: [
-    async ({}, use) => {
-      const result = await build({
-        configFile: false,
-        publicDir: false,
-        logLevel: 'error',
-        resolve: { alias: { '@': fileURLToPath(new URL('../../../src', import.meta.url)) } },
-        build: {
-          write: false,
-          lib: {
-            entry: fileURLToPath(new URL('./rack-harness.ts', import.meta.url)),
-            name: 'rackHarness',
-            formats: ['iife'],
-          },
-        },
-      });
-      const bundle = Array.isArray(result) ? result[0] : result;
-      if (!bundle || !('output' in bundle)) throw new Error('Expected one audio test bundle.');
-      const script = bundle.output.find((file) => file.type === 'chunk');
-      if (!script) throw new Error('Missing audio test bundle.');
-      await use(script.code);
+// Bundled once per worker process and shared by every test in it.
+let rackScript: Promise<string> | undefined;
+
+async function bundleRackHarness() {
+  const result = await build({
+    configFile: false,
+    publicDir: false,
+    logLevel: 'error',
+    resolve: { alias: { '@': fileURLToPath(new URL('../../../src', import.meta.url)) } },
+    build: {
+      write: false,
+      lib: {
+        entry: fileURLToPath(new URL('./rack-harness.ts', import.meta.url)),
+        name: 'rackHarness',
+        formats: ['iife'],
+      },
     },
-    { scope: 'worker' },
-  ],
+  });
+  const bundle = Array.isArray(result) ? result[0] : result;
+  if (!bundle || !('output' in bundle)) throw new Error('Expected one audio test bundle.');
+  const script = bundle.output.find((file) => file.type === 'chunk');
+  if (!script) throw new Error('Missing audio test bundle.');
+  return script.code;
+}
+
+const test = playwright.extend<{ loadRack: void }>({
   loadRack: [
-    async ({ page, rackScript }, use) => {
-      await page.addScriptTag({ content: rackScript });
+    async ({ page }, use) => {
+      rackScript ??= bundleRackHarness();
+      await page.addScriptTag({ content: await rackScript });
       await use();
     },
     { auto: true },

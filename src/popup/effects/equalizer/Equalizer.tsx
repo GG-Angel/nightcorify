@@ -65,21 +65,21 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
   const drag = useRef<{ id: number; band: EqBand; x: number; y: number } | null>(null);
   const refocus = useRef<SVGGElement | null>(null);
 
-  const { low, mid, high } = eq;
+  const { frequency: lowFrequency, gain: lowGain, slope: lowSlope } = eq.low;
+  const { frequency: midFrequency, gain: midGain, q: midQ } = eq.mid;
+  const { frequency: highFrequency, gain: highGain, slope: highSlope } = eq.high;
   const response = useMemo(
-    () => traceResponse({ enabled: false, low, mid, high }, sampleRate),
-    [
-      low.frequency,
-      low.gain,
-      low.slope,
-      mid.frequency,
-      mid.gain,
-      mid.q,
-      high.frequency,
-      high.gain,
-      high.slope,
-      sampleRate,
-    ],
+    () =>
+      traceResponse(
+        {
+          enabled: false,
+          low: { frequency: lowFrequency, gain: lowGain, slope: lowSlope },
+          mid: { frequency: midFrequency, gain: midGain, q: midQ },
+          high: { frequency: highFrequency, gain: highGain, slope: highSlope },
+        },
+        sampleRate,
+      ),
+    [lowFrequency, lowGain, lowSlope, midFrequency, midGain, midQ, highFrequency, highGain, highSlope, sampleRate],
   );
 
   const [frequency, gain, shape] = eqParameters(eq, selected);

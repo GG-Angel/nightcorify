@@ -130,8 +130,20 @@ export function usePresets(mix: Mix, tabId: number | undefined, readMix: () => M
 
   function exportRows(): ExportPreset[] {
     return [
-      ...full.userOptions().map(({ value: _, ...preset }) => ({ ...preset, mode: mixMode.full })),
-      ...limited.userOptions().map(({ value: _, ...preset }) => ({ ...preset, mode: mixMode.limited })),
+      ...full.userOptions().map(({ id, name, duplicateNumber, settings }) => ({
+        id,
+        name,
+        duplicateNumber,
+        settings,
+        mode: mixMode.full,
+      })),
+      ...limited.userOptions().map(({ id, name, duplicateNumber, settings }) => ({
+        id,
+        name,
+        duplicateNumber,
+        settings,
+        mode: mixMode.limited,
+      })),
     ];
   }
 

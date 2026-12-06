@@ -67,8 +67,10 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
     setOpen(false);
   }
 
+  if (inactive && open) setOpen(false);
+
   useLayoutEffect(() => {
-    if (inactive) hide();
+    if (inactive) list.current?.hidePopover();
   }, [inactive]);
 
   useLayoutEffect(() => {
@@ -199,7 +201,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
                       tabIndex={-1}
                       aria-selected={option.value === selectedValue}
                       data-active={option.value === activeValue}
-                      className="flex cursor-pointer justify-between gap-1.5 px-1.25 py-1 wrap-anywhere bg-(--preset-number-surface) aria-selected:font-bold [&:is([data-active=true],:hover)]:[--preset-number-surface:color-mix(in_srgb,var(--color-on)_24%,var(--color-button))]"
+                      className="flex cursor-pointer justify-between gap-1.5 px-1.25 py-1 wrap-anywhere bg-(--preset-number-surface) aria-selected:font-bold [[data-active=true],:hover]:[--preset-number-surface:color-mix(in_srgb,var(--color-on)_24%,var(--color-button))]"
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => select(option.value)}
                       onKeyDown={(event) => {
