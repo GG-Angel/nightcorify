@@ -142,8 +142,6 @@
     top: 0;
     z-index: 2;
     background: var(--color-chrome);
-    font-size: 12px;
-    font-weight: 650;
   }
 
   .preset-export-grid tr {
@@ -167,7 +165,6 @@
   }
 
   .preset-export-grid label {
-    font-weight: 600;
     overflow-wrap: anywhere;
   }
 

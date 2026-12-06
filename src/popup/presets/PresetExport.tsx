@@ -105,11 +105,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
           Export presets
         </h1>
       </TitleBar>
-      <form
-        id="preset-export-form"
-        className="grid gap-2.5 p-3 font-sans text-[13px]/[1.4]"
-        onSubmit={handleSubmit(submit)}
-      >
+      <form id="preset-export-form" className="grid gap-2.5 p-3" onSubmit={handleSubmit(submit)}>
         <p>Choose presets to export in one JSON file.</p>
         <section ref={grid} id="preset-export-grid" className="preset-export-grid" aria-label="Preset list">
           <table className="w-full table-fixed border-separate border-spacing-0 text-left" aria-label="Saved presets">
@@ -183,7 +179,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
           <Button
             type="submit"
             id="preset-export-submit"
-            className="min-h-7.5 px-2 font-semibold enabled:bg-on enabled:text-on-ink"
+            className="min-h-7.5 px-2 enabled:bg-on enabled:text-on-ink"
             disabled={!count}
           >
             {submitLabel}

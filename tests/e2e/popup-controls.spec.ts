@@ -381,7 +381,23 @@ test.describe('popup controls', () => {
   test('a short export grid fills its frame and the bulk checkbox looks interactive', async ({ popup }) => {
     await saveAsPreset(popup, 'Late Night');
     await popup.getByRole('button', { name: 'Menu' }).click();
-    await popup.getByRole('button', { name: 'Export presets…' }).click();
+    const openExport = popup.getByRole('button', { name: 'Export presets…' });
+    const typography = (element: Element) => {
+      const { fontFamily, fontSize, lineHeight } = getComputedStyle(element);
+      return { fontFamily, fontSize, lineHeight };
+    };
+    const menuTypography = await openExport.evaluate(typography);
+    await openExport.click();
+    const screen = popup.getByRole('main', { name: 'Export presets' });
+    for (const text of [
+      screen.getByText('Choose presets to export in one JSON file.'),
+      screen.getByRole('button', { name: 'Preset name' }),
+      screen.getByText('Late Night', { exact: true }),
+      screen.getByRole('button', { name: 'Cancel' }),
+      screen.getByRole('button', { name: 'Export', exact: true }),
+    ]) {
+      expect(await text.evaluate(typography)).toEqual(menuTypography);
+    }
     const list = popup.getByRole('region', { name: 'Preset list' });
     expect(await list.evaluate((grid) => grid.getBoundingClientRect().height)).toBeGreaterThanOrEqual(144);
     const gridRight = await list.evaluate((grid) => grid.getBoundingClientRect().right - grid.clientLeft);
