@@ -7,6 +7,7 @@ import { Button } from '../../ui/Button';
 import { EffectPanel } from '../EffectPanel';
 import { fromPlot, plot, toX, toY, traceResponse } from './eq-plot';
 import { ExactField } from './ExactField';
+import { cn } from '@/lib/cn';
 
 const bandLabel = { low: 'Low shelf', mid: 'Mid bell', high: 'High shelf' } satisfies Record<EqBand, string>;
 const graphFallbackSampleRateHz = 48_000;
@@ -182,7 +183,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
                 <circle r="13" fill="transparent" />
                 <circle
                   r="9"
-                  className={`stroke-ink ${band === selected ? 'fill-on' : 'fill-button'}`}
+                  className={cn('stroke-ink', band === selected ? 'fill-on' : 'fill-button')}
                   strokeWidth="1.5"
                 />
                 <text

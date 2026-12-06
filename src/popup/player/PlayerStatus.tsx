@@ -1,6 +1,7 @@
 import { mixMode, playerPhase, type Phase, type PlayerState } from '@/domain/state';
 import { formatSetting } from '../format';
 import { Button } from '../ui/Button';
+import { cn } from '@/lib/cn';
 
 const detailId = 'status-detail';
 const noticeLight = 'notice';
@@ -50,7 +51,7 @@ export function PlayerStatus({ player, unavailable, presetError, dismissPresetEr
         />
         <output
           id="status"
-          className={detail ? 'flex-1 font-bold' : 'flex-1'}
+          className={cn('flex-1', detail && 'font-bold')}
           aria-describedby={detailId}
           data-phase={player?.phase}
           data-player-mode={player?.mode}

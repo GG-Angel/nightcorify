@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Button } from './Button';
+import { cn } from '@/lib/cn';
 
 export function PopupWindow({ children, ...props }: Readonly<Omit<ComponentProps<'main'>, 'className'>>) {
   return (
@@ -15,12 +16,13 @@ type TitleBarProps = Readonly<{
 }>;
 
 export function TitleBar({ children, actions }: TitleBarProps) {
-  const layout = actions
-    ? 'flex min-h-6.5 items-center justify-between py-0.5 pr-0.5 pl-1.75 tracking-[.04em]'
-    : 'px-1.75 py-1';
-
   return (
-    <header className={`bg-bar font-pixel text-xs/normal font-bold text-bar-text ${layout}`}>
+    <header
+      className={cn(
+        'bg-bar font-pixel text-xs/normal font-bold text-bar-text',
+        actions ? 'flex min-h-6.5 items-center justify-between py-0.5 pr-0.5 pl-1.75 tracking-[.04em]' : 'px-1.75 py-1',
+      )}
+    >
       {children}
       {actions && <span className="flex gap-0.75">{actions}</span>}
     </header>

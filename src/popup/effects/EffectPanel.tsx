@@ -1,8 +1,9 @@
 import type { ComponentProps } from 'react';
+import { cn } from '@/lib/cn';
 
-export function EffectPanel({ children, className = '', ...props }: Readonly<ComponentProps<'div'>>) {
+export function EffectPanel({ children, className, ...props }: Readonly<ComponentProps<'div'>>) {
   return (
-    <div {...props} className={`border-t border-dashed border-shade px-2.5 text-text ${className}`}>
+    <div {...props} className={cn('border-t border-dashed border-shade px-2.5 text-text', className)}>
       {children}
     </div>
   );

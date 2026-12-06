@@ -1,6 +1,7 @@
 import { limits, type SettingKey } from '@/domain/settings';
 import { formatSetting } from '../format';
 import { ValueOutput } from './ValueOutput';
+import { cn } from '@/lib/cn';
 
 const toneStepOctaves = 0.01;
 
@@ -21,7 +22,7 @@ export function Slider({ setting, label, accessibleLabel, value, change, stacked
   const input = (
     <input
       id={setting}
-      className={stacked ? 'slider col-span-2' : 'slider'}
+      className={cn('slider', stacked && 'col-span-2')}
       type="range"
       aria-label={accessibleLabel}
       aria-valuetext={displayed}

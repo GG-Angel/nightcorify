@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { cn } from '@/lib/cn';
 
 export function PopupMenu({ children, ...props }: Readonly<Omit<ComponentProps<'div'>, 'className' | 'popover'>>) {
   return (
@@ -14,22 +15,31 @@ type MenuLabelProps = Readonly<{
 }>;
 
 export function MenuLabel({ as: Label = 'p', children }: MenuLabelProps) {
-  const width = Label === 'legend' ? 'w-full ' : '';
   return (
-    <Label className={`${width}bg-bar px-1.5 py-0.75 font-pixel text-xs/normal font-bold text-bar-text`}>
+    <Label
+      className={cn(
+        'bg-bar px-1.5 py-0.75 font-pixel text-xs/normal font-bold text-bar-text',
+        Label === 'legend' && 'w-full',
+      )}
+    >
       {children}
     </Label>
   );
 }
 
 export function MenuItem({ children, ...props }: Readonly<Omit<ComponentProps<'button'>, 'className' | 'type'>>) {
-  const state =
-    props['aria-pressed'] === undefined
-      ? 'enabled:hover:bg-on enabled:hover:text-on-ink'
-      : "relative hover:bg-on hover:text-on-ink aria-pressed:before:absolute aria-pressed:before:-translate-x-3.5 aria-pressed:before:content-['✓']";
-
+  const toggle = props['aria-pressed'] !== undefined;
   return (
-    <button {...props} type="button" className={`block w-full py-0.75 pr-1.5 pl-5 text-left ${state}`}>
+    <button
+      {...props}
+      type="button"
+      className={cn(
+        'block w-full py-0.75 pr-1.5 pl-5 text-left',
+        toggle
+          ? "relative hover:bg-on hover:text-on-ink aria-pressed:before:absolute aria-pressed:before:-translate-x-3.5 aria-pressed:before:content-['✓']"
+          : 'enabled:hover:bg-on enabled:hover:text-on-ink',
+      )}
+    >
       {children}
     </button>
   );

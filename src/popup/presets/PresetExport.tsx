@@ -7,6 +7,7 @@ import { warn } from '@/lib/log';
 import { Button } from '../ui/Button';
 import { PopupWindow, TitleBar } from '../ui/PopupWindow';
 import { PresetNameLabel } from './PresetNameLabel';
+import { cn } from '@/lib/cn';
 
 const controlsLabel: Record<Mode, string> = { [mixMode.full]: 'Full', [mixMode.limited]: 'Limited' };
 const empty: ExportPreset[] = [];
@@ -119,12 +120,12 @@ export function PresetExport({ presets, close }: PresetExportProps) {
           <table className="w-full table-fixed border-separate border-spacing-0 text-left" aria-label="Saved presets">
             <thead>
               <tr>
-                <th scope="col" className={`${exportHeadingClass} w-9`} aria-label="Selection">
+                <th scope="col" className={cn(exportHeadingClass, 'w-9')} aria-label="Selection">
                   <input
                     ref={all}
                     id="preset-export-all"
                     type="checkbox"
-                    className={`${exportCheckClass} not-checked:not-indeterminate:block`}
+                    className={cn(exportCheckClass, 'not-checked:not-indeterminate:block')}
                     aria-label={bulkLabel}
                     title={bulkLabel}
                     checked={allSelected}
@@ -135,12 +136,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                 {sortableColumns.map(({ key, label, className }) => {
                   const direction = sortDirection(key);
                   return (
-                    <th
-                      key={key}
-                      scope="col"
-                      className={className ? `${exportHeadingClass} ${className}` : exportHeadingClass}
-                      aria-sort={direction}
-                    >
+                    <th key={key} scope="col" className={cn(exportHeadingClass, className)} aria-sort={direction}>
                       <button
                         type="button"
                         className="flex w-full items-center gap-1 text-left [&:hover]:underline"
@@ -148,7 +144,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                         onClick={() => sortBy(key)}
                       >
                         {label}{' '}
-                        <span aria-hidden="true" className={direction ? 'text-xs' : 'text-xs opacity-50'}>
+                        <span aria-hidden="true" className={cn('text-xs', !direction && 'opacity-50')}>
                           {sortArrow[direction ?? 'none']}
                         </span>
                       </button>
@@ -173,7 +169,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                       <input
                         id={id}
                         type="checkbox"
-                        className={`${exportCheckClass} block`}
+                        className={cn(exportCheckClass, 'block')}
                         aria-describedby={modeId}
                         checked={selected.has(key)}
                         onChange={({ currentTarget: { checked } }) =>
