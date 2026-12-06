@@ -17,7 +17,11 @@ export function PresetLabel({ label: preset, unsaved }: PresetLabelProps) {
       id="preset-label"
       className="pointer-events-none absolute inset-y-0 right-5 left-1.25 flex items-center gap-1.5 font-pixel text-[14px] font-bold whitespace-nowrap"
     >
-      <span ref={frameRef} id="preset-clip" className="flex min-w-0 flex-1 overflow-hidden">
+      <span
+        ref={frameRef}
+        id="preset-clip"
+        className="flex min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-left),#000_calc(100%-var(--fade-right)),transparent)]"
+      >
         <span ref={textRef} className="shrink-0">
           {preset.name}
           {unsaved && unsavedPresetMarker}

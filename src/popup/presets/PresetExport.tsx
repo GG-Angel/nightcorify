@@ -12,6 +12,9 @@ const controlsLabel: Record<Mode, string> = { [mixMode.full]: 'Full', [mixMode.l
 const empty: ExportPreset[] = [];
 const rowKey = ({ mode, id }: ExportPreset) => `${mode}:${id}`;
 const exportTitleId = 'preset-export-title';
+const exportHeadingClass = 'sticky top-0 z-2 bg-chrome';
+const exportCheckClass = 'relative z-1 ml-0.5 size-4 accent-on enabled:cursor-pointer';
+const sortArrow = { ascending: '↑', descending: '↓', none: '↕' } as const;
 const sortColumn = { name: 'name', controls: 'controls' } as const;
 type SortColumn = (typeof sortColumn)[keyof typeof sortColumn];
 type PresetExportFields = { selectedKeys: string[] };
@@ -107,16 +110,21 @@ export function PresetExport({ presets, close }: PresetExportProps) {
       </TitleBar>
       <form id="preset-export-form" className="grid gap-2.5 p-3" onSubmit={handleSubmit(submit)}>
         <p>Choose presets to export in one JSON file.</p>
-        <section ref={grid} id="preset-export-grid" className="preset-export-grid" aria-label="Preset list">
+        <section
+          ref={grid}
+          id="preset-export-grid"
+          className="min-h-36 max-h-77.5 overflow-y-auto overscroll-contain rounded-sm border border-shade bg-button scroll-pt-8.5"
+          aria-label="Preset list"
+        >
           <table className="w-full table-fixed border-separate border-spacing-0 text-left" aria-label="Saved presets">
             <thead>
               <tr>
-                <th scope="col" className="w-9" aria-label="Selection">
+                <th scope="col" className={`${exportHeadingClass} w-9`} aria-label="Selection">
                   <input
                     ref={all}
                     id="preset-export-all"
                     type="checkbox"
-                    className="preset-export-check"
+                    className={`${exportCheckClass} not-checked:not-indeterminate:block`}
                     aria-label={bulkLabel}
                     title={bulkLabel}
                     checked={allSelected}
@@ -124,13 +132,29 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                     onChange={({ currentTarget: { checked } }) => changeSelection(checked ? rows.map(rowKey) : [])}
                   />
                 </th>
-                {sortableColumns.map(({ key, label, className }) => (
-                  <th key={key} scope="col" className={className} aria-sort={sortDirection(key)}>
-                    <button type="button" className="preset-export-sort" data-sort={key} onClick={() => sortBy(key)}>
-                      {label} <span aria-hidden="true" />
-                    </button>
-                  </th>
-                ))}
+                {sortableColumns.map(({ key, label, className }) => {
+                  const direction = sortDirection(key);
+                  return (
+                    <th
+                      key={key}
+                      scope="col"
+                      className={className ? `${exportHeadingClass} ${className}` : exportHeadingClass}
+                      aria-sort={direction}
+                    >
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-1 text-left [&:hover]:underline"
+                        data-sort={key}
+                        onClick={() => sortBy(key)}
+                      >
+                        {label}{' '}
+                        <span aria-hidden="true" className={direction ? 'text-xs' : 'text-xs opacity-50'}>
+                          {sortArrow[direction ?? 'none']}
+                        </span>
+                      </button>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody id="preset-export-rows">
@@ -144,12 +168,12 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                 const id = `preset-export-option-${index}`;
                 const modeId = `${id}-mode`;
                 return (
-                  <tr key={key}>
+                  <tr key={key} className="relative">
                     <td>
                       <input
                         id={id}
                         type="checkbox"
-                        className="preset-export-check"
+                        className={`${exportCheckClass} block`}
                         aria-describedby={modeId}
                         checked={selected.has(key)}
                         onChange={({ currentTarget: { checked } }) =>
@@ -158,7 +182,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                       />
                     </td>
                     <td>
-                      <label htmlFor={id}>
+                      <label htmlFor={id} className="wrap-anywhere after:absolute after:inset-0 after:cursor-pointer">
                         <PresetNameLabel {...preset} />
                       </label>
                     </td>

@@ -92,101 +92,34 @@
 }
 
 @layer components {
-  .preset-option {
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 4px 5px;
-    cursor: pointer;
-    overflow-wrap: anywhere;
-  }
-
-  .preset-option:is([data-active='true'], :hover) {
-    --preset-number-surface: color-mix(in srgb, var(--color-on) 24%, var(--color-button));
-    background: var(--preset-number-surface);
-  }
-
-  .preset-option[aria-selected='true'] {
-    font-weight: bold;
-  }
-
   .preset-duplicate-number {
     color: color-mix(in srgb, currentColor 82%, var(--color-button));
   }
 
-  :is(#preset-label, .preset-option) .preset-duplicate-number {
+  :is(#preset-label, #preset-options [role='option']) .preset-duplicate-number {
     flex: none;
     color: color-mix(in srgb, currentColor 72%, var(--preset-number-surface, var(--color-button)));
   }
 
-  .preset-export-grid {
-    --export-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
-    --export-header-clearance: 34px;
-    min-height: 144px;
-    max-height: 310px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scroll-padding-top: var(--export-header-clearance);
-    border: 1px solid var(--color-shade);
-    border-radius: 4px;
-    background: var(--color-button);
-  }
-
-  .preset-export-grid :is(th, td) {
+  #preset-export-grid :is(th, td) {
     padding: 7px 8px;
-    border-bottom: 1px solid var(--export-rule);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
   }
 
-  .preset-export-grid th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--color-chrome);
-  }
-
-  .preset-export-grid tr {
-    position: relative;
-  }
-
-  .preset-export-grid tbody tr:last-child td {
+  #preset-export-grid tbody tr:last-child td {
     border-bottom: 0;
   }
 
-  .preset-export-grid tbody tr:has(input):hover {
+  #preset-export-grid tbody tr:has(input):hover {
     background: color-mix(in srgb, var(--color-on) 12%, var(--color-button));
   }
 
-  .preset-export-grid tbody tr:has(input:checked) {
+  #preset-export-grid tbody tr:has(input:checked) {
     background: color-mix(in srgb, var(--color-on) 18%, var(--color-button));
   }
 
-  .preset-export-grid tbody tr:has(input:checked):hover {
+  #preset-export-grid tbody tr:has(input:checked):hover {
     background: color-mix(in srgb, var(--color-on) 26%, var(--color-button));
-  }
-
-  .preset-export-grid label {
-    overflow-wrap: anywhere;
-  }
-
-  .preset-export-grid label::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-    cursor: pointer;
-  }
-
-  .preset-export-check {
-    position: relative;
-    z-index: 1;
-    display: block;
-    width: 16px;
-    height: 16px;
-    margin-left: 2px;
-    accent-color: var(--color-on);
-  }
-
-  .preset-export-check:not(:disabled) {
-    cursor: pointer;
   }
 
   #preset-export-all:is(:checked, :indeterminate) {
@@ -201,30 +134,6 @@
     width: 10px;
     border-top: 2px solid var(--color-white);
     content: '';
-  }
-
-  .preset-export-sort {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    width: 100%;
-    text-align: left;
-  }
-
-  .preset-export-sort:hover {
-    text-decoration: underline;
-  }
-
-  .preset-export-sort span::before {
-    content: '\2195';
-  }
-
-  th[aria-sort='ascending'] .preset-export-sort span::before {
-    content: '\2191';
-  }
-
-  th[aria-sort='descending'] .preset-export-sort span::before {
-    content: '\2193';
   }
 
   .raised {
@@ -267,64 +176,8 @@
     translate: 0 1px;
   }
 
-  #preset-clip {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 var(--fade-left),
-      #000 calc(100% - var(--fade-right)),
-      transparent
-    );
-  }
-
   .slider-grid {
     @apply grid grid-cols-[48px_minmax(0,1fr)_var(--slider-value-width)] items-center gap-x-2;
-  }
-
-  .effect-summary {
-    @apply flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 select-none;
-  }
-
-  .effect-summary:focus-visible {
-    @apply -outline-offset-3;
-  }
-
-  .effect-summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .effect-summary::after {
-    content: '\25B8';
-  }
-
-  details[open] > .effect-summary::after {
-    content: '\25BE';
-  }
-
-  .eq-handle {
-    cursor: grab;
-    touch-action: none;
-  }
-
-  .eq-handle:active {
-    cursor: grabbing;
-  }
-
-  .eq-handle circle:last-of-type {
-    fill: var(--color-button);
-    stroke: var(--color-ink);
-    stroke-width: 1.5;
-  }
-
-  .eq-handle[data-selected='true'] circle:last-of-type {
-    fill: var(--color-on);
-  }
-
-  .eq-handle text {
-    fill: var(--color-ink);
-    letter-spacing: normal;
-    text-anchor: middle;
-    pointer-events: none;
   }
 
   .slider {

@@ -148,7 +148,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
                 key={band}
                 data-band={band}
                 data-selected={band === selected}
-                className="eq-handle"
+                className="cursor-grab touch-none active:cursor-grabbing"
                 tabIndex={-1}
                 transform={`translate(${toX(values.frequency)} ${toY(values.gain)})`}
                 onPointerDown={(event) => {
@@ -180,8 +180,18 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
                 onLostPointerCapture={finishDrag}
               >
                 <circle r="13" fill="transparent" />
-                <circle r="9" />
-                <text x="0.0375em" y="0.28125em">
+                <circle
+                  r="9"
+                  className={`stroke-ink ${band === selected ? 'fill-on' : 'fill-button'}`}
+                  strokeWidth="1.5"
+                />
+                <text
+                  x="0.0375em"
+                  y="0.28125em"
+                  className="pointer-events-none fill-ink"
+                  letterSpacing="normal"
+                  textAnchor="middle"
+                >
                   {eqBands.indexOf(band) + 1}
                 </text>
               </g>
