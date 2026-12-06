@@ -15,6 +15,7 @@ const licenses = {
   'auto-animate.txt': '@formkit/auto-animate/LICENSE',
   'react.txt': 'react/LICENSE',
   'react-dom.txt': 'react-dom/LICENSE',
+  'react-hook-form.txt': 'react-hook-form/LICENSE',
   'scheduler.txt': 'scheduler/LICENSE',
 };
 

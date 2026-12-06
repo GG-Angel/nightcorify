@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState, type SubmitEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useController, useForm } from 'react-hook-form';
 import { mixMode, type Mode } from '@/domain/state';
 import { downloadPresets } from '@/features/presets/export';
 import type { ExportPreset } from '@/features/presets/types';
@@ -13,6 +14,7 @@ const rowKey = ({ mode, id }: ExportPreset) => `${mode}:${id}`;
 const exportTitleId = 'preset-export-title';
 const sortColumn = { name: 'name', controls: 'controls' } as const;
 type SortColumn = (typeof sortColumn)[keyof typeof sortColumn];
+type PresetExportFields = { selectedKeys: string[] };
 const sortableColumns: ReadonlyArray<{ key: SortColumn; label: string; className?: string }> = [
   { key: sortColumn.name, label: 'Preset name' },
   { key: sortColumn.controls, label: 'Controls', className: 'w-22' },
@@ -32,8 +34,18 @@ export function PresetExport({ presets, close }: PresetExportProps) {
     by: sortColumn.name,
     descending: false,
   });
-  const [selected, setSelected] = useState<Set<string>>(() => new Set());
-  const [failed, setFailed] = useState(false);
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<PresetExportFields>({ defaultValues: { selectedKeys: [] } });
+  const {
+    field: { value: selectedKeys, onChange: changeSelection },
+  } = useController({ control, name: 'selectedKeys', rules: { required: 'Choose at least one preset.' } });
+  const selected = useMemo(() => new Set(selectedKeys), [selectedKeys]);
+  const errorMessage = errors.selectedKeys?.message ?? errors.root?.message;
 
   const open = presets !== undefined;
   const rows = useMemo(() => {
@@ -71,21 +83,18 @@ export function PresetExport({ presets, close }: PresetExportProps) {
   }
 
   function leave() {
-    setSelected(new Set());
-    setFailed(false);
+    reset();
     close();
   }
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!count) return;
-
+  function submit({ selectedKeys }: PresetExportFields) {
+    const keys = new Set(selectedKeys);
     try {
-      downloadPresets(rows.filter((preset) => selected.has(rowKey(preset))));
+      downloadPresets(rows.filter((preset) => keys.has(rowKey(preset))));
       leave();
     } catch (error) {
       warn('Could not export presets.', error);
-      setFailed(true);
+      setError('root', { type: 'download', message: 'Could not export presets. Try again.' });
     }
   }
 
@@ -96,7 +105,11 @@ export function PresetExport({ presets, close }: PresetExportProps) {
           Export presets
         </h1>
       </TitleBar>
-      <form id="preset-export-form" className="grid gap-2.5 p-3 font-sans text-[13px]/[1.4]" onSubmit={submit}>
+      <form
+        id="preset-export-form"
+        className="grid gap-2.5 p-3 font-sans text-[13px]/[1.4]"
+        onSubmit={handleSubmit(submit)}
+      >
         <p>Choose presets to export in one JSON file.</p>
         <section ref={grid} id="preset-export-grid" className="preset-export-grid" aria-label="Preset list">
           <table className="w-full table-fixed border-separate border-spacing-0 text-left" aria-label="Saved presets">
@@ -112,7 +125,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                     title={bulkLabel}
                     checked={allSelected}
                     disabled={!rows.length}
-                    onChange={({ currentTarget: { checked } }) => setSelected(new Set(checked ? rows.map(rowKey) : []))}
+                    onChange={({ currentTarget: { checked } }) => changeSelection(checked ? rows.map(rowKey) : [])}
                   />
                 </th>
                 {sortableColumns.map(({ key, label, className }) => (
@@ -144,12 +157,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                         aria-describedby={modeId}
                         checked={selected.has(key)}
                         onChange={({ currentTarget: { checked } }) =>
-                          setSelected((previous) => {
-                            const next = new Set(previous);
-                            if (checked) next.add(key);
-                            else next.delete(key);
-                            return next;
-                          })
+                          changeSelection(checked ? [...selectedKeys, key] : selectedKeys.filter((id) => id !== key))
                         }
                       />
                     </td>
@@ -165,8 +173,8 @@ export function PresetExport({ presets, close }: PresetExportProps) {
             </tbody>
           </table>
         </section>
-        <p id="preset-export-error" role="alert" hidden={!failed}>
-          Could not export presets. Try again.
+        <p id="preset-export-error" role="alert" hidden={!errorMessage}>
+          {errorMessage}
         </p>
         <div className="flex flex-wrap justify-end gap-1.25">
           <Button id="preset-export-cancel" className="min-h-7.5 px-2" onClick={leave}>

@@ -304,10 +304,15 @@ test.describe('popup controls', () => {
     const input = popup.getByRole('textbox', { name: 'Preset name' });
     const submit = popup.getByRole('button', { name: 'OK' });
     await open();
-    await input.fill('Late night');
+    await input.fill('   ');
+    await submit.click();
+    await expect(popup.getByRole('alert')).toHaveText('Enter a preset name.');
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+
+    await input.fill('  Late night  ');
     await submit.click();
     await expect(popup.getByRole('alert')).toHaveText('Could not save presets. Try again.');
-    await expect(input).toHaveValue('Late night');
+    await expect(input).toHaveValue('  Late night  ');
     await submit.click();
     await expect(presetPicker(popup)).toHaveAttribute('data-value', /^m:/);
     await expect(selectedPreset(popup)).toHaveText('Late night');
@@ -423,8 +428,9 @@ test.describe('popup controls', () => {
     };
     await openExport();
     const screen = reopened.getByRole('main', { name: 'Export presets' });
+    const emptyExport = screen.getByRole('button', { name: 'Export', exact: true });
     await expect(menu).toBeHidden();
-    await expect(screen.getByRole('button', { name: 'Export', exact: true })).toBeDisabled();
+    await expect(emptyExport).toBeDisabled();
     const list = screen.getByRole('region', { name: 'Preset list' });
     const header = list.getByRole('columnheader', { name: 'Preset name' });
     const cancel = screen.getByRole('button', { name: 'Cancel' });
@@ -463,10 +469,15 @@ test.describe('popup controls', () => {
     await expect(menu).toBeFocused();
     await expect.poll(() => playerState(mediaTab)).toEqual(mixBefore);
     await openExport();
+    await expect(emptyExport).toBeDisabled();
+    await expect(all).not.toBeChecked();
+    await all.check();
     await list.evaluate((element) => (element.scrollTop = element.scrollHeight));
     await cancel.click();
     await expect(menu).toBeFocused();
     await openExport();
+    await expect(emptyExport).toBeDisabled();
+    await expect(all).not.toBeChecked();
     await expect(list).toHaveJSProperty('scrollTop', 0);
   });
 

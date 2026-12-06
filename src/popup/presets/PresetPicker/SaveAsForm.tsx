@@ -1,9 +1,12 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
+import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
+import { useForm } from 'react-hook-form';
 import { warn } from '@/lib/log';
 import { presetNameMaxLength } from '../../../features/presets/storage';
 import { Button } from '../../ui/Button';
 
 const saveErrorId = 'save-error';
+
+type SaveAsFields = { name: string };
 
 type SaveAsFormProps = Readonly<{
   initialName: string;
@@ -13,20 +16,24 @@ type SaveAsFormProps = Readonly<{
 }>;
 
 export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFormProps) {
-  const [name, setName] = useState(initialName);
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const {
+    register,
+    handleSubmit,
+    setError,
+    setFocus,
+    formState: { errors, isSubmitting },
+  } = useForm<SaveAsFields>({ defaultValues: { name: initialName } });
   const active = useRef(false);
   const viewVersion = useRef(0);
+  const errorMessage = errors.name?.message ?? errors.root?.message;
 
   useLayoutEffect(() => {
     active.current = true;
-    input.current?.select();
+    setFocus('name', { shouldSelect: true });
     return () => {
       active.current = false;
     };
-  }, []);
+  }, [setFocus]);
 
   useLayoutEffect(() => {
     if (showingExport) viewVersion.current++;
@@ -36,56 +43,47 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
     if (event.key === 'Escape') close();
   }
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed || saving) return;
-
+  async function submit({ name }: SaveAsFields) {
     const submittedFrom = viewVersion.current;
-    setSaving(true);
-    setFailed(false);
 
     try {
-      const saved = await save(trimmed);
+      const saved = await save(name.trim());
       if (saved && active.current && submittedFrom === viewVersion.current) close();
     } catch (error) {
       warn('Could not store presets.', error);
-      if (active.current) setFailed(true);
-    } finally {
-      if (active.current) setSaving(false);
+      if (active.current) setError('root', { type: 'storage', message: 'Could not save presets. Try again.' });
     }
   }
 
   return (
     <>
-      <form id="save-form" className="mt-0.75 flex gap-0.75" onSubmit={(event) => void submit(event)}>
+      <form id="save-form" className="mt-0.75 flex gap-0.75" onSubmit={handleSubmit(submit)}>
         <input
-          ref={input}
+          {...register('name', { validate: (name) => name.trim().length > 0 || 'Enter a preset name.' })}
           id="save-name"
           className="sunken h-6.5 min-w-0 flex-1 bg-white px-1"
           type="text"
           aria-label="Preset name"
-          aria-describedby={failed ? saveErrorId : undefined}
+          aria-invalid={Boolean(errors.name)}
+          aria-describedby={errorMessage ? saveErrorId : undefined}
           placeholder="Preset name"
           maxLength={presetNameMaxLength}
-          value={name}
-          readOnly={saving}
-          onChange={(event) => setName(event.currentTarget.value)}
+          readOnly={isSubmitting}
           onKeyDown={closeOnEscape}
           required
         />
-        <Button className="h-6.5 px-2.5" type="submit" disabled={saving} onKeyDown={closeOnEscape}>
+        <Button className="h-6.5 px-2.5" type="submit" disabled={isSubmitting} onKeyDown={closeOnEscape}>
           OK
         </Button>
         <Button id="save-cancel" className="h-6.5 px-2.5" aria-label="Cancel" onClick={close} onKeyDown={closeOnEscape}>
           &#x2715;&#xfe0e;
         </Button>
       </form>
-      {failed && (
+      {errorMessage ? (
         <p id={saveErrorId} className="mt-0.75 px-1" role="alert">
-          Could not save presets. Try again.
+          {errorMessage}
         </p>
-      )}
+      ) : null}
     </>
   );
 }
