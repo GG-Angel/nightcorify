@@ -1,12 +1,26 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode, ToggleEvent } from 'react';
 import { cn } from '@/lib/cn';
 
-export function PopupMenu({ children, ...props }: Readonly<Omit<ComponentProps<'div'>, 'className' | 'popover'>>) {
+function fitPageToMenu({ currentTarget: menu, newState }: ToggleEvent<HTMLDivElement>) {
+  const page = document.documentElement.style;
+  if (newState !== 'open') {
+    page.removeProperty('min-height');
+    return;
+  }
+  const margin = Number.parseFloat(getComputedStyle(document.body).paddingBottom);
+  page.minHeight = `${Math.ceil(menu.getBoundingClientRect().bottom + margin)}px`;
+}
+
+export function PopupMenu({
+  children,
+  ...props
+}: Readonly<Omit<ComponentProps<'div'>, 'className' | 'popover' | 'onToggle'>>) {
   return (
     <div
       {...props}
       className="fixed inset-auto top-9 right-3.5 m-0 min-w-37.5 border border-line bg-chrome p-0.75 text-ink shadow-raised"
       popover="auto"
+      onToggle={fitPageToMenu}
     >
       {children}
     </div>

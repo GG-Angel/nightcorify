@@ -48,6 +48,22 @@ test.describe('limited controls', () => {
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
   });
 
+  test('the page grows to fit the open menu so the popup window does not clip it', async ({ popup }) => {
+    await expect(status(popup)).toHaveAttribute('data-player-mode', 'limited');
+    const pageHeight = () => popup.evaluate(() => document.documentElement.offsetHeight);
+    const closedHeight = await pageHeight();
+    await popup.getByRole('button', { name: 'Menu' }).click();
+    const menu = popup.locator('#menu');
+    await expect(menu).toBeVisible();
+    const menuBottom = await menu.evaluate((element) => element.getBoundingClientRect().bottom);
+    expect(menuBottom).toBeGreaterThan(closedHeight);
+    await expect.poll(pageHeight).toBeGreaterThan(menuBottom);
+
+    await menu.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect.poll(pageHeight).toBe(closedHeight);
+  });
+
   test('switching streams restores each mode and keeps same-name presets separate', async ({ mediaTab, popup }) => {
     const speed = popup.getByRole('slider', { name: 'Speed' });
     const video = mediaTab.page.locator('video');
