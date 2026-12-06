@@ -36,7 +36,7 @@ export function ExactField({ id, label, value, limits, band, reset, change }: Ex
       {label}
       <input
         ref={inputRef}
-        className="block w-full border border-line bg-button px-1 text-ink"
+        className="mt-0.5 block w-full border border-line bg-button px-1 text-ink"
         id={id}
         type="number"
         required

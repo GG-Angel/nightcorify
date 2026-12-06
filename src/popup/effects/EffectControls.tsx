@@ -6,7 +6,7 @@ import { Slider } from '../ui/Slider';
 import { ClipScope } from './ClipScope';
 import { EffectPanel } from './EffectPanel';
 
-const sliderPanelClass = 'slider-grid py-0.5';
+const sliderPanelClass = 'grid grid-cols-slider items-center gap-x-2 py-0.5';
 
 type EffectControlsProps = Readonly<{
   effect: Effect;
@@ -113,12 +113,12 @@ export function EffectControls({ effect, settings, disabled, tabId, sampleRate, 
       );
     case effectId.clipper:
       return (
-        <EffectPanel className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 py-1.5">
+        <EffectPanel className="grid grid-cols-scope items-center gap-2 py-1.5">
           <ClipScope
             tabId={settings.clipperEnabled ? tabId : undefined}
             ceiling={settings.clipperEnabled ? settings.clipperCeiling : undefined}
           />
-          <div className="grid grid-cols-[minmax(0,1fr)_56px] items-center gap-x-2 gap-y-0.5">
+          <div className="grid grid-cols-stacked-slider items-center gap-x-2 gap-y-0.5">
             {slider('clipperDrive', 'Drive', 'Hard Clipper drive', true)}
             {slider('clipperCeiling', 'Ceiling', 'Hard Clipper ceiling', true)}
           </div>

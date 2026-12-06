@@ -158,7 +158,7 @@ export function App() {
           <legend className="sr-only">Media effects</legend>
           <div className="mt-0.75 h-20 overflow-hidden border border-line bg-panel">
             <img
-              className="size-full object-cover object-[50%_30%] [image-rendering:pixelated]"
+              className="size-full object-cover object-art [image-rendering:pixelated]"
               src="/miku.png"
               alt=""
               width="128"

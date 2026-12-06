@@ -31,6 +31,30 @@
   font-display: swap;
 }
 
+@custom-variant slider-track {
+  &::-webkit-slider-runnable-track {
+    @slot;
+  }
+  &::-moz-range-track {
+    @slot;
+  }
+}
+
+@custom-variant slider-thumb {
+  &::-webkit-slider-thumb {
+    @slot;
+  }
+  &::-moz-range-thumb {
+    @slot;
+  }
+}
+
+@custom-variant webkit-slider-thumb (&::-webkit-slider-thumb);
+
+@custom-variant details-marker (&::-webkit-details-marker);
+
+@custom-variant marked (&:is(:checked, :indeterminate));
+
 @theme {
   --color-*: initial;
   --color-white: #fff;
@@ -54,180 +78,43 @@
   --color-live: #5fe3b8;
   --color-notice: #ffb86b;
   --color-line: #000;
+  --color-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
 
   --font-pixel: 'sunnexo 45', Tahoma, sans-serif;
   --font-ds: 'Nintendo DS BIOS', Tahoma, sans-serif;
+
+  --text-2xs: 10px;
+  --tracking-ds: -0.01171875em;
+  --tracking-title: 0.04em;
+
+  --shadow-raised: inset 1px 1px var(--color-white), inset -1px -1px var(--color-shade), 3px 3px var(--color-drop);
+  --shadow-key: inset 1px 1px var(--color-white), inset -1px -2px var(--color-bevel);
+  --shadow-key-pressed: inset 1px 2px var(--color-drop);
+  --shadow-thumb: inset -1px -1px var(--color-thumb);
+
+  --grid-template-columns-slider: 48px minmax(0, 1fr) 60px;
+  --grid-template-columns-slider-value: minmax(0, 1fr) 60px;
+  --grid-template-columns-stacked-slider: minmax(0, 1fr) 56px;
+  --grid-template-columns-scope: 96px minmax(0, 1fr);
+
+  --object-position-art: 50% 30%;
 }
 
 @layer base {
   :root {
-    --slider-value-width: 60px;
-    color-scheme: light;
-    scrollbar-width: none;
-    font: 16px/18px var(--font-ds);
+    @apply scrollbar-none font-ds text-base/4.5 tracking-ds text-ink antialiased scheme-light;
     font-synthesis: none;
-    letter-spacing: -0.01171875em;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    color: var(--color-ink);
-  }
-
-  :root::-webkit-scrollbar {
-    display: none;
   }
 
   :is(button, select):not(:disabled) {
-    cursor: pointer;
+    @apply cursor-pointer;
   }
 
   :is(button, input, select):disabled {
-    cursor: default;
-    opacity: 0.55;
+    @apply cursor-default opacity-55;
   }
 
   :focus-visible {
-    outline: 2px dotted var(--color-focus);
-    outline-offset: 2px;
-  }
-}
-
-@layer components {
-  .preset-duplicate-number {
-    color: color-mix(in srgb, currentColor 82%, var(--color-button));
-  }
-
-  :is(#preset-label, #preset-options [role='option']) .preset-duplicate-number {
-    flex: none;
-    color: color-mix(in srgb, currentColor 72%, var(--preset-number-surface, var(--color-button)));
-  }
-
-  #preset-export-grid :is(th, td) {
-    padding: 7px 8px;
-    border-bottom: 1px solid color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
-  }
-
-  #preset-export-grid tbody tr:last-child td {
-    border-bottom: 0;
-  }
-
-  #preset-export-grid tbody tr:has(input):hover {
-    background: color-mix(in srgb, var(--color-on) 12%, var(--color-button));
-  }
-
-  #preset-export-grid tbody tr:has(input:checked) {
-    background: color-mix(in srgb, var(--color-on) 18%, var(--color-button));
-  }
-
-  #preset-export-grid tbody tr:has(input:checked):hover {
-    background: color-mix(in srgb, var(--color-on) 26%, var(--color-button));
-  }
-
-  #preset-export-all:is(:checked, :indeterminate) {
-    appearance: none;
-    display: grid;
-    place-items: center;
-    border-radius: 3px;
-    background: var(--color-on);
-  }
-
-  #preset-export-all:is(:checked, :indeterminate)::after {
-    width: 10px;
-    border-top: 2px solid var(--color-white);
-    content: '';
-  }
-
-  .raised {
-    border: 1px solid var(--color-line);
-    background: var(--color-chrome);
-    box-shadow:
-      inset 1px 1px var(--color-white),
-      inset -1px -1px var(--color-shade),
-      3px 3px var(--color-drop);
-  }
-
-  .sunken {
-    border: 1px solid;
-    border-color: var(--color-shade) var(--color-white) var(--color-white) var(--color-shade);
-  }
-
-  .key {
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--color-line);
-    border-radius: 2px;
-    background: var(--color-button);
-    color: var(--color-ink);
-    box-shadow:
-      inset 1px 1px var(--color-white),
-      inset -1px -2px var(--color-bevel);
-  }
-
-  .key[aria-pressed='true'] {
-    background: var(--color-on);
-    color: var(--color-on-ink);
-    box-shadow: inset 1px 2px var(--color-drop);
-  }
-
-  .key:hover:not(:disabled, [aria-pressed='true']) {
-    background: var(--color-white);
-  }
-
-  .key:active:not(:disabled, select) {
-    translate: 0 1px;
-  }
-
-  .slider-grid {
-    @apply grid grid-cols-[48px_minmax(0,1fr)_var(--slider-value-width)] items-center gap-x-2;
-  }
-
-  .slider {
-    --slider-track-border-width: 1px;
-    --webkit-slider-track-height: 6px;
-    --webkit-slider-thumb-height: 18px;
-    width: 100%;
-    height: 26px;
-    appearance: none;
-    background: none;
-    cursor: pointer;
-  }
-
-  .slider:disabled {
-    cursor: default;
-  }
-
-  .slider::-webkit-slider-runnable-track {
-    height: var(--webkit-slider-track-height);
-    border: var(--slider-track-border-width) solid;
-    border-color: var(--color-line) var(--color-shade) var(--color-shade) var(--color-line);
-    background: var(--color-groove);
-  }
-
-  .slider::-moz-range-track {
-    height: 4px;
-    border: var(--slider-track-border-width) solid;
-    border-color: var(--color-line) var(--color-shade) var(--color-shade) var(--color-line);
-    background: var(--color-groove);
-  }
-
-  .slider::-webkit-slider-thumb {
-    appearance: none;
-    width: 11px;
-    height: var(--webkit-slider-thumb-height);
-    /* WebKit positions the thumb inside the track borders. */
-    margin-top: calc(
-      (var(--webkit-slider-track-height) - 2 * var(--slider-track-border-width) - var(--webkit-slider-thumb-height)) / 2
-    );
-    border: 1px solid var(--color-line);
-    background: var(--color-button);
-    box-shadow: inset -1px -1px var(--color-thumb);
-  }
-
-  .slider::-moz-range-thumb {
-    width: 9px;
-    height: 16px;
-    border: 1px solid var(--color-line);
-    border-radius: 0;
-    background: var(--color-button);
-    box-shadow: inset -1px -1px var(--color-thumb);
+    @apply outline-2 outline-offset-2 outline-focus outline-dotted;
   }
 }

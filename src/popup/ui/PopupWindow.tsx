@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 
 export function PopupWindow({ children, ...props }: Readonly<Omit<ComponentProps<'main'>, 'className'>>) {
   return (
-    <main {...props} className="raised p-0.75">
+    <main {...props} className="border border-line bg-chrome p-0.75 shadow-raised">
       {children}
     </main>
   );
@@ -20,7 +20,7 @@ export function TitleBar({ children, actions }: TitleBarProps) {
     <header
       className={cn(
         'bg-bar font-pixel text-xs/normal font-bold text-bar-text',
-        actions ? 'flex min-h-6.5 items-center justify-between py-0.5 pr-0.5 pl-1.75 tracking-[.04em]' : 'px-1.75 py-1',
+        actions ? 'flex min-h-6.5 items-center justify-between py-0.5 pr-0.5 pl-1.75 tracking-title' : 'px-1.75 py-1',
       )}
     >
       {children}

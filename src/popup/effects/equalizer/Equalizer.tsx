@@ -218,7 +218,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
           </Button>
         ))}
       </fieldset>
-      <div className="grid grid-cols-3 gap-1.5 [&_input]:mt-0.5">
+      <div className="grid grid-cols-3 gap-1.5">
         <ExactField
           id="eq-frequency"
           label="Freq (Hz)"

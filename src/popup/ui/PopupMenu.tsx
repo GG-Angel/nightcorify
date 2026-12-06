@@ -3,7 +3,11 @@ import { cn } from '@/lib/cn';
 
 export function PopupMenu({ children, ...props }: Readonly<Omit<ComponentProps<'div'>, 'className' | 'popover'>>) {
   return (
-    <div {...props} className="raised fixed inset-auto top-9 right-3.5 m-0 min-w-37.5 p-0.75 text-ink" popover="auto">
+    <div
+      {...props}
+      className="fixed inset-auto top-9 right-3.5 m-0 min-w-37.5 border border-line bg-chrome p-0.75 text-ink shadow-raised"
+      popover="auto"
+    >
       {children}
     </div>
   );

@@ -172,7 +172,7 @@ test.describe('popup controls', () => {
     const second = await saveAsPreset(popup, 'Late night');
     expect(second).not.toBe(first);
     await expect(selectedPreset(popup)).toHaveText('Late night 2');
-    const selectedNumber = selectedPreset(popup).locator('.preset-duplicate-number');
+    const selectedNumber = selectedPreset(popup).getByText('2', { exact: true });
     expect(
       await selectedNumber.evaluate(
         (node) => node.getBoundingClientRect().right - node.parentElement!.getBoundingClientRect().right,
@@ -183,7 +183,7 @@ test.describe('popup controls', () => {
     const options = popup.locator('#preset-options [role="option"]');
     await expect(options).toHaveCount(0);
     await picker.press('Enter');
-    const number = popup.getByRole('option', { name: 'Late night 1' }).locator('.preset-duplicate-number');
+    const number = popup.getByRole('option', { name: 'Late night 1' }).getByText('1', { exact: true });
     await expect(number).toHaveText('1');
     expect(
       await number.evaluate((node) => {

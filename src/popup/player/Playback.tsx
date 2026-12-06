@@ -36,10 +36,10 @@ export function Playback({ mix, player, editMix }: PlaybackProps) {
     <>
       <SectionHeading>Playback</SectionHeading>
       <div className="mt-0.75 border border-line bg-panel px-2.5 pt-1.5 pb-2.25 text-text outline -outline-offset-3 outline-focus">
-        <div className="slider-grid gap-y-2">
+        <div className="grid grid-cols-slider items-center gap-x-2 gap-y-2">
           <Slider setting={speedSetting} label="Speed" value={speed} change={(_, value) => update({ speed: value })} />
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_var(--slider-value-width)] items-center gap-2">
+        <div className="grid grid-cols-slider-value items-center gap-2">
           <label className="flex items-center gap-1">
             <input
               id={preservePitchId}

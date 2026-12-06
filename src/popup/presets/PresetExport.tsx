@@ -13,6 +13,7 @@ const controlsLabel: Record<Mode, string> = { [mixMode.full]: 'Full', [mixMode.l
 const empty: ExportPreset[] = [];
 const rowKey = ({ mode, id }: ExportPreset) => `${mode}:${id}`;
 const exportTitleId = 'preset-export-title';
+const exportCellsClass = '*:border-b *:border-rule *:px-2 *:py-1.75';
 const exportHeadingClass = 'sticky top-0 z-2 bg-chrome';
 const exportCheckClass = 'relative z-1 ml-0.5 size-4 accent-on enabled:cursor-pointer';
 const sortArrow = { ascending: '↑', descending: '↓', none: '↕' } as const;
@@ -119,13 +120,16 @@ export function PresetExport({ presets, close }: PresetExportProps) {
         >
           <table className="w-full table-fixed border-separate border-spacing-0 text-left" aria-label="Saved presets">
             <thead>
-              <tr>
+              <tr className={exportCellsClass}>
                 <th scope="col" className={cn(exportHeadingClass, 'w-9')} aria-label="Selection">
                   <input
                     ref={all}
                     id="preset-export-all"
                     type="checkbox"
-                    className={cn(exportCheckClass, 'not-checked:not-indeterminate:block')}
+                    className={cn(
+                      exportCheckClass,
+                      'block marked:grid marked:appearance-none marked:place-items-center marked:rounded-sm marked:bg-on marked:after:w-2.5 marked:after:border-t-2 marked:after:border-white',
+                    )}
                     aria-label={bulkLabel}
                     title={bulkLabel}
                     checked={allSelected}
@@ -139,7 +143,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                     <th key={key} scope="col" className={cn(exportHeadingClass, className)} aria-sort={direction}>
                       <button
                         type="button"
-                        className="flex w-full items-center gap-1 text-left [&:hover]:underline"
+                        className="flex w-full items-center gap-1 text-left hover:underline"
                         data-sort={key}
                         onClick={() => sortBy(key)}
                       >
@@ -155,7 +159,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
             </thead>
             <tbody id="preset-export-rows">
               {rows.length === 0 && (
-                <tr>
+                <tr className={cn(exportCellsClass, 'last:*:border-b-0')}>
                   <td colSpan={sortableColumns.length + 1}>No saved presets to export.</td>
                 </tr>
               )}
@@ -164,7 +168,13 @@ export function PresetExport({ presets, close }: PresetExportProps) {
                 const id = `preset-export-option-${index}`;
                 const modeId = `${id}-mode`;
                 return (
-                  <tr key={key} className="relative">
+                  <tr
+                    key={key}
+                    className={cn(
+                      exportCellsClass,
+                      'relative last:*:border-b-0 hover:bg-on/12 has-checked:bg-on/18 has-checked:hover:bg-on/26',
+                    )}
+                  >
                     <td>
                       <input
                         id={id}
@@ -196,12 +206,7 @@ export function PresetExport({ presets, close }: PresetExportProps) {
           <Button id="preset-export-cancel" className="min-h-7.5 px-2" onClick={leave}>
             Cancel
           </Button>
-          <Button
-            type="submit"
-            id="preset-export-submit"
-            className="min-h-7.5 px-2 enabled:bg-on enabled:text-on-ink"
-            disabled={!count}
-          >
+          <Button type="submit" id="preset-export-submit" className="min-h-7.5 px-2" primary disabled={!count}>
             {submitLabel}
           </Button>
         </div>

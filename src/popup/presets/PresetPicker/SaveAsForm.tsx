@@ -61,7 +61,7 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
         <input
           {...register('name', { validate: (name) => name.trim().length > 0 || 'Enter a preset name.' })}
           id="save-name"
-          className="sunken h-6.5 min-w-0 flex-1 bg-white px-1"
+          className="h-6.5 min-w-0 flex-1 border border-shade border-r-white border-b-white bg-white px-1"
           type="text"
           aria-label="Preset name"
           aria-invalid={Boolean(errors.name)}

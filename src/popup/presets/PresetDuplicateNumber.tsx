@@ -1,7 +1,10 @@
+import { cn } from '@/lib/cn';
+
 type PresetDuplicateNumberProps = Readonly<{
   number?: number;
+  className?: string;
 }>;
 
-export function PresetDuplicateNumber({ number }: PresetDuplicateNumberProps) {
-  return number === undefined ? null : <span className="preset-duplicate-number">{number}</span>;
+export function PresetDuplicateNumber({ number, className }: PresetDuplicateNumberProps) {
+  return number === undefined ? null : <span className={cn('text-current/82', className)}>{number}</span>;
 }

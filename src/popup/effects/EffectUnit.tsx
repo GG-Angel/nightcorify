@@ -62,7 +62,7 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
         <summary
           id={`${effect}-header`}
           title={effect === effectId.pitch ? 'Experimental Signalsmith Stretch effect' : undefined}
-          className="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 select-none focus-visible:-outline-offset-3 after:content-['▸'] [&::-webkit-details-marker]:hidden [details[open]>&]:after:content-['▾']"
+          className="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 select-none focus-visible:-outline-offset-3 after:content-['▸'] details-marker:hidden in-open:after:content-['▾']"
           onPointerDown={startPress}
         >
           {title}{' '}
