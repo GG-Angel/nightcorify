@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { eqParameters } from '@/domain/equalizer-response';
+import { eqParameters } from '@/audio/effects/equalizer/equalizer-response';
 import {
   eqBandId,
   eqBands,

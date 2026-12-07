@@ -2,9 +2,9 @@ import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
 import { eqBands, eqMatches, flatEqGainDb, initEq, type EqSettings } from '@/domain/equalizer-settings';
 import { warn } from '@/lib/log';
 import { millisecondsPerSecond } from '@/lib/units';
-import { holdRampPoint } from './audio-param-automation';
-import { eqCoefficients, eqParameters } from '@/domain/equalizer-response';
-import { bypassFadeSeconds } from './effect-transition-timing';
+import { holdRampPoint } from '../audio-param-automation';
+import { bypassFadeSeconds } from '../effect-transition-timing';
+import { eqCoefficients, eqParameters } from './equalizer-response';
 
 export class Equalizer {
   readonly input: Gain;

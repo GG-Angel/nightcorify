@@ -12,6 +12,14 @@ type RampPoint = {
 const needsHoldFallback = () =>
   typeof AudioParam !== 'undefined' && typeof AudioParam.prototype.cancelAndHoldAtTime !== 'function';
 
+const targets = new WeakMap<object, number>();
+
+export function glide(param: Parameters<typeof rampEffect>[0], value: number) {
+  if (targets.get(param) === value) return;
+  rampEffect(param, value);
+  targets.set(param, value);
+}
+
 export function holdRampPoint<T extends RampPoint>(param: T, time: number) {
   if (needsHoldFallback()) {
     const held = param.getValueAtTime(time);

@@ -1,4 +1,4 @@
-import { eqCoefficients, eqMagnitudeDb, eqParameters } from '@/domain/equalizer-response';
+import { eqCoefficients, eqMagnitudeDb, eqParameters } from '@/audio/effects/equalizer/equalizer-response';
 import { eqBands, eqLimits, type EqSettings } from '@/domain/equalizer-settings';
 import { formatSvgCoordinate } from '../../format-svg-coordinate';
 
