@@ -3,6 +3,7 @@ import { PresetDuplicateNumber } from '../PresetDuplicateNumber';
 import type { PresetName } from '../../../features/presets/types';
 import type { usePresets } from '../../../features/presets/use-presets';
 import { Button } from '../../ui/Button';
+import { glyph } from '../../ui/glyphs';
 import { PresetLabel, unsavedPresetMarker } from './PresetLabel';
 
 const listId = 'preset-options';
@@ -174,7 +175,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
           className="pointer-events-none absolute inset-y-0 right-1.25 flex items-center text-2xs"
           aria-hidden="true"
         >
-          &#x25bc;&#xfe0e;
+          {glyph.dropdown}
         </span>
       </Button>
       <div

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { usePresets } from '../../../features/presets/use-presets';
 import { Button } from '../../ui/Button';
+import { glyph } from '../../ui/glyphs';
 import { PresetCombobox } from './PresetCombobox';
 import { SaveAsForm } from './SaveAsForm';
 
@@ -32,7 +33,7 @@ export function PresetPicker({ presets, available, saveAs, closeSaveAs, showingE
           aria-label="Previous preset"
           onClick={() => presets.choose({ step: -1 })}
         >
-          &#x25c0;&#xfe0e;
+          {glyph.previous}
         </Button>
         <PresetCombobox presets={presets} selector={selector} inactive={!available || savingAs || showingExport} />
         <Button
@@ -41,7 +42,7 @@ export function PresetPicker({ presets, available, saveAs, closeSaveAs, showingE
           aria-label="Next preset"
           onClick={() => presets.choose({ step: 1 })}
         >
-          &#x25b6;&#xfe0e;
+          {glyph.next}
         </Button>
       </div>
       {saveAs && (

@@ -1,5 +1,6 @@
 import { eqBands, flatEqGainDb } from '@/domain/eq-settings';
 import { effectId, type Effect, type SettingKey, type Settings } from '@/domain/settings';
+import { listSeparator } from './ui/glyphs';
 
 const percent = (value: number) => `${value}%`;
 const tenths = (value: number) => value.toFixed(1);
@@ -41,5 +42,5 @@ export function summarizeEffect(effect: Effect, settings: Settings) {
     const noun = adjusted === 1 ? 'band' : 'bands';
     return `${adjusted} ${noun} adjusted`;
   }
-  return summaryKeys[effect].map((key) => formatSetting[key](settings[key])).join(' · ');
+  return summaryKeys[effect].map((key) => formatSetting[key](settings[key])).join(listSeparator);
 }

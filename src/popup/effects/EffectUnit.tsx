@@ -1,6 +1,7 @@
 import type { PointerEvent, ReactNode } from 'react';
 import { effectId, isEffectOn, type Effect, type Settings } from '@/domain/settings';
 import { summarizeEffect } from '../format';
+import { glyph } from '../ui/glyphs';
 
 const panelTitle: Record<Effect, string> = {
   pitch: 'Pitch Shift',
@@ -35,7 +36,7 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
         type="button"
         aria-label={`Move ${title}`}
         aria-keyshortcuts="ArrowUp ArrowDown"
-        title="Drag, or press ↑ ↓, to reorder"
+        title={`Drag, or press ${glyph.arrowUp} ${glyph.arrowDown}, to reorder`}
         onPointerDown={startPress}
         onKeyDown={(event) => {
           if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
@@ -43,7 +44,7 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
           moveBy(event.key === 'ArrowUp' ? -1 : 1);
         }}
       >
-        &#x283f;
+        {glyph.dragHandle}
       </button>
       <input
         id={`${effect}-on`}

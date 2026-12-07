@@ -13,6 +13,7 @@ import { usePresets } from '../features/presets/use-presets';
 import { schemes, useScheme } from './appearance/use-scheme';
 import { MenuItem, MenuLabel, PopupMenu } from './ui/PopupMenu';
 import { PopupWindow, TitleBar, ToolbarButton } from './ui/PopupWindow';
+import { glyph } from './ui/glyphs';
 
 const menuId = 'menu';
 const saveShortcutKey = 's';
@@ -85,7 +86,7 @@ export function App() {
           actions={
             <>
               <ToolbarButton ref={menuButton} popoverTarget={menuId} aria-label="Menu" title="Menu">
-                &#x2630;&#xfe0e;
+                {glyph.menu}
               </ToolbarButton>
               <PowerButton
                 limited={limited}

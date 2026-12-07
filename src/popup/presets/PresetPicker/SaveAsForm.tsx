@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { warn } from '@/lib/log';
 import { presetNameMaxLength } from '../../../features/presets/storage';
 import { Button } from '../../ui/Button';
+import { glyph } from '../../ui/glyphs';
 
 const saveErrorId = 'save-error';
 
@@ -76,7 +77,7 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
           OK
         </Button>
         <Button id="save-cancel" className="h-6.5 px-2.5" aria-label="Cancel" onClick={close} onKeyDown={closeOnEscape}>
-          &#x2715;&#xfe0e;
+          {glyph.close}
         </Button>
       </form>
       {errorMessage ? (
