@@ -61,6 +61,7 @@ Install dependencies with `bun install --frozen-lockfile`.
 ### Source layout
 
 - `src/entrypoints/` contains the WXT build inputs and composes the popup and options page.
+- To add an options section, register its view in `src/entrypoints/options/sections/options-sections.ts`. The first entry is the default, and each section ID is its URL hash.
 - `src/features/` groups player, effects controls, presets, and skins. Each feature keeps its React hooks in `hooks/`. Preset persistence is in `src/features/presets/preset-storage.ts`.
 - `src/domain/` contains shared settings, state, and validation. `src/audio/` contains media selection and audio processing. Neither depends on feature code.
 - `src/components/` and `src/assets/` contain shared UI and styles. `src/extension/` contains browser API adapters.

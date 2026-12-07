@@ -1,21 +1,11 @@
-import { useSyncExternalStore } from 'react';
 import { AppWindow, TitleBar } from '@/components/AppWindow';
 import { useExtensionSkin } from '@/features/skins/hooks/use-extension-skin';
-import { PresetManager } from '@/features/presets/components/manager/PresetManager';
-
-const sections = [{ id: 'preset-manager', label: 'Presets', Content: PresetManager }] as const;
-
-function watchHash(listener: () => void) {
-  window.addEventListener('hashchange', listener);
-  return () => window.removeEventListener('hashchange', listener);
-}
-
-const readHash = () => window.location.hash.slice(1);
+import { useOptionsSection } from './hooks/use-options-section';
+import { optionsSections } from './sections/options-sections';
 
 export function OptionsApp() {
   useExtensionSkin();
-  const hash = useSyncExternalStore(watchHash, readHash);
-  const { id: current, Content } = sections.find(({ id }) => id === hash) ?? sections[0];
+  const { id: current, Content } = useOptionsSection();
 
   return (
     <AppWindow className="mx-auto max-w-190">
@@ -28,7 +18,7 @@ export function OptionsApp() {
           className="grid content-start gap-0.5 border-b border-shade px-1.5 py-2 sm:border-r sm:border-b-0"
         >
           <p className="px-2 pb-0.5 font-pixel text-xs/normal font-bold">Settings</p>
-          {sections.map(({ id, label }) => (
+          {optionsSections.map(({ id, label }) => (
             <a
               key={id}
               href={`#${id}`}
