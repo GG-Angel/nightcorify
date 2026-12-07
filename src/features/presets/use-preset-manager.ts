@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { LimitedSettings, Settings } from '@/domain/settings';
 import { mixMode, type Mode } from '@/domain/state';
-import { watchStorage } from '@/extension/storage-changes';
+import { watchStorage } from '@/extension/local-storage';
 import { fullPresetConfig, limitedPresetConfig } from './config';
 import { commitPresetChanges, PresetLibrary } from './library';
 import type { ManagedPreset, PresetFileEntry } from './types';

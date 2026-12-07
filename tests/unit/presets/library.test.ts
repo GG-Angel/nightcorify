@@ -6,15 +6,13 @@ import { commitPresetChanges, PresetLibrary } from '@/features/presets/library';
 import type { SavedPreset } from '@/features/presets/types';
 
 const { get, set } = vi.hoisted(() => ({
-  get: vi.fn<() => Promise<{ userPresetsFull?: { order: string[]; entries: Record<string, unknown> } }>>(),
+  get: vi.fn<(key: string) => Promise<unknown>>(),
   set: vi.fn<
     (items: { userPresetsFull: { order: string[]; entries: Record<string, SavedPreset<Settings>> } }) => Promise<void>
   >(),
 }));
 
-vi.mock('wxt/browser', () => ({
-  browser: { storage: { local: { get, set } } },
-}));
+vi.mock('@/extension/local-storage', () => ({ readStorage: get, writeStorage: set }));
 
 const original = { ...initSettings, speed: 1.1 };
 const edited = { ...original, speed: 1.2 };
@@ -24,7 +22,7 @@ const value = `m:${id}`;
 const stored = (settings: unknown) => ({
   userPresetsFull: { order: [id], entries: { [id]: { name, settings } } },
 });
-let data: Awaited<ReturnType<typeof get>>;
+let data: { userPresetsFull?: { order: string[]; entries: Record<string, unknown> } };
 const persist = async (items: Parameters<typeof set>[0]) => {
   data = items;
 };
@@ -45,7 +43,7 @@ beforeEach(() => {
   });
   data = stored(original);
   set.mockReset().mockImplementation(persist);
-  get.mockReset().mockImplementation(async () => data);
+  get.mockReset().mockImplementation(async (key) => (key === 'userPresetsFull' ? data.userPresetsFull : undefined));
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -53,7 +51,7 @@ afterEach(() => vi.unstubAllGlobals());
 it('loads a saved Distortion preset without a Preamp setting at unity gain', async () => {
   const legacy: Partial<Settings> = { ...original, distortionMix: 35 };
   delete legacy.distortionPreamp;
-  get.mockResolvedValueOnce(stored(legacy));
+  get.mockResolvedValueOnce(stored(legacy).userPresetsFull);
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
 
@@ -63,7 +61,7 @@ it('loads a saved Distortion preset without a Preamp setting at unity gain', asy
 it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values while off', async () => {
   const legacy: Partial<Settings> = { ...original };
   delete legacy.eq;
-  get.mockResolvedValueOnce(stored({ ...legacy, chain: ['tape', 'reverb', 'distortion', 'pitch'] }));
+  get.mockResolvedValueOnce(stored({ ...legacy, chain: ['tape', 'reverb', 'distortion', 'pitch'] }).userPresetsFull);
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
   const migrated = library.pick(value)!.settings;
@@ -73,14 +71,16 @@ it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values
   const edited = { ...migrated, eq: { ...initEq, low: { ...initEq.low, gain: 4, slope: 0.6 } } };
   expect(library.view(edited, id).unsavedValue).toBe(value);
   await library.save(id, edited);
-  get.mockResolvedValueOnce(stored(edited));
+  get.mockResolvedValueOnce(stored(edited).userPresetsFull);
   await library.load();
   expect(library.pick(value)?.settings).toEqual(edited);
 });
 
 it('adds an off clipper to old presets and treats enabling it as a preset edit', async () => {
   const { clipperEnabled, clipperDrive, clipperCeiling, ...legacy } = original;
-  get.mockResolvedValueOnce(stored({ ...legacy, chain: ['pitch', 'tape', 'distortion', 'reverb', 'eq'] }));
+  get.mockResolvedValueOnce(
+    stored({ ...legacy, chain: ['pitch', 'tape', 'distortion', 'reverb', 'eq'] }).userPresetsFull,
+  );
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
   const migrated = library.pick(value)!.settings;
@@ -156,10 +156,8 @@ it('serializes same-name saves across library instances and updates or deletes o
     },
   });
   get.mockResolvedValueOnce({
-    userPresetsFull: {
-      order: [id, second],
-      entries: { [second]: { name, settings: edited }, [id]: { name, settings: original } },
-    },
+    order: [id, second],
+    entries: { [second]: { name, settings: edited }, [id]: { name, settings: original } },
   });
   await expect(library.load()).resolves.toBe(true);
   expect(library.userOptions().map(({ id }) => id)).toEqual([id, second]);

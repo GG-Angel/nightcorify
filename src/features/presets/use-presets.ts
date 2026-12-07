@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { mixMode, type EditMix, type Mix, type Mode } from '@/domain/state';
-import { watchStorage } from '@/extension/storage-changes';
+import { watchStorage } from '@/extension/local-storage';
 import { fullPresetConfig, limitedPresetConfig } from './config';
 import { PresetLibrary } from './library';
 

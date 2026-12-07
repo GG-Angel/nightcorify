@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { browser } from 'wxt/browser';
+import { readStorage } from '@/extension/local-storage';
 import { warn } from '@/lib/log';
 import { presetIdSchema } from '@/domain/state';
 import type { SavedPreset } from './types';
@@ -10,7 +10,7 @@ const loadFailureMessage = 'Could not load presets.';
 export async function loadPresets<T>(key: string, schema: v.GenericSchema<unknown, T>) {
   let stored: unknown;
   try {
-    stored = (await browser.storage.local.get(key))[key];
+    stored = await readStorage(key);
   } catch (error) {
     warn(loadFailureMessage, error);
     return;
@@ -45,8 +45,4 @@ export async function loadPresets<T>(key: string, schema: v.GenericSchema<unknow
 
 export function encodePresets<T>(presets: Record<string, SavedPreset<T>>) {
   return { order: Object.keys(presets), entries: presets };
-}
-
-export function writePresets(items: Record<string, unknown>) {
-  return browser.storage.local.set(items);
 }

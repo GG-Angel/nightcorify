@@ -1,7 +1,8 @@
 import { warn } from '@/lib/log';
 import type { PresetConfig } from './config';
 import { numberDuplicateNames } from './names';
-import { encodePresets, loadPresets, writePresets } from './storage';
+import { writeStorage } from '@/extension/local-storage';
+import { encodePresets, loadPresets } from './storage';
 import type { PresetName, SavedPreset } from './types';
 
 const writeLock = 'nightcorify:presets';
@@ -21,7 +22,7 @@ export async function commitPresetChanges(...changes: Array<PresetChange | undef
   return navigator.locks.request(writeLock, { mode: 'exclusive' }, async () => {
     const writes = (await Promise.all(pending.map((change) => change()))).filter((write) => write !== undefined);
     if (!writes.length) return false;
-    await writePresets(Object.assign({}, ...writes.map(({ items }) => items)));
+    await writeStorage(Object.assign({}, ...writes.map(({ items }) => items)));
     for (const { publish } of writes) publish();
     return true;
   });

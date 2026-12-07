@@ -2,14 +2,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { siteMode } from '@/extension/site-mode-storage';
 
 const { get, set, remove } = vi.hoisted(() => ({
-  get: vi.fn<(key: string) => Promise<Record<string, unknown>>>(),
+  get: vi.fn<(key: string) => Promise<unknown>>(),
   set: vi.fn().mockResolvedValue(undefined),
   remove: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('wxt/browser', () => ({
-  browser: { storage: { local: { get, set, remove } } },
-}));
+vi.mock('@/extension/local-storage', () => ({ readStorage: get, writeStorage: set, removeStorage: remove }));
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -17,7 +15,7 @@ it('persists limited mode only for the selected origin and clears it on full mod
   const origin = 'https://example.test';
   const key = `limitedOrigin:${origin}`;
   const mode = siteMode(origin);
-  get.mockResolvedValueOnce({ [key]: true }).mockResolvedValueOnce({});
+  get.mockResolvedValueOnce(true).mockResolvedValueOnce(undefined);
 
   mode.remember('limited');
   expect(set).toHaveBeenCalledWith({ [key]: true });
