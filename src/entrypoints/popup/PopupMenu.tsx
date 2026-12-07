@@ -1,3 +1,5 @@
+// The popup menu adjusts the page height to keep the open menu visible.
+
 import type { ComponentProps, ReactNode, ToggleEvent } from 'react';
 import { cn } from '@/lib/class-names';
 

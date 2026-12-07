@@ -1,3 +1,5 @@
+// The tab player applies the mix to the selected media element and falls back to limited mode when necessary.
+
 import { initLimitedSettings, type Settings } from '@/domain/mix-settings';
 import { mixMode, playerPhase, type Mix, type Mode, type PlayerState } from '@/domain/player-state';
 import { defaultMix } from '../default-player-mix';

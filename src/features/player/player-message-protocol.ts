@@ -1,3 +1,5 @@
+// These schemas define commands, player state, and scope messages across extension contexts.
+
 import * as v from 'valibot';
 import { scopePoints } from '@/domain/clipper-scope-trace';
 import { MixSchema, PlayerStatusSchema } from '@/domain/player-state';

@@ -1,3 +1,5 @@
+// Media selection gives priority to audible elements and checks if Web Audio can process them.
+
 const encryptedMedia = new WeakSet<HTMLMediaElement>();
 
 const isLoaded = (media: HTMLMediaElement) =>

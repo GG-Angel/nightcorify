@@ -1,3 +1,5 @@
+// Each preset library provides built-in and saved presets for one mode and matches them against the mix.
+
 import type { PresetConfig } from './preset-library-config';
 import { numberDuplicateNames } from './preset-names';
 import { commitPresetChanges, loadPresetSnapshot, preparePresetChange } from './preset-storage';

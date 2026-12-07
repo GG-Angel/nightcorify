@@ -1,3 +1,5 @@
+// Audio parameter ramps start at the current value, even without native hold support.
+
 import { effectRampSeconds } from './effect-transition-timing';
 
 type RampPoint = {

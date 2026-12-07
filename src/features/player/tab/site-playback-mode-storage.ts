@@ -1,3 +1,5 @@
+// This module stores limited-mode flags by origin and uses full mode by default.
+
 import { mixMode, type Mode } from '@/domain/player-state';
 import { warn } from '@/lib/log';
 import { readStorage, removeStorage, writeStorage } from '@/extension/browser-local-storage';

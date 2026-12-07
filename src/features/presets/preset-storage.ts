@@ -1,3 +1,5 @@
+// Preset storage validates stored data and writes changes by playback mode.
+
 import * as v from 'valibot';
 import { mixMode, presetIdSchema, type Mode } from '@/domain/player-state';
 import { readStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';

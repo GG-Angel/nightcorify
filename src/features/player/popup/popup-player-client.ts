@@ -1,3 +1,5 @@
+// The popup client injects the player into the active tab and validates its replies.
+
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import type { PlayerState } from '@/domain/player-state';

@@ -1,3 +1,5 @@
+// This hook keeps the page's color scheme in sync with extension storage.
+
 import { useEffect, useState } from 'react';
 import { loadScheme, saveScheme, watchScheme } from '../skin-storage';
 import { warn } from '@/lib/log';

@@ -1,3 +1,5 @@
+// This hook polls the tab for clipper traces without overlapping requests or polling while the popup is hidden.
+
 import { useEffect, useRef, useState } from 'react';
 import type { ClipScope } from '@/domain/clipper-scope-trace';
 import { readClipScope } from '@/features/player/popup/popup-player-client';

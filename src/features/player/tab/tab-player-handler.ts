@@ -1,3 +1,5 @@
+// The tab handler installs the player once and dispatches valid extension messages to it.
+
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { MediaPlayer } from '@/features/player/tab/media-element-player';
