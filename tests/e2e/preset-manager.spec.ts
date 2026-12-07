@@ -198,7 +198,7 @@ test.describe('preset manager', () => {
     await input.press('Enter');
     await expect(manager.getByText('Enter a name.')).toBeVisible();
     await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await manager.getByRole('heading', { name: 'Preset manager' }).click();
+    await manager.getByRole('heading', { name: 'Your Presets', exact: true }).click();
     await expect(input).toBeHidden();
 
     await manager.getByRole('button', { name: 'Rename Tape, Full' }).click();

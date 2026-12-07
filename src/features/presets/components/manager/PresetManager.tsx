@@ -3,7 +3,6 @@ import { downloadPresets } from '@/features/presets/preset-json';
 import { usePresetManager } from '@/features/presets/hooks/use-preset-manager';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
-import { SectionHeading } from '@/components/SectionHeading';
 import { DeletePresetsDialog } from './DeletePresetsDialog';
 import { ImportPresetsDialog } from './ImportPresetsDialog';
 import { PresetTable } from './PresetTable';
@@ -49,7 +48,9 @@ export function PresetManager() {
 
   return (
     <section aria-labelledby={headingId}>
-      <SectionHeading id={headingId}>Preset manager</SectionHeading>
+      <h2 id={headingId} className="font-pixel text-xs/normal font-bold">
+        Your Presets
+      </h2>
       <div role="status">
         {imported && (
           <p className="mt-2.5 flex items-center gap-1.75 border border-shade border-r-white border-b-white px-2 py-1">

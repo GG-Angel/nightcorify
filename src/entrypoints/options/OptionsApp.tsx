@@ -19,7 +19,9 @@ export function OptionsApp() {
             title="Close settings"
             onClick={() => void closeOptionsTab().catch((error: unknown) => warn('Could not close settings.', error))}
           >
-            {glyph.close}
+            <span aria-hidden="true" className="relative -top-0.5">
+              {glyph.close}
+            </span>
           </ToolbarButton>
         }
       >

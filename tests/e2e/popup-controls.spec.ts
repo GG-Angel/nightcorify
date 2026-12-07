@@ -371,7 +371,7 @@ test.describe('popup controls', () => {
     await popup.getByRole('button', { name: 'Manage presets…' }).click();
     const manager = await opened;
     await expect(manager).toHaveURL(/\/options\.html$/);
-    await expect(manager.getByRole('heading', { name: 'Preset manager' })).toBeVisible();
+    await expect(manager.getByRole('heading', { level: 2, name: 'Your Presets', exact: true })).toBeVisible();
   });
 
   test('editing a user preset marks it unsaved until Save', async ({ popup }) => {
