@@ -23,7 +23,6 @@ const graphViewBox = [
 ].join(' ');
 const axisLabelGap = { gain: 8, frequency: 18 };
 const gainLabelBaselineOffset = 3;
-const overflowLabelInset = { x: 5, y: 13 };
 const gainTicks = [eqLimits.gain.max, flatEqGainDb, eqLimits.gain.min];
 const frequencyTicks = [100, 1_000, 10_000].map((hz) => ({
   x: Math.round(toX(hz)),
@@ -68,7 +67,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
   const { frequency: lowFrequency, gain: lowGain, slope: lowSlope } = eq.low;
   const { frequency: midFrequency, gain: midGain, q: midQ } = eq.mid;
   const { frequency: highFrequency, gain: highGain, slope: highSlope } = eq.high;
-  const response = useMemo(
+  const responsePath = useMemo(
     () =>
       traceResponse(
         {
@@ -116,18 +115,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
         aria-label="EQ frequency response"
       >
         <path d={gridPath} fill="none" stroke="currentColor" opacity=".3" />
-        <g fill="currentColor">
-          {axisLabels}
-          <text
-            id="eq-overflow"
-            x={plotRight - overflowLabelInset.x}
-            y={plot.y + overflowLabelInset.y}
-            textAnchor="end"
-            aria-label={response.overflow ? 'Combined response extends beyond the graph scale' : undefined}
-          >
-            {response.overflow}
-          </text>
-        </g>
+        <g fill="currentColor">{axisLabels}</g>
         <defs>
           <clipPath id={plotClipId}>
             <rect id="eq-plot-bounds" {...plot} />
@@ -135,7 +123,7 @@ export function Equalizer({ eq, sampleRate = graphFallbackSampleRateHz, disabled
         </defs>
         <path
           id="eq-response"
-          d={response.path}
+          d={responsePath}
           clipPath={`url(#${plotClipId})`}
           fill="none"
           stroke="currentColor"
