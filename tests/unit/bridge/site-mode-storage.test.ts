@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { siteMode } from '@/features/player/tab/site-playback-mode-storage';
+import { siteMode } from '@/features/playback/tab/site-playback-mode-storage';
 
 const { get, set, remove } = vi.hoisted(() => ({
   get: vi.fn<(key: string) => Promise<unknown>>(),

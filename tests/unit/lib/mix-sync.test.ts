@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest';
 import { initLimitedSettings } from '@/domain/mix-settings';
 import type { PlayerState } from '@/domain/player-state';
-import { defaultMix } from '@/features/player/default-player-mix';
-import { createMixSync } from '@/features/player/popup/player-mix-sync';
-import type { Command } from '@/features/player/player-message-protocol';
+import { defaultMix } from '@/features/playback/default-player-mix';
+import { createMixSync } from '@/features/playback/popup/player-mix-sync';
+import type { Command } from '@/features/playback/player-message-protocol';
 
 const initialState: PlayerState = { ...defaultMix, phase: 'off' };
 

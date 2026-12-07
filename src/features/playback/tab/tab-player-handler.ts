@@ -2,7 +2,7 @@
 
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import { MediaPlayer } from '@/features/player/tab/media-element-player';
+import { MediaPlayer } from '@/features/playback/tab/media-element-player';
 import { warn } from '@/lib/log';
 import { ClipScopeRequestSchema, CommandSchema, playerMarkerKey, playerMessage } from '../player-message-protocol';
 import { siteMode } from './site-playback-mode-storage';

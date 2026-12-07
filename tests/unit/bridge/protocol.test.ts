@@ -1,6 +1,6 @@
 import { safeParse } from 'valibot';
 import { expect, it } from 'vitest';
-import { ClipScopeSchema, CommandSchema, PlayerStateSchema } from '@/features/player/player-message-protocol';
+import { ClipScopeSchema, CommandSchema, PlayerStateSchema } from '@/features/playback/player-message-protocol';
 
 const limited = { enabled: true, mode: 'limited', settings: { speed: 0.84, preservePitch: false } };
 

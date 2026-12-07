@@ -46,8 +46,6 @@ bun run build
 
 Install dependencies with `bun install --frozen-lockfile`.
 
-Each audio effect has its own folder under `src/audio/effects/`. The rack in `src/audio/rack/` connects the effects. Shared settings schemas and defaults stay in `src/domain/`.
-
 | Command              | Description                                                            |
 | -------------------- | ---------------------------------------------------------------------- |
 | `bun run dev`        | starts the WXT development build                                       |

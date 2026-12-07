@@ -1,7 +1,7 @@
 import { limitedSettingsMatch, settingsMatch } from '@/domain/mix-settings';
 import { mixMode, type Mix, type PlayerState } from '@/domain/player-state';
 import { defaultMix } from '../default-player-mix';
-import { playerMessage, type Command } from '@/features/player/player-message-protocol';
+import { playerMessage, type Command } from '@/features/playback/player-message-protocol';
 
 type MixSyncOptions = {
   openTab: () => Promise<number>;

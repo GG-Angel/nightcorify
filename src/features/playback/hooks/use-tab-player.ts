@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { injectPlayerIntoActiveTab, sendCommandToPlayer } from '@/features/player/popup/popup-player-client';
+import { injectPlayerIntoActiveTab, sendCommandToPlayer } from '@/features/playback/popup/popup-player-client';
 import { warn } from '@/lib/log';
 import type { Settings } from '@/domain/mix-settings';
 import { mixMode, type EditMix, type Mix, type PlayerState } from '@/domain/player-state';
