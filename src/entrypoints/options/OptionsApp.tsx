@@ -1,5 +1,8 @@
-import { AppWindow, TitleBar } from '@/components/AppWindow';
+import { AppWindow, TitleBar, ToolbarButton } from '@/components/AppWindow';
+import { glyph } from '@/components/glyphs';
+import { closeOptionsTab } from '@/extension/close-options-tab';
 import { useExtensionSkin } from '@/features/skins/hooks/use-extension-skin';
+import { warn } from '@/lib/log';
 import { useOptionsSection } from './hooks/use-options-section';
 import { optionsSections } from './sections/options-sections';
 
@@ -9,7 +12,17 @@ export function OptionsApp() {
 
   return (
     <AppWindow className="mx-auto max-w-190">
-      <TitleBar>
+      <TitleBar
+        actions={
+          <ToolbarButton
+            aria-label="Close settings"
+            title="Close settings"
+            onClick={() => void closeOptionsTab().catch((error: unknown) => warn('Could not close settings.', error))}
+          >
+            {glyph.close}
+          </ToolbarButton>
+        }
+      >
         <h1>nightcorify.exe — Settings</h1>
       </TitleBar>
       <div className="grid grid-cols-1 sm:grid-cols-[150px_minmax(0,1fr)]">
