@@ -1,0 +1,41 @@
+import { effectRampSeconds } from './effect-transition-timing';
+
+type RampPoint = {
+  setRampPoint(time: number): unknown;
+  getValueAtTime(time: number): number | string;
+  cancelScheduledValues(time: number): unknown;
+  setValueAtTime(value: number | string, time: number): unknown;
+};
+
+const needsHoldFallback = () =>
+  typeof AudioParam !== 'undefined' && typeof AudioParam.prototype.cancelAndHoldAtTime !== 'function';
+
+export function holdRampPoint<T extends RampPoint>(param: T, time: number) {
+  if (needsHoldFallback()) {
+    const held = param.getValueAtTime(time);
+    param.cancelScheduledValues(time);
+    param.setValueAtTime(held, time);
+  } else param.setRampPoint(time);
+  return param;
+}
+
+export function rampEffect(
+  param: RampPoint & {
+    now(): number;
+    units: string;
+    rampTo(value: number, duration: number): unknown;
+    linearRampToValueAtTime(value: number, end: number): unknown;
+    exponentialRampToValueAtTime(value: number, end: number): unknown;
+  },
+  value: number,
+) {
+  if (!needsHoldFallback()) {
+    param.rampTo(value, effectRampSeconds);
+    return;
+  }
+  const start = param.now();
+  holdRampPoint(param, start);
+  const end = start + effectRampSeconds;
+  if (param.units === 'frequency' || param.units === 'decibels') param.exponentialRampToValueAtTime(value, end);
+  else param.linearRampToValueAtTime(value, end);
+}

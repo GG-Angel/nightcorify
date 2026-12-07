@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test as playwright } from '@playwright/test';
 import { build } from 'vite';
-import { initEq } from '../../../src/domain/eq-settings';
+import { initEq } from '../../../src/domain/equalizer-settings';
 
 declare const rackHarness: typeof import('./rack-harness');
 

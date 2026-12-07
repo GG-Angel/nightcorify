@@ -5,7 +5,7 @@ import { pickPreset, status, unitOrder } from './fixtures/popup';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
-const equalizerChunk = /\/chunks\/Equalizer-[^/]+\.js$/;
+const equalizerChunk = /\/chunks\/EqualizerEditor-[^/]+\.js$/;
 
 test('dragging a band updates the graph and exact fields without reordering the chain', async ({ popup }) => {
   await popup.locator('#eq-header').click();

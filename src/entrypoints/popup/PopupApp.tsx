@@ -1,0 +1,192 @@
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { warn } from '@/lib/log';
+import { mixMode, type Mode } from '@/domain/player-state';
+import { EffectRack } from '@/features/effects/components/EffectRack';
+import { PlaybackControls } from '@/features/player/components/PlaybackControls';
+import { PlayerStatus } from '@/features/player/components/PlayerStatus';
+import { PlayerPowerButton } from '@/features/player/components/PlayerPowerButton';
+import { useTabPlayer } from '@/features/player/hooks/use-tab-player';
+import { usePresetPicker } from '@/features/presets/hooks/use-preset-picker';
+import { openOptionsPage } from '@/extension/open-options-page';
+import { schemes, useExtensionSkin } from '@/features/skins/hooks/use-extension-skin';
+import { AppWindow, TitleBar, ToolbarButton } from '@/components/AppWindow';
+import { glyph } from '@/components/glyphs';
+import { PresetPicker } from '@/features/presets/components/picker/PresetPicker';
+import { MenuItem, MenuLabel, PopupMenu } from './PopupMenu';
+
+const menuId = 'menu';
+const saveShortcutKey = 's';
+const saveShortcutLabel = saveShortcutKey.toUpperCase();
+const presetAction = { save: 'save', delete: 'delete' } as const;
+type PresetAction = (typeof presetAction)[keyof typeof presetAction];
+const presetErrorMessage: Record<PresetAction, string> = {
+  [presetAction.save]: 'Could not save presets.',
+  [presetAction.delete]: 'Could not delete preset.',
+};
+
+export function PopupApp() {
+  const player = useTabPlayer();
+  const presets = usePresetPicker(player.mix, player.tabId, player.readMix, player.editMix);
+  const skin = useExtensionSkin();
+
+  const menu = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const [saveAs, setSaveAs] = useState<{ mode: Mode; name: string; key: number }>();
+  const [presetError, setPresetError] = useState<PresetAction>();
+
+  const mode = player.mix.mode;
+  const limited = mode === mixMode.limited;
+  const available = player.tabId !== undefined && presets.ready;
+
+  if (saveAs && saveAs.mode !== mode) setSaveAs(undefined);
+
+  function updatePresets(action: PresetAction) {
+    const operation = action === presetAction.save ? presets.save : presets.deletePreset;
+    void operation().then(
+      (success) => {
+        if (success) setPresetError((current) => (current === action ? undefined : current));
+      },
+      (error: unknown) => {
+        warn(presetErrorMessage[action], error);
+        setPresetError(action);
+      },
+    );
+  }
+
+  const shortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key.toLowerCase() !== saveShortcutKey || !(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    if (presets.view.unsavedValue !== undefined) updatePresets(presetAction.save);
+  });
+  useEffect(() => {
+    const handle = (event: KeyboardEvent) => shortcut(event);
+    document.addEventListener('keydown', handle);
+    return () => document.removeEventListener('keydown', handle);
+  }, []);
+
+  function chooseMenuAction(action: () => void) {
+    menu.current?.hidePopover();
+    action();
+  }
+
+  return (
+    <AppWindow id="popup-main">
+      <TitleBar
+        actions={
+          <>
+            <ToolbarButton ref={menuButton} popoverTarget={menuId} aria-label="Menu" title="Menu">
+              {glyph.menu}
+            </ToolbarButton>
+            <PlayerPowerButton
+              limited={limited}
+              enabled={player.mix.enabled}
+              disabled={!available}
+              toggle={() => player.editMix((mix) => ({ ...mix, enabled: !mix.enabled }))}
+            />
+          </>
+        }
+      >
+        <h1>nightcorify.exe</h1>
+      </TitleBar>
+
+      <PopupMenu ref={menu} id={menuId}>
+        <fieldset id="schemes" disabled={!skin.ready}>
+          <MenuLabel as="legend">Skin</MenuLabel>
+          {Object.entries(schemes).map(([id, name]) => (
+            <MenuItem key={id} data-scheme={id} aria-pressed={skin.scheme === id} onClick={() => skin.choose(id)}>
+              {name}
+            </MenuItem>
+          ))}
+        </fieldset>
+        <MenuLabel>Presets</MenuLabel>
+        <MenuItem
+          id={presetAction.save}
+          aria-keyshortcuts={`Control+${saveShortcutLabel} Meta+${saveShortcutLabel}`}
+          disabled={presets.view.unsavedValue === undefined}
+          onClick={() => chooseMenuAction(() => updatePresets(presetAction.save))}
+        >
+          Save
+        </MenuItem>
+        <MenuItem
+          id="save-as"
+          disabled={!presets.canSaveAs}
+          onClick={() =>
+            chooseMenuAction(() => {
+              const name = presets.editedName ?? '';
+              setSaveAs((previous) => ({ mode, name, key: (previous?.key ?? 0) + 1 }));
+            })
+          }
+        >
+          Save as&hellip;
+        </MenuItem>
+        <MenuItem
+          id="init"
+          title="Reset playback controls and every effect"
+          disabled={!presets.ready}
+          onClick={() => chooseMenuAction(() => presets.choose('init'))}
+        >
+          Init settings
+        </MenuItem>
+        <MenuItem
+          id={presetAction.delete}
+          disabled={!presets.view.canDelete}
+          onClick={() => chooseMenuAction(() => updatePresets(presetAction.delete))}
+        >
+          Delete preset
+        </MenuItem>
+        <hr className="my-0.5 border-shade" />
+        <MenuItem
+          id="manage-presets"
+          onClick={() =>
+            chooseMenuAction(
+              () => void openOptionsPage().catch((error: unknown) => warn('Could not open the preset manager.', error)),
+            )
+          }
+        >
+          Manage presets&hellip;
+        </MenuItem>
+      </PopupMenu>
+
+      <fieldset id="controls" className="min-w-0" disabled={!available}>
+        <legend className="sr-only">Media effects</legend>
+        <div className="mt-0.75 h-20 overflow-hidden border border-line bg-panel">
+          <img
+            className="size-full object-cover object-art [image-rendering:pixelated]"
+            src="/miku.png"
+            alt=""
+            width="128"
+            height="128"
+          />
+        </div>
+        <PresetPicker
+          presets={presets}
+          available={available}
+          saveAs={saveAs?.mode === mode ? saveAs : undefined}
+          closeSaveAs={() => {
+            if (player.readMix().mode !== saveAs?.mode) return false;
+            setSaveAs((current) => (current === saveAs ? undefined : current));
+            return true;
+          }}
+        />
+        <PlaybackControls mix={player.mix} player={player.player} editMix={player.editMix} />
+        <EffectRack
+          settings={player.fullSettings}
+          hidden={limited}
+          disabled={!available}
+          tabId={limited || !player.mix.enabled ? undefined : player.tabId}
+          sampleRate={player.sampleRate}
+          editMix={player.editMix}
+        />
+      </fieldset>
+      <PlayerStatus
+        player={player.player}
+        unavailable={player.unavailable}
+        presetError={presetError === undefined ? undefined : presetErrorMessage[presetError]}
+        dismissPresetError={() => {
+          menuButton.current?.focus();
+          setPresetError(undefined);
+        }}
+      />
+    </AppWindow>
+  );
+}

@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type UserManifest } from 'wxt';
-import { pitchWorkletPath } from './src/audio/effects/pitch/pitch-worklet-path';
+import { pitchWorkletPath } from './src/audio/effects/pitch-shift/pitch-worklet-path';
 
 const firefox = 'firefox';
 const minVersions = { chrome: 120, [firefox]: 128, safari: 17 };
@@ -23,6 +23,7 @@ const licenses = {
 
 export default defineConfig({
   srcDir: 'src',
+  imports: false,
   manifestVersion: 3,
   modules: ['@wxt-dev/auto-icons'],
   autoIcons: {

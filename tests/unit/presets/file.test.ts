@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { initSettings } from '@/domain/settings';
-import { downloadPresets, presetFileError, readPresetFile } from '@/features/presets/file';
+import { initSettings } from '@/domain/mix-settings';
+import { downloadPresets, presetFileError, readPresetFile } from '@/features/presets/preset-json';
 
 const full = { ...initSettings, speed: 1.26 };
 const limited = { speed: 0.9, preservePitch: true };

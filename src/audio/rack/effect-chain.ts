@@ -9,11 +9,11 @@ import {
   Vibrato,
   connectSeries,
 } from 'tone/build/esm/classes.js';
-import { effectBypass, effectId, initSettings, isEffectOn, type Effect, type Settings } from '@/domain/settings';
+import { effectBypass, effectId, initSettings, isEffectOn, type Effect, type Settings } from '@/domain/mix-settings';
 import { warn } from '@/lib/log';
 import { hertzPerKilohertz, percentPerUnit } from '@/lib/units';
-import { rampEffect } from '../effects/automation';
-import { Equalizer } from '../effects/equalizer';
+import { rampEffect } from '../effects/audio-param-automation';
+import { Equalizer } from '../effects/web-audio-equalizer';
 import { HardClipper } from '../effects/hard-clipper';
 
 type RackEffect = Exclude<Effect, typeof effectId.pitch>;

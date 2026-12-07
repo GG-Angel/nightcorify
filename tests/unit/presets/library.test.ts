@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { initEq } from '@/domain/eq-settings';
-import { initSettings, type Settings } from '@/domain/settings';
-import { fullPresetConfig } from '@/features/presets/config';
-import { commitPresetChanges, PresetLibrary } from '@/features/presets/library';
-import type { SavedPreset } from '@/features/presets/types';
+import { initEq } from '@/domain/equalizer-settings';
+import { initSettings, type Settings } from '@/domain/mix-settings';
+import { fullPresetConfig } from '@/features/presets/preset-library-config';
+import { PresetLibrary } from '@/features/presets/preset-library';
+import { commitPresetChanges } from '@/features/presets/preset-storage';
+import type { SavedPreset } from '@/features/presets/preset-types';
 
 const { get, set } = vi.hoisted(() => ({
   get: vi.fn<(key: string) => Promise<unknown>>(),
@@ -12,7 +13,7 @@ const { get, set } = vi.hoisted(() => ({
   >(),
 }));
 
-vi.mock('@/extension/local-storage', () => ({ readStorage: get, writeStorage: set }));
+vi.mock('@/extension/browser-local-storage', () => ({ readStorage: get, writeStorage: set }));
 
 const original = { ...initSettings, speed: 1.1 };
 const edited = { ...original, speed: 1.2 };

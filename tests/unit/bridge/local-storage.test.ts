@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { readStorage, removeStorage, watchStorage, writeStorage } from '@/extension/local-storage';
+import { readStorage, removeStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';
 
 type ChangeHandler = (changes: Record<string, unknown>, area: string) => void;
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { siteMode } from '@/extension/site-mode-storage';
+import { siteMode } from '@/features/player/tab/site-playback-mode-storage';
 
 const { get, set, remove } = vi.hoisted(() => ({
   get: vi.fn<(key: string) => Promise<unknown>>(),
@@ -7,7 +7,7 @@ const { get, set, remove } = vi.hoisted(() => ({
   remove: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('@/extension/local-storage', () => ({ readStorage: get, writeStorage: set, removeStorage: remove }));
+vi.mock('@/extension/browser-local-storage', () => ({ readStorage: get, writeStorage: set, removeStorage: remove }));
 
 afterEach(() => vi.restoreAllMocks());
 

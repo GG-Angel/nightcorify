@@ -1,7 +1,7 @@
 import { Context, connectSeries } from 'tone/build/esm/classes.js';
 import { EffectChain } from '@/audio/rack/effect-chain';
-import { AudioRack } from '@/audio/rack/rack';
-import { initSettings, type Settings } from '@/domain/settings';
+import { AudioRack } from '@/audio/rack/audio-rack';
+import { initSettings, type Settings } from '@/domain/mix-settings';
 
 const sampleRate = 48000;
 const makeContext = () => new OfflineAudioContext(1, sampleRate, sampleRate);

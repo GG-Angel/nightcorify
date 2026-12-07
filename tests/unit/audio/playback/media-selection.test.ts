@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { MediaSelection } from '@/audio/playback/media-selection';
+import { MediaSelection } from '@/audio/playback/media-element-selection';
 
 afterEach(() => vi.unstubAllGlobals());
 

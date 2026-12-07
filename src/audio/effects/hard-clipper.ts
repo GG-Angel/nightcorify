@@ -1,9 +1,9 @@
 import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
-import { scopePoints, type ClipScope } from '@/domain/clip-scope';
-import type { Settings } from '@/domain/settings';
+import { scopePoints, type ClipScope } from '@/domain/clipper-scope-trace';
+import type { Settings } from '@/domain/mix-settings';
 import { dbToAmplitude, millisecondsPerSecond } from '@/lib/units';
-import { holdRampPoint } from './automation';
-import { bypassFadeSeconds } from './timing';
+import { holdRampPoint } from './audio-param-automation';
+import { bypassFadeSeconds } from './effect-transition-timing';
 
 const scopeWindowSamples = 512;
 const normalizedClipCurve = [-1, 0, 1];

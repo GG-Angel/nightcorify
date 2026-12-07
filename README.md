@@ -58,6 +58,13 @@ Install dependencies with `bun install --frozen-lockfile`.
 > [!NOTE]
 > If Chrome is not installed, run `bun run playwright install chrome` before running the browser tests.
 
+### Source layout
+
+- `src/entrypoints/` contains the WXT build inputs and composes the popup and options page.
+- `src/features/` groups player, effects controls, presets, and skins. Each feature keeps its React hooks in `hooks/`. Preset persistence is in `src/features/presets/preset-storage.ts`.
+- `src/domain/` contains shared settings, state, and validation. `src/audio/` contains media selection and audio processing. Neither depends on feature code.
+- `src/components/` and `src/assets/` contain shared UI and styles. `src/extension/` contains browser API adapters.
+
 ## Privacy
 
 - Nightcorify gets access only to the tab where you open the popup.

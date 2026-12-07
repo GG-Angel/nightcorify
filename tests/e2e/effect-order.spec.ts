@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { initSettings, type Settings } from '../../src/domain/settings';
+import { initSettings, type Settings } from '../../src/domain/mix-settings';
 import { reopenPopup, test } from './fixtures/extension';
 import { pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
 
