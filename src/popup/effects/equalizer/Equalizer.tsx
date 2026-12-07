@@ -3,7 +3,7 @@ import { eqParameters } from '@/domain/eq-response';
 import { eqBandId, eqBands, eqLimits, flatEqGainDb, initEq, type EqBand, type EqSettings } from '@/domain/eq-settings';
 import { hertzPerKilohertz } from '@/lib/units';
 import { formatDecibels } from '../../format';
-import { Button } from '../../ui/Button';
+import { Button } from '@/ui/Button';
 import { EffectPanel } from '../EffectPanel';
 import { fromPlot, plot, toX, toY, traceResponse } from './eq-plot';
 import { ExactField } from './ExactField';

@@ -27,6 +27,7 @@ for (const browser of ['chrome', 'firefox', 'safari']) {
         'miku.png',
         'fonts/sunnexo-45.otf',
         manifest.action.default_popup,
+        manifest.options_ui.page,
         manifest.icons['128'],
       ].map((file) => access(resolve(root, file))),
     );

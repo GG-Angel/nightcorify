@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import '@/popup/base.css';
+import '@/ui/base.css';
 import { App } from '@/popup/App';
 
 const container = document.getElementById('root');

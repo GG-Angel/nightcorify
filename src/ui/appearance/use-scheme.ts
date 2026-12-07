@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadScheme, saveScheme } from '@/extension/scheme-storage';
+import { loadScheme, saveScheme, watchScheme } from '@/extension/scheme-storage';
 import { warn } from '@/lib/log';
 
 const defaultScheme = '';
@@ -21,20 +21,25 @@ export function useScheme() {
 
   useEffect(() => {
     let active = true;
-    void loadScheme().then(
-      (stored) => {
-        if (!active) return;
-        if (isScheme(stored)) setScheme(stored);
-        setReady(true);
-      },
-      (error: unknown) => {
-        if (!active) return;
-        warn('Could not load skin.', error);
-        setReady(true);
-      },
-    );
+    function load() {
+      void loadScheme().then(
+        (stored) => {
+          if (!active) return;
+          setScheme(isScheme(stored) ? stored : defaultScheme);
+          setReady(true);
+        },
+        (error: unknown) => {
+          if (!active) return;
+          warn('Could not load skin.', error);
+          setReady(true);
+        },
+      );
+    }
+    load();
+    const unwatch = watchScheme(load);
     return () => {
       active = false;
+      unwatch();
     };
   }, []);
 

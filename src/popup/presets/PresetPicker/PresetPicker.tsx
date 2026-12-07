@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
-import type { usePresets } from '../../../features/presets/use-presets';
-import { Button } from '../../ui/Button';
-import { glyph } from '../../ui/glyphs';
+import type { usePresets } from '@/features/presets/use-presets';
+import { Button } from '@/ui/Button';
+import { glyph } from '@/ui/glyphs';
 import { PresetCombobox } from './PresetCombobox';
 import { SaveAsForm } from './SaveAsForm';
 
@@ -10,10 +10,9 @@ type PresetPickerProps = Readonly<{
   available: boolean;
   saveAs?: { name: string; key: number };
   closeSaveAs: () => boolean;
-  showingExport: boolean;
 }>;
 
-export function PresetPicker({ presets, available, saveAs, closeSaveAs, showingExport }: PresetPickerProps) {
+export function PresetPicker({ presets, available, saveAs, closeSaveAs }: PresetPickerProps) {
   const selector = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
   const savingAs = saveAs !== undefined;
@@ -35,7 +34,7 @@ export function PresetPicker({ presets, available, saveAs, closeSaveAs, showingE
         >
           {glyph.previous}
         </Button>
-        <PresetCombobox presets={presets} selector={selector} inactive={!available || savingAs || showingExport} />
+        <PresetCombobox presets={presets} selector={selector} inactive={!available || savingAs} />
         <Button
           id="next"
           className="h-6.5 w-6 text-2xs"
@@ -50,7 +49,6 @@ export function PresetPicker({ presets, available, saveAs, closeSaveAs, showingE
           key={saveAs.key}
           initialName={saveAs.name}
           save={presets.save}
-          showingExport={showingExport}
           close={() => {
             restoreFocus.current = closeSaveAs();
           }}

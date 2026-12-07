@@ -1,0 +1,58 @@
+import { expect, it } from 'vitest';
+import { initSettings } from '@/domain/settings';
+import { downloadPresets, presetFileError, readPresetFile } from '@/features/presets/file';
+
+const full = { ...initSettings, speed: 1.26 };
+const limited = { speed: 0.9, preservePitch: true };
+const json = (data: unknown) => new Blob([JSON.stringify(data)]);
+
+it('reads full and limited presets and trims their names', async () => {
+  const file = json({
+    version: 1,
+    presets: [
+      { mode: 'full', name: '  Late night ', settings: full },
+      { mode: 'limited', name: 'Slow', settings: limited },
+    ],
+  });
+  await expect(readPresetFile(file)).resolves.toEqual({
+    presets: [
+      { mode: 'full', name: 'Late night', settings: full },
+      { mode: 'limited', name: 'Slow', settings: limited },
+    ],
+  });
+});
+
+it('does not offer an export file that exceeds the import size limit', () => {
+  const preset = { mode: 'full', name: 'Late night', settings: full } as const;
+  const presets = Array.from({ length: 2_000 }, () => preset);
+  expect(downloadPresets(presets)).toBe(false);
+});
+
+it.each([
+  ['a file over 1 MB', new Blob([' '.repeat(1024 * 1024 + 1)]), presetFileError.size],
+  [
+    'an unreadable file',
+    { size: 1, text: () => Promise.reject(new Error('Gone')) } as unknown as Blob,
+    presetFileError.read,
+  ],
+  ['text that is not JSON', new Blob(['presets']), presetFileError.format],
+  [
+    'another file version',
+    json({ version: 2, presets: [{ mode: 'limited', name: 'Slow', settings: limited }] }),
+    presetFileError.format,
+  ],
+  ['a file with no presets', json({ version: 1, presets: [] }), presetFileError.empty],
+  [
+    'a file with one bad preset',
+    json({
+      version: 1,
+      presets: [
+        { mode: 'limited', name: 'Slow', settings: limited },
+        { mode: 'limited', name: ' ', settings: limited },
+      ],
+    }),
+    presetFileError.preset,
+  ],
+])('rejects %s', async (_, file, error) => {
+  await expect(readPresetFile(file)).resolves.toEqual({ error });
+});

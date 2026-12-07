@@ -43,7 +43,10 @@ export async function loadPresets<T>(key: string, schema: v.GenericSchema<unknow
   return presets;
 }
 
-export function writePresets<T>(key: string, presets: Record<string, SavedPreset<T>>) {
-  // Browser storage does not preserve object key order.
-  return browser.storage.local.set({ [key]: { order: Object.keys(presets), entries: presets } });
+export function encodePresets<T>(presets: Record<string, SavedPreset<T>>) {
+  return { order: Object.keys(presets), entries: presets };
+}
+
+export function writePresets(items: Record<string, unknown>) {
+  return browser.storage.local.set(items);
 }

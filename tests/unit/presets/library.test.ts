@@ -1,8 +1,8 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { initEq } from '@/domain/eq-settings';
 import { initSettings, type Settings } from '@/domain/settings';
 import { fullPresetConfig } from '@/features/presets/config';
-import { PresetLibrary } from '@/features/presets/library';
+import { commitPresetChanges, PresetLibrary } from '@/features/presets/library';
 import type { SavedPreset } from '@/features/presets/types';
 
 const { get, set } = vi.hoisted(() => ({
@@ -24,11 +24,31 @@ const value = `m:${id}`;
 const stored = (settings: unknown) => ({
   userPresetsFull: { order: [id], entries: { [id]: { name, settings } } },
 });
+let data: Awaited<ReturnType<typeof get>>;
+const persist = async (items: Parameters<typeof set>[0]) => {
+  data = items;
+};
 
 beforeEach(() => {
-  set.mockReset().mockResolvedValue(undefined);
-  get.mockResolvedValue(stored(original));
+  let queue = Promise.resolve();
+  vi.stubGlobal('navigator', {
+    locks: {
+      request<T>(_name: string, _options: LockOptions, task: () => Promise<T>) {
+        const result = queue.then(task);
+        queue = result.then(
+          () => {},
+          () => {},
+        );
+        return result;
+      },
+    },
+  });
+  data = stored(original);
+  set.mockReset().mockImplementation(persist);
+  get.mockReset().mockImplementation(async () => data);
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 it('loads a saved Distortion preset without a Preamp setting at unity gain', async () => {
   const legacy: Partial<Settings> = { ...original, distortionMix: 35 };
@@ -103,21 +123,27 @@ it('keeps edits unsaved after a rejected write and allows retrying', async () =>
   expect(set).toHaveBeenLastCalledWith(stored(edited));
 });
 
-it('serializes same-name saves and updates or deletes only the requested ID', async () => {
+it('serializes same-name saves across library instances and updates or deletes only the requested ID', async () => {
   const library = new PresetLibrary(fullPresetConfig);
-  await library.load();
+  const otherLibrary = new PresetLibrary(fullPresetConfig);
+  await Promise.all([library.load(), otherLibrary.load()]);
   const pendingWrite = Promise.withResolvers<void>();
-  set.mockReturnValueOnce(pendingWrite.promise);
+  const started = Promise.withResolvers<void>();
+  set.mockImplementationOnce(async (items) => {
+    started.resolve();
+    await pendingWrite.promise;
+    await persist(items);
+  });
 
   const firstSave = library.saveAs(original, name);
-  const secondSave = library.saveAs(original, name);
-  await Promise.resolve();
+  const secondSave = otherLibrary.saveAs(original, name);
+  await started.promise;
   expect(set).toHaveBeenCalledTimes(1);
   pendingWrite.resolve();
   const [first, second] = await Promise.all([firstSave, secondSave]);
   expect(new Set([id, first, second]).size).toBe(3);
-  expect(library.userOptions().map(({ duplicateNumber }) => duplicateNumber)).toEqual([1, 2, 3]);
-  expect(library.view(original, second).selectedValue).toBe(`m:${second}`);
+  expect(otherLibrary.userOptions().map(({ duplicateNumber }) => duplicateNumber)).toEqual([1, 2, 3]);
+  expect(otherLibrary.view(original, second).selectedValue).toBe(`m:${second}`);
   expect(library.view(original).canDelete).toBe(false);
 
   await library.save(second, edited);
@@ -139,4 +165,51 @@ it('serializes same-name saves and updates or deletes only the requested ID', as
   expect(library.userOptions().map(({ id }) => id)).toEqual([id, second]);
   expect(library.find(second)?.settings).toEqual(edited);
   expect(library.find(first)).toBeUndefined();
+});
+
+it('adds, renames, and deletes several presets with one write each', async () => {
+  const library = new PresetLibrary(fullPresetConfig);
+  await library.load();
+  await expect(commitPresetChanges(library.prepareAdd([]).change)).resolves.toBe(false);
+  expect(set).not.toHaveBeenCalled();
+
+  const batch = library.prepareAdd([
+    { name, settings: edited },
+    { name: 'Tape', settings: original },
+  ]);
+  await commitPresetChanges(batch.change);
+  const [first, second] = batch.ids;
+  expect(set).toHaveBeenCalledTimes(1);
+  expect(library.userOptions().map(({ name, duplicateNumber }) => [name, duplicateNumber])).toEqual([
+    [name, 1],
+    [name, 2],
+    ['Tape', undefined],
+  ]);
+
+  await expect(library.rename(second!, 'Tape deck')).resolves.toBe(true);
+  expect(library.find(second!)).toEqual({ name: 'Tape deck', settings: original });
+  await expect(commitPresetChanges(library.prepareDelete([id, first!]))).resolves.toBe(true);
+  expect(library.userOptions().map(({ id }) => id)).toEqual([second]);
+  await expect(library.delete(id)).resolves.toBe(false);
+  await expect(library.rename(id, 'Missing')).resolves.toBe(false);
+  expect(set).toHaveBeenCalledTimes(3);
+});
+
+it('loads across instances only after pending writes finish', async () => {
+  const library = new PresetLibrary(fullPresetConfig);
+  const otherLibrary = new PresetLibrary(fullPresetConfig);
+  const pendingWrite = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<void>();
+  set.mockImplementationOnce(async (items) => {
+    started.resolve();
+    await pendingWrite.promise;
+    await persist(items);
+  });
+
+  const renaming = library.rename(id, 'Calm');
+  await started.promise;
+  const loading = otherLibrary.load();
+  pendingWrite.resolve();
+  await Promise.all([renaming, loading]);
+  expect(otherLibrary.find(id)?.name).toBe('Calm');
 });

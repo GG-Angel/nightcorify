@@ -1,6 +1,4 @@
-import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
-import { initSettings } from '../../src/domain/settings';
 import { playerState, reopenPopup, siteSpeed, test } from './fixtures/extension';
 import {
   expectNoUserPresets,
@@ -43,12 +41,9 @@ test.describe('popup controls', () => {
     const reopened = await reopenPopup(popup, mediaTab);
     await expect(reopened.getByRole('slider', { name: 'Speed' })).toBeEnabled();
     await reopened.getByRole('button', { name: 'Menu' }).click();
-    const exportPresets = reopened.getByRole('button', { name: 'Export presets…' });
     const skin = reopened.getByRole('button', { name: 'Cassette' });
-    await expect(exportPresets).toBeDisabled();
     await expect(skin).toBeDisabled();
     await reopened.evaluate(() => document.dispatchEvent(new Event('test:release-storage')));
-    await expect(exportPresets).toBeEnabled();
     await expect(skin).toBeEnabled();
   });
 
@@ -323,19 +318,11 @@ test.describe('popup controls', () => {
     await expect(presetPicker(popup)).toBeFocused();
   });
 
-  test('Save as keeps its draft across export and selects the saved name when reopened', async ({ popup }) => {
+  test('Save as selects the saved name when reopened', async ({ popup }) => {
     await saveAsPreset(popup, 'Late night');
     const menu = popup.getByRole('button', { name: 'Menu' });
     const saveAs = popup.getByRole('button', { name: 'Save as…' });
     const name = popup.getByRole('textbox', { name: 'Preset name' });
-    await menu.click();
-    await saveAs.click();
-    await name.fill('Unfinished name');
-    await menu.click();
-    await popup.getByRole('button', { name: 'Export presets…' }).click();
-    await popup.getByRole('button', { name: 'Cancel' }).click();
-    await expect(name).toHaveValue('Unfinished name');
-
     await menu.click();
     await saveAs.click();
     await expect(name).toHaveValue('Late night');
@@ -378,123 +365,13 @@ test.describe('popup controls', () => {
     await expect(popup.getByRole('button', { name: 'Effects' })).toBeDisabled();
   });
 
-  test('a short export grid fills its frame and the bulk checkbox looks interactive', async ({ popup }) => {
-    await saveAsPreset(popup, 'Late Night');
+  test('Manage presets opens the preset manager in a tab', async ({ popup }) => {
     await popup.getByRole('button', { name: 'Menu' }).click();
-    const openExport = popup.getByRole('button', { name: 'Export presets…' });
-    const typography = (element: Element) => {
-      const { fontFamily, fontSize, lineHeight } = getComputedStyle(element);
-      return { fontFamily, fontSize, lineHeight };
-    };
-    const menuTypography = await openExport.evaluate(typography);
-    await openExport.click();
-    const screen = popup.getByRole('main', { name: 'Export presets' });
-    for (const text of [
-      screen.getByText('Choose presets to export in one JSON file.'),
-      screen.getByRole('button', { name: 'Preset name' }),
-      screen.getByText('Late Night', { exact: true }),
-      screen.getByRole('button', { name: 'Cancel' }),
-      screen.getByRole('button', { name: 'Export', exact: true }),
-    ]) {
-      expect(await text.evaluate(typography)).toEqual(menuTypography);
-    }
-    const list = popup.getByRole('region', { name: 'Preset list' });
-    expect(await list.evaluate((grid) => grid.getBoundingClientRect().height)).toBeGreaterThanOrEqual(144);
-    const gridRight = await list.evaluate((grid) => grid.getBoundingClientRect().right - grid.clientLeft);
-    const tableRight = await list.getByRole('table').evaluate((table) => table.getBoundingClientRect().right);
-    expect.soft(tableRight).toBeCloseTo(gridRight);
-    const all = list.getByRole('checkbox', { name: 'Select all presets' });
-    await expect.soft(all).toHaveCSS('cursor', 'pointer');
-    await all.check();
-    await expect.soft(all).toHaveCSS('border-top-width', '0px');
-    expect(await all.evaluate((checkbox) => getComputedStyle(checkbox, '::after').borderTopColor)).toBe(
-      'rgb(255, 255, 255)',
-    );
-  });
-
-  test('exports selected saved presets across modes without changing the mix', async ({ mediaTab, popup }) => {
-    const full = { ...initSettings, speed: 1.26 };
-    const limited = { speed: 0.9, preservePitch: true };
-    await popup.evaluate(
-      ({ full, duplicate, limited }) => {
-        const entries = Object.fromEntries(
-          [
-            { name: 'Late Night', settings: full },
-            { name: 'Late Night', settings: duplicate },
-            ...Array.from({ length: 20 }, (_, index) => ({ name: `Tape ${index + 1}`, settings: full })),
-          ].map((preset) => [crypto.randomUUID(), preset]),
-        );
-        const limitedId = crypto.randomUUID();
-        return chrome.storage.local.set({
-          userPresetsFull: { order: Object.keys(entries), entries },
-          userPresetsLimited: {
-            order: [limitedId],
-            entries: { [limitedId]: { name: 'Late Night', settings: limited } },
-          },
-        });
-      },
-      { full, duplicate: { ...full, speed: 1.5 }, limited },
-    );
-    const reopened = await reopenPopup(popup, mediaTab);
-    const mixBefore = await playerState(mediaTab);
-    const menu = reopened.getByRole('button', { name: 'Menu' });
-    const openExport = async () => {
-      await menu.click();
-      await reopened.getByRole('button', { name: 'Export presets…' }).click();
-    };
-    await openExport();
-    const screen = reopened.getByRole('main', { name: 'Export presets' });
-    const emptyExport = screen.getByRole('button', { name: 'Export', exact: true });
-    await expect(menu).toBeHidden();
-    await expect(emptyExport).toBeDisabled();
-    const list = screen.getByRole('region', { name: 'Preset list' });
-    const header = list.getByRole('columnheader', { name: 'Preset name' });
-    const cancel = screen.getByRole('button', { name: 'Cancel' });
-    const headerY = (await header.boundingBox())?.y;
-    const cancelY = (await cancel.boundingBox())?.y;
-    expect(await list.evaluate((element) => (element.scrollTop = element.scrollHeight))).toBeGreaterThan(0);
-    expect((await header.boundingBox())?.y).toBe(headerY);
-    expect((await cancel.boundingBox())?.y).toBe(cancelY);
-    const all = screen.locator('#preset-export-all');
-    await all.check();
-    await expect(screen.getByRole('button', { name: 'Export 23 presets' })).toBeEnabled();
-    await all.uncheck();
-    const first = list.getByRole('checkbox', { name: 'Late Night 1', exact: true });
-    const second = list.getByRole('checkbox', { name: 'Late Night 2', exact: true });
-    await first.check();
-    await expect(second).not.toBeChecked();
-    await second.check();
-    await list.getByRole('checkbox', { name: 'Late Night', exact: true }).check();
-    await expect(all).toHaveJSProperty('indeterminate', true);
-    const controls = screen.getByRole('button', { name: 'Controls', exact: true });
-    await controls.click();
-    await controls.click();
-    await expect(screen.getByRole('row').nth(1)).toContainText('Limited');
-    const downloadReady = reopened.waitForEvent('download');
-    await screen.getByRole('button', { name: 'Export 3 presets' }).click();
-    const download = await downloadReady;
-    expect(download.suggestedFilename()).toBe('nightcorify-presets.json');
-    expect(JSON.parse(await readFile(await download.path(), 'utf8'))).toEqual({
-      version: 2,
-      presets: [
-        { mode: 'limited', name: 'Late Night', settings: limited },
-        { mode: 'full', name: 'Late Night', settings: full },
-        { mode: 'full', name: 'Late Night', settings: { ...full, speed: 1.5 } },
-      ],
-    });
-    await expect(menu).toBeFocused();
-    await expect.poll(() => playerState(mediaTab)).toEqual(mixBefore);
-    await openExport();
-    await expect(emptyExport).toBeDisabled();
-    await expect(all).not.toBeChecked();
-    await all.check();
-    await list.evaluate((element) => (element.scrollTop = element.scrollHeight));
-    await cancel.click();
-    await expect(menu).toBeFocused();
-    await openExport();
-    await expect(emptyExport).toBeDisabled();
-    await expect(all).not.toBeChecked();
-    await expect(list).toHaveJSProperty('scrollTop', 0);
+    const opened = popup.context().waitForEvent('page');
+    await popup.getByRole('button', { name: 'Manage presets…' }).click();
+    const manager = await opened;
+    await expect(manager).toHaveURL(/\/options\.html$/);
+    await expect(manager.getByRole('heading', { name: 'Preset manager' })).toBeVisible();
   });
 
   test('editing a user preset marks it unsaved until Save', async ({ popup }) => {
@@ -525,8 +402,8 @@ test.describe('popup controls', () => {
 
     const reopened = await reopenPopup(popup, mediaTab);
     await expectNoUserPresets(reopened);
-    await expect(presetPicker(reopened)).toHaveAttribute('data-value', 'b:nightcore');
-    await expect(reopened.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', '1.26x');
+    await expect(presetPicker(reopened)).toHaveAttribute('data-value', '');
+    await expect(reopened.getByRole('slider', { name: 'Speed' })).toHaveAttribute('aria-valuetext', editedSpeed!);
   });
 
   test('polling the tab leaves the preset list alone', async ({ popup }) => {
@@ -550,7 +427,6 @@ test.describe('popup controls', () => {
           let polls = 0;
           chrome.tabs.sendMessage = new Proxy(send, {
             apply(target, receiver, args) {
-              // Starting a third poll means the popup has rendered the first two responses.
               if (args[1]?.type === 'nightcorify:get' && ++polls === 3) {
                 chrome.tabs.sendMessage = send;
                 count += observer.takeRecords().length;

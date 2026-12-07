@@ -5,7 +5,6 @@ import { initEq } from '../../../src/domain/eq-settings';
 
 declare const rackHarness: typeof import('./rack-harness');
 
-// Bundled once per worker process and shared by every test in it.
 let rackScript: Promise<string> | undefined;
 
 async function bundleRackHarness() {

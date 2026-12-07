@@ -1,4 +1,4 @@
-import { ToolbarButton } from '../ui/PopupWindow';
+import { ToolbarButton } from '@/ui/AppWindow';
 
 type PowerButtonProps = Readonly<{
   limited: boolean;

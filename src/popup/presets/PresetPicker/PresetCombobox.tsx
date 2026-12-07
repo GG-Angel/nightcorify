@@ -1,9 +1,9 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
-import { PresetDuplicateNumber } from '../PresetDuplicateNumber';
+import { PresetDuplicateNumber } from '@/ui/PresetDuplicateNumber';
 import type { PresetName } from '../../../features/presets/types';
 import type { usePresets } from '../../../features/presets/use-presets';
-import { Button } from '../../ui/Button';
-import { glyph } from '../../ui/glyphs';
+import { Button } from '@/ui/Button';
+import { glyph } from '@/ui/glyphs';
 import { PresetLabel, unsavedPresetMarker } from './PresetLabel';
 
 const listId = 'preset-options';

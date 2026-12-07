@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { isEffectAvailable } from '@/domain/effect-availability';
 import { effectBypass, effectId, type Effect, type SettingKey, type Settings } from '@/domain/settings';
 import { mixMode, type EditMix } from '@/domain/state';
-import { SectionHeading } from '../ui/SectionHeading';
+import { SectionHeading } from '@/ui/SectionHeading';
 import { EffectControls } from './EffectControls';
 import { EffectUnit, effectUnitId } from './EffectUnit';
 

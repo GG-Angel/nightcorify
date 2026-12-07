@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { warn } from '@/lib/log';
-import { presetNameMaxLength } from '../../../features/presets/storage';
-import { Button } from '../../ui/Button';
-import { glyph } from '../../ui/glyphs';
+import { presetNameMaxLength } from '@/features/presets/storage';
+import { Button } from '@/ui/Button';
+import { glyph } from '@/ui/glyphs';
 
 const saveErrorId = 'save-error';
 
@@ -13,10 +13,9 @@ type SaveAsFormProps = Readonly<{
   initialName: string;
   save: (name: string) => Promise<boolean>;
   close: () => void;
-  showingExport: boolean;
 }>;
 
-export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFormProps) {
+export function SaveAsForm({ initialName, save, close }: SaveAsFormProps) {
   const {
     register,
     handleSubmit,
@@ -25,7 +24,6 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
     formState: { errors, isSubmitting },
   } = useForm<SaveAsFields>({ defaultValues: { name: initialName } });
   const active = useRef(false);
-  const viewVersion = useRef(0);
   const errorMessage = errors.name?.message ?? errors.root?.message;
 
   useLayoutEffect(() => {
@@ -36,20 +34,14 @@ export function SaveAsForm({ initialName, save, close, showingExport }: SaveAsFo
     };
   }, [setFocus]);
 
-  useLayoutEffect(() => {
-    if (showingExport) viewVersion.current++;
-  }, [showingExport]);
-
   function closeOnEscape(event: KeyboardEvent) {
     if (event.key === 'Escape') close();
   }
 
   async function submit({ name }: SaveAsFields) {
-    const submittedFrom = viewVersion.current;
-
     try {
       const saved = await save(name.trim());
-      if (saved && active.current && submittedFrom === viewVersion.current) close();
+      if (saved && active.current) close();
     } catch (error) {
       warn('Could not store presets.', error);
       if (active.current) setError('root', { type: 'storage', message: 'Could not save presets. Try again.' });

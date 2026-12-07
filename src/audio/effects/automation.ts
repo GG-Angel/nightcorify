@@ -12,7 +12,6 @@ const needsHoldFallback = () =>
 
 export function holdRampPoint<T extends RampPoint>(param: T, time: number) {
   if (needsHoldFallback()) {
-    // Tone can use a raw AudioContext whose params do not have cancelAndHoldAtTime.
     const held = param.getValueAtTime(time);
     param.cancelScheduledValues(time);
     param.setValueAtTime(held, time);

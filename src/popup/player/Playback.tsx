@@ -2,7 +2,7 @@ import { semitonesPerOctave } from '@/lib/units';
 import type { LimitedSettings } from '@/domain/settings';
 import { mixMode, type EditMix, type Mix, type PlayerState } from '@/domain/state';
 import { formatSetting } from '../format';
-import { SectionHeading } from '../ui/SectionHeading';
+import { SectionHeading } from '@/ui/SectionHeading';
 import { Slider } from '../ui/Slider';
 import { ValueOutput } from '../ui/ValueOutput';
 

@@ -1,7 +1,7 @@
 import type { PointerEvent, ReactNode } from 'react';
 import { effectId, isEffectOn, type Effect, type Settings } from '@/domain/settings';
 import { summarizeEffect } from '../format';
-import { glyph } from '../ui/glyphs';
+import { glyph } from '@/ui/glyphs';
 
 const panelTitle: Record<Effect, string> = {
   pitch: 'Pitch Shift',

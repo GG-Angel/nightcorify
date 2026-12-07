@@ -10,6 +10,7 @@ export const glyph = {
   arrowUp: '↑',
   arrowDown: '↓',
   arrowUpDown: '↕',
+  pencil: `✎${textPresentationSelector}`,
 } as const;
 
 export const listSeparator = ' · ';

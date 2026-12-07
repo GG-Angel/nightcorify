@@ -1,4 +1,4 @@
-import { PresetDuplicateNumber } from '../PresetDuplicateNumber';
+import { PresetDuplicateNumber } from '@/ui/PresetDuplicateNumber';
 import type { PresetName } from '../../../features/presets/types';
 import { usePresetMarquee } from './use-preset-marquee';
 

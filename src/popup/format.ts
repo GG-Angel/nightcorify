@@ -1,6 +1,6 @@
 import { eqBands, flatEqGainDb } from '@/domain/eq-settings';
 import { effectId, type Effect, type SettingKey, type Settings } from '@/domain/settings';
-import { listSeparator } from './ui/glyphs';
+import { listSeparator } from '@/ui/glyphs';
 
 const percent = (value: number) => `${value}%`;
 const tenths = (value: number) => value.toFixed(1);

@@ -1,6 +1,6 @@
 import { mixMode, playerPhase, type Phase, type PlayerState } from '@/domain/state';
 import { formatSetting } from '../format';
-import { Button } from '../ui/Button';
+import { Button } from '@/ui/Button';
 import { cn } from '@/lib/cn';
 
 const detailId = 'status-detail';

@@ -1,5 +1,5 @@
 import { PresetDuplicateNumber } from './PresetDuplicateNumber';
-import type { PresetName } from '../../features/presets/types';
+import type { PresetName } from '@/features/presets/types';
 
 type PresetNameLabelProps = Readonly<PresetName>;
 

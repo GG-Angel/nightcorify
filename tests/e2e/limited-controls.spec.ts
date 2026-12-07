@@ -145,7 +145,7 @@ test.describe('limited controls', () => {
     expect(stored.userPresetsLimited).toBeUndefined();
   });
 
-  test('reopening with a deleted Limited preset resets speed and pitch preservation', async ({ mediaTab, popup }) => {
+  test('reopening with a deleted Limited preset keeps speed and pitch preservation', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Hyper nightcore');
     await popup.getByRole('checkbox', { name: 'Preserve pitch' }).check();
     await saveAsPreset(popup, 'Late night');
@@ -156,7 +156,8 @@ test.describe('limited controls', () => {
 
     const reopened = await reopenPopup(popup, mediaTab);
     await expect(reopened.getByRole('button', { name: 'Playback controls' })).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
+    await expect(presetPicker(reopened)).toHaveAttribute('data-value', '');
+    await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.5, preservesPitch: true });
   });
 
   test('a late Save as completion leaves the new mode’s form and focus alone', async ({ mediaTab, popup }) => {

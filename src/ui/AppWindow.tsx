@@ -2,9 +2,9 @@ import type { ComponentProps, ReactNode } from 'react';
 import { Button } from './Button';
 import { cn } from '@/lib/cn';
 
-export function PopupWindow({ children, ...props }: Readonly<Omit<ComponentProps<'main'>, 'className'>>) {
+export function AppWindow({ children, className, ...props }: Readonly<ComponentProps<'main'>>) {
   return (
-    <main {...props} className="border border-line bg-chrome p-0.75 shadow-raised">
+    <main {...props} className={cn('border border-line bg-chrome p-0.75 shadow-raised', className)}>
       {children}
     </main>
   );

@@ -51,7 +51,6 @@ export async function renderRack(
   const capturedWhileSuspended = captured.length;
   const phases = [];
   const apply = (settings: Partial<Settings>, media: 0 | 1) => {
-    // At an offline edit point the sample clock is paused, but this mix represents live playback.
     Object.defineProperty(context, 'state', { value: 'running', configurable: true });
     try {
       return rack.apply(players[media], { ...initSettings, ...settings });
