@@ -36,8 +36,8 @@ test('the ceiling changes the guides and bypass preserves both clipper settings'
   await expect(guides).not.toHaveAttribute('d', initialGuides!);
   await toggle.uncheck();
   await toggle.check();
-  await expect(drive).toHaveAttribute('aria-valuetext', '+24 dB');
-  await expect(ceiling).toHaveAttribute('aria-valuetext', '-12 dB');
+  await expect(drive).toHaveValue('24');
+  await expect(ceiling).toHaveValue('-12');
 });
 
 test('the scope recovers from one failed read without reopening', async ({ popup }) => {

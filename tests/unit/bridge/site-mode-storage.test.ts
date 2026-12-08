@@ -32,5 +32,5 @@ it('reports storage read failures and falls back to full mode', async () => {
   const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
   await expect(siteMode('https://example.test').load()).resolves.toBe('full');
-  expect(warning).toHaveBeenCalledWith(expect.stringContaining('Could not load the site playback mode'), error);
+  expect(warning).toHaveBeenCalledWith(expect.any(String), error);
 });

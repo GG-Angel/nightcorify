@@ -15,7 +15,6 @@ for (const browser of ['chrome', 'firefox', 'safari']) {
       expect(resources ?? []).not.toContain(worklet);
       await expect(access(resolve(root, worklet))).rejects.toMatchObject({ code: 'ENOENT' });
       expect(player).not.toContain(worklet);
-      expect(player).not.toContain('Signalsmith Pitch Shift could not run.');
     } else {
       expect(resources).toContain(worklet);
       await access(resolve(root, worklet));

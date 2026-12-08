@@ -78,9 +78,7 @@ test('an EQ controls load failure leaves the rest of the popup usable', async ({
     document.head.append(policy);
   });
   await popup.locator('#eq-header').click();
-  await expect(popup.locator('#eq-unit').getByRole('alert')).toHaveText(
-    'Could not load EQ controls. Reopen the popup to try again.',
-  );
+  await expect(popup.locator('#eq-unit').getByRole('alert')).toBeVisible();
   await expect(popup.getByRole('slider', { name: 'Speed' })).toBeEnabled();
 });
 

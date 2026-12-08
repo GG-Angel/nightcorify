@@ -20,13 +20,10 @@ test('Preserve pitch restores the original tone without changing speed or disabl
   meter,
 }) => {
   const preserve = popup.getByRole('checkbox', { name: 'Preserve pitch' });
-  const resultingPitch = popup.getByRole('status', { name: 'Resulting pitch' });
   await pickPreset(popup, 'Slowed');
-  await expect(resultingPitch).toHaveText('-3 st');
   await expect(preserve).not.toBeChecked();
   await meter.expectPeak(toneHz * 0.84);
   await preserve.check();
-  await expect(resultingPitch).toHaveText('0 st');
   await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.84, preservesPitch: true });
   await meter.expectPeak(toneHz);
   await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();

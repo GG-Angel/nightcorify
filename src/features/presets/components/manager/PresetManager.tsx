@@ -51,19 +51,6 @@ export function PresetManager() {
       <h2 id={headingId} className="font-pixel text-xs/normal font-bold">
         Your Presets
       </h2>
-      <div role="status">
-        {imported && (
-          <p className="mt-2.5 flex items-center gap-1.75 border border-shade border-r-white border-b-white px-2 py-1">
-            <span className="size-3 flex-none border border-line bg-live" aria-hidden="true" />
-            Imported {imported.size} {imported.size === 1 ? 'preset' : 'presets'}.
-          </p>
-        )}
-      </div>
-      <div role="alert">
-        {loaded === false && <p className="mt-2.5">Could not load presets.</p>}
-        {exportError && <p className="mt-2.5">{exportError}</p>}
-        {renameError && <p className="mt-2.5">Could not rename “{renameError}”. Try again.</p>}
-      </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.25">
         <Button className={toolbarButtonClass} disabled={!ready} onClick={() => setDialog(dialogKind.import)}>
           Import&hellip;
@@ -113,6 +100,19 @@ export function PresetManager() {
           />
         )}
       />
+      <div role="status">
+        {imported && (
+          <p className="mt-2.5 flex items-center gap-1.75 border border-shade border-r-white border-b-white px-2 py-1">
+            <span className="size-3 flex-none border border-line bg-live" aria-hidden="true" />
+            Imported {imported.size} {imported.size === 1 ? 'preset' : 'presets'}.
+          </p>
+        )}
+      </div>
+      <div role="alert">
+        {loaded === false && <p className="mt-2.5">Could not load presets.</p>}
+        {exportError && <p className="mt-2.5">{exportError}</p>}
+        {renameError && <p className="mt-2.5">Could not rename “{renameError}”. Try again.</p>}
+      </div>
       <ImportPresetsDialog
         open={dialog === dialogKind.import}
         existing={presets}

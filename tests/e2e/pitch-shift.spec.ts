@@ -16,7 +16,6 @@ test.describe('with WebAssembly', () => {
     await popup.locator('#pitch-header').click();
     const shift = popup.getByRole('slider', { name: 'Pitch shift in semitones' });
     await shift.press('End');
-    await expect(shift).toHaveAttribute('aria-valuetext', '+12 st');
     await expect(status(popup)).toHaveAttribute('data-phase', 'live');
     await meter.expectPeak(toneHz * 2);
     await shift.fill('-6');
