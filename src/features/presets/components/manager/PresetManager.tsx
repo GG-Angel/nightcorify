@@ -18,6 +18,12 @@ type SuccessNotice = {
 };
 const toolbarButtonClass = 'min-h-7.5 px-2';
 
+function presetTableEmptyMessage(loaded: boolean | undefined) {
+  if (loaded === undefined) return 'Loading presets…';
+  if (loaded) return 'No saved presets. Use “Save as…” in the popup, or import a file.';
+  return 'Saved presets are unavailable.';
+}
+
 export function PresetManager() {
   const { loaded, presets, rename, remove, add } = usePresetManager();
   const headingId = useId();
@@ -40,6 +46,13 @@ export function PresetManager() {
 
   function closeDialog(kind: DialogKind) {
     setDialog((current) => (current === kind ? undefined : current));
+  }
+
+  function setPresetEditing(key: string, editing: boolean) {
+    setEditingKey((current) => {
+      if (editing) return key;
+      return current === key ? undefined : current;
+    });
   }
 
   function exportSelection() {
@@ -88,21 +101,13 @@ export function PresetManager() {
         select={setSelected}
         highlighted={notice?.highlighted}
         disabled={!ready}
-        empty={
-          loaded === undefined
-            ? 'Loading presets…'
-            : ready
-              ? 'No saved presets. Use “Save as…” in the popup, or import a file.'
-              : 'Saved presets are unavailable.'
-        }
+        empty={presetTableEmptyMessage(loaded)}
         renderName={(preset) => (
           <RenamePresetField
             preset={preset}
             editing={editingKey === preset.key}
             disabled={!ready}
-            edit={(editing) =>
-              setEditingKey((current) => (editing ? preset.key : current === preset.key ? undefined : current))
-            }
+            edit={(editing) => setPresetEditing(preset.key, editing)}
             rename={(name) => {
               setRenameError(undefined);
               return rename(preset, name);
@@ -111,14 +116,14 @@ export function PresetManager() {
           />
         )}
       />
-      <div role="status">
+      <output>
         {notice && (
-          <p className="mt-2.5 flex items-center gap-1.75 border border-shade border-r-white border-b-white px-2 py-1">
+          <span className="mt-2.5 flex items-center gap-1.75 border border-shade border-r-white border-b-white px-2 py-1">
             <span className="size-3 flex-none border border-line bg-live" aria-hidden="true" />
             {notice.action} {notice.count} {notice.count === 1 ? 'preset' : 'presets'}.
-          </p>
+          </span>
         )}
-      </div>
+      </output>
       <div role="alert">
         {loaded === false && <p className="mt-2.5">Could not load presets.</p>}
         {exportError && <p className="mt-2.5">{exportError}</p>}
