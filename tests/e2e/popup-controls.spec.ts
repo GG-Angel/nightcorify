@@ -71,7 +71,7 @@ test.describe('popup controls', () => {
     await expect(reopenedPreserve).toBeChecked();
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.89, preservesPitch: true });
     await reopened.getByRole('button', { name: 'Menu' }).click();
-    await reopened.getByRole('button', { name: 'Init settings' }).click();
+    await reopened.getByRole('button', { name: 'Init preset' }).click();
     await expect(reopenedPreserve).not.toBeChecked();
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
   });
@@ -81,7 +81,7 @@ test.describe('popup controls', () => {
     await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
     await saveAsPreset(popup, 'Late night');
     await popup.getByRole('button', { name: 'Menu' }).click();
-    await popup.getByRole('button', { name: 'Init settings' }).click();
+    await popup.getByRole('button', { name: 'Init preset' }).click();
     await expect(popup.getByRole('slider', { name: 'Speed' })).toHaveValue('1');
     for (const effect of ['tape', 'distortion', 'eq', 'reverb', 'pitch', 'clipper'])
       await expect(popup.locator(`#${effect}-on`)).not.toBeChecked();
@@ -299,7 +299,7 @@ test.describe('popup controls', () => {
 
   test('Init does not select a user preset with identical settings', async ({ popup }) => {
     const menu = popup.getByRole('button', { name: 'Menu' });
-    const init = popup.getByRole('button', { name: 'Init settings' });
+    const init = popup.getByRole('button', { name: 'Init preset' });
     await menu.click();
     await init.click();
     await saveAsPreset(popup, 'Neutral');

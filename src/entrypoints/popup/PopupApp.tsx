@@ -125,7 +125,7 @@ export function PopupApp() {
           disabled={!presets.ready}
           onClick={() => chooseMenuAction(() => presets.choose('init'))}
         >
-          Init settings
+          Init preset
         </MenuItem>
         <MenuItem
           id={presetAction.delete}

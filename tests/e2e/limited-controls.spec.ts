@@ -33,7 +33,7 @@ test.describe('limited controls', () => {
     await expect.poll(resultingPitch).toBe(0);
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.67, preservesPitch: true });
     await popup.getByRole('button', { name: 'Menu' }).click();
-    await popup.getByRole('button', { name: 'Init settings' }).click();
+    await popup.getByRole('button', { name: 'Init preset' }).click();
     await expect(presetPicker(popup)).toHaveAttribute('data-value', '');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
   });
