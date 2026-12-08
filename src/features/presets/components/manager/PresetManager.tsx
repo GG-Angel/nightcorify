@@ -8,9 +8,14 @@ import { ImportPresetsDialog } from './ImportPresetsDialog';
 import { PresetTable } from './PresetTable';
 import { RenamePresetField } from './RenamePresetField';
 
-const importNoticeMs = 5000;
+const successNoticeMs = 5000;
 const dialogKind = { import: 'import', delete: 'delete' } as const;
 type DialogKind = (typeof dialogKind)[keyof typeof dialogKind];
+type SuccessNotice = {
+  action: 'Imported' | 'Exported' | 'Deleted';
+  count: number;
+  highlighted?: ReadonlySet<string>;
+};
 const toolbarButtonClass = 'min-h-7.5 px-2';
 
 export function PresetManager() {
@@ -19,7 +24,7 @@ export function PresetManager() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [editingKey, setEditingKey] = useState<string>();
   const [dialog, setDialog] = useState<DialogKind>();
-  const [imported, setImported] = useState<ReadonlySet<string>>();
+  const [notice, setNotice] = useState<SuccessNotice>();
   const [exportError, setExportError] = useState<string>();
   const [renameError, setRenameError] = useState<string>();
 
@@ -28,22 +33,28 @@ export function PresetManager() {
   const count = selection.length;
 
   useEffect(() => {
-    if (!imported) return;
-    const timer = window.setTimeout(() => setImported(undefined), importNoticeMs);
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(undefined), successNoticeMs);
     return () => window.clearTimeout(timer);
-  }, [imported]);
+  }, [notice]);
 
   function closeDialog(kind: DialogKind) {
     setDialog((current) => (current === kind ? undefined : current));
   }
 
   function exportSelection() {
+    setExportError(undefined);
     try {
-      setExportError(downloadPresets(selection) ? undefined : 'The export file is too large. Select fewer presets.');
+      if (downloadPresets(selection)) {
+        setNotice({ action: 'Exported', count });
+        return;
+      }
+      setExportError('The export file is too large. Select fewer presets.');
     } catch (error) {
       warn('Could not export presets.', error);
       setExportError('Could not export presets. Try again.');
     }
+    setNotice((current) => (current?.action === 'Exported' ? undefined : current));
   }
 
   return (
@@ -75,7 +86,7 @@ export function PresetManager() {
         rows={presets}
         selected={selected}
         select={setSelected}
-        highlighted={imported}
+        highlighted={notice?.highlighted}
         disabled={!ready}
         empty={
           loaded === undefined
@@ -101,10 +112,10 @@ export function PresetManager() {
         )}
       />
       <div role="status">
-        {imported && (
+        {notice && (
           <p className="mt-2.5 flex items-center gap-1.75 border border-shade border-r-white border-b-white px-2 py-1">
             <span className="size-3 flex-none border border-line bg-live" aria-hidden="true" />
-            Imported {imported.size} {imported.size === 1 ? 'preset' : 'presets'}.
+            {notice.action} {notice.count} {notice.count === 1 ? 'preset' : 'presets'}.
           </p>
         )}
       </div>
@@ -120,7 +131,7 @@ export function PresetManager() {
         close={() => closeDialog(dialogKind.import)}
         imported={(keys) => {
           closeDialog(dialogKind.import);
-          setImported(new Set(keys));
+          setNotice({ action: 'Imported', count: keys.length, highlighted: new Set(keys) });
         }}
       />
       <DeletePresetsDialog
@@ -128,9 +139,10 @@ export function PresetManager() {
         presets={selection}
         remove={remove}
         close={() => closeDialog(dialogKind.delete)}
-        removed={() => {
+        removed={(count) => {
           closeDialog(dialogKind.delete);
           setSelected(new Set());
+          if (count) setNotice({ action: 'Deleted', count });
         }}
       />
     </section>

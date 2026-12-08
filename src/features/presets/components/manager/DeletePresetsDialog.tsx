@@ -7,9 +7,9 @@ import { PresetManagerDialog } from './PresetManagerDialog';
 type DeletePresetsDialogProps = Readonly<{
   open: boolean;
   presets: readonly ManagedPreset[];
-  remove: (presets: readonly ManagedPreset[]) => Promise<unknown>;
+  remove: (presets: readonly ManagedPreset[]) => Promise<boolean>;
   close: () => void;
-  removed: () => void;
+  removed: (count: number) => void;
 }>;
 
 export function DeletePresetsDialog({ open, presets, remove, close, removed }: DeletePresetsDialogProps) {
@@ -23,8 +23,7 @@ export function DeletePresetsDialog({ open, presets, remove, close, removed }: D
     setPending(true);
     setFailed(false);
     try {
-      await remove(presets);
-      removed();
+      removed((await remove(presets)) ? count : 0);
     } catch (error) {
       warn('Could not delete presets.', error);
       setFailed(true);

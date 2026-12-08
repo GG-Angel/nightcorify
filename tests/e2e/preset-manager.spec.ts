@@ -283,7 +283,33 @@ test.describe('preset manager', () => {
     await expect.poll(() => storedNames(manager)).toEqual({ full: ['Chill', 'Chill', 'Daycore'], limited: [] });
   });
 
-  test('shows the import status below the saved presets', async ({ manager }) => {
+  test('keeps the import dialog height stable while the preview scrolls', async ({ manager }) => {
+    const viewport = { width: 480, height: 320 };
+    await manager.setViewportSize(viewport);
+    await manager.getByRole('button', { name: 'Import…' }).click();
+    const dialog = manager.getByRole('dialog', { name: 'Import presets' });
+    const dialogHeight = () => dialog.evaluate((element) => element.getBoundingClientRect().height);
+    const initialHeight = await dialogHeight();
+    expect(initialHeight).toBeLessThan(viewport.height);
+
+    const entry = { mode: 'limited', name: 'Chill', settings: limited };
+    await chooseFile(manager, 'one.json', { version: 1, presets: [entry] });
+    await expect(dialog.getByRole('checkbox', { name: 'Chill', exact: true })).toBeChecked();
+    expect(await dialogHeight()).toBe(initialHeight);
+
+    const presets = Array.from({ length: 24 }, (_, index) => ({ ...entry, name: `Preset ${index + 1}` }));
+    await chooseFile(manager, 'many.json', { version: 1, presets });
+    const preview = dialog.getByRole('table', { name: 'Presets in file' });
+    await expect(preview.getByRole('checkbox', { name: 'Preset 24', exact: true })).toBeChecked();
+    expect(await dialogHeight()).toBe(initialHeight);
+    await expect(dialog.getByRole('button', { name: /^Import\b/ })).toBeInViewport({ ratio: 1 });
+
+    const frame = preview.locator('..');
+    expect(await frame.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0);
+  });
+
+  test('shows the latest preset action status below the saved presets and then clears it', async ({ manager }) => {
+    await manager.clock.install();
     await manager.getByRole('button', { name: 'Import…' }).click();
     await chooseFile(manager, 'my-presets.json', {
       version: 1,
@@ -293,11 +319,23 @@ test.describe('preset manager', () => {
     await dialog.getByRole('button', { name: 'Import 1 preset' }).click();
 
     const status = manager.getByRole('status');
-    await expect(status).toBeVisible();
+    await expect(status).toHaveText('Imported 1 preset.');
     const savedPresets = manager.getByRole('table', { name: 'Saved presets' });
     const gridBottom = await savedPresets.evaluate((element) => element.getBoundingClientRect().bottom);
     const statusTop = await status.evaluate((element) => element.getBoundingClientRect().top);
     expect(statusTop).toBeGreaterThanOrEqual(gridBottom);
+
+    await savedPresets.getByRole('checkbox', { name: 'Chill' }).check();
+    const download = manager.waitForEvent('download');
+    await manager.getByRole('button', { name: 'Export', exact: true }).click();
+    await download;
+    await expect(status).toHaveText('Exported 1 preset.');
+
+    await manager.getByRole('button', { name: 'Delete', exact: true }).click();
+    await manager.getByRole('alertdialog').getByRole('button', { name: 'Delete 1 preset' }).click();
+    await expect(status).toHaveText('Deleted 1 preset.');
+    await manager.clock.fastForward(5000);
+    await expect(status).toBeEmpty();
   });
 
   test('can select one of two same-name presets from a file', async ({ manager }) => {

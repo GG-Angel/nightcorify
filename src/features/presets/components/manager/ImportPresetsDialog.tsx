@@ -43,7 +43,13 @@ export function ImportPresetsDialog({ open, existing, add, close, imported }: Im
   }
 
   return (
-    <PresetManagerDialog open={open} title="Import presets" busy={pending} className="w-110" onClose={close}>
+    <PresetManagerDialog
+      open={open}
+      title="Import presets"
+      busy={pending}
+      className="h-88 max-h-[calc(100dvh-2rem)] w-110 grid-rows-[auto_minmax(0,1fr)] overflow-hidden open:grid"
+      onClose={close}
+    >
       <ImportForm existing={existing} pending={pending} cancel={close} submit={submit} />
     </PresetManagerDialog>
   );
@@ -114,7 +120,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
 
   return (
     <div
-      className="p-3"
+      className="flex flex-col overflow-y-auto p-3"
       onDragOver={(event) => {
         event.preventDefault();
         event.dataTransfer.dropEffect = pending ? 'none' : 'copy';
@@ -160,7 +166,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
             Your saved presets do not change. A preset with a name that exists is added as a copy.
           </p>
           <PresetTable
-            className="mt-2.5 max-h-60"
+            className="mt-2.5 min-h-16 flex-1"
             label="Presets in file"
             rows={file.rows}
             selected={selected}
@@ -182,7 +188,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
           <p>Choose a Nightcorify preset file (.json).</p>
           <div
             className={cn(
-              'mt-2.5 grid min-h-37.5 place-content-center justify-items-center gap-2 rounded-xs border-2 border-dashed border-shade bg-button p-3 text-center',
+              'mt-2.5 grid min-h-28 flex-1 place-content-center justify-items-center gap-2 rounded-xs border-2 border-dashed border-shade bg-button p-3 text-center',
               error && 'border-notice',
               dragging && 'border-on bg-on/18',
             )}
@@ -209,7 +215,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
         )}
         {failed && <p className="mt-2.5">Could not import presets. Try again.</p>}
       </div>
-      <div className="mt-2.5 flex justify-end gap-1.25">
+      <div className="mt-2.5 flex shrink-0 justify-end gap-1.25">
         <Button className="min-h-7.5 px-2" disabled={pending} onClick={cancel}>
           Cancel
         </Button>
