@@ -82,8 +82,8 @@
   --shadow-key-pressed: inset 1px 2px var(--color-drop);
   --shadow-thumb: inset -1px -1px var(--color-thumb);
 
-  --grid-template-columns-slider: 48px minmax(0, 1fr) 60px;
-  --grid-template-columns-stacked-slider: minmax(0, 1fr) 60px;
+  --grid-template-columns-slider: 48px minmax(0, 1fr) 72px;
+  --grid-template-columns-stacked-slider: minmax(0, 1fr) 72px;
   --grid-template-columns-scope: 96px minmax(0, 1fr);
 
   --object-position-art: 50% 30%;
