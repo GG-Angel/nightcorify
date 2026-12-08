@@ -27,7 +27,7 @@ type EffectRackProps = Readonly<{
 
 export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, editMix }: EffectRackProps) {
   const chain = useRef<HTMLDivElement>(null);
-  const restoreFocus = useRef<HTMLElement | null>(null);
+  const restoreFocus = useRef<{ element: HTMLElement; order: Settings['chain'] } | null>(null);
   const beforeBypass = useRef<Partial<Record<Effect, Partial<Settings>>>>({});
   const press = useRef<{ effect: Effect; pointer: number; startY: number; dragging: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -56,23 +56,29 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
         reordered.splice(Math.max(0, index), 0, effect);
         if (visible.every((item, i) => item === reordered[i])) return current;
 
+        const next = reordered.values();
+        const order = current.chain.map((item) => {
+          if (!isEffectAvailable(item)) return item;
+          const effect = next.next().value;
+          if (effect === undefined) throw new Error('Reordered effect chain is incomplete.');
+          return effect;
+        });
         const focused = document.activeElement;
-        if (focused instanceof HTMLElement && chain.current?.contains(focused)) restoreFocus.current = focused;
-
-        let next = 0;
-        return {
-          ...current,
-          chain: current.chain.map((item) => (isEffectAvailable(item) ? reordered[next++]! : item)),
-        };
+        if (focused instanceof HTMLElement && chain.current?.contains(focused)) {
+          restoreFocus.current = { element: focused, order };
+        }
+        return { ...current, chain: order };
       });
     },
     [edit],
   );
 
   useLayoutEffect(() => {
-    const focused = restoreFocus.current;
-    if (focused?.isConnected && document.activeElement !== focused) focused.focus();
+    const pending = restoreFocus.current;
     restoreFocus.current = null;
+    if (!pending || !settings.chain.every((effect, index) => effect === pending.order[index])) return;
+    const { element } = pending;
+    if (element.isConnected && document.activeElement !== element) element.focus();
   }, [settings.chain]);
 
   useEffect(() => {
@@ -163,6 +169,12 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     if (open) setEqOpened(true);
   }
 
+  function openChangeHandler(effect: Effect) {
+    if (effect === effectId.clipper) return setClipperOpen;
+    if (effect === effectId.eq && !eqOpened) return mountEq;
+    return undefined;
+  }
+
   return (
     <>
       <SectionHeading id="effects-heading" hidden={hidden}>
@@ -186,9 +198,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
             }}
             moveBy={(step) => move(effect, (visible) => visible.indexOf(effect) + step)}
             toggle={(checked) => toggle(effect, checked)}
-            changeOpen={
-              effect === effectId.clipper ? setClipperOpen : effect === effectId.eq && !eqOpened ? mountEq : undefined
-            }
+            changeOpen={openChangeHandler(effect)}
           >
             {effect !== effectId.eq || eqOpened ? (
               <EffectControls

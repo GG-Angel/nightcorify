@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest';
 import { initEq } from '@/domain/equalizer-settings';
 import { initSettings, type Settings } from '@/domain/mix-settings';
 import { fullPresetConfig } from '@/features/presets/preset-library-config';
@@ -65,7 +65,8 @@ it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values
   get.mockResolvedValueOnce(stored({ ...legacy, chain: ['tape', 'reverb', 'distortion', 'pitch'] }).userPresetsFull);
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
-  const migrated = library.pick(value)!.settings;
+  const migrated = library.pick(value)?.settings;
+  assert.isDefined(migrated, 'Expected the saved preset.');
   expect(migrated.chain).toEqual(['tape', 'eq', 'reverb', 'distortion', 'pitch', 'clipper']);
   expect(migrated.eq).toEqual(initEq);
 
@@ -84,7 +85,8 @@ it('adds an off clipper to old presets and treats enabling it as a preset edit',
   );
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
-  const migrated = library.pick(value)!.settings;
+  const migrated = library.pick(value)?.settings;
+  assert.isDefined(migrated, 'Expected the saved preset.');
   expect(migrated).toEqual({
     ...legacy,
     chain: ['pitch', 'tape', 'distortion', 'reverb', 'eq', 'clipper'],
@@ -178,6 +180,8 @@ it('adds, renames, and deletes several presets with one write each', async () =>
   ]);
   await commitPresetChanges(batch.change);
   const [first, second] = batch.ids;
+  assert.isDefined(first, 'Expected the first preset ID.');
+  assert.isDefined(second, 'Expected the second preset ID.');
   expect(set).toHaveBeenCalledTimes(1);
   expect(library.userOptions().map(({ name, duplicateNumber }) => [name, duplicateNumber])).toEqual([
     [name, 1],
@@ -185,9 +189,9 @@ it('adds, renames, and deletes several presets with one write each', async () =>
     ['Tape', undefined],
   ]);
 
-  await expect(library.rename(second!, 'Tape deck')).resolves.toBe(true);
-  expect(library.find(second!)).toEqual({ name: 'Tape deck', settings: original });
-  await expect(commitPresetChanges(library.prepareDelete([id, first!]))).resolves.toBe(true);
+  await expect(library.rename(second, 'Tape deck')).resolves.toBe(true);
+  expect(library.find(second)).toEqual({ name: 'Tape deck', settings: original });
+  await expect(commitPresetChanges(library.prepareDelete([id, first]))).resolves.toBe(true);
   expect(library.userOptions().map(({ id }) => id)).toEqual([second]);
   await expect(library.delete(id)).resolves.toBe(false);
   await expect(library.rename(id, 'Missing')).resolves.toBe(false);

@@ -50,6 +50,9 @@ Install dependencies with `bun install --frozen-lockfile`.
 | -------------------- | ---------------------------------------------------------------------- |
 | `bun run dev`        | starts the WXT development build                                       |
 | `bun run build`      | checks the types and builds the Chrome, Firefox, and Safari extensions |
+| `bun run lint`       | runs the Biome linter                                                  |
+| `bun run format`     | formats supported files with Biome                                     |
+| `bun run check`      | checks lint and formatting with Biome, as in CI                        |
 | `bun run test:unit`  | runs the unit tests                                                    |
 | `bun run test`       | builds the extensions and runs the browser tests                       |
 | `bun run test:build` | checks the build outputs after a build                                 |

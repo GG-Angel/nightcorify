@@ -29,7 +29,7 @@ export async function readPresetFile(
   file: Blob,
 ): Promise<{ presets: PresetFileEntry[]; error?: never } | { error: PresetFileError }> {
   if (file.size > maxFileBytes) return { error: presetFileError.size };
-  let text;
+  let text: string;
   try {
     text = await file.text();
   } catch {

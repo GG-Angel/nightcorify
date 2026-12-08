@@ -99,8 +99,9 @@ export function EqualizerEditor({
   const isMid = selected === eqBandId.mid;
 
   useLayoutEffect(() => {
-    if (document.activeElement === document.body) refocus.current?.focus();
+    const handle = refocus.current;
     refocus.current = null;
+    if (handle?.dataset.band === front && document.activeElement === document.body) handle.focus();
   }, [front]);
 
   function point(event: PointerEvent<SVGGElement>) {
@@ -219,14 +220,12 @@ export function EqualizerEditor({
           </Button>
         ))}
       </fieldset>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div key={`${selected}:${reset}`} className="grid grid-cols-3 gap-1.5">
         <EqualizerParameterField
           id="eq-frequency"
           label="Freq (Hz)"
           value={frequency}
           limits={eqLimits.frequency}
-          band={selected}
-          reset={reset}
           change={(value) =>
             update((current) => ({ ...current, [selected]: { ...current[selected], frequency: value } }))
           }
@@ -236,8 +235,6 @@ export function EqualizerEditor({
           label="Gain (dB)"
           value={gain}
           limits={eqLimits.gain}
-          band={selected}
-          reset={reset}
           change={(value) => update((current) => ({ ...current, [selected]: { ...current[selected], gain: value } }))}
         />
         <EqualizerParameterField
@@ -245,8 +242,6 @@ export function EqualizerEditor({
           label={<span id="eq-shape-label">{isMid ? 'Q' : 'Slope'}</span>}
           value={shape}
           limits={isMid ? eqLimits.q : eqLimits.slope}
-          band={selected}
-          reset={reset}
           change={(value) =>
             update((current) =>
               isMid

@@ -264,6 +264,26 @@ test.describe('preset manager', () => {
     expect(await storedNames(manager)).toEqual({ full: ['Tape'], limited: [] });
   });
 
+  test('dismisses the import dialog with a backdrop click or Escape, but not a drag from inside', async ({
+    manager,
+  }) => {
+    const open = manager.getByRole('button', { name: 'Import…' });
+    const dialog = manager.getByRole('dialog', { name: 'Import presets' });
+    await open.click();
+    const title = dialog.getByRole('heading', { name: 'Import presets' });
+    await title.hover();
+    await manager.mouse.down();
+    await manager.mouse.move(1, 1);
+    await manager.mouse.up();
+    await expect(dialog).toBeVisible();
+    await manager.mouse.click(1, 1);
+    await expect(dialog).toBeHidden();
+
+    await open.click();
+    await manager.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
   test('imports the chosen presets from a file', async ({ manager }) => {
     await seed(manager, { full: [['Chill', full]] });
     await manager.getByRole('button', { name: 'Import…' }).click();

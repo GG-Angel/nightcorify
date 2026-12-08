@@ -190,7 +190,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
         {open
           ? groups.map(({ label, options }) =>
               options.length ? (
-                <div key={label} role="group" aria-label={label}>
+                <fieldset key={label} aria-label={label} className="min-w-0">
                   <div className="bg-bar px-1.25 py-0.5 text-bar-text" aria-hidden="true">
                     {label}
                   </div>
@@ -218,7 +218,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
                       <PresetDuplicateNumber className="flex-none text-current/72" number={option.duplicateNumber} />
                     </div>
                   ))}
-                </div>
+                </fieldset>
               ) : null,
             )
           : null}

@@ -342,10 +342,11 @@ test.describe('popup controls', () => {
   });
 
   test('editing a user preset marks it unsaved until Save', async ({ popup }) => {
-    const id = await saveAsPreset(popup, 'Late night');
+    const savedLabel = 'Late night';
+    const id = await saveAsPreset(popup, savedLabel);
     const speed = popup.getByRole('slider', { name: 'Speed' });
     const selected = selectedPreset(popup);
-    const savedLabel = await selected.innerText();
+    await expect(selected).toHaveText(savedLabel);
     await speed.press('ArrowRight');
     await expect(presetPicker(popup)).toHaveAttribute('data-value', id);
     await expect(selected).not.toHaveText(savedLabel);

@@ -1,30 +1,20 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ReactNode } from 'react';
-import type { EqBand, eqLimits } from '@/domain/equalizer-settings';
+import type { eqLimits } from '@/domain/equalizer-settings';
 
 type EqualizerParameterFieldProps = Readonly<{
   id: string;
   label: ReactNode;
   value: number;
   limits: (typeof eqLimits)[keyof typeof eqLimits];
-  band: EqBand;
-  reset: number;
   change: (value: number) => void;
 }>;
 
-export function EqualizerParameterField({
-  id,
-  label,
-  value,
-  limits,
-  band,
-  reset,
-  change,
-}: EqualizerParameterFieldProps) {
+export function EqualizerParameterField({ id, label, value, limits, change }: EqualizerParameterFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useLayoutEffect(() => {
     if (inputRef.current) inputRef.current.value = String(value);
-  }, [value, band, reset]);
+  }, [value]);
 
   const commit = (input: HTMLInputElement) => {
     if (input.reportValidity()) change(input.valueAsNumber);

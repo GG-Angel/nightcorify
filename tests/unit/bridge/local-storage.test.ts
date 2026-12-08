@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { assert, expect, it, vi } from 'vitest';
 import { readStorage, removeStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';
 
 type ChangeHandler = (changes: Record<string, unknown>, area: string) => void;
@@ -41,7 +41,8 @@ it('preserves a multi-key write and propagates storage failures', async () => {
 it('notifies once for watched keys in local changes and removes the same listener', () => {
   const listener = vi.fn();
   const stop = watchStorage(['first', 'second'], listener);
-  const [notify] = addListener.mock.lastCall!;
+  const [notify] = addListener.mock.lastCall ?? [];
+  assert.isDefined(notify, 'Expected a storage change listener.');
 
   notify({ first: {} }, 'sync');
   notify({ other: {} }, 'local');

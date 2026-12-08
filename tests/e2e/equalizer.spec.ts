@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { test } from './fixtures/audio-meter';
 import { toneHz } from './fixtures/extension';
@@ -12,11 +13,13 @@ test('dragging a band updates the graph and exact fields without reordering the 
   const order = await unitOrder(popup);
   const graph = popup.getByRole('img', { name: 'EQ frequency response' });
   const mid = graph.locator('[data-band="mid"]');
-  const plot = (await graph.boundingBox())!;
-  const center = (await mid.boundingBox())!;
+  const plot = await graph.boundingBox();
+  const center = await mid.boundingBox();
+  assert.ok(plot && center, 'Expected a visible EQ plot and mid-band handle.');
   expect(plot.x + plot.width).toBeLessThanOrEqual(354);
   const curve = popup.locator('#eq-response');
   const flat = await curve.getAttribute('d');
+  assert.ok(flat, 'Expected the flat EQ response path.');
   await popup.mouse.move(center.x + center.width / 2, center.y + center.height / 2);
   await popup.mouse.down();
   await popup.mouse.move(plot.x + plot.width - 1, plot.y + 1, { steps: 6 });
@@ -24,12 +27,12 @@ test('dragging a band updates the graph and exact fields without reordering the 
   await expect(popup.getByRole('spinbutton', { name: 'Freq (Hz)' })).toHaveValue('20000');
   await expect(popup.getByRole('spinbutton', { name: 'Gain (dB)' })).toHaveValue('12');
   await expect(popup.getByRole('spinbutton', { name: 'Q', exact: true })).toHaveValue('1');
-  await expect(curve).not.toHaveAttribute('d', flat!);
+  await expect(curve).not.toHaveAttribute('d', flat);
   expect(await unitOrder(popup)).toEqual(order);
   await popup.getByRole('button', { name: 'High shelf' }).press('Enter');
   await expect(popup.getByRole('spinbutton', { name: 'Slope' })).toHaveValue('1');
   await popup.getByRole('button', { name: 'Reset to flat' }).click();
-  await expect(curve).toHaveAttribute('d', flat!);
+  await expect(curve).toHaveAttribute('d', flat);
 });
 
 test('EQ loads on first open and keeps its settings and selected band', async ({ popup }) => {
@@ -86,6 +89,7 @@ test('the EQ graph keeps the player sample rate after power is turned off', asyn
   await popup.locator('#eq-header').click();
   const graph = popup.locator('#eq-response');
   const fallback = await graph.getAttribute('d');
+  assert.ok(fallback, 'Expected the fallback EQ response path.');
   await popup.evaluate(() => {
     chrome.tabs.sendMessage = new Proxy(chrome.tabs.sendMessage, {
       apply(target, receiver, args) {
@@ -98,11 +102,12 @@ test('the EQ graph keeps the player sample rate after power is turned off', asyn
   });
   const power = popup.getByRole('button', { name: 'Effects' });
   await power.click();
-  await expect(graph).not.toHaveAttribute('d', fallback!);
+  await expect(graph).not.toHaveAttribute('d', fallback);
   const atPlayerRate = await graph.getAttribute('d');
+  assert.ok(atPlayerRate, 'Expected the EQ response path at the player sample rate.');
   await power.click();
   await expect(status(popup)).toHaveAttribute('data-phase', 'off');
-  await expect(graph).toHaveAttribute('d', atPlayerRate!);
+  await expect(graph).toHaveAttribute('d', atPlayerRate);
 });
 
 test('an EQ filter creation failure leaves the other effects active', async ({ mediaTab, popup, meter }) => {

@@ -20,7 +20,7 @@ export class PitchShift {
   private wet = false;
 
   constructor(
-    private readonly context: Context,
+    context: Context,
     private readonly nativeContext: AudioContext | undefined,
     private readonly refresh: () => void,
   ) {

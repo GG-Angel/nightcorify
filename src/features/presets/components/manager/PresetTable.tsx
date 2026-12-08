@@ -143,13 +143,14 @@ export function PresetTable<Row extends PresetRow>({
                     id={checkId}
                     type="checkbox"
                     className={checkClass}
-                    aria-label={presetText(row)}
                     aria-describedby={modeId}
                     checked={selected.has(row.key)}
                     disabled={disabled}
                     onChange={({ currentTarget: { checked } }) => toggle(row.key, checked)}
                   />
-                  <label htmlFor={checkId} aria-hidden="true" className="absolute inset-0 cursor-pointer" />
+                  <label htmlFor={checkId} className="absolute inset-0 cursor-pointer">
+                    <span className="sr-only">{presetText(row)}</span>
+                  </label>
                 </td>
                 <td className="wrap-anywhere">{renderName(row)}</td>
                 <td id={modeId}>{controlsLabel[row.mode]}</td>

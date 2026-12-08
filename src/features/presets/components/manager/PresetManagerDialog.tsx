@@ -1,16 +1,19 @@
-import { useId, useLayoutEffect, useRef, type ComponentProps, type MouseEvent } from 'react';
+import { useId, useLayoutEffect, useRef, type ComponentProps, type PointerEvent } from 'react';
 import { cn } from '@/lib/class-names';
 import { TitleBar } from '@/components/AppWindow';
 
 type PresetManagerDialogProps = Readonly<
-  Omit<ComponentProps<'dialog'>, 'open' | 'title' | 'onCancel' | 'onClick' | 'onPointerDown'> & {
+  Omit<
+    ComponentProps<'dialog'>,
+    'open' | 'title' | 'onCancel' | 'onPointerDown' | 'onPointerUp' | 'onPointerCancel'
+  > & {
     open: boolean;
     title: string;
     busy?: boolean;
   }
 >;
 
-function isBackdrop({ currentTarget, target, clientX, clientY }: MouseEvent<HTMLDialogElement>) {
+function isBackdrop({ currentTarget, target, clientX, clientY }: PointerEvent<HTMLDialogElement>) {
   if (target !== currentTarget) return false;
   const { left, right, top, bottom } = currentTarget.getBoundingClientRect();
   return clientX < left || clientX >= right || clientY < top || clientY >= bottom;
@@ -18,7 +21,7 @@ function isBackdrop({ currentTarget, target, clientX, clientY }: MouseEvent<HTML
 
 export function PresetManagerDialog({ open, title, busy, children, className, ...props }: PresetManagerDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const pressedBackdrop = useRef(false);
+  const pressedBackdrop = useRef<number | null>(null);
   const titleId = useId();
 
   useLayoutEffect(() => {
@@ -41,12 +44,17 @@ export function PresetManagerDialog({ open, title, busy, children, className, ..
         if (busy) event.preventDefault();
       }}
       onPointerDown={(event) => {
-        pressedBackdrop.current = event.button === 0 && isBackdrop(event);
+        if (event.isPrimary && event.button === 0) {
+          pressedBackdrop.current = isBackdrop(event) ? event.pointerId : null;
+        }
       }}
-      onClick={(event) => {
-        const dismiss = pressedBackdrop.current && !busy && isBackdrop(event);
-        pressedBackdrop.current = false;
-        if (dismiss) event.currentTarget.close();
+      onPointerUp={(event) => {
+        if (pressedBackdrop.current !== event.pointerId || event.button !== 0) return;
+        pressedBackdrop.current = null;
+        if (!busy && isBackdrop(event)) event.currentTarget.close();
+      }}
+      onPointerCancel={(event) => {
+        if (pressedBackdrop.current === event.pointerId) pressedBackdrop.current = null;
       }}
     >
       <TitleBar>

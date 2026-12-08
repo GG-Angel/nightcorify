@@ -39,7 +39,13 @@ export const test = extensionTest.extend<{ meter: { expectPeak: (hz: number) => 
             const spectrum = new Float32Array(analyser.frequencyBinCount);
             analyser.getFloatFrequencyData(spectrum);
             let peak = 0;
-            for (let i = 1; i < spectrum.length; i++) if (spectrum[i]! > spectrum[peak]!) peak = i;
+            let max = -Infinity;
+            for (const [index, magnitude] of spectrum.entries()) {
+              if (magnitude > max) {
+                peak = index;
+                max = magnitude;
+              }
+            }
             const pcm = new Float32Array(analyser.fftSize);
             analyser.getFloatTimeDomainData(pcm);
             const rms = Math.sqrt(pcm.reduce((sum, sample) => sum + sample ** 2, 0) / pcm.length);

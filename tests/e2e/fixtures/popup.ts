@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { expect, type Page } from '@playwright/test';
 
 export const presetPicker = (popup: Page) => popup.getByRole('combobox', { name: 'Preset' });
@@ -26,5 +27,7 @@ export async function saveAsPreset(popup: Page, name: string) {
   await popup.getByRole('button', { name: 'OK' }).click();
   await expect(picker).toHaveAttribute('data-value', /^m:/);
   await expect(picker).not.toHaveAttribute('data-value', previous ?? '');
-  return (await picker.getAttribute('data-value'))!;
+  const value = await picker.getAttribute('data-value');
+  assert.ok(value, 'Expected a selected preset after saving.');
+  return value;
 }

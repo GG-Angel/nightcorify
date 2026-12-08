@@ -17,6 +17,14 @@ const fileErrorMessage: Record<PresetFileError, (file: string) => string> = {
   [presetFileError.preset]: (file) => `“${file}” has a preset that is not valid.`,
 };
 
+function importButtonLabel(pending: boolean, reading: boolean, count: number) {
+  if (pending) return 'Importing…';
+  if (reading) return 'Reading file…';
+  if (count === 0) return 'Import';
+  const noun = count === 1 ? 'preset' : 'presets';
+  return `Import ${count} ${noun}`;
+}
+
 const nameKey = ({ mode, name }: Pick<PresetFileEntry, 'mode' | 'name'>) => `${mode}:${name}`;
 
 type ImportRow = PresetFileEntry & PresetName & { key: string };
@@ -77,16 +85,10 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
   const existingNames = useMemo(() => new Set(existing.map(nameKey)), [existing]);
   const selection = file?.rows.filter(({ key }) => selected.has(key)) ?? [];
   const count = selection.length;
-  const submitLabel = pending
-    ? 'Importing…'
-    : reading
-      ? 'Reading file…'
-      : count
-        ? `Import ${count} ${count === 1 ? 'preset' : 'presets'}`
-        : 'Import';
+  const submitLabel = importButtonLabel(pending, reading, count);
 
   useLayoutEffect(() => {
-    if (reads.current && !reading) chooser.current?.focus();
+    if (!reading && (file || error)) chooser.current?.focus();
   }, [file, error, reading]);
 
   async function read(chosen: File) {
@@ -119,8 +121,8 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
   }
 
   return (
-    <div
-      className="flex flex-col overflow-y-auto p-3"
+    <fieldset
+      className="flex min-w-0 flex-col overflow-y-auto p-3"
       onDragOver={(event) => {
         event.preventDefault();
         event.dataTransfer.dropEffect = pending ? 'none' : 'copy';
@@ -136,6 +138,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
         if (dropped && !pending) void read(dropped);
       }}
     >
+      <legend className="sr-only">Preset file</legend>
       <input
         ref={input}
         type="file"
@@ -223,6 +226,6 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
           {submitLabel}
         </Button>
       </div>
-    </div>
+    </fieldset>
   );
 }

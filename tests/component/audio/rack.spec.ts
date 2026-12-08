@@ -29,12 +29,12 @@ async function bundleRackHarness() {
   return script.code;
 }
 
-const test = playwright.extend<{ loadRack: void }>({
+const test = playwright.extend<{ loadRack: undefined }>({
   loadRack: [
     async ({ page }, use) => {
       rackScript ??= bundleRackHarness();
       await page.addScriptTag({ content: await rackScript });
-      await use();
+      await use(undefined);
     },
     { auto: true },
   ],
@@ -170,7 +170,10 @@ test('toggling reverb does not introduce pops or gaps', async ({ page }) => {
   expect(amplitude(windowAt(samples, 0.4, 0.5), 500)).toBeCloseTo(0.2, 3);
   for (const at of [0.256, 0.512]) {
     const transition = windowAt(samples, at - 0.01, at + 0.07);
-    const steps = transition.slice(1).map((value, i) => Math.abs(value - transition[i]!));
+    const steps = transition.flatMap((value, i) => {
+      const previous = transition[i - 1];
+      return previous === undefined ? [] : [Math.abs(value - previous)];
+    });
     expect(peak(steps)).toBeLessThan(0.06);
     expect(longestGapSeconds(transition)).toBeLessThan(0.02);
   }

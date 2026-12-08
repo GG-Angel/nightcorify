@@ -35,7 +35,8 @@ export class HardClipper {
   tune({ clipperEnabled, clipperDrive, clipperCeiling }: Settings) {
     if (!clipperEnabled && !this.enabled) return this.fadeOut !== undefined;
 
-    const wet = (this.wet ??= this.createWet(clipperDrive, clipperCeiling));
+    this.wet ??= this.createWet(clipperDrive, clipperCeiling);
+    const wet = this.wet;
     const start = this.context.immediate();
     const end = start + bypassFadeSeconds;
     if (clipperEnabled) {
@@ -81,10 +82,15 @@ export class HardClipper {
     if (!this.enabled || !this.wet || this.context.state !== 'running') return null;
     this.taps ??= [this.createTap(this.wet.drive), this.createTap(this.wet.restore)];
 
-    const samples = (this.samples ??= new Float32Array(scopeWindowSamples));
+    this.samples ??= new Float32Array(scopeWindowSamples);
+    const samples = this.samples;
     const read = (tap: AnalyserNode) => {
       tap.getFloatTimeDomainData(samples);
-      return Array.from({ length: scopePoints }, (_, i) => samples[(i * scopeWindowSamples) / scopePoints]!);
+      return Array.from({ length: scopePoints }, (_, i) => {
+        const sample = samples[(i * samples.length) / scopePoints];
+        if (sample === undefined) throw new RangeError('Invalid clipper scope sample index.');
+        return sample;
+      });
     };
     return { input: read(this.taps[0]), output: read(this.taps[1]) };
   }

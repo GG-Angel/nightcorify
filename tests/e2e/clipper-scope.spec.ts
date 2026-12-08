@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { test } from './fixtures/extension';
 import { pickPreset } from './fixtures/popup';
@@ -30,10 +31,11 @@ test('the ceiling changes the guides and bypass preserves both clipper settings'
   await toggle.check();
   await expect(guides).toHaveAttribute('d', /^M/);
   const initialGuides = await guides.getAttribute('d');
+  assert.ok(initialGuides, 'Expected the initial clipper guide path.');
   await drive.press('End');
-  await expect(guides).toHaveAttribute('d', initialGuides!);
+  await expect(guides).toHaveAttribute('d', initialGuides);
   await ceiling.press('Home');
-  await expect(guides).not.toHaveAttribute('d', initialGuides!);
+  await expect(guides).not.toHaveAttribute('d', initialGuides);
   await toggle.uncheck();
   await toggle.check();
   await expect(drive).toHaveValue('24');
