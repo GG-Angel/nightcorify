@@ -14,7 +14,7 @@ import {
 const playerScript = '/player.js';
 const topFrame = { frameId: 0 };
 
-export async function injectPlayerIntoActiveTab() {
+export async function injectPlayerIntoActiveTab(): Promise<number> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) throw new Error('No active tab.');
   if (tab.url && !/^https?:\/\//.test(tab.url)) throw new Error('This is not a web page.');
@@ -41,7 +41,10 @@ export async function sendCommandToPlayer(tabId: number, command: Command): Prom
   return parsed.output;
 }
 
-export async function readClipScope(tabId: number) {
+export async function readClipScope(tabId: number): Promise<{
+  input: number[];
+  output: number[];
+} | null> {
   const response: unknown = await browser.tabs.sendMessage(tabId, { type: playerMessage.clipScope }, topFrame);
   const parsed = v.safeParse(ClipScopeSchema, response);
   if (!parsed.success) throw new Error('Invalid clip scope response from the tab player.');

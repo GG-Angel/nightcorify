@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type JSX } from 'react';
 import { eqMatches, type EqSettings } from '@/domain/equalizer-settings';
 import { effectId, type Effect, type SettingKey, type Settings } from '@/domain/mix-settings';
 import { warn } from '@/lib/log';
@@ -65,7 +65,14 @@ function EqualizerControls({ eq, sampleRate, disabled, edit }: EqualizerControls
   return <EqualizerEditor eq={eq} sampleRate={sampleRate} disabled={disabled} update={updateEq} />;
 }
 
-export function EffectControls({ effect, settings, disabled, tabId, sampleRate, edit }: EffectControlsProps) {
+export function EffectControls({
+  effect,
+  settings,
+  disabled,
+  tabId,
+  sampleRate,
+  edit,
+}: EffectControlsProps): JSX.Element {
   function slider(setting: SettingKey, label: string, accessibleLabel: string, stacked = false) {
     return (
       <AudioSettingSlider

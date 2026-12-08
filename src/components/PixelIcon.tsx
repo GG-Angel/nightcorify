@@ -33,7 +33,32 @@ type IconEntry = Readonly<{ icon: PixelArtIcon; gridOffset?: Readonly<{ x: GridU
 // blurring across two. Power's stem and the trash lid's handle are one unit off
 // while the rest of each icon is not, so no offset fits both; crispEdges snaps
 // those parts to whole pixels.
-const icons = {
+export type PixelIconName =
+  | 'menu'
+  | 'close'
+  | 'previous'
+  | 'next'
+  | 'expand'
+  | 'collapse'
+  | 'dropdown'
+  | 'sortAscending'
+  | 'sortDescending'
+  | 'sortNone'
+  | 'dragHandle'
+  | 'check'
+  | 'pencil'
+  | 'power'
+  | 'import'
+  | 'export'
+  | 'delete'
+  | 'chooseFile'
+  | 'openTab'
+  | 'reset'
+  | 'save'
+  | 'saveAs'
+  | 'init';
+
+const icons: Record<PixelIconName, IconEntry> = {
   menu: { icon: TextAlignJustify, gridOffset: { x: 0, y: 1 } },
   close: { icon: Close, gridOffset: { x: 1, y: 1 } },
   previous: { icon: ChevronLeft, gridOffset: { x: 0, y: 1 } },
@@ -57,14 +82,12 @@ const icons = {
   save: { icon: Save },
   saveAs: { icon: Copy },
   init: { icon: Refresh, gridOffset: { x: 1, y: 0 } },
-} as const satisfies Record<string, IconEntry>;
-
-export type PixelIconName = keyof typeof icons;
+};
 
 type PixelIconProps = Readonly<{ name: PixelIconName; className?: string }>;
 
-export function PixelIcon({ name, className }: PixelIconProps) {
-  const { icon: Icon, gridOffset }: IconEntry = icons[name];
+export function PixelIcon({ name, className }: PixelIconProps): JSX.Element {
+  const { icon: Icon, gridOffset } = icons[name];
   return (
     <Icon
       viewBox={`${gridOffset?.x ?? 0} ${gridOffset?.y ?? 0} 24 24`}

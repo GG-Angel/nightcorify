@@ -48,7 +48,7 @@ export async function readPresetFile(
   return presets.success ? { presets: presets.output } : { error: presetFileError.preset };
 }
 
-export function downloadPresets(presets: readonly PresetFileEntry[]) {
+export function downloadPresets(presets: readonly PresetFileEntry[]): boolean {
   const file = {
     version: fileVersion,
     presets: presets.map(({ mode, name, settings }) => ({ mode, name, settings })),

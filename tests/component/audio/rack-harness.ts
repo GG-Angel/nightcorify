@@ -2,6 +2,7 @@ import { Context, connectSeries } from 'tone/build/esm/classes.js';
 import { EffectChain } from '@/audio/rack/effect-chain';
 import { AudioRack } from '@/audio/rack/audio-rack';
 import { initSettings, type Settings } from '@/domain/mix-settings';
+import type { Phase } from '@/domain/player-state';
 
 const sampleRate = 48000;
 const makeContext = () => new OfflineAudioContext(1, sampleRate, sampleRate);
@@ -32,10 +33,19 @@ async function render(
   return Array.from(output.getChannelData(0));
 }
 
+export interface RackRender {
+  samples: number[];
+  captured: number[];
+  phases: Phase[];
+  dryWhileSuspended: Phase;
+  wetWhileSuspended: Phase;
+  capturedWhileSuspended: number;
+}
+
 export async function renderRack(
   initial: Partial<Settings>,
   changes: readonly { at: number; settings: Partial<Settings>; media?: 0 | 1 }[] = [],
-) {
+): Promise<RackRender> {
   const context = makeContext();
   const players = [new Audio(), new Audio()] as const;
   const captured: number[] = [];
@@ -59,7 +69,7 @@ export async function renderRack(
       Reflect.deleteProperty(context, 'state');
     }
   };
-  const phases: ReturnType<typeof apply>[] = [];
+  const phases: Phase[] = [];
   phases.push(apply(initial, 0));
   const samples = await render(
     context,
@@ -73,7 +83,7 @@ export async function renderRack(
   return { samples, captured, phases, dryWhileSuspended, wetWhileSuspended, capturedWhileSuspended };
 }
 
-export async function renderReverb(scenario: 'tail' | 'toggle') {
+export async function renderReverb(scenario: 'tail' | 'toggle'): Promise<number[]> {
   const audio = makeContext();
   const context = new Context({ context: audio, clockSource: 'offline', lookAhead: 0 });
   const decay = 0.5;

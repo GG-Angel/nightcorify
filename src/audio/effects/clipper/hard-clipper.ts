@@ -33,7 +33,7 @@ export class HardClipper {
     connectSeries(this.input, this.dry, this.output);
   }
 
-  tune({ clipperEnabled, clipperDrive, clipperCeiling }: Settings) {
+  tune({ clipperEnabled, clipperDrive, clipperCeiling }: Settings): boolean {
     if (!clipperEnabled && !this.enabled) return this.fadeOut !== undefined;
 
     this.wet ??= this.createWet(clipperDrive, clipperCeiling);

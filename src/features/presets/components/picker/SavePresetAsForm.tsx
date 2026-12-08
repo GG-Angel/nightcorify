@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useRef, type JSX, type KeyboardEvent } from 'react';
 import { PixelIcon } from '@/components/PixelIcon';
 import { useForm } from 'react-hook-form';
 import { warn } from '@/lib/log';
@@ -18,7 +18,7 @@ type SavePresetAsFormProps = Readonly<{
   close: () => void;
 }>;
 
-export function SavePresetAsForm({ initialName, save, close }: SavePresetAsFormProps) {
+export function SavePresetAsForm({ initialName, save, close }: SavePresetAsFormProps): JSX.Element {
   const {
     register,
     handleSubmit,

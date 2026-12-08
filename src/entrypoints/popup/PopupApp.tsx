@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type JSX } from 'react';
 import { warn } from '@/lib/log';
 import { mixMode, type Mode } from '@/domain/player-state';
 import { EffectRack } from '@/features/effects/components/EffectRack';
@@ -25,7 +25,7 @@ const presetErrorMessage: Record<PresetAction, string> = {
   [presetAction.delete]: 'Could not delete preset.',
 };
 
-export function PopupApp() {
+export function PopupApp(): JSX.Element {
   const player = useTabPlayer();
   const presets = usePresetPicker(player.mix, player.tabId, player.readMix, player.editMix);
   const skin = useExtensionSkin();

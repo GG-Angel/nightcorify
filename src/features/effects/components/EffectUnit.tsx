@@ -1,4 +1,4 @@
-import type { PointerEvent, ReactNode } from 'react';
+import type { JSX, PointerEvent, ReactNode } from 'react';
 import { PixelIcon } from '@/components/PixelIcon';
 import { effectId, isEffectOn, type Effect, type Settings } from '@/domain/mix-settings';
 import { summarizeEffect } from '../format-effect-summary';
@@ -25,7 +25,15 @@ type EffectUnitProps = Readonly<{
   children: ReactNode;
 }>;
 
-export function EffectUnit({ effect, settings, startPress, moveBy, toggle, changeOpen, children }: EffectUnitProps) {
+export function EffectUnit({
+  effect,
+  settings,
+  startPress,
+  moveBy,
+  toggle,
+  changeOpen,
+  children,
+}: EffectUnitProps): JSX.Element {
   const title = panelTitle[effect];
   const enabled = isEffectOn(effect, settings);
 

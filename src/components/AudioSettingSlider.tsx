@@ -2,6 +2,7 @@ import { limits, type SettingKey } from '@/domain/mix-settings';
 import { formatSetting } from '@/lib/format-audio-settings';
 import { SettingValueOutput } from './SettingValueOutput';
 import { cn } from '@/lib/class-names';
+import type { JSX } from 'react';
 
 const toneStepOctaves = 0.01;
 
@@ -23,7 +24,7 @@ export function AudioSettingSlider({
   change,
   stacked,
   disabled,
-}: AudioSettingSliderProps) {
+}: AudioSettingSliderProps): JSX.Element {
   const limit = limits[setting];
   const isTone = setting === 'tapeTone' || setting === 'distortionTone';
   const displayed = formatSetting[setting](value);

@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
+import { useId, useLayoutEffect, useRef, type JSX, type KeyboardEvent } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { presetNameMaxLength } from '../../preset-names';
 import type { ManagedPreset } from '@/features/presets/preset-types';
@@ -18,7 +18,14 @@ type RenamePresetFieldProps = Readonly<{
   reportFailure: () => void;
 }>;
 
-export function RenamePresetField({ preset, editing, disabled, edit, rename, reportFailure }: RenamePresetFieldProps) {
+export function RenamePresetField({
+  preset,
+  editing,
+  disabled,
+  edit,
+  rename,
+  reportFailure,
+}: RenamePresetFieldProps): JSX.Element {
   const button = useRef<HTMLButtonElement>(null);
   const refocus = useRef(false);
   const label = presetText(preset);

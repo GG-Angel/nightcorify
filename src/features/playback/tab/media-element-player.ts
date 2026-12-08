@@ -6,6 +6,7 @@ import { defaultMix } from '../default-player-mix';
 import { warn } from '@/lib/log';
 import { canRouteAudio, markEncrypted, MediaSelection } from '@/audio/playback/media-element-selection';
 import { AudioRack } from '@/audio/rack/audio-rack';
+import type { ClipScope } from '@/domain/clipper-scope-trace';
 
 const speedReapplyEvents = new Set(['play', 'loadedmetadata']);
 const encryptedEvent = 'encrypted';
@@ -50,7 +51,7 @@ export class MediaPlayer {
     return this.update(true);
   }
 
-  readClipScope() {
+  readClipScope(): ClipScope | null {
     if (!this.enabled || this.mode !== mixMode.full) return null;
     return this.rack?.readClipScope() ?? null;
   }

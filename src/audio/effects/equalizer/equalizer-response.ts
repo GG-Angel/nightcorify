@@ -6,7 +6,7 @@ const maxCutoffFractionOfSampleRate = 0.499;
 
 export type EqParameters = readonly [frequency: number, gain: number, shape: number];
 
-export function eqParameters(eq: EqSettings, band: EqBand) {
+export function eqParameters(eq: EqSettings, band: EqBand): readonly [number, number, number] {
   const { frequency, gain } = eq[band];
   return [frequency, gain, band === eqBandId.mid ? eq.mid.q : eq[band].slope] as const;
 }
@@ -22,6 +22,6 @@ export function eqCoefficients(band: EqBand, [frequency, gain, shape]: EqParamet
   return shelf(cutoff, q, sampleRate, gain);
 }
 
-export function eqMagnitudeDb(coefficients: BiquadCoef, frequency: number, sampleRate: number) {
+export function eqMagnitudeDb(coefficients: BiquadCoef, frequency: number, sampleRate: number): number {
   return amplitudeToDb(magnitude(coefficients, frequency, sampleRate));
 }

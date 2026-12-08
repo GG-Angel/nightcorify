@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, JSX } from 'react';
 import { cn } from '@/lib/class-names';
 
 type StatusLightProps = Readonly<{
@@ -7,7 +7,7 @@ type StatusLightProps = Readonly<{
 }>;
 
 // The top margin centers the light on the first 18px line of the text beside it.
-export function StatusLight({ id, mode }: StatusLightProps) {
+export function StatusLight({ id, mode }: StatusLightProps): JSX.Element {
   return (
     <span
       id={id}
@@ -18,7 +18,7 @@ export function StatusLight({ id, mode }: StatusLightProps) {
   );
 }
 
-export function NoticeMessage({ children, className, ...props }: Readonly<ComponentProps<'p'>>) {
+export function NoticeMessage({ children, className, ...props }: Readonly<ComponentProps<'p'>>): JSX.Element {
   return (
     <p {...props} className={cn('flex items-start gap-2', className)}>
       <StatusLight mode="notice" />

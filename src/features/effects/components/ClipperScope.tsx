@@ -2,6 +2,7 @@ import { scopePoints } from '@/domain/clipper-scope-trace';
 import { useClipperScope } from '@/features/effects/hooks/use-clipper-scope';
 import { dbToAmplitude } from '@/lib/units';
 import { formatSvgCoordinate } from '../format-svg-coordinate';
+import type { JSX } from 'react';
 
 const scopeSize = 80;
 const scopePadding = 4;
@@ -24,7 +25,7 @@ type ClipperScopeProps = Readonly<{
   ceiling?: number;
 }>;
 
-export function ClipperScope({ tabId, ceiling }: ClipperScopeProps) {
+export function ClipperScope({ tabId, ceiling }: ClipperScopeProps): JSX.Element {
   const scope = useClipperScope(tabId);
   const limit = ceiling === undefined ? undefined : dbToAmplitude(ceiling);
   return (

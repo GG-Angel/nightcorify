@@ -6,8 +6,9 @@ import { useExtensionSkin } from '@/features/skins/hooks/use-extension-skin';
 import { warn } from '@/lib/log';
 import { useOptionsSection } from './hooks/use-options-section';
 import { optionsSections } from './sections/options-sections';
+import type { JSX } from 'react';
 
-export function OptionsApp() {
+export function OptionsApp(): JSX.Element {
   useExtensionSkin();
   const { id: current, Content } = useOptionsSection();
 

@@ -1,18 +1,18 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type JSX } from 'react';
 import { PixelIcon } from '@/components/PixelIcon';
-import type { usePresetPicker } from '@/features/presets/hooks/use-preset-picker';
+import type { PresetPickerState } from '@/features/presets/hooks/use-preset-picker';
 import { Button } from '@/components/Button';
 import { PresetCombobox } from './PresetCombobox';
 import { SavePresetAsForm } from './SavePresetAsForm';
 
 type PresetPickerProps = Readonly<{
-  presets: ReturnType<typeof usePresetPicker>;
+  presets: PresetPickerState;
   available: boolean;
   saveAs?: { name: string; key: number };
   closeSaveAs: () => boolean;
 }>;
 
-export function PresetPicker({ presets, available, saveAs, closeSaveAs }: PresetPickerProps) {
+export function PresetPicker({ presets, available, saveAs, closeSaveAs }: PresetPickerProps): JSX.Element {
   const selector = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
   const savingAs = saveAs !== undefined;

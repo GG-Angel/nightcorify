@@ -2,6 +2,7 @@ import { mixMode, playerPhase, type Phase, type PlayerState } from '@/domain/pla
 import { formatSetting } from '@/lib/format-audio-settings';
 import { Button } from '@/components/Button';
 import { StatusLight } from '@/components/StatusLight';
+import type { JSX } from 'react';
 
 const detailId = 'status-detail';
 const noticeLight = 'notice';
@@ -38,7 +39,7 @@ type PlayerStatusProps = Readonly<{
   dismissPresetError: () => void;
 }>;
 
-export function PlayerStatus({ player, unavailable, presetError, dismissPresetError }: PlayerStatusProps) {
+export function PlayerStatus({ player, unavailable, presetError, dismissPresetError }: PlayerStatusProps): JSX.Element {
   const { text, light, detail } = statusMessage(player, unavailable);
   return (
     <footer className="border-shade mt-1 flex items-start gap-2 border border-r-white border-b-white px-2 py-1">

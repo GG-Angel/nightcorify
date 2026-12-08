@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type JSX } from 'react';
 import type { ManagedPreset } from '@/features/presets/preset-types';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
@@ -13,7 +13,7 @@ type DeletePresetsDialogProps = Readonly<{
   removed: (count: number) => void;
 }>;
 
-export function DeletePresetsDialog({ open, presets, remove, close, removed }: DeletePresetsDialogProps) {
+export function DeletePresetsDialog({ open, presets, remove, close, removed }: DeletePresetsDialogProps): JSX.Element {
   const textId = useId();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);

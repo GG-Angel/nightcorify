@@ -1,5 +1,6 @@
 import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
+import type { JSX } from 'react';
 
 type PlayerPowerButtonProps = Readonly<{
   limited: boolean;
@@ -8,7 +9,7 @@ type PlayerPowerButtonProps = Readonly<{
   toggle: () => void;
 }>;
 
-export function PlayerPowerButton({ limited, enabled, disabled, toggle }: PlayerPowerButtonProps) {
+export function PlayerPowerButton({ limited, enabled, disabled, toggle }: PlayerPowerButtonProps): JSX.Element {
   const label = limited ? 'Playback controls' : 'Effects';
 
   return (

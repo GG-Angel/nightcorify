@@ -13,17 +13,23 @@ const frequencySamples = Array.from(
   (_, i) => minFrequency * span ** (i / (frequencySampleCount - 1)),
 );
 
-export const toX = (frequency: number) => plot.x + (plot.width * Math.log(frequency / minFrequency)) / Math.log(span);
-export const toY = (gain: number) => plot.y + (plot.height * (maxGain - gain)) / (2 * maxGain);
+export const toX = (frequency: number): number =>
+  plot.x + (plot.width * Math.log(frequency / minFrequency)) / Math.log(span);
+export const toY = (gain: number): number => plot.y + (plot.height * (maxGain - gain)) / (2 * maxGain);
 
-export function fromPlot(x: number, y: number) {
+export interface EqPoint {
+  frequency: number;
+  gain: number;
+}
+
+export function fromPlot(x: number, y: number): EqPoint {
   const frequency = Math.round(minFrequency * span ** clamp((x - plot.x) / plot.width));
   const gain =
     Math.round(((1 - 2 * clamp((y - plot.y) / plot.height)) * maxGain) / eqLimits.gain.step) * eqLimits.gain.step;
   return { frequency, gain };
 }
 
-export function traceResponse(eq: EqSettings, sampleRate: number) {
+export function traceResponse(eq: EqSettings, sampleRate: number): string {
   const filters = eqBands.map((band) => eqCoefficients(band, eqParameters(eq, band), sampleRate));
   const nyquistHz = sampleRate / 2;
   const commands = frequencySamples

@@ -1,9 +1,16 @@
 import * as v from 'valibot';
 
 export const presetNameMaxLength = 24;
-export const presetNameSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(presetNameMaxLength));
+export const presetNameSchema: v.GenericSchema<string> = v.pipe(
+  v.string(),
+  v.minLength(1),
+  v.maxLength(presetNameMaxLength),
+);
 
-export function numberDuplicateNames<Row>(rows: readonly Row[], keyOf: (row: Row) => string) {
+export function numberDuplicateNames<Row>(
+  rows: readonly Row[],
+  keyOf: (row: Row) => string,
+): (Row & { duplicateNumber: number | undefined })[] {
   const counts = new Map<string, number>();
   const numbers = new Map<string, number>();
   for (const row of rows) {

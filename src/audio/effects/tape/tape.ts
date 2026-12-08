@@ -28,7 +28,7 @@ export class Tape {
     connectSeries(this.input, this.filter, this.wobble, this.output.b);
   }
 
-  tune(settings: Settings) {
+  tune(settings: Settings): void {
     glide(this.output.fade, Number(isEffectOn(effectId.tape, settings)));
     glide(this.filter.frequency, settings.tapeTone * hertzPerKilohertz);
     glide(this.wobble.depth, (tapeWowMaxDepth * settings.tapeWow) / percentPerUnit);

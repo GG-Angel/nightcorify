@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type UserManifest } from 'wxt';
+import { defineConfig, type UserConfig, type UserManifest } from 'wxt';
 import { pitchWorkletPath } from './src/audio/effects/pitch-shift/pitch-worklet-path';
 
 const firefox = 'firefox';
@@ -21,7 +21,7 @@ const licenses = {
   'tailwind-merge.txt': 'tailwind-merge/LICENSE.md',
 };
 
-export default defineConfig({
+const extensionConfig: UserConfig = defineConfig({
   srcDir: 'src',
   imports: false,
   manifestVersion: 3,
@@ -71,3 +71,4 @@ export default defineConfig({
     },
   },
 });
+export default extensionConfig;

@@ -1,5 +1,5 @@
 import autoAnimate from '@formkit/auto-animate';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type JSX } from 'react';
 import { isEffectAvailable } from '@/domain/effect-availability';
 import { effectBypass, effectId, isSettingKey, type Effect, type Settings } from '@/domain/mix-settings';
 import { mixMode, type EditMix } from '@/domain/player-state';
@@ -25,7 +25,7 @@ type EffectRackProps = Readonly<{
   editMix: EditMix;
 }>;
 
-export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, editMix }: EffectRackProps) {
+export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, editMix }: EffectRackProps): JSX.Element {
   const chain = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef<{ element: HTMLElement; order: Settings['chain'] } | null>(null);
   const beforeBypass = useRef<Partial<Record<Effect, Partial<Settings>>>>({});

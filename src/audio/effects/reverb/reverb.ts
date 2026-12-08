@@ -12,7 +12,7 @@ export class ReverbEffect {
     this.node = new Reverb({ context, decay, wet: 0 });
   }
 
-  tune(settings: Settings) {
+  tune(settings: Settings): void {
     const wet = settings.reverb / percentPerUnit;
     const decayChanged = wet > 0 && this.node.decay !== settings.reverbDecay;
     if (decayChanged) this.node.decay = settings.reverbDecay;

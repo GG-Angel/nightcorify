@@ -1,11 +1,25 @@
 import * as v from 'valibot';
 import { percentPerUnit, semitonesPerOctave } from '@/lib/units';
 import { EqSchema, eqMatches, initEq, type EqSettings } from './equalizer-settings';
-import { numberInRange } from '@/lib/number-in-range';
+import { numberInRange, type NumberLimits } from '@/lib/number-in-range';
 
-const percentSliderLimits = { min: 0, max: percentPerUnit, step: 1 } as const;
+export type SettingKey =
+  | 'speed'
+  | 'reverb'
+  | 'reverbDecay'
+  | 'tapeTone'
+  | 'tapeWow'
+  | 'distortionMix'
+  | 'distortionPreamp'
+  | 'distortionDrive'
+  | 'distortionTone'
+  | 'pitchShift'
+  | 'clipperDrive'
+  | 'clipperCeiling';
 
-export const limits = {
+const percentSliderLimits: NumberLimits = { min: 0, max: percentPerUnit, step: 1 };
+
+export const limits: Record<SettingKey, NumberLimits> = {
   speed: { min: 0.5, max: 2, step: 0.01 },
 
   reverb: percentSliderLimits,
@@ -34,15 +48,13 @@ export const effectId = {
   clipper: 'clipper',
 } as const;
 
-export const effects = Object.values(effectId);
-export type Effect = (typeof effects)[number];
-type ImplicitEffect = Exclude<Effect, typeof effectId.eq | typeof effectId.clipper>;
+export type Effect = (typeof effectId)[keyof typeof effectId];
+export const effects: Effect[] = Object.values(effectId);
 
-export type SettingKey = keyof typeof limits;
 export function isSettingKey(key: string): key is SettingKey {
   return Object.hasOwn(limits, key);
 }
-export const settingKeys = Object.keys(limits).filter(isSettingKey);
+export const settingKeys: SettingKey[] = Object.keys(limits).filter(isSettingKey);
 
 export type Settings = Record<SettingKey, number> & {
   chain: Effect[];
@@ -51,14 +63,27 @@ export type Settings = Record<SettingKey, number> & {
   clipperEnabled: boolean;
 };
 
-export const effectBypass = {
+export interface LimitedSettings {
+  speed: number;
+  preservePitch: boolean;
+}
+
+// The settings each effect takes when it is off. EQ and the clipper have their own enabled flags instead.
+interface EffectBypass {
+  reverb: Pick<Settings, 'reverb'>;
+  tape: Pick<Settings, 'tapeTone' | 'tapeWow'>;
+  distortion: Pick<Settings, 'distortionMix'>;
+  pitch: Pick<Settings, 'pitchShift'>;
+}
+
+export const effectBypass: EffectBypass = {
   reverb: { reverb: limits.reverb.min },
   tape: { tapeTone: limits.tapeTone.max, tapeWow: limits.tapeWow.min },
   distortion: { distortionMix: limits.distortionMix.min },
   pitch: { pitchShift: 0 },
-} satisfies Record<ImplicitEffect, Partial<Record<SettingKey, number>>>;
+};
 
-export function isEffectOn(effect: Effect, settings: Settings) {
+export function isEffectOn(effect: Effect, settings: Settings): boolean {
   if (effect === effectId.eq) return settings.eq.enabled;
   if (effect === effectId.clipper) return settings.clipperEnabled;
 
@@ -90,7 +115,7 @@ export const initSettings: Settings = {
   chain: [...effects],
 };
 
-export const SettingsSchema = v.object({
+export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   speed: numberInRange(limits.speed),
   preservePitch: v.boolean(),
 
@@ -129,14 +154,16 @@ export const SettingsSchema = v.object({
   ),
 });
 
-export const LimitedSettingsSchema = v.object({ speed: numberInRange(limits.speed), preservePitch: v.boolean() });
-export type LimitedSettings = v.InferOutput<typeof LimitedSettingsSchema>;
+export const LimitedSettingsSchema: v.GenericSchema<LimitedSettings> = v.object({
+  speed: numberInRange(limits.speed),
+  preservePitch: v.boolean(),
+});
 
-export function limitedSettingsMatch(a: LimitedSettings, b: LimitedSettings) {
+export function limitedSettingsMatch(a: LimitedSettings, b: LimitedSettings): boolean {
   return a.speed === b.speed && a.preservePitch === b.preservePitch;
 }
 
-export function settingsMatch(a: Settings, b: Settings) {
+export function settingsMatch(a: Settings, b: Settings): boolean {
   return (
     a.preservePitch === b.preservePitch &&
     a.clipperEnabled === b.clipperEnabled &&

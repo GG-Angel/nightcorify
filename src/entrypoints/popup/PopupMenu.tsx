@@ -1,7 +1,7 @@
 // The popup menu hangs from the title bar's bottom edge, flush with the power button, and adjusts the page
 // height to keep the open menu visible.
 
-import type { ComponentProps, ReactNode, ToggleEvent } from 'react';
+import type { ComponentProps, JSX, ReactNode, ToggleEvent } from 'react';
 import { cn } from '@/lib/class-names';
 import { PixelIcon, type PixelIconName } from '@/components/PixelIcon';
 
@@ -18,7 +18,7 @@ function fitPageToMenu({ currentTarget: menu, newState }: ToggleEvent<HTMLDivEle
 export function PopupMenu({
   children,
   ...props
-}: Readonly<Omit<ComponentProps<'div'>, 'className' | 'popover' | 'onToggle'>>) {
+}: Readonly<Omit<ComponentProps<'div'>, 'className' | 'popover' | 'onToggle'>>): JSX.Element {
   return (
     <div
       {...props}
@@ -36,7 +36,7 @@ type MenuLabelProps = Readonly<{
   children: ReactNode;
 }>;
 
-export function MenuLabel({ as: Label = 'p', children }: MenuLabelProps) {
+export function MenuLabel({ as: Label = 'p', children }: MenuLabelProps): JSX.Element {
   return (
     <Label className={cn('bg-bar text-bar-text px-2 py-0.75 not-first:mt-1', Label === 'legend' && 'w-full')}>
       {children}
@@ -46,7 +46,7 @@ export function MenuLabel({ as: Label = 'p', children }: MenuLabelProps) {
 
 type MenuItemProps = Readonly<Omit<ComponentProps<'button'>, 'className' | 'type'> & { icon?: PixelIconName }>;
 
-export function MenuItem({ children, icon, ...props }: MenuItemProps) {
+export function MenuItem({ children, icon, ...props }: MenuItemProps): JSX.Element {
   const marker = props['aria-pressed'] === true ? 'check' : icon;
   return (
     <button

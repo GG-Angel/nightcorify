@@ -11,7 +11,7 @@ const summaryKeys: Record<Exclude<Effect, typeof effectId.eq>, SettingKey[]> = {
   clipper: ['clipperCeiling'],
 };
 
-export function summarizeEffect(effect: Effect, settings: Settings) {
+export function summarizeEffect(effect: Effect, settings: Settings): string {
   if (effect === effectId.eq) {
     const adjusted = eqBands.filter((band) => settings.eq[band].gain !== flatEqGainDb).length;
     if (adjusted === 0) return 'flat';

@@ -1,5 +1,15 @@
 import { resolve } from 'node:path';
-import { test as playwright, chromium, expect, type Page } from '@playwright/test';
+import {
+  test as playwright,
+  chromium,
+  expect,
+  type Page,
+  type PlaywrightTestArgs,
+  type PlaywrightTestOptions,
+  type PlaywrightWorkerArgs,
+  type PlaywrightWorkerOptions,
+  type TestType,
+} from '@playwright/test';
 import wavefile from 'wavefile';
 
 declare const chrome: typeof import('wxt/browser').browser;
@@ -21,19 +31,26 @@ const tone = (() => {
   return Buffer.from(wav.toBuffer());
 })();
 
-interface MediaTab {
+export interface MediaTab {
   page: Page;
   popupUrl: string;
   tabId: number;
 }
 
-export const test = playwright.extend<{
+interface ExtensionFixtures {
   extensionTarget: 'chrome' | 'firefox';
   crossOriginMedia: boolean;
   allowWasm: boolean;
   mediaTab: MediaTab;
   popup: Page;
-}>({
+}
+
+export type ExtensionTest<ExtraFixtures extends object = object> = TestType<
+  PlaywrightTestArgs & PlaywrightTestOptions & ExtensionFixtures & ExtraFixtures,
+  PlaywrightWorkerArgs & PlaywrightWorkerOptions
+>;
+
+export const test: ExtensionTest = playwright.extend<ExtensionFixtures>({
   extensionTarget: ['chrome', { option: true }],
   crossOriginMedia: [false, { option: true }],
   allowWasm: [false, { option: true }],
@@ -108,12 +125,12 @@ async function openPopup({ page, popupUrl }: Pick<MediaTab, 'page' | 'popupUrl'>
   return popup;
 }
 
-export async function reopenPopup(popup: Page, mediaTab: MediaTab) {
+export async function reopenPopup(popup: Page, mediaTab: MediaTab): Promise<Page> {
   await popup.close();
   return openPopup(mediaTab);
 }
 
-export const playerState = ({ page }: MediaTab) =>
+export const playerState = ({ page }: MediaTab): Promise<{ speed: number; preservesPitch: boolean }> =>
   page.locator('audio,video').evaluate((media: HTMLMediaElement) => ({
     speed: media.playbackRate,
     preservesPitch: media.preservesPitch,

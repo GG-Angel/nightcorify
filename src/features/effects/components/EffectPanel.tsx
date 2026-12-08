@@ -1,7 +1,7 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, JSX } from 'react';
 import { cn } from '@/lib/class-names';
 
-export function EffectPanel({ children, className, ...props }: Readonly<ComponentProps<'div'>>) {
+export function EffectPanel({ children, className, ...props }: Readonly<ComponentProps<'div'>>): JSX.Element {
   return (
     <div {...props} className={cn('border-shade text-text border-t border-dashed p-2', className)}>
       {children}

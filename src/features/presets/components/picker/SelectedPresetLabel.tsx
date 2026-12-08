@@ -1,6 +1,7 @@
 import { PresetDuplicateNumber } from '@/features/presets/components/PresetDuplicateNumber';
 import type { PresetName } from '../../preset-types';
 import { usePresetMarquee } from '../../hooks/use-preset-marquee';
+import type { JSX } from 'react';
 
 export const unsavedPresetMarker = ' *';
 
@@ -9,7 +10,7 @@ type SelectedPresetLabelProps = Readonly<{
   unsaved: boolean;
 }>;
 
-export function SelectedPresetLabel({ label: preset, unsaved }: SelectedPresetLabelProps) {
+export function SelectedPresetLabel({ label: preset, unsaved }: SelectedPresetLabelProps): JSX.Element {
   const { frameRef, textRef } = usePresetMarquee();
 
   return (

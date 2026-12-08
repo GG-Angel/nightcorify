@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type JSX, type PointerEvent } from 'react';
 import { eqParameters } from '@/audio/effects/equalizer/equalizer-response';
 import {
   eqBandId,
@@ -69,7 +69,7 @@ export function EqualizerEditor({
   sampleRate = graphFallbackSampleRateHz,
   disabled,
   update,
-}: EqualizerEditorProps) {
+}: EqualizerEditorProps): JSX.Element {
   const [selected, setSelected] = useState<EqBand>(eqBandId.low);
   const [front, setFront] = useState<EqBand>(eqBandId.low);
   const [reset, setReset] = useState(0);

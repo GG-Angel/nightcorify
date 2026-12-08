@@ -23,7 +23,7 @@ export class DistortionEffect {
     connectSeries(this.input, this.preamp, this.distortion, this.tone, this.output.b);
   }
 
-  tune(settings: Settings) {
+  tune(settings: Settings): void {
     glide(this.preamp.gain, settings.distortionPreamp);
     const drive = settings.distortionDrive / percentPerUnit;
     if (this.distortion.distortion !== drive) this.distortion.distortion = drive;

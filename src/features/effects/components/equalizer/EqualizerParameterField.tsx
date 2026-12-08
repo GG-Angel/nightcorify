@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, type JSX, type ReactNode } from 'react';
 import type { eqLimits } from '@/domain/equalizer-settings';
 
 type EqualizerParameterFieldProps = Readonly<{
@@ -9,7 +9,13 @@ type EqualizerParameterFieldProps = Readonly<{
   change: (value: number) => void;
 }>;
 
-export function EqualizerParameterField({ id, label, value, limits, change }: EqualizerParameterFieldProps) {
+export function EqualizerParameterField({
+  id,
+  label,
+  value,
+  limits,
+  change,
+}: EqualizerParameterFieldProps): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useLayoutEffect(() => {

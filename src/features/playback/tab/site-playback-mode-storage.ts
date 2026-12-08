@@ -17,7 +17,7 @@ export function siteMode(origin: string) {
       }
       return mixMode.full;
     },
-    remember(mode: Mode) {
+    remember(mode: Mode): void {
       const write = mode === mixMode.limited ? writeStorage({ [key]: true }) : removeStorage(key);
       void write.catch((error: unknown) => warn('Could not remember the site playback mode.', error));
     },

@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type ComponentProps, type PointerEvent } from 'react';
+import { useId, useLayoutEffect, useRef, type ComponentProps, type JSX, type PointerEvent } from 'react';
 import { cn } from '@/lib/class-names';
 import { TitleBar } from '@/components/AppWindow';
 
@@ -19,7 +19,14 @@ function isBackdrop({ currentTarget, target, clientX, clientY }: PointerEvent<HT
   return clientX < left || clientX >= right || clientY < top || clientY >= bottom;
 }
 
-export function PresetManagerDialog({ open, title, busy, children, className, ...props }: PresetManagerDialogProps) {
+export function PresetManagerDialog({
+  open,
+  title,
+  busy,
+  children,
+  className,
+  ...props
+}: PresetManagerDialogProps): JSX.Element {
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef<number | null>(null);
   const titleId = useId();

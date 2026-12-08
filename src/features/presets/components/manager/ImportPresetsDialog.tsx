@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { presetFileError, readPresetFile, type PresetFileError } from '@/features/presets/preset-json';
 import { numberDuplicateNames } from '@/features/presets/preset-names';
 import type { PresetFileEntry, PresetName } from '@/features/presets/preset-types';
@@ -39,7 +39,7 @@ type ImportPresetsDialogProps = Readonly<{
   imported: (keys: string[]) => void;
 }>;
 
-export function ImportPresetsDialog({ open, existing, add, close, imported }: ImportPresetsDialogProps) {
+export function ImportPresetsDialog({ open, existing, add, close, imported }: ImportPresetsDialogProps): JSX.Element {
   const [pending, setPending] = useState(false);
 
   async function submit(presets: readonly PresetFileEntry[]) {

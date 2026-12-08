@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { millisecondsPerSecond } from '@/lib/units';
 
 const scrollPixelsPerSecond = 25;
@@ -46,7 +46,12 @@ function animateMarquee(text: HTMLElement, frame: HTMLElement, overflow: number)
   ];
 }
 
-export function usePresetMarquee() {
+export interface PresetMarquee {
+  textRef: RefObject<HTMLSpanElement | null>;
+  frameRef: RefObject<HTMLSpanElement | null>;
+}
+
+export function usePresetMarquee(): PresetMarquee {
   const textRef = useRef<HTMLSpanElement>(null);
   const frameRef = useRef<HTMLSpanElement>(null);
 

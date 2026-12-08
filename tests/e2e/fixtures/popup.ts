@@ -1,24 +1,24 @@
 import assert from 'node:assert/strict';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
-export const presetPicker = (popup: Page) => popup.getByRole('combobox', { name: 'Preset' });
-export const selectedPreset = (popup: Page) => popup.locator('#preset-label');
-export async function pickPreset(popup: Page, label: string) {
+export const presetPicker = (popup: Page): Locator => popup.getByRole('combobox', { name: 'Preset' });
+export const selectedPreset = (popup: Page): Locator => popup.locator('#preset-label');
+export async function pickPreset(popup: Page, label: string): Promise<void> {
   await presetPicker(popup).click();
   await popup.getByRole('option', { name: label, exact: true }).click();
 }
-export async function expectNoUserPresets(popup: Page) {
+export async function expectNoUserPresets(popup: Page): Promise<void> {
   const picker = presetPicker(popup);
   await picker.click();
   await expect(popup.getByRole('group', { name: 'Built-in' })).toBeVisible();
   await expect(popup.getByRole('group', { name: 'Mine' })).toHaveCount(0);
   await picker.press('Escape');
 }
-export const status = (popup: Page) => popup.locator('#status');
-export const unitOrder = (popup: Page) =>
+export const status = (popup: Page): Locator => popup.locator('#status');
+export const unitOrder = (popup: Page): Promise<string[]> =>
   popup.locator('#chain > div').evaluateAll((units) => units.map((unit) => unit.id));
 
-export async function saveAsPreset(popup: Page, name: string) {
+export async function saveAsPreset(popup: Page, name: string): Promise<string> {
   const picker = presetPicker(popup);
   const previous = await picker.getAttribute('data-value');
   await popup.getByRole('button', { name: 'Menu' }).click();

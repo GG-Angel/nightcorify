@@ -29,7 +29,7 @@ export class PitchShift {
     this.input.connect(this.output.a);
   }
 
-  tune(semitones: number) {
+  tune(semitones: number): PitchStatus {
     if (this.target !== semitones) {
       this.target = semitones;
       if (semitones !== bypassSemitones && this.state === pitchStatus.ready) void this.node?.schedule({ semitones });

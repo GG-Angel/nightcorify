@@ -5,6 +5,7 @@ import { formatSetting } from '@/lib/format-audio-settings';
 import { SectionHeading } from '@/components/SectionHeading';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';
 import { SettingValueOutput } from '@/components/SettingValueOutput';
+import type { JSX } from 'react';
 
 const speedSetting = 'speed';
 const preservePitchId = 'preserve-pitch';
@@ -16,7 +17,7 @@ type PlaybackControlsProps = Readonly<{
   editMix: EditMix;
 }>;
 
-export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps) {
+export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps): JSX.Element {
   const { speed, preservePitch } = mix.settings;
   const useActual = mix === player && player.actual;
   const effectiveSpeed = useActual ? useActual.speed : speed;

@@ -2,7 +2,7 @@
 
 import type { PresetConfig } from './preset-library-config';
 import { numberDuplicateNames } from './preset-names';
-import { commitPresetChanges, loadPresetSnapshot, preparePresetChange } from './preset-storage';
+import { commitPresetChanges, loadPresetSnapshot, preparePresetChange, type PresetChange } from './preset-storage';
 import type { PresetName, PresetSnapshot, SavedPreset } from './preset-types';
 
 const builtinOptionValue = (name: string) => `b:${name}`;
@@ -14,6 +14,11 @@ function findPreset<T>(presets: PresetSnapshot<T>, id: string) {
 
 type PresetOption<T> = SavedPreset<T> & PresetName & { value: string; id?: string };
 type UserPresetOption<T> = PresetOption<T> & { id: string };
+
+export interface PreparedAdd {
+  ids: string[];
+  change: PresetChange | undefined;
+}
 
 export interface PresetView {
   selectedValue: string;
@@ -34,24 +39,24 @@ export class PresetLibrary<T> {
     }));
   }
 
-  load() {
+  load(): Promise<boolean> {
     const { mode, schema } = this.config;
     return loadPresetSnapshot(mode, schema, (stored) => this.replaceUserPresets(stored));
   }
 
-  builtins() {
+  builtins(): readonly PresetOption<T>[] {
     return this.builtinOptions;
   }
 
-  userOptions() {
+  userOptions(): readonly UserPresetOption<T>[] {
     return this.savedOptions;
   }
 
-  find(id: string) {
+  find(id: string): SavedPreset<T> | undefined {
     return findPreset(this.userPresets, id);
   }
 
-  has(id: string) {
+  has(id: string): boolean {
     return Object.hasOwn(this.userPresets, id);
   }
 
@@ -69,28 +74,28 @@ export class PresetLibrary<T> {
     return { selectedValue, canDelete: false };
   }
 
-  pick(value: string) {
+  pick(value: string): PresetOption<T> | undefined {
     return this.options().find((option) => option.value === value);
   }
 
-  pickNeighbor(value: string, step: number) {
+  pickNeighbor(value: string, step: number): PresetOption<T> | undefined {
     const options = this.options();
     const index = options.findIndex((option) => option.value === value);
     const startIndex = index < 0 && step < 0 ? 0 : index;
     return options[(startIndex + step + options.length) % options.length];
   }
 
-  init() {
+  init(): T {
     return { ...this.config.initial };
   }
 
-  async saveAs(settings: T, name: string) {
+  async saveAs(settings: T, name: string): Promise<string> {
     const id = crypto.randomUUID();
     await commitPresetChanges(this.prepare((current) => ({ ...current, [id]: { name, settings: { ...settings } } })));
     return id;
   }
 
-  prepareAdd(presets: readonly SavedPreset<T>[]) {
+  prepareAdd(presets: readonly SavedPreset<T>[]): PreparedAdd {
     const added = presets.map(
       ({ name, settings }) => [crypto.randomUUID(), { name, settings: { ...settings } }] as const,
     );
@@ -100,7 +105,7 @@ export class PresetLibrary<T> {
     };
   }
 
-  save(id: string, settings: T) {
+  save(id: string, settings: T): Promise<boolean> {
     return commitPresetChanges(
       this.prepare((current) => {
         const preset = findPreset(current, id);
@@ -109,7 +114,7 @@ export class PresetLibrary<T> {
     );
   }
 
-  rename(id: string, name: string) {
+  rename(id: string, name: string): Promise<boolean> {
     return commitPresetChanges(
       this.prepare((current) => {
         const preset = findPreset(current, id);
@@ -118,11 +123,11 @@ export class PresetLibrary<T> {
     );
   }
 
-  delete(id: string) {
+  delete(id: string): Promise<boolean> {
     return commitPresetChanges(this.prepareDelete([id]));
   }
 
-  prepareDelete(ids: readonly string[]) {
+  prepareDelete(ids: readonly string[]): PresetChange | undefined {
     if (!ids.length) return;
     const removed = new Set(ids);
     return this.prepare((current) => {

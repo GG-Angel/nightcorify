@@ -3,7 +3,7 @@ import type { Context, CrossFade, Gain, Reverb } from 'tone/build/esm/classes.js
 import type { Effect, Settings, effectId } from '@/domain/mix-settings';
 import { HardClipper } from '../effects/clipper/hard-clipper';
 import { DistortionEffect } from '../effects/distortion/distortion';
-import { Equalizer } from '../effects/equalizer/web-audio-equalizer';
+import { Equalizer, type EqTuneResult } from '../effects/equalizer/web-audio-equalizer';
 import { ReverbEffect } from '../effects/reverb/reverb';
 import { Tape } from '../effects/tape/tape';
 
@@ -42,11 +42,11 @@ export class EffectChain {
     };
   }
 
-  tuneEq(settings: Settings) {
+  tuneEq(settings: Settings): EqTuneResult {
     return this.eq.tune(settings.eq);
   }
 
-  tune(settings: Settings) {
+  tune(settings: Settings): void {
     this.tape.tune(settings);
     this.distortion.tune(settings);
     this.reverb.tune(settings);

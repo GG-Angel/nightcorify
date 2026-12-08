@@ -1,8 +1,8 @@
 // These schemas define commands, player state, and scope messages across extension contexts.
 
 import * as v from 'valibot';
-import { scopePoints } from '@/domain/clipper-scope-trace';
-import { MixSchema, PlayerStatusSchema } from '@/domain/player-state';
+import { scopePoints, type ClipScope } from '@/domain/clipper-scope-trace';
+import { MixSchema, PlayerStatusSchema, type Mix, type PlayerState } from '@/domain/player-state';
 
 export const playerMarkerKey = 'nightcorify.player';
 export const playerMessage = {
@@ -11,14 +11,17 @@ export const playerMessage = {
   clipScope: 'nightcorify:clip-scope',
 } as const;
 
-export const CommandSchema = v.union([
+export type Command = { type: typeof playerMessage.get } | ({ type: typeof playerMessage.set } & Mix);
+
+export const CommandSchema: v.GenericSchema<unknown, Command> = v.union([
   v.object({ type: v.literal(playerMessage.get) }),
   v.intersect([v.object({ type: v.literal(playerMessage.set) }), MixSchema]),
 ]);
 
-export const PlayerStateSchema = v.intersect([MixSchema, PlayerStatusSchema]);
-export type Command = v.InferOutput<typeof CommandSchema>;
+export const PlayerStateSchema: v.GenericSchema<unknown, PlayerState> = v.intersect([MixSchema, PlayerStatusSchema]);
 
 const trace = v.pipe(v.array(v.pipe(v.number(), v.finite())), v.length(scopePoints));
-export const ClipScopeSchema = v.nullable(v.object({ input: trace, output: trace }));
-export const ClipScopeRequestSchema = v.object({ type: v.literal(playerMessage.clipScope) });
+export const ClipScopeSchema: v.GenericSchema<ClipScope | null> = v.nullable(v.object({ input: trace, output: trace }));
+export const ClipScopeRequestSchema: v.GenericSchema<{ type: typeof playerMessage.clipScope }> = v.object({
+  type: v.literal(playerMessage.clipScope),
+});

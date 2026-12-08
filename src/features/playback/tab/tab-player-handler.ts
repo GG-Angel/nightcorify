@@ -12,7 +12,7 @@ async function loadPlayer() {
   return new MediaPlayer(await load(), remember);
 }
 
-export function installPlayer() {
+export function installPlayer(): void {
   const installed = Symbol.for(playerMarkerKey);
   if (Reflect.has(globalThis, installed)) return;
   const playerReady = loadPlayer();

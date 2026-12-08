@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type JSX, type ReactNode } from 'react';
 import { PixelIcon } from '@/components/PixelIcon';
 import type { Mode } from '@/domain/player-state';
 import type { PresetName } from '@/features/presets/preset-types';
@@ -40,7 +40,7 @@ export function PresetTable<Row extends PresetRow>({
   highlighted,
   disabled,
   className,
-}: PresetTableProps<Row>) {
+}: PresetTableProps<Row>): JSX.Element {
   const all = useRef<HTMLInputElement>(null);
   const id = useId();
   const [sort, setSort] = useState<{ by: SortColumn; descending: boolean }>({

@@ -1,11 +1,26 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { mixMode, type EditMix, type Mix, type Mode } from '@/domain/player-state';
 import { fullPresetConfig, limitedPresetConfig } from '../preset-library-config';
-import { PresetLibrary } from '../preset-library';
+import { PresetLibrary, type PresetView } from '../preset-library';
+import type { PresetName } from '../preset-types';
 import { watchPresets } from '../preset-storage';
 
 const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 type PickAction = { value: string } | { step: number } | 'init';
+export type PresetChoice = PresetName & { value: string };
+
+export interface PresetPickerState {
+  ready: boolean;
+  canSaveAs: boolean;
+  builtins: readonly PresetChoice[];
+  users: readonly PresetChoice[];
+  view: PresetView;
+  label: PresetName;
+  editedName: string | undefined;
+  choose: (action: PickAction) => void;
+  save: (name?: string) => Promise<boolean>;
+  deletePreset: () => Promise<boolean>;
+}
 
 function watchLibrary(mode: Mode, load: () => Promise<boolean>, onLoad: (mode: Mode, success: boolean) => void) {
   function refreshLibrary() {
@@ -30,7 +45,12 @@ function pick<T>(
   if (option) return { settings: { ...option.settings }, userPresetId: option.id };
 }
 
-export function usePresetPicker(mix: Mix, tabId: number | undefined, readMix: () => Mix, editMix: EditMix) {
+export function usePresetPicker(
+  mix: Mix,
+  tabId: number | undefined,
+  readMix: () => Mix,
+  editMix: EditMix,
+): PresetPickerState {
   const [{ full, limited }] = useState(() => ({
     full: new PresetLibrary(fullPresetConfig),
     limited: new PresetLibrary(limitedPresetConfig),

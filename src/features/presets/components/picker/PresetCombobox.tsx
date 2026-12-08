@@ -1,8 +1,8 @@
-import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent, type RefObject } from 'react';
 import { PixelIcon } from '@/components/PixelIcon';
 import { PresetDuplicateNumber } from '@/features/presets/components/PresetDuplicateNumber';
 import type { PresetName } from '../../preset-types';
-import type { usePresetPicker } from '../../hooks/use-preset-picker';
+import type { PresetPickerState } from '../../hooks/use-preset-picker';
 import { Button } from '@/components/Button';
 import { SelectedPresetLabel, unsavedPresetMarker } from './SelectedPresetLabel';
 
@@ -42,12 +42,12 @@ function placePresetList(list: HTMLElement, trigger: HTMLElement) {
 }
 
 type PresetComboboxProps = Readonly<{
-  presets: ReturnType<typeof usePresetPicker>;
+  presets: PresetPickerState;
   selector: RefObject<HTMLButtonElement | null>;
   inactive: boolean;
 }>;
 
-export function PresetCombobox({ presets, selector, inactive }: PresetComboboxProps) {
+export function PresetCombobox({ presets, selector, inactive }: PresetComboboxProps): JSX.Element {
   const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState<string>();

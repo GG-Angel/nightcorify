@@ -1,6 +1,6 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, type PlaywrightTestConfig } from '@playwright/test';
 
-export default defineConfig({
+const config: PlaywrightTestConfig = defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
   globalSetup: './tests/e2e/build-extension.ts',
@@ -10,3 +10,4 @@ export default defineConfig({
   reporter: 'list',
   use: { trace: 'on-first-retry' },
 });
+export default config;

@@ -4,20 +4,27 @@ import { useEffect, useState } from 'react';
 import { loadScheme, saveScheme, watchScheme } from '../skin-storage';
 import { warn } from '@/lib/log';
 
-const defaultScheme = '';
-export const schemes = {
-  [defaultScheme]: 'Cassette',
+type Scheme = '' | 'night-drive' | 'nightpunk' | 'ramune';
+
+const defaultScheme: Scheme = '';
+export const schemes: Record<Scheme, string> = {
+  '': 'Cassette',
   'night-drive': 'Night drive',
   nightpunk: 'Nightpunk',
   ramune: 'Ramune',
-} as const;
-type Scheme = keyof typeof schemes;
+};
+
+export interface ExtensionSkin {
+  scheme: Scheme;
+  ready: boolean;
+  choose: (value: string) => void;
+}
 
 function isScheme(value: unknown): value is Scheme {
   return typeof value === 'string' && Object.hasOwn(schemes, value);
 }
 
-export function useExtensionSkin() {
+export function useExtensionSkin(): ExtensionSkin {
   const [scheme, setScheme] = useState<Scheme>(defaultScheme);
   const [ready, setReady] = useState(false);
 

@@ -32,7 +32,15 @@ function listPresets(full: PresetLibrary<Settings>, limited: PresetLibrary<Limit
 const idsIn = (presets: readonly ManagedPreset[], mode: Mode) =>
   presets.flatMap((preset) => (preset.mode === mode ? [preset.id] : []));
 
-export function usePresetManager() {
+export interface PresetManagerState {
+  loaded: boolean | undefined;
+  presets: readonly ManagedPreset[];
+  rename: (preset: ManagedPreset, name: string) => Promise<boolean>;
+  remove: (selection: readonly ManagedPreset[]) => Promise<boolean>;
+  add: (entries: readonly PresetFileEntry[]) => Promise<string[]>;
+}
+
+export function usePresetManager(): PresetManagerState {
   const [{ full, limited }] = useState(() => ({
     full: new PresetLibrary(fullPresetConfig),
     limited: new PresetLibrary(limitedPresetConfig),

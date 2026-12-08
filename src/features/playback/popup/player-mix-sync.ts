@@ -11,7 +11,16 @@ interface MixSyncOptions {
   onUnavailable: (error: unknown) => void;
 }
 
-function playerStatesMatch(a: PlayerState, b: PlayerState) {
+export interface MixSync {
+  readonly tabId: number | undefined;
+  readonly mix: Mix;
+  connect: () => Promise<boolean>;
+  stop: () => void;
+  sync: () => Promise<void>;
+  commit: (nextMix: Mix) => void;
+}
+
+function playerStatesMatch(a: PlayerState, b: PlayerState): boolean {
   if (
     a.enabled !== b.enabled ||
     a.userPresetId !== b.userPresetId ||
@@ -26,7 +35,7 @@ function playerStatesMatch(a: PlayerState, b: PlayerState) {
     : b.mode === mixMode.limited && limitedSettingsMatch(a.settings, b.settings);
 }
 
-export function createMixSync({ openTab, sendCommand, onEdit, onPlayerState, onUnavailable }: MixSyncOptions) {
+export function createMixSync({ openTab, sendCommand, onEdit, onPlayerState, onUnavailable }: MixSyncOptions): MixSync {
   let mix: Mix = defaultMix;
   let confirmed: PlayerState | undefined;
   let tabId: number | undefined;

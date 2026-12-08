@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type JSX } from 'react';
 import { downloadPresets } from '@/features/presets/preset-json';
 import { usePresetManager } from '@/features/presets/hooks/use-preset-manager';
 import { warn } from '@/lib/log';
@@ -24,7 +24,7 @@ function presetTableEmptyMessage(loaded: boolean | undefined) {
   return 'Saved presets are unavailable.';
 }
 
-export function PresetManager() {
+export function PresetManager(): JSX.Element {
   const { loaded, presets, rename, remove, add } = usePresetManager();
   const headingId = useId();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());

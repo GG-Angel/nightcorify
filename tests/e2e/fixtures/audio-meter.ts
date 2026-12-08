@@ -1,9 +1,9 @@
 import { expect, type Page } from '@playwright/test';
-import { test as extensionTest } from './extension';
+import { test as extensionTest, type ExtensionTest } from './extension';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
-export async function withoutNativeHold(popup: Page, tabId: number) {
+export async function withoutNativeHold(popup: Page, tabId: number): Promise<void> {
   await popup.evaluate(async (targetTabId) => {
     await chrome.scripting.executeScript({
       target: { tabId: targetTabId },
@@ -14,7 +14,11 @@ export async function withoutNativeHold(popup: Page, tabId: number) {
   }, tabId);
 }
 
-export const test = extensionTest.extend<{ meter: { expectPeak: (hz: number) => Promise<void> } }>({
+interface MeterFixtures {
+  meter: { expectPeak: (hz: number) => Promise<void> };
+}
+
+export const test: ExtensionTest<MeterFixtures> = extensionTest.extend<MeterFixtures>({
   meter: async ({ mediaTab, popup }, use) => {
     await popup.evaluate(async (tabId) => {
       await chrome.scripting.executeScript({

@@ -1,6 +1,9 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, JSX } from 'react';
 
-export function SettingValueOutput({ children, ...props }: Readonly<Omit<ComponentProps<'output'>, 'className'>>) {
+export function SettingValueOutput({
+  children,
+  ...props
+}: Readonly<Omit<ComponentProps<'output'>, 'className'>>): JSX.Element {
   return (
     <output
       aria-live="off"

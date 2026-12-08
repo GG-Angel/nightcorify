@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
+import type { UserConfig } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
+const config: UserConfig = defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -12,3 +13,4 @@ export default defineConfig({
     ],
   },
 });
+export default config;

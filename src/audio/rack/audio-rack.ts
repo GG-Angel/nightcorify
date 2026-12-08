@@ -6,6 +6,7 @@ import { playerPhase, type Phase } from '@/domain/player-state';
 import { warn } from '@/lib/log';
 import { EffectChain } from './effect-chain';
 import { PitchShift, pitchStatus } from '../effects/pitch-shift/pitch-shift';
+import type { ClipScope } from '@/domain/clipper-scope-trace';
 
 type MediaSource = AudioNode & { readonly mediaElement: HTMLMediaElement };
 
@@ -37,11 +38,11 @@ export class AudioRack {
     this.context.on('statechange', refresh);
   }
 
-  get sampleRate() {
+  get sampleRate(): number {
     return this.context.sampleRate;
   }
 
-  resume() {
+  resume(): void {
     if (this.context.state !== 'running') {
       void this.context.resume().catch((error: unknown) => warn('Audio output did not resume.', error));
     }
@@ -78,13 +79,13 @@ export class AudioRack {
     return playerPhase.live;
   }
 
-  readClipScope() {
+  readClipScope(): ClipScope | null {
     const media = this.route?.source.mediaElement;
     if (!media || media.paused || media.ended || media.muted || media.volume === 0) return null;
     return this.rack?.clipper.readScope() ?? null;
   }
 
-  bypass() {
+  bypass(): void {
     if (!this.route) return;
     const { source } = this.route;
     source.disconnect();

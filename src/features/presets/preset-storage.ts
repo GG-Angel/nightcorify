@@ -11,9 +11,9 @@ const loadFailureMessage = 'Could not load presets.';
 const writeLock = 'nightcorify:presets';
 const storageKeys = { [mixMode.full]: 'userPresetsFull', [mixMode.limited]: 'userPresetsLimited' };
 
-type PresetChange = () => Promise<{ items: Record<string, unknown>; publish: () => void } | undefined>;
+export type PresetChange = () => Promise<{ items: Record<string, unknown>; publish: () => void } | undefined>;
 
-export function watchPresets(modes: readonly Mode[], listener: () => void) {
+export function watchPresets(modes: readonly Mode[], listener: () => void): () => void {
   return watchStorage(
     modes.map((mode) => storageKeys[mode]),
     listener,
@@ -24,7 +24,7 @@ export async function loadPresetSnapshot<T>(
   mode: Mode,
   schema: v.GenericSchema<unknown, T>,
   publish: (presets: PresetSnapshot<T>) => void,
-) {
+): Promise<boolean> {
   try {
     return await navigator.locks.request(writeLock, { mode: 'shared' }, async () => {
       const stored = await readPresets(storageKeys[mode], schema);
@@ -54,7 +54,7 @@ export function preparePresetChange<T>(
   };
 }
 
-export function commitPresetChanges(...changes: Array<PresetChange | undefined>) {
+export function commitPresetChanges(...changes: Array<PresetChange | undefined>): Promise<boolean> {
   const pending = changes.filter((change) => change !== undefined);
   if (!pending.length) return Promise.resolve(false);
   return navigator.locks.request(writeLock, { mode: 'exclusive' }, async () => {

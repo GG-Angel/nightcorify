@@ -1,7 +1,7 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, JSX, ReactNode } from 'react';
 import { cn } from '@/lib/class-names';
 
-export function AppWindow({ children, className, ...props }: Readonly<ComponentProps<'main'>>) {
+export function AppWindow({ children, className, ...props }: Readonly<ComponentProps<'main'>>): JSX.Element {
   return (
     <main {...props} className={cn('border-line bg-chrome shadow-raised border p-1', className)}>
       {children}
@@ -14,7 +14,7 @@ type TitleBarProps = Readonly<{
   actions?: ReactNode;
 }>;
 
-export function TitleBar({ children, actions }: TitleBarProps) {
+export function TitleBar({ children, actions }: TitleBarProps): JSX.Element {
   const hasActions = actions !== undefined;
   return (
     <header

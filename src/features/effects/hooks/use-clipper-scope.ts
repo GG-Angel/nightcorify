@@ -8,7 +8,7 @@ import { millisecondsPerSecond } from '@/lib/units';
 
 const intervalMs = 50;
 
-export function useClipperScope(tabId?: number) {
+export function useClipperScope(tabId?: number): ClipScope | null {
   const [scope, setScope] = useState<ClipScope | null>(null);
   const [scopeTabId, setScopeTabId] = useState(tabId);
   const inFlight = useRef<Promise<ClipScope | null> | null>(null);

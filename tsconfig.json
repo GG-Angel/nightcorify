@@ -4,6 +4,8 @@
     "types": ["node"],
     "jsx": "react-jsx",
     "noEmit": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    "declaration": true,
+    "isolatedDeclarations": true
   }
 }

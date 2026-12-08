@@ -6,6 +6,11 @@ import { holdRampPoint } from '../audio-param-automation';
 import { bypassFadeSeconds } from '../effect-transition-timing';
 import { eqCoefficients, eqParameters } from './equalizer-response';
 
+export interface EqTuneResult {
+  failed: boolean;
+  fadingOut: boolean;
+}
+
 export class Equalizer {
   readonly input: Gain;
   readonly output: Gain;
@@ -26,7 +31,7 @@ export class Equalizer {
     connectSeries(this.input, this.dry, this.output);
   }
 
-  tune(eq: EqSettings) {
+  tune(eq: EqSettings): EqTuneResult {
     this.target = eq;
     this.apply();
     return { failed: this.failed, fadingOut: !eq.enabled && this.transition !== undefined };

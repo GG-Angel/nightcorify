@@ -6,11 +6,11 @@ const isLoaded = (media: HTMLMediaElement) =>
   (media.currentSrc || media.srcObject) && media.readyState >= HTMLMediaElement.HAVE_METADATA && !media.error;
 const isAudible = (media: HTMLMediaElement) => !media.paused && !media.ended && !media.muted && media.volume > 0;
 
-export function markEncrypted(media: HTMLMediaElement) {
+export function markEncrypted(media: HTMLMediaElement): void {
   encryptedMedia.add(media);
 }
 
-export function canRouteAudio(media: HTMLMediaElement) {
+export function canRouteAudio(media: HTMLMediaElement): boolean {
   if (encryptedMedia.has(media) || media.mediaKeys || media.srcObject || !media.currentSrc) return false;
   const url = new URL(media.currentSrc);
   return (
@@ -27,13 +27,18 @@ function findMedia(current?: HTMLMediaElement) {
   return firstAudible ?? loaded[0];
 }
 
+export interface MediaRefresh {
+  media: HTMLMediaElement | undefined;
+  changed: boolean;
+}
+
 export class MediaSelection {
   private selected?: HTMLMediaElement;
   private active?: { media: HTMLMediaElement; originalSpeed: number; originalPreservesPitch: boolean };
 
   constructor(private readonly bypassAudio: () => void) {}
 
-  refresh(enabled: boolean) {
+  refresh(enabled: boolean): MediaRefresh {
     const media = findMedia(this.selected);
     this.selected = media;
     const changed = media !== this.active?.media;

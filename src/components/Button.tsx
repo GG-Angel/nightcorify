@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, JSX } from 'react';
 import { cn } from '@/lib/class-names';
 import { PixelIcon, type PixelIconName } from './PixelIcon';
 
@@ -22,7 +22,7 @@ export function Button({
   size = 'regular',
   type = 'button',
   ...props
-}: Readonly<ButtonProps>) {
+}: Readonly<ButtonProps>): JSX.Element {
   return (
     <button
       {...props}

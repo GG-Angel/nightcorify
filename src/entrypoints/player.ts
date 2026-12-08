@@ -2,5 +2,7 @@
 
 import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
 import { installPlayer } from '@/features/playback/tab/tab-player-handler';
+import type { UnlistedScriptDefinition } from 'wxt';
 
-export default defineUnlistedScript(installPlayer);
+const player: UnlistedScriptDefinition = defineUnlistedScript(installPlayer);
+export default player;

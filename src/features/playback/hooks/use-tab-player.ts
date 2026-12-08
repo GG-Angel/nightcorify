@@ -4,7 +4,7 @@ import { warn } from '@/lib/log';
 import type { Settings } from '@/domain/mix-settings';
 import { mixMode, type EditMix, type Mix, type PlayerState } from '@/domain/player-state';
 import { defaultMix } from '../default-player-mix';
-import { createMixSync } from '../popup/player-mix-sync';
+import { createMixSync, type MixSync } from '../popup/player-mix-sync';
 
 const tabPollIntervalMs = 900;
 
@@ -17,9 +17,14 @@ interface PlayerView {
   unavailable?: boolean;
 }
 
-export function useTabPlayer() {
+export interface TabPlayer extends PlayerView {
+  readMix: () => Mix;
+  editMix: EditMix;
+}
+
+export function useTabPlayer(): TabPlayer {
   const [view, setView] = useState<PlayerView>({ mix: defaultMix, fullSettings: defaultMix.settings });
-  const syncRef = useRef<ReturnType<typeof createMixSync> | null>(null);
+  const syncRef = useRef<MixSync | null>(null);
 
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | undefined;

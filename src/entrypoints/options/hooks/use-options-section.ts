@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { optionsSections } from '../sections/options-sections';
+import { optionsSections, type OptionsSection } from '../sections/options-sections';
 
 function watchHash(listener: () => void) {
   window.addEventListener('hashchange', listener);
@@ -8,7 +8,7 @@ function watchHash(listener: () => void) {
 
 const readHash = () => window.location.hash.slice(1);
 
-export function useOptionsSection() {
+export function useOptionsSection(): OptionsSection {
   const hash = useSyncExternalStore(watchHash, readHash);
   return optionsSections.find(({ id }) => id === hash) ?? optionsSections[0];
 }
