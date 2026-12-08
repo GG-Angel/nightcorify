@@ -46,7 +46,7 @@ export function RenamePresetField({ preset, editing, disabled, edit, rename, rep
     <button
       ref={button}
       type="button"
-      className={`${nameFieldBox} group relative z-1 flex w-fit max-w-[calc(100%+10px)] items-baseline border border-dashed border-transparent px-1 py-0.5 text-left enabled:cursor-text enabled:hover:border-shade focus-visible:border-shade`}
+      className={`${nameFieldBox} group relative z-1 flex w-[calc(100%+10px)] items-baseline border border-dashed border-transparent px-1 py-0.5 text-left enabled:cursor-text enabled:hover:border-shade focus-visible:border-shade`}
       aria-label={`Rename ${label}, ${controlsLabel[preset.mode]}`}
       title={label}
       disabled={disabled}
