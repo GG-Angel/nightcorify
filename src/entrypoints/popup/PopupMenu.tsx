@@ -49,10 +49,10 @@ export function MenuItem({ children, ...props }: Readonly<Omit<ComponentProps<'b
       {...props}
       type="button"
       className={cn(
-        'block w-full py-0.75 pr-1.5 pl-5 text-left',
+        'block w-full py-0.75 pr-1.5 text-left',
         toggle
-          ? "relative hover:bg-on hover:text-on-ink aria-pressed:before:absolute aria-pressed:before:-translate-x-3.5 aria-pressed:before:content-['√']"
-          : 'enabled:hover:bg-on enabled:hover:text-on-ink',
+          ? "relative pl-5 hover:bg-on hover:text-on-ink aria-pressed:before:absolute aria-pressed:before:-translate-x-3.5 aria-pressed:before:content-['√']"
+          : 'pl-1.5 enabled:hover:bg-on enabled:hover:text-on-ink',
       )}
     >
       {children}
