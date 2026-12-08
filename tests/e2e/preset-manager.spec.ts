@@ -435,11 +435,11 @@ test.describe('preset manager', () => {
       const text = Blob.prototype.text;
       File.prototype.text = function (this: File) {
         if (this.name !== 'replacement.json') return text.call(this);
-        return new Promise((resolve, reject) => {
-          document.addEventListener('complete-test-read', () => void text.call(this).then(resolve, reject), {
-            once: true,
-          });
+        const read = Promise.withResolvers<string>();
+        document.addEventListener('complete-test-read', () => void text.call(this).then(read.resolve, read.reject), {
+          once: true,
         });
+        return read.promise;
       };
     });
     const contents = (name: string) => ({ version: 1, presets: [{ mode: 'limited', name, settings: limited }] });

@@ -7,6 +7,15 @@ import { watchPresets } from '../preset-storage';
 const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 type PickAction = { value: string } | { step: number } | 'init';
 
+function watchLibrary(mode: Mode, load: () => Promise<boolean>, onLoad: (mode: Mode, success: boolean) => void) {
+  function refreshLibrary() {
+    void load().then((success) => onLoad(mode, success));
+  }
+  const unwatch = watchPresets([mode], refreshLibrary);
+  refreshLibrary();
+  return unwatch;
+}
+
 function pick<T>(
   library: PresetLibrary<T>,
   settings: T,
@@ -51,18 +60,11 @@ export function usePresetPicker(mix: Mix, tabId: number | undefined, readMix: ()
 
   useEffect(() => {
     let active = true;
-    function subscribe(mode: Mode, load: () => Promise<boolean>) {
-      function refreshLibrary() {
-        void load().then((success) => {
-          if (active) setLoaded((current) => ({ ...current, [mode]: success }));
-        });
-      }
-      const unwatch = watchPresets([mode], refreshLibrary);
-      refreshLibrary();
-      return unwatch;
+    function showLoaded(mode: Mode, success: boolean) {
+      if (active) setLoaded((current) => ({ ...current, [mode]: success }));
     }
-    const unwatchFull = subscribe(mixMode.full, () => full.load());
-    const unwatchLimited = subscribe(mixMode.limited, () => limited.load());
+    const unwatchFull = watchLibrary(mixMode.full, () => full.load(), showLoaded);
+    const unwatchLimited = watchLibrary(mixMode.limited, () => limited.load(), showLoaded);
     return () => {
       active = false;
       unwatchFull();

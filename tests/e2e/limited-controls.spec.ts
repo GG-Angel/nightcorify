@@ -104,29 +104,27 @@ test.describe('limited controls', () => {
     await popup.getByRole('button', { name: 'Save as…' }).click();
     await popup.getByRole('textbox', { name: 'Preset name' }).fill('Limited draft');
 
-    const displayedMode = await popup.evaluate(
-      (settings) =>
-        new Promise<string | undefined>((resolve) => {
-          const send = chrome.tabs.sendMessage;
-          chrome.tabs.sendMessage = new Proxy(send, {
-            apply(target, receiver, args) {
-              if (args[1]?.type !== 'nightcorify:get') return Reflect.apply(target, receiver, args);
-              chrome.tabs.sendMessage = send;
-              return new Promise((reply) => {
-                setTimeout(async () => {
-                  reply({ mode: 'full', settings, enabled: false, phase: 'off' });
-                  await Promise.resolve();
-                  await Promise.resolve();
-                  const modeAtSave = document.getElementById('status')?.dataset.playerMode;
-                  document.querySelector<HTMLButtonElement>('#save-form button[type="submit"]')?.click();
-                  resolve(modeAtSave);
-                }, 0);
-              });
-            },
-          });
-        }),
-      initSettings,
-    );
+    const displayedMode = await popup.evaluate((settings) => {
+      const modeAtSave = Promise.withResolvers<string | undefined>();
+      const send = chrome.tabs.sendMessage;
+      async function replyThenSave(reply: (state: unknown) => void) {
+        reply({ mode: 'full', settings, enabled: false, phase: 'off' });
+        await Promise.resolve();
+        await Promise.resolve();
+        modeAtSave.resolve(document.getElementById('status')?.dataset.playerMode);
+        document.querySelector<HTMLButtonElement>('#save-form button[type="submit"]')?.click();
+      }
+      chrome.tabs.sendMessage = new Proxy(send, {
+        apply(target, receiver, args) {
+          if (args[1]?.type !== 'nightcorify:get') return Reflect.apply(target, receiver, args);
+          chrome.tabs.sendMessage = send;
+          const reply = Promise.withResolvers();
+          setTimeout(() => void replyThenSave(reply.resolve), 0);
+          return reply.promise;
+        },
+      });
+      return modeAtSave.promise;
+    }, initSettings);
     expect(displayedMode).toBe('limited');
     await expect(popup.getByRole('textbox', { name: 'Preset name' })).toBeHidden();
     const stored = await popup.evaluate(() => chrome.storage.local.get(['userPresetsFull', 'userPresetsLimited']));
@@ -154,13 +152,13 @@ test.describe('limited controls', () => {
       chrome.storage.local.set = new Proxy(chrome.storage.local.set, {
         apply(target, receiver, args) {
           if (!args[0]?.userPresetsLimited) return Reflect.apply(target, receiver, args);
-          return new Promise((resolve, reject) => {
-            document.addEventListener(
-              'complete-test-save',
-              () => void Reflect.apply(target, receiver, args).then(resolve, reject),
-              { once: true },
-            );
-          });
+          const write = Promise.withResolvers();
+          document.addEventListener(
+            'complete-test-save',
+            () => void Reflect.apply(target, receiver, args).then(write.resolve, write.reject),
+            { once: true },
+          );
+          return write.promise;
         },
       });
     });
