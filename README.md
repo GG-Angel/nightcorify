@@ -61,6 +61,13 @@ Install dependencies with `bun install --frozen-lockfile`.
 > [!NOTE]
 > If Chrome is not installed, run `bun run playwright install chrome` before running the browser tests.
 
+### Local SonarQube
+
+1. Start SonarQube with `docker compose up -d sonarqube`.
+2. Open <http://127.0.0.1:9000>, sign in with `admin` / `admin`, and set a new password when prompted.
+3. Run `bun run sonar:setup` and enter the new password. The helper creates the `nightcorify` project if needed and saves its analysis token to `.env.local`.
+4. Run `bun run sonar` and view the results in the local SonarQube UI.
+
 ## Privacy
 
 - Nightcorify gets access only to the tab where you open the popup.

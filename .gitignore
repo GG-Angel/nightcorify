@@ -3,4 +3,7 @@ node_modules/
 .output/
 playwright-report/
 test-results/
+.scannerwork/
+/.env.local
+/.env.local.*.tmp
 .DS_Store

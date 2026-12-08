@@ -32,20 +32,24 @@
   font-display: swap;
 }
 
+@custom-variant webkit-slider-track (&::-webkit-slider-runnable-track);
+@custom-variant moz-slider-track (&::-moz-range-track);
+@custom-variant moz-slider-thumb (&::-moz-range-thumb);
+
 @custom-variant slider-track {
-  &::-webkit-slider-runnable-track {
+  @variant webkit-slider-track {
     @slot;
   }
-  &::-moz-range-track {
+  @variant moz-slider-track {
     @slot;
   }
 }
 
 @custom-variant slider-thumb {
-  &::-webkit-slider-thumb {
+  @variant webkit-slider-thumb {
     @slot;
   }
-  &::-moz-range-thumb {
+  @variant moz-slider-thumb {
     @slot;
   }
 }

@@ -3,13 +3,18 @@ import { test, withoutNativeHold } from './fixtures/audio-meter';
 import { playerState, siteSpeed, toneHz } from './fixtures/extension';
 import { pickPreset, status } from './fixtures/popup';
 
-test('switching presets applies each preset pitch to the playing media', async ({ popup, meter }) => {
+test('switching presets applies each preset speed and pitch to the playing media', async ({
+  mediaTab,
+  popup,
+  meter,
+}) => {
   for (const [preset, speed] of [
     ['Slowed', 0.84],
     ['Nostalgic', 0.89],
     ['Nightcore', 1.26],
   ] as const) {
     await pickPreset(popup, preset);
+    await expect.poll(() => playerState(mediaTab)).toMatchObject({ speed });
     await meter.expectPeak(toneHz * speed);
   }
 });
