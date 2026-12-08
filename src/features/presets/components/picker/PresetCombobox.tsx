@@ -184,7 +184,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
         popover="auto"
         role="listbox"
         aria-label="Presets"
-        className="fixed inset-auto m-0 overflow-y-auto overscroll-contain border border-line bg-button text-ink"
+        className="fixed inset-auto m-0 scrollbar-none overflow-y-auto overscroll-contain border border-line bg-button text-ink"
         onToggle={(event) => setOpen(event.currentTarget.matches(':popover-open'))}
       >
         {open
