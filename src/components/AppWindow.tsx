@@ -19,8 +19,8 @@ export function TitleBar({ children, actions }: TitleBarProps) {
   return (
     <header
       className={cn(
-        'bg-bar font-pixel text-xs/normal font-bold text-bar-text',
-        actions ? 'flex min-h-6.5 items-center justify-between py-0.5 pr-0.5 pl-1.75 tracking-title' : 'px-1.75 py-1',
+        'bg-bar leading-normal text-bar-text',
+        actions ? 'flex min-h-6.5 items-center justify-between py-0.5 pr-0.5 pl-1.75' : 'px-1.75 py-1',
       )}
     >
       {children}

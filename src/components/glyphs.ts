@@ -1,12 +1,12 @@
 const textPresentationSelector = '\uFE0E';
 
 export const glyph = {
-  dragHandle: '⠿',
+  dragHandle: '┇',
   menu: '☰',
-  previous: `◀${textPresentationSelector}`,
-  next: `▶${textPresentationSelector}`,
+  previous: '◄',
+  next: '►',
   dropdown: '▼',
-  close: '✕',
+  close: '×',
   arrowUp: '↑',
   arrowDown: '↓',
   arrowUpDown: '↕',

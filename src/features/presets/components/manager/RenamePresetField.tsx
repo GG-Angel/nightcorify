@@ -56,7 +56,7 @@ export function RenamePresetField({ preset, editing, disabled, edit, rename, rep
       {preset.duplicateNumber !== undefined && <PresetTableLabel>#{preset.duplicateNumber}</PresetTableLabel>}
       <span
         aria-hidden="true"
-        className="ml-1 shrink-0 text-xs opacity-0 group-enabled:group-hover:opacity-70 group-focus-visible:opacity-70"
+        className="ml-1 shrink-0 opacity-0 group-enabled:group-hover:opacity-70 group-focus-visible:opacity-70"
       >
         {glyph.pencil}
       </span>
@@ -154,10 +154,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
         onKeyDown={cancelOnEscape}
         onBlur={saveOnBlur}
       />
-      <span
-        id={countId}
-        className="pointer-events-none absolute top-1/2 right-1.25 -translate-y-1/2 text-xs text-shade"
-      >
+      <span id={countId} className="pointer-events-none absolute top-1/2 right-1.25 -translate-y-1/2 text-shade">
         {name.length}/{presetNameMaxLength}
       </span>
       {errorMessage ? (

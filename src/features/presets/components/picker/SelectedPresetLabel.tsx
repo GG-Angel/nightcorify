@@ -15,7 +15,7 @@ export function SelectedPresetLabel({ label: preset, unsaved }: SelectedPresetLa
   return (
     <span
       id="preset-label"
-      className="pointer-events-none absolute inset-y-0 right-5 left-1.25 flex items-center gap-1.5 font-pixel text-sm/4.5 font-bold whitespace-nowrap"
+      className="pointer-events-none absolute inset-y-0 right-5 left-1.25 flex items-center gap-1.5 whitespace-nowrap"
     >
       <span
         ref={frameRef}

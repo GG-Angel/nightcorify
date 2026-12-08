@@ -40,6 +40,7 @@ test.describe('limited controls', () => {
 
   test('the page grows to fit the open menu so the popup window does not clip it', async ({ popup }) => {
     await expect(status(popup)).toHaveAttribute('data-player-mode', 'limited');
+    await popup.addStyleTag({ content: '#controls { display: none; }' });
     const pageHeight = () => popup.evaluate(() => document.documentElement.offsetHeight);
     const closedHeight = await pageHeight();
     await popup.getByRole('button', { name: 'Menu' }).click();

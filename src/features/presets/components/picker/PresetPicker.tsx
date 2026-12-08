@@ -28,19 +28,14 @@ export function PresetPicker({ presets, available, saveAs, closeSaveAs }: Preset
       <div id="preset-row" className="mt-0.75 flex gap-0.75" hidden={savingAs}>
         <Button
           id="prev"
-          className="h-6.5 w-6 text-2xs"
+          className="h-6.5 w-6"
           aria-label="Previous preset"
           onClick={() => presets.choose({ step: -1 })}
         >
           {glyph.previous}
         </Button>
         <PresetCombobox presets={presets} selector={selector} inactive={!available || savingAs} />
-        <Button
-          id="next"
-          className="h-6.5 w-6 text-2xs"
-          aria-label="Next preset"
-          onClick={() => presets.choose({ step: 1 })}
-        >
+        <Button id="next" className="h-6.5 w-6" aria-label="Next preset" onClick={() => presets.choose({ step: 1 })}>
           {glyph.next}
         </Button>
       </div>

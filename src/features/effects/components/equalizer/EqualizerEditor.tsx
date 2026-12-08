@@ -22,14 +22,14 @@ const graphFallbackSampleRateHz = 48_000;
 const plotClipId = 'eq-plot';
 const plotRight = plot.x + plot.width;
 const plotBottom = plot.y + plot.height;
-const plotMargins = { top: 14, right: 14, bottom: 23, left: 45 };
+const plotMargins = { top: 14, right: 14, bottom: 23, left: 51 };
 const graphViewBox = [
   plot.x - plotMargins.left,
   plot.y - plotMargins.top,
   plot.width + plotMargins.left + plotMargins.right,
   plot.height + plotMargins.top + plotMargins.bottom,
 ].join(' ');
-const axisLabelGap = { gain: 8, frequency: 18 };
+const axisLabelGap = { gain: 6, frequency: 18 };
 const gainLabelBaselineOffset = 3;
 const gainTicks = [eqLimits.gain.max, flatEqGainDb, eqLimits.gain.min];
 const frequencyTicks = [100, 1_000, 10_000].map((hz) => ({
@@ -123,7 +123,7 @@ export function EqualizerEditor({
       <svg
         ref={graph}
         id="eq-graph"
-        className="block w-full border border-line bg-button font-ds text-ink select-none"
+        className="block w-full border border-line bg-button text-ink select-none"
         viewBox={graphViewBox}
         role="img"
         aria-label="EQ frequency response"

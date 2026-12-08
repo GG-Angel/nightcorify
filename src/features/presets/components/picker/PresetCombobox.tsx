@@ -171,10 +171,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
         onKeyDown={onKeyDown}
       >
         <SelectedPresetLabel label={presets.label} unsaved={presets.view.unsavedValue !== undefined} />
-        <span
-          className="pointer-events-none absolute inset-y-0 right-1.25 flex items-center text-2xs"
-          aria-hidden="true"
-        >
+        <span className="pointer-events-none absolute inset-y-0 right-1.25 flex items-center" aria-hidden="true">
           {glyph.dropdown}
         </span>
       </Button>
@@ -202,7 +199,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
                       tabIndex={-1}
                       aria-selected={option.value === selectedValue}
                       data-active={option.value === activeValue}
-                      className="flex cursor-pointer justify-between gap-1.5 px-1.25 py-1 wrap-anywhere hover:bg-on/24 aria-selected:font-bold data-[active=true]:bg-on/24"
+                      className="flex cursor-pointer justify-between gap-1.5 px-1.25 py-1 wrap-anywhere hover:bg-on/24 aria-selected:underline aria-selected:underline-offset-2 data-[active=true]:bg-on/24"
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => select(option.value)}
                       onKeyDown={(event) => {

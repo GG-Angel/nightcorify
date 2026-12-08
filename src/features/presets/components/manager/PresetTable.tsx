@@ -111,7 +111,7 @@ export function PresetTable<Row extends PresetRow>({
                     }
                   >
                     {label}{' '}
-                    <span aria-hidden="true" className={cn('text-xs', !direction && 'opacity-50')}>
+                    <span aria-hidden="true" className={cn(!direction && 'opacity-50')}>
                       {sortArrow[direction ?? 'none']}
                     </span>
                   </button>

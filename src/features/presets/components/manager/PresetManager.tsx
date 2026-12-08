@@ -59,7 +59,7 @@ export function PresetManager() {
 
   return (
     <section aria-labelledby={headingId} className="flex grow flex-col">
-      <h2 id={headingId} className="font-pixel text-xs/normal font-bold">
+      <h2 id={headingId} className="leading-normal tracking-heading uppercase">
         Your Presets
       </h2>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.25">

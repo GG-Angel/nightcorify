@@ -24,7 +24,7 @@ for (const browser of ['chrome', 'firefox', 'safari']) {
         'player.js',
         'neko.png',
         'miku.png',
-        'fonts/sunnexo-45.otf',
+        'fonts/DepartureMono-Regular.woff2',
         manifest.action.default_popup,
         manifest.options_ui.page,
         manifest.icons['128'],

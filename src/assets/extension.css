@@ -14,21 +14,8 @@
 }
 
 @font-face {
-  font-family: 'Nintendo DS BIOS';
-  src: url('/fonts/Nintendo-DS-BIOS.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'sunnexo 45';
-  src: url('/fonts/sunnexo-45.otf') format('opentype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'sunnexo 45';
-  font-weight: 700;
-  src: url('/fonts/sunnexo-45-bold.otf') format('opentype');
+  font-family: 'Departure Mono';
+  src: url('/fonts/DepartureMono-Regular.woff2') format('woff2');
   font-display: swap;
 }
 
@@ -83,12 +70,10 @@
   --color-line: var(--color-black);
   --color-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
 
-  --font-pixel: 'sunnexo 45', Tahoma, sans-serif;
-  --font-ds: 'Nintendo DS BIOS', Tahoma, sans-serif;
+  --font-pixel: 'Departure Mono', ui-monospace, monospace;
 
-  --text-2xs: 10px;
-  --tracking-ds: -0.01171875em;
-  --tracking-title: 0.04em;
+  --text-pixel: 11px;
+  --tracking-heading: 1px;
 
   --shadow-raised: inset 1px 1px var(--color-white), inset -1px -1px var(--color-shade), 3px 3px var(--color-drop);
   --shadow-key: inset 1px 1px var(--color-white), inset -1px -2px var(--color-bevel);
@@ -103,9 +88,14 @@
   --object-position-art: 50% 30%;
 }
 
+body {
+  font-family: inherit;
+  @apply text-pixel/4.5;
+}
+
 @layer base {
   :root {
-    @apply scrollbar-none font-ds text-base/4.5 tracking-ds text-ink antialiased scheme-light;
+    @apply scrollbar-none font-pixel text-ink antialiased scheme-light;
     font-synthesis: none;
   }
 

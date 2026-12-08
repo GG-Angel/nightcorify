@@ -72,9 +72,6 @@ Artwork and fonts in the popup:
   (https://opengameart.org/content/catgolden-cat), licensed under CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/). One frame, cropped, with a
   1px outline added, and scaled 4x. The toolbar icons are resized from it.
-- fonts/sunnexo-45.otf and fonts/sunnexo-45-bold.otf: by Sunnexo
-  (https://sunnexo.moe/netpunk), licensed under CC BY-NC 4.0
-  (https://creativecommons.org/licenses/by-nc/4.0/).
-- fonts/Nintendo-DS-BIOS.ttf: "Nintendo DS BIOS" by David Fens
-  (https://www.dafont.com/david-fens.d5063), under the FontStruct
-  Non-Commercial License embedded in the font.
+- fonts/DepartureMono-Regular.woff2: "Departure Mono" 1.500 by Helena Zhang
+  (https://departuremono.com), licensed under the SIL Open Font License 1.1.
+  Its license is in fonts/DepartureMono-LICENSE.txt.

@@ -32,7 +32,7 @@ export function OptionsApp() {
           aria-label="Settings sections"
           className="grid content-start gap-0.5 border-b border-shade px-1.5 py-2 sm:border-r sm:border-b-0"
         >
-          <p className="px-2 pb-0.5 font-pixel text-xs/normal font-bold">Settings</p>
+          <p className="px-2 pb-0.5 leading-normal tracking-heading uppercase">Settings</p>
           {optionsSections.map(({ id, label }) => (
             <a
               key={id}
