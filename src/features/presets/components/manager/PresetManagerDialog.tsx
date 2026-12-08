@@ -37,7 +37,7 @@ export function PresetManagerDialog({ open, title, busy, children, className, ..
       ref={dialog}
       aria-labelledby={titleId}
       className={cn(
-        'm-auto max-w-[calc(100vw-2rem)] border border-line bg-chrome p-0.75 text-ink shadow-raised backdrop:bg-ink/40',
+        'm-auto max-w-[calc(100vw-2rem)] border border-line bg-chrome p-1 text-ink shadow-raised backdrop:bg-ink/40',
         className,
       )}
       onCancel={(event) => {

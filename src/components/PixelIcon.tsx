@@ -1,0 +1,58 @@
+import type { JSX, SVGProps } from 'react';
+import { ArrowDown } from 'pixelarticons/react/ArrowDown.js';
+import { ArrowUp } from 'pixelarticons/react/ArrowUp.js';
+import { Check } from 'pixelarticons/react/Check.js';
+import { ChevronDown2 } from 'pixelarticons/react/ChevronDown2.js';
+import { ChevronLeft2 } from 'pixelarticons/react/ChevronLeft2.js';
+import { ChevronRight2 } from 'pixelarticons/react/ChevronRight2.js';
+import { ChevronsVertical2 } from 'pixelarticons/react/ChevronsVertical2.js';
+import { Close } from 'pixelarticons/react/Close.js';
+import { MoreVertical } from 'pixelarticons/react/MoreVertical.js';
+import { Pencil } from 'pixelarticons/react/Pencil.js';
+import { Power } from 'pixelarticons/react/Power.js';
+import { TextAlignJustify } from 'pixelarticons/react/TextAlignJustify.js';
+import { cn } from '@/lib/class-names';
+
+type PixelArtIcon = (props: SVGProps<SVGSVGElement>) => JSX.Element;
+type GridUnit = 0 | 1;
+type IconEntry = Readonly<{ icon: PixelArtIcon; gridOffset?: Readonly<{ x: GridUnit; y: GridUnit }> }>;
+
+// pixelarticons draw on a 24-unit grid, mostly in 2-unit pixels, so at 12px one
+// icon pixel is one screen pixel: the pixel size of Departure Mono at 11px.
+// Icons whose pixels start on odd units take a gridOffset: their viewBox starts
+// one unit in on that axis, so every pixel lands on the screen grid instead of
+// blurring across two.
+const icons = {
+  menu: { icon: TextAlignJustify, gridOffset: { x: 0, y: 1 } },
+  close: { icon: Close, gridOffset: { x: 1, y: 1 } },
+  previous: { icon: ChevronLeft2, gridOffset: { x: 1, y: 1 } },
+  next: { icon: ChevronRight2, gridOffset: { x: 1, y: 1 } },
+  expand: { icon: ChevronRight2, gridOffset: { x: 1, y: 1 } },
+  dropdown: { icon: ChevronDown2, gridOffset: { x: 1, y: 1 } },
+  sortAscending: { icon: ArrowUp, gridOffset: { x: 1, y: 0 } },
+  sortDescending: { icon: ArrowDown, gridOffset: { x: 1, y: 0 } },
+  sortNone: { icon: ChevronsVertical2, gridOffset: { x: 1, y: 0 } },
+  dragHandle: { icon: MoreVertical, gridOffset: { x: 1, y: 1 } },
+  check: { icon: Check },
+  pencil: { icon: Pencil },
+  power: { icon: Power },
+} as const satisfies Record<string, IconEntry>;
+
+export type PixelIconName = keyof typeof icons;
+
+type PixelIconProps = Readonly<{ name: PixelIconName; className?: string }>;
+
+export function PixelIcon({ name, className }: PixelIconProps) {
+  const { icon: Icon, gridOffset }: IconEntry = icons[name];
+  return (
+    <Icon
+      viewBox={`${gridOffset?.x ?? 0} ${gridOffset?.y ?? 0} 24 24`}
+      width={12}
+      height={12}
+      aria-hidden="true"
+      focusable="false"
+      shapeRendering="crispEdges"
+      className={cn('flex-none', className)}
+    />
+  );
+}

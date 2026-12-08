@@ -3,7 +3,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { presetNameMaxLength } from '../../preset-names';
 import type { ManagedPreset } from '@/features/presets/preset-types';
 import { warn } from '@/lib/log';
-import { glyph } from '@/components/glyphs';
+import { PixelIcon } from '@/components/PixelIcon';
 import { PresetTableLabel } from './PresetTableLabel';
 import { controlsLabel, presetText } from './preset-table-labels';
 
@@ -46,7 +46,7 @@ export function RenamePresetField({ preset, editing, disabled, edit, rename, rep
     <button
       ref={button}
       type="button"
-      className={`${nameFieldBox} group relative z-1 flex w-[calc(100%+10px)] items-baseline border border-dashed border-transparent px-1 py-0.5 text-left enabled:cursor-text enabled:hover:border-shade focus-visible:border-shade`}
+      className={`${nameFieldBox} group relative z-1 flex w-fit max-w-[calc(100%+10px)] items-baseline border border-dashed border-transparent px-1 py-0.5 text-left enabled:cursor-text enabled:hover:border-shade focus-visible:border-shade`}
       aria-label={`Rename ${label}, ${controlsLabel[preset.mode]}`}
       title={label}
       disabled={disabled}
@@ -54,12 +54,10 @@ export function RenamePresetField({ preset, editing, disabled, edit, rename, rep
     >
       <span className="min-w-0 truncate">{preset.name}</span>
       {preset.duplicateNumber !== undefined && <PresetTableLabel>#{preset.duplicateNumber}</PresetTableLabel>}
-      <span
-        aria-hidden="true"
-        className="ml-1 shrink-0 opacity-0 group-enabled:group-hover:opacity-70 group-focus-visible:opacity-70"
-      >
-        {glyph.pencil}
-      </span>
+      <PixelIcon
+        name="pencil"
+        className="ml-2 self-center opacity-0 group-enabled:group-hover:opacity-70 group-focus-visible:opacity-70"
+      />
     </button>
   );
 }
@@ -136,7 +134,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
 
   return (
     <form
-      className={`${nameFieldBox} relative`}
+      className={`${nameFieldBox} group relative`}
       onSubmit={(event) => {
         event.preventDefault();
         void save(true);

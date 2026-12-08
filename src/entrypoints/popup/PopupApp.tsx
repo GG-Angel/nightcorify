@@ -9,8 +9,9 @@ import { useTabPlayer } from '@/features/playback/hooks/use-tab-player';
 import { usePresetPicker } from '@/features/presets/hooks/use-preset-picker';
 import { openOptionsPage } from '@/extension/open-options-page';
 import { schemes, useExtensionSkin } from '@/features/skins/hooks/use-extension-skin';
-import { AppWindow, TitleBar, ToolbarButton } from '@/components/AppWindow';
-import { glyph } from '@/components/glyphs';
+import { AppWindow, TitleBar } from '@/components/AppWindow';
+import { Button } from '@/components/Button';
+import { PixelIcon } from '@/components/PixelIcon';
 import { PresetPicker } from '@/features/presets/components/picker/PresetPicker';
 import { MenuItem, MenuLabel, PopupMenu } from './PopupMenu';
 
@@ -74,9 +75,9 @@ export function PopupApp() {
       <TitleBar
         actions={
           <>
-            <ToolbarButton ref={menuButton} popoverTarget={menuId} aria-label="Menu" title="Menu">
-              {glyph.menu}
-            </ToolbarButton>
+            <Button ref={menuButton} size="icon" popoverTarget={menuId} aria-label="Menu" title="Menu">
+              <PixelIcon name="menu" />
+            </Button>
             <PlayerPowerButton
               limited={limited}
               enabled={player.mix.enabled}
@@ -134,7 +135,7 @@ export function PopupApp() {
         >
           Delete preset
         </MenuItem>
-        <hr className="my-0.5 border-shade" />
+        <hr className="my-1 border-shade" />
         <MenuItem
           id="manage-presets"
           onClick={() =>
@@ -149,7 +150,7 @@ export function PopupApp() {
 
       <fieldset id="controls" className="min-w-0" disabled={!available}>
         <legend className="sr-only">Media effects</legend>
-        <div className="mt-0.75 h-20 overflow-hidden border border-line bg-panel">
+        <div className="mt-1 h-20 overflow-hidden border border-line bg-panel">
           <img
             className="size-full object-cover object-art [image-rendering:pixelated]"
             src="/miku.png"

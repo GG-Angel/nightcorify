@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
+import { PixelIcon } from '@/components/PixelIcon';
 import type { usePresetPicker } from '@/features/presets/hooks/use-preset-picker';
 import { Button } from '@/components/Button';
-import { glyph } from '@/components/glyphs';
 import { PresetCombobox } from './PresetCombobox';
 import { SavePresetAsForm } from './SavePresetAsForm';
 
@@ -25,18 +25,13 @@ export function PresetPicker({ presets, available, saveAs, closeSaveAs }: Preset
 
   return (
     <>
-      <div id="preset-row" className="mt-0.75 flex gap-0.75" hidden={savingAs}>
-        <Button
-          id="prev"
-          className="h-6.5 w-6"
-          aria-label="Previous preset"
-          onClick={() => presets.choose({ step: -1 })}
-        >
-          {glyph.previous}
+      <div id="preset-row" className="mt-1 flex gap-1" hidden={savingAs}>
+        <Button id="prev" size="icon" aria-label="Previous preset" onClick={() => presets.choose({ step: -1 })}>
+          <PixelIcon name="previous" />
         </Button>
         <PresetCombobox presets={presets} selector={selector} inactive={!available || savingAs} />
-        <Button id="next" className="h-6.5 w-6" aria-label="Next preset" onClick={() => presets.choose({ step: 1 })}>
-          {glyph.next}
+        <Button id="next" size="icon" aria-label="Next preset" onClick={() => presets.choose({ step: 1 })}>
+          <PixelIcon name="next" />
         </Button>
       </div>
       {saveAs && (

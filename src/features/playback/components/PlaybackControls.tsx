@@ -35,35 +35,31 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
   return (
     <>
       <SectionHeading>Playback</SectionHeading>
-      <div className="mt-0.75 border border-line bg-panel px-2.5 pt-1.5 pb-2.25 text-text outline -outline-offset-3 outline-focus">
-        <div className="grid grid-cols-slider items-center gap-x-2 gap-y-2">
-          <AudioSettingSlider
-            setting={speedSetting}
-            label="Speed"
-            value={speed}
-            change={(_, value) => update({ speed: value })}
+      <div className="mt-1 grid grid-cols-slider items-center gap-x-2 gap-y-1 border border-line bg-panel p-2 text-text">
+        <AudioSettingSlider
+          setting={speedSetting}
+          label="Speed"
+          value={speed}
+          change={(_, value) => update({ speed: value })}
+        />
+        <label className="col-span-2 flex items-center gap-2">
+          <input
+            id={preservePitchId}
+            className="size-3.5 accent-on"
+            type="checkbox"
+            checked={preservePitch}
+            onChange={({ currentTarget: { checked } }) => update({ preservePitch: checked })}
           />
-        </div>
-        <div className="grid grid-cols-slider-value items-center gap-2">
-          <label className="flex items-center gap-1">
-            <input
-              id={preservePitchId}
-              className="accent-on"
-              type="checkbox"
-              checked={preservePitch}
-              onChange={({ currentTarget: { checked } }) => update({ preservePitch: checked })}
-            />
-            <span>Preserve pitch</span>
-          </label>
-          <SettingValueOutput
-            id="resulting-pitch"
-            htmlFor={`${speedSetting} ${preservePitchId}`}
-            aria-label="Resulting pitch"
-            title="Playback pitch change before effects"
-          >
-            {formatSetting.pitchShift(semitones)}
-          </SettingValueOutput>
-        </div>
+          <span>Preserve pitch</span>
+        </label>
+        <SettingValueOutput
+          id="resulting-pitch"
+          htmlFor={`${speedSetting} ${preservePitchId}`}
+          aria-label="Resulting pitch"
+          title="Playback pitch change before effects"
+        >
+          {formatSetting.pitchShift(semitones)}
+        </SettingValueOutput>
       </div>
     </>
   );

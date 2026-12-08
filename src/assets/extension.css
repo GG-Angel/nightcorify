@@ -69,6 +69,8 @@
   --color-notice: var(--color-orange-300);
   --color-line: var(--color-black);
   --color-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
+  --color-button-hover: color-mix(in srgb, var(--color-on) 12%, var(--color-button));
+  --color-on-hover: color-mix(in srgb, var(--color-on) 80%, var(--color-white));
 
   --font-pixel: 'Departure Mono', ui-monospace, monospace;
 
@@ -81,8 +83,7 @@
   --shadow-thumb: inset -1px -1px var(--color-thumb);
 
   --grid-template-columns-slider: 48px minmax(0, 1fr) 60px;
-  --grid-template-columns-slider-value: minmax(0, 1fr) 60px;
-  --grid-template-columns-stacked-slider: minmax(0, 1fr) 56px;
+  --grid-template-columns-stacked-slider: minmax(0, 1fr) 60px;
   --grid-template-columns-scope: 96px minmax(0, 1fr);
 
   --object-position-art: 50% 30%;

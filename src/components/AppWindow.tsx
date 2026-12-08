@@ -1,10 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { Button } from './Button';
 import { cn } from '@/lib/class-names';
 
 export function AppWindow({ children, className, ...props }: Readonly<ComponentProps<'main'>>) {
   return (
-    <main {...props} className={cn('border border-line bg-chrome p-0.75 shadow-raised', className)}>
+    <main {...props} className={cn('border border-line bg-chrome p-1 shadow-raised', className)}>
       {children}
     </main>
   );
@@ -19,20 +18,12 @@ export function TitleBar({ children, actions }: TitleBarProps) {
   return (
     <header
       className={cn(
-        'bg-bar leading-normal text-bar-text',
-        actions ? 'flex min-h-6.5 items-center justify-between py-0.5 pr-0.5 pl-1.75' : 'px-1.75 py-1',
+        'flex min-h-7 items-center bg-bar text-bar-text',
+        actions ? 'justify-between gap-2 pr-0.5 pl-2' : 'px-2',
       )}
     >
       {children}
-      {actions && <span className="flex gap-0.75">{actions}</span>}
+      {actions && <span className="flex gap-1">{actions}</span>}
     </header>
-  );
-}
-
-export function ToolbarButton({ children, ...props }: Readonly<Omit<ComponentProps<typeof Button>, 'className'>>) {
-  return (
-    <Button {...props} className="h-5.5 min-w-7 px-1.5">
-      {children}
-    </Button>
   );
 }

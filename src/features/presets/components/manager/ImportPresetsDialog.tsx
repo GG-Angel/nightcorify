@@ -5,6 +5,7 @@ import type { PresetFileEntry, PresetName } from '@/features/presets/preset-type
 import { cn } from '@/lib/class-names';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
+import { NoticeMessage } from '@/components/StatusLight';
 import { PresetManagerDialog } from './PresetManagerDialog';
 import { PresetTable } from './PresetTable';
 import { PresetTableLabel } from './PresetTableLabel';
@@ -152,24 +153,17 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
       />
       {file ? (
         <>
-          <div className="flex items-center justify-between gap-1.5 rounded-xs border border-shade bg-button py-1 pr-1 pl-2">
+          <div className="flex h-8 items-center justify-between gap-2 rounded-xs border border-shade bg-button pr-0.75 pl-2">
             <b className="min-w-0 truncate" title={file.name}>
               {file.name}
             </b>
-            <Button
-              ref={chooser}
-              className="min-h-5.5 flex-none px-1.5"
-              disabled={pending}
-              onClick={() => input.current?.click()}
-            >
+            <Button ref={chooser} className="flex-none" disabled={pending} onClick={() => input.current?.click()}>
               Change file&hellip;
             </Button>
           </div>
-          <p className="mt-2.5">
-            Your saved presets do not change. A preset with a name that exists is added as a copy.
-          </p>
+          <p className="mt-3">Your saved presets do not change. A preset with a name that exists is added as a copy.</p>
           <PresetTable
-            className="mt-2.5 min-h-16 flex-1"
+            className="mt-3 min-h-16 flex-1"
             label="Presets in file"
             rows={file.rows}
             selected={selected}
@@ -191,16 +185,16 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
           <p>Choose a Nightcorify preset file (.json).</p>
           <div
             className={cn(
-              'mt-2.5 grid min-h-28 flex-1 place-content-center justify-items-center gap-2 rounded-xs border-2 border-dashed border-shade bg-button p-3 text-center',
+              'mt-3 grid min-h-28 flex-1 place-content-center justify-items-center gap-2 rounded-xs border-2 border-dashed border-shade bg-button p-3 text-center',
               error && 'border-notice',
-              dragging && 'border-on bg-on/18',
+              dragging && 'border-on bg-on/24',
             )}
           >
             <span>Drop a file here</span>
             <span className="text-shade">or</span>
             <Button
               ref={chooser}
-              className="min-h-7.5 px-2"
+              size="large"
               aria-describedby={error ? errorId : undefined}
               onClick={() => input.current?.click()}
             >
@@ -211,18 +205,17 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
       )}
       <div role="alert">
         {error && (
-          <p id={errorId} className="mt-2.5 flex items-center gap-1.75 wrap-anywhere">
-            <span className="size-3 flex-none border border-line bg-notice" aria-hidden="true" />
+          <NoticeMessage id={errorId} className="mt-3 wrap-anywhere">
             {error}
-          </p>
+          </NoticeMessage>
         )}
-        {failed && <p className="mt-2.5">Could not import presets. Try again.</p>}
+        {failed && <NoticeMessage className="mt-3">Could not import presets. Try again.</NoticeMessage>}
       </div>
-      <div className="mt-2.5 flex shrink-0 justify-end gap-1.25">
-        <Button className="min-h-7.5 px-2" disabled={pending} onClick={cancel}>
+      <div className="mt-3 flex shrink-0 justify-end gap-2">
+        <Button size="large" disabled={pending} onClick={cancel}>
           Cancel
         </Button>
-        <Button className="min-h-7.5 px-2" primary disabled={!count || pending || reading} onClick={importSelection}>
+        <Button size="large" primary disabled={!count || pending || reading} onClick={importSelection}>
           {submitLabel}
         </Button>
       </div>

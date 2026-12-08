@@ -15,7 +15,7 @@ export function SelectedPresetLabel({ label: preset, unsaved }: SelectedPresetLa
   return (
     <span
       id="preset-label"
-      className="pointer-events-none absolute inset-y-0 right-5 left-1.25 flex items-center gap-1.5 whitespace-nowrap"
+      className="pointer-events-none absolute inset-y-0 right-6 left-2 flex items-center gap-2 whitespace-nowrap"
     >
       <span
         ref={frameRef}
@@ -27,7 +27,7 @@ export function SelectedPresetLabel({ label: preset, unsaved }: SelectedPresetLa
           {unsaved && unsavedPresetMarker}
         </span>
       </span>{' '}
-      <PresetDuplicateNumber className="flex-none text-current/72" number={preset.duplicateNumber} />
+      <PresetDuplicateNumber className="flex-none" number={preset.duplicateNumber} />
     </span>
   );
 }

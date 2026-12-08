@@ -6,7 +6,8 @@ import { AudioSettingSlider } from '@/components/AudioSettingSlider';
 import { ClipperScope } from './ClipperScope';
 import { EffectPanel } from './EffectPanel';
 
-const sliderPanelClass = 'grid grid-cols-slider items-center gap-x-2 py-0.5';
+const sliderPanelClass = 'grid grid-cols-slider items-center gap-x-2 gap-y-1';
+const stackedSliderClass = 'grid grid-cols-stacked-slider items-center gap-x-2 gap-y-0.5';
 
 type EffectControlsProps = Readonly<{
   effect: Effect;
@@ -47,8 +48,8 @@ function EqualizerControls({ eq, sampleRate, disabled, edit }: EqualizerControls
   if (load.status !== 'ready') {
     const failed = load.status === 'failed';
     return (
-      <EffectPanel className="py-2" role={failed ? 'alert' : 'status'}>
-        {failed ? 'Could not load EQ controls. Reopen the popup to try again.' : 'Loading EQ controls...'}
+      <EffectPanel role={failed ? 'alert' : 'status'}>
+        {failed ? 'Could not load EQ controls. Reopen the popup to try again.' : 'Loading EQ controls…'}
       </EffectPanel>
     );
   }
@@ -113,14 +114,16 @@ export function EffectControls({ effect, settings, disabled, tabId, sampleRate, 
       );
     case effectId.clipper:
       return (
-        <EffectPanel className="grid grid-cols-scope items-center gap-2 py-1.5">
+        <EffectPanel className="grid grid-cols-scope items-center gap-2">
           <ClipperScope
             tabId={settings.clipperEnabled ? tabId : undefined}
             ceiling={settings.clipperEnabled ? settings.clipperCeiling : undefined}
           />
-          <div className="grid grid-cols-stacked-slider items-center gap-x-2 gap-y-0.5">
-            {slider('clipperDrive', 'Drive', 'Hard Clipper drive', true)}
-            {slider('clipperCeiling', 'Ceiling', 'Hard Clipper ceiling', true)}
+          <div className="grid gap-3">
+            <div className={stackedSliderClass}>{slider('clipperDrive', 'Drive', 'Hard Clipper drive', true)}</div>
+            <div className={stackedSliderClass}>
+              {slider('clipperCeiling', 'Ceiling', 'Hard Clipper ceiling', true)}
+            </div>
           </div>
         </EffectPanel>
       );

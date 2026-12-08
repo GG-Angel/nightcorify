@@ -3,6 +3,7 @@ import { downloadPresets } from '@/features/presets/preset-json';
 import { usePresetManager } from '@/features/presets/hooks/use-preset-manager';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
+import { NoticeMessage, StatusLight } from '@/components/StatusLight';
 import { DeletePresetsDialog } from './DeletePresetsDialog';
 import { ImportPresetsDialog } from './ImportPresetsDialog';
 import { PresetTable } from './PresetTable';
@@ -16,7 +17,6 @@ type SuccessNotice = {
   count: number;
   highlighted?: ReadonlySet<string>;
 };
-const toolbarButtonClass = 'min-h-7.5 px-2';
 
 function presetTableEmptyMessage(loaded: boolean | undefined) {
   if (loaded === undefined) return 'Loading presets…';
@@ -72,29 +72,25 @@ export function PresetManager() {
 
   return (
     <section aria-labelledby={headingId} className="flex grow flex-col">
-      <h2 id={headingId} className="leading-normal tracking-heading uppercase">
+      <h2 id={headingId} className="tracking-heading uppercase">
         Your Presets
       </h2>
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.25">
-        <Button className={toolbarButtonClass} disabled={!ready} onClick={() => setDialog(dialogKind.import)}>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Button size="large" disabled={!ready} onClick={() => setDialog(dialogKind.import)}>
           Import&hellip;
         </Button>
-        <div className="ml-auto flex items-center gap-1.25">
-          {count > 0 && <span className="mr-1">{count} selected</span>}
-          <Button className={toolbarButtonClass} disabled={!ready || !count} onClick={exportSelection}>
+        <div className="ml-auto flex items-center gap-2">
+          {count > 0 && <span>{count} selected</span>}
+          <Button size="large" disabled={!ready || !count} onClick={exportSelection}>
             Export
           </Button>
-          <Button
-            className={toolbarButtonClass}
-            disabled={!ready || !count}
-            onClick={() => setDialog(dialogKind.delete)}
-          >
+          <Button size="large" disabled={!ready || !count} onClick={() => setDialog(dialogKind.delete)}>
             Delete
           </Button>
         </div>
       </div>
       <PresetTable
-        className="mt-2.5 max-h-120 min-h-36 grow"
+        className="mt-2 max-h-120 min-h-36 grow"
         label="Saved presets"
         rows={presets}
         selected={selected}
@@ -118,16 +114,16 @@ export function PresetManager() {
       />
       <output>
         {notice && (
-          <span className="mt-2.5 flex items-center gap-1.75 border border-shade border-r-white border-b-white px-2 py-1">
-            <span className="size-3 flex-none border border-line bg-live" aria-hidden="true" />
+          <span className="mt-2 flex items-start gap-2 border border-shade border-r-white border-b-white px-2 py-1">
+            <StatusLight mode="live" />
             {notice.action} {notice.count} {notice.count === 1 ? 'preset' : 'presets'}.
           </span>
         )}
       </output>
       <div role="alert">
-        {loaded === false && <p className="mt-2.5">Could not load presets.</p>}
-        {exportError && <p className="mt-2.5">{exportError}</p>}
-        {renameError && <p className="mt-2.5">Could not rename “{renameError}”. Try again.</p>}
+        {loaded === false && <NoticeMessage className="mt-2">Could not load presets.</NoticeMessage>}
+        {exportError && <NoticeMessage className="mt-2">{exportError}</NoticeMessage>}
+        {renameError && <NoticeMessage className="mt-2">Could not rename “{renameError}”. Try again.</NoticeMessage>}
       </div>
       <ImportPresetsDialog
         open={dialog === dialogKind.import}

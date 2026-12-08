@@ -1,6 +1,7 @@
 import { mixMode, playerPhase, type Phase, type PlayerState } from '@/domain/player-state';
 import { formatSetting } from '@/lib/format-audio-settings';
 import { Button } from '@/components/Button';
+import { StatusLight } from '@/components/StatusLight';
 
 const detailId = 'status-detail';
 const noticeLight = 'notice';
@@ -40,35 +41,28 @@ type PlayerStatusProps = Readonly<{
 export function PlayerStatus({ player, unavailable, presetError, dismissPresetError }: PlayerStatusProps) {
   const { text, light, detail } = statusMessage(player, unavailable);
   return (
-    <footer className="mt-0.75 border border-shade border-r-white border-b-white px-2 py-1">
-      <div className="flex items-center gap-1.75">
-        <span
-          id="status-light"
-          className="size-3 flex-none border border-line bg-shade data-[mode=live]:bg-live data-[mode=notice]:bg-notice"
-          aria-hidden="true"
-          data-mode={light}
-        />
+    <footer className="mt-1 flex items-start gap-2 border border-shade border-r-white border-b-white px-2 py-1">
+      <StatusLight id="status-light" mode={light} />
+      <div className="min-w-0 flex-1">
         <output
           id="status"
-          className="flex-1"
+          className="block"
           aria-describedby={detailId}
           data-phase={player?.phase}
           data-player-mode={player?.mode}
         >
           {text}
         </output>
+        <p id={detailId} hidden={!detail}>
+          {detail}
+        </p>
+        {presetError ? (
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p role="alert">{presetError}</p>
+            <Button onClick={dismissPresetError}>Dismiss</Button>
+          </div>
+        ) : null}
       </div>
-      <p id={detailId} className="mt-0.5" hidden={!detail}>
-        {detail}
-      </p>
-      {presetError ? (
-        <div className="mt-0.5 flex items-center justify-between gap-1.5">
-          <p role="alert">{presetError}</p>
-          <Button className="px-1.5" onClick={dismissPresetError}>
-            Dismiss
-          </Button>
-        </div>
-      ) : null}
     </footer>
   );
 }

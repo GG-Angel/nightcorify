@@ -1,9 +1,9 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { PixelIcon } from '@/components/PixelIcon';
 import { PresetDuplicateNumber } from '@/features/presets/components/PresetDuplicateNumber';
 import type { PresetName } from '../../preset-types';
 import type { usePresetPicker } from '../../hooks/use-preset-picker';
 import { Button } from '@/components/Button';
-import { glyph } from '@/components/glyphs';
 import { SelectedPresetLabel, unsavedPresetMarker } from './SelectedPresetLabel';
 
 const listId = 'preset-options';
@@ -162,7 +162,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
         aria-controls={listId}
         aria-activedescendant={open && activeOption ? optionId(activeOption.value) : undefined}
         data-value={selectedValue}
-        className="relative block h-6.5 min-w-0 flex-1"
+        className="relative block min-w-0 flex-1"
         onClick={(event) => {
           event.preventDefault();
           if (open) hide();
@@ -171,8 +171,8 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
         onKeyDown={onKeyDown}
       >
         <SelectedPresetLabel label={presets.label} unsaved={presets.view.unsavedValue !== undefined} />
-        <span className="pointer-events-none absolute inset-y-0 right-1.25 flex items-center" aria-hidden="true">
-          {glyph.dropdown}
+        <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center" aria-hidden="true">
+          <PixelIcon name="dropdown" />
         </span>
       </Button>
       <div
@@ -188,7 +188,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
           ? groups.map(({ label, options }) =>
               options.length ? (
                 <fieldset key={label} aria-label={label} className="min-w-0">
-                  <div className="bg-bar px-1.25 py-0.5 text-bar-text" aria-hidden="true">
+                  <div className="bg-bar px-2 py-0.75 text-bar-text" aria-hidden="true">
                     {label}
                   </div>
                   {options.map((option) => (
@@ -199,7 +199,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
                       tabIndex={-1}
                       aria-selected={option.value === selectedValue}
                       data-active={option.value === activeValue}
-                      className="flex cursor-pointer justify-between gap-1.5 px-1.25 py-1 wrap-anywhere hover:bg-on/24 aria-selected:underline aria-selected:underline-offset-2 data-[active=true]:bg-on/24"
+                      className="relative flex cursor-pointer justify-between gap-2 py-0.75 pr-2 pl-6 wrap-anywhere hover:bg-on hover:text-on-ink data-[active=true]:bg-on data-[active=true]:text-on-ink"
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => select(option.value)}
                       onKeyDown={(event) => {
@@ -208,11 +208,12 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
                         select(option.value);
                       }}
                     >
+                      {option.value === selectedValue && <PixelIcon name="check" className="absolute top-1.5 left-2" />}
                       <span className="min-w-0">
                         {option.name}
                         {option.value === presets.view.unsavedValue && unsavedPresetMarker}
                       </span>{' '}
-                      <PresetDuplicateNumber className="flex-none text-current/72" number={option.duplicateNumber} />
+                      <PresetDuplicateNumber className="flex-none" number={option.duplicateNumber} />
                     </div>
                   ))}
                 </fieldset>

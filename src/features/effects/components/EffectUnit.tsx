@@ -1,7 +1,8 @@
 import type { PointerEvent, ReactNode } from 'react';
+import { PixelIcon } from '@/components/PixelIcon';
 import { effectId, isEffectOn, type Effect, type Settings } from '@/domain/mix-settings';
 import { summarizeEffect } from '../format-effect-summary';
-import { glyph } from '@/components/glyphs';
+import { cn } from '@/lib/class-names';
 
 const panelTitle: Record<Effect, string> = {
   pitch: 'Pitch Shift',
@@ -29,14 +30,14 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
   const enabled = isEffectOn(effect, settings);
 
   return (
-    <div className="relative mt-0.75 border border-line bg-panel text-text" id={effectUnitId(effect)}>
+    <div className="relative mt-1 border border-line bg-panel text-text" id={effectUnitId(effect)}>
       <button
         id={`${effect}-move`}
-        className="absolute top-0.5 left-0.5 h-5.5 w-5 cursor-grab touch-none text-shade select-none"
+        className="absolute top-0 left-0 grid h-7 w-5.5 cursor-grab touch-none place-items-center text-shade select-none"
         type="button"
         aria-label={`Move ${title}`}
         aria-keyshortcuts="ArrowUp ArrowDown"
-        title={`Drag, or press ${glyph.arrowUp} ${glyph.arrowDown}, to reorder`}
+        title="Drag, or press ↑ ↓, to reorder"
         onPointerDown={startPress}
         onKeyDown={(event) => {
           if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
@@ -44,11 +45,11 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
           moveBy(event.key === 'ArrowUp' ? -1 : 1);
         }}
       >
-        {glyph.dragHandle}
+        <PixelIcon name="dragHandle" />
       </button>
       <input
         id={`${effect}-on`}
-        className="peer absolute top-1.5 left-6 size-3.25 accent-on"
+        className="peer absolute top-1.75 left-5.5 size-3.5 accent-on"
         type="checkbox"
         aria-label={`${title} on`}
         checked={enabled}
@@ -63,13 +64,15 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
         <summary
           id={`${effect}-header`}
           title={effect === effectId.pitch ? 'Experimental Signalsmith Stretch effect' : undefined}
-          className="flex min-h-6.5 cursor-pointer list-none items-center gap-2 py-0.5 pr-2 pl-11 select-none focus-visible:-outline-offset-3 after:content-['▸'] details-marker:hidden in-open:after:content-['▾']"
+          className="flex h-7 cursor-pointer list-none items-center gap-2 pr-2 pl-11 select-none focus-visible:-outline-offset-3 details-marker:hidden"
           onPointerDown={startPress}
         >
           {title}{' '}
-          <span id={`${effect}-summary`} className="ml-auto text-text">
+          <span id={`${effect}-summary`} className={cn('ml-auto', enabled && 'text-text')}>
             {enabled ? summarizeEffect(effect, settings) : 'off'}
           </span>
+          <PixelIcon name="expand" className="in-open:hidden" />
+          <PixelIcon name="dropdown" className="hidden in-open:block" />
         </summary>
         {children}
       </details>

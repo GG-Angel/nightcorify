@@ -1,7 +1,9 @@
-// The popup menu adjusts the page height to keep the open menu visible.
+// The popup menu hangs from the title bar's bottom edge, flush with the power button, and adjusts the page
+// height to keep the open menu visible.
 
 import type { ComponentProps, ReactNode, ToggleEvent } from 'react';
 import { cn } from '@/lib/class-names';
+import { PixelIcon } from '@/components/PixelIcon';
 
 function fitPageToMenu({ currentTarget: menu, newState }: ToggleEvent<HTMLDivElement>) {
   const page = document.documentElement.style;
@@ -20,7 +22,7 @@ export function PopupMenu({
   return (
     <div
       {...props}
-      className="fixed inset-auto top-9 right-3.5 m-0 min-w-37.5 border border-line bg-chrome p-0.75 text-ink shadow-raised"
+      className="fixed inset-auto top-10.25 right-3.75 m-0 min-w-40 border border-line bg-chrome p-1 text-ink shadow-raised"
       popover="auto"
       onToggle={fitPageToMenu}
     >
@@ -36,7 +38,7 @@ type MenuLabelProps = Readonly<{
 
 export function MenuLabel({ as: Label = 'p', children }: MenuLabelProps) {
   return (
-    <Label className={cn('bg-bar px-1.5 py-0.75 leading-normal text-bar-text', Label === 'legend' && 'w-full')}>
+    <Label className={cn('bg-bar px-2 py-0.75 text-bar-text not-first:mt-1', Label === 'legend' && 'w-full')}>
       {children}
     </Label>
   );
@@ -49,12 +51,11 @@ export function MenuItem({ children, ...props }: Readonly<Omit<ComponentProps<'b
       {...props}
       type="button"
       className={cn(
-        'block w-full py-0.75 pr-1.5 text-left',
-        toggle
-          ? "relative pl-5 hover:bg-on hover:text-on-ink aria-pressed:before:absolute aria-pressed:before:-translate-x-3.5 aria-pressed:before:content-['√']"
-          : 'pl-1.5 enabled:hover:bg-on enabled:hover:text-on-ink',
+        'block w-full py-0.75 pr-2 text-left enabled:hover:bg-on enabled:hover:text-on-ink',
+        toggle ? 'relative pl-6' : 'pl-2',
       )}
     >
+      {props['aria-pressed'] === true && <PixelIcon name="check" className="absolute top-1.5 left-2" />}
       {children}
     </button>
   );

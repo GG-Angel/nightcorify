@@ -31,7 +31,7 @@ export function AudioSettingSlider({
     <input
       id={setting}
       className={cn(
-        'h-6.5 w-full cursor-pointer appearance-none bg-transparent disabled:cursor-default',
+        'h-5 w-full cursor-pointer appearance-none bg-transparent disabled:cursor-default',
         'slider-track:box-border slider-track:h-1.5 slider-track:border slider-track:border-line slider-track:border-r-shade slider-track:border-b-shade slider-track:bg-groove',
         'slider-thumb:box-border slider-thumb:h-4.5 slider-thumb:w-2.75 slider-thumb:appearance-none slider-thumb:rounded-none slider-thumb:border slider-thumb:border-line slider-thumb:bg-button slider-thumb:shadow-thumb webkit-slider-thumb:-mt-1.75',
         stacked && 'col-span-2',

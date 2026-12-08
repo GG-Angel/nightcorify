@@ -119,7 +119,7 @@ export function EqualizerEditor({
   }
 
   return (
-    <EffectPanel className="grid gap-2 py-2">
+    <EffectPanel className="grid gap-2">
       <svg
         ref={graph}
         id="eq-graph"
@@ -202,7 +202,7 @@ export function EqualizerEditor({
           })}
         </g>
       </svg>
-      <fieldset id="eq-band-selectors" className="grid grid-cols-3 gap-1.5">
+      <fieldset id="eq-band-selectors" className="grid grid-cols-3 gap-2">
         <legend className="sr-only">EQ bands</legend>
         {eqBands.map((band) => (
           <Button
@@ -220,7 +220,7 @@ export function EqualizerEditor({
           </Button>
         ))}
       </fieldset>
-      <div key={`${selected}:${reset}`} className="grid grid-cols-3 gap-1.5">
+      <div key={`${selected}:${reset}`} className="grid grid-cols-3 gap-2">
         <EqualizerParameterField
           id="eq-frequency"
           label="Freq (Hz)"
@@ -253,7 +253,7 @@ export function EqualizerEditor({
       </div>
       <Button
         id="eq-reset"
-        className="justify-self-start px-2"
+        className="justify-self-start"
         onClick={() => {
           update((current) => ({ ...initEq, enabled: current.enabled }));
           setReset((version) => version + 1);

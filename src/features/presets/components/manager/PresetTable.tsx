@@ -1,14 +1,14 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { PixelIcon } from '@/components/PixelIcon';
 import type { Mode } from '@/domain/player-state';
 import type { PresetName } from '@/features/presets/preset-types';
 import { cn } from '@/lib/class-names';
-import { glyph } from '@/components/glyphs';
 import { controlsLabel, presetText } from './preset-table-labels';
 
-const cellsClass = '*:border-b *:border-rule *:px-2 *:py-1.75';
+const cellsClass = '*:h-8 *:border-b *:border-rule *:px-2 *:py-1.5';
 const headingClass = 'sticky top-0 z-3 bg-chrome';
-const checkClass = 'relative z-1 ml-0.5 block size-4 accent-on enabled:cursor-pointer';
-const sortArrow = { ascending: glyph.arrowUp, descending: glyph.arrowDown, none: glyph.arrowUpDown } as const;
+const checkClass = 'relative z-1 block size-4 accent-on enabled:cursor-pointer';
+const sortIcon = { ascending: 'sortAscending', descending: 'sortDescending', none: 'sortNone' } as const;
 const sortColumn = { name: 'name', controls: 'controls' } as const;
 type SortColumn = (typeof sortColumn)[keyof typeof sortColumn];
 const columns: ReadonlyArray<{ key: SortColumn; label: string; className?: string }> = [
@@ -77,17 +77,17 @@ export function PresetTable<Row extends PresetRow>({
   }
 
   return (
-    <div className={cn('overflow-y-auto overscroll-contain border border-shade bg-button scroll-pt-8.5', className)}>
+    <div className={cn('overflow-y-auto overscroll-contain border border-shade bg-button scroll-pt-8', className)}>
       <table className="w-full table-fixed border-separate border-spacing-0 text-left" aria-label={label}>
         <thead>
           <tr className={cellsClass}>
-            <th scope="col" className={cn(headingClass, 'w-9')} aria-label="Selection">
+            <th scope="col" className={cn(headingClass, 'w-8')} aria-label="Selection">
               <input
                 ref={all}
                 type="checkbox"
                 className={cn(
                   checkClass,
-                  'marked:grid marked:appearance-none marked:place-items-center marked:rounded-sm marked:bg-on marked:after:w-2.5 marked:after:border-t-2 marked:after:border-white',
+                  'marked:grid marked:appearance-none marked:place-items-center marked:rounded-xs marked:bg-on marked:after:w-2.5 marked:after:border-t-2 marked:after:border-white',
                 )}
                 aria-label={bulkLabel}
                 title={bulkLabel}
@@ -111,9 +111,7 @@ export function PresetTable<Row extends PresetRow>({
                     }
                   >
                     {label}{' '}
-                    <span aria-hidden="true" className={cn(!direction && 'opacity-50')}>
-                      {sortArrow[direction ?? 'none']}
-                    </span>
+                    <PixelIcon name={sortIcon[direction ?? 'none']} className={cn(!direction && 'opacity-50')} />
                   </button>
                 </th>
               );
@@ -134,7 +132,7 @@ export function PresetTable<Row extends PresetRow>({
                 key={row.key}
                 className={cn(
                   cellsClass,
-                  'relative transition-colors last:*:border-b-0 hover:bg-on/12 has-checked:bg-on/18 has-checked:hover:bg-on/26',
+                  'relative transition-colors last:*:border-b-0 hover:bg-on/12 has-checked:bg-on/24 has-checked:hover:bg-on/32',
                   highlighted?.has(row.key) && 'bg-live/35',
                 )}
               >

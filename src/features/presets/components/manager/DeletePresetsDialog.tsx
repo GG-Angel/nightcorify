@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import type { ManagedPreset } from '@/features/presets/preset-types';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
+import { NoticeMessage } from '@/components/StatusLight';
 import { PresetManagerDialog } from './PresetManagerDialog';
 
 type DeletePresetsDialogProps = Readonly<{
@@ -49,12 +50,14 @@ export function DeletePresetsDialog({ open, presets, remove, close, removed }: D
         <p id={textId}>
           Delete {count} {noun}? You cannot undo this.
         </p>
-        <div role="alert">{failed && <p className="mt-2.5">Could not save changes. Try again.</p>}</div>
-        <div className="mt-2.5 flex justify-end gap-1.25">
-          <Button className="min-h-7.5 px-2" disabled={pending} onClick={close}>
+        <div role="alert">
+          {failed && <NoticeMessage className="mt-3">Could not save changes. Try again.</NoticeMessage>}
+        </div>
+        <div className="mt-3 flex justify-end gap-2">
+          <Button size="large" disabled={pending} onClick={close}>
             Cancel
           </Button>
-          <Button className="min-h-7.5 px-2" primary disabled={pending || !count} onClick={() => void confirm()}>
+          <Button size="large" primary disabled={pending || !count} onClick={() => void confirm()}>
             {pending ? 'Deleting…' : `Delete ${count} ${noun}`}
           </Button>
         </div>

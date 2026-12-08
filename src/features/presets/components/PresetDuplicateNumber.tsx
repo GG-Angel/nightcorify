@@ -6,5 +6,5 @@ type PresetDuplicateNumberProps = Readonly<{
 }>;
 
 export function PresetDuplicateNumber({ number, className }: PresetDuplicateNumberProps) {
-  return number === undefined ? null : <span className={cn('text-current/82', className)}>{number}</span>;
+  return number === undefined ? null : <span className={cn('text-current/72', className)}>{number}</span>;
 }
