@@ -32,7 +32,7 @@ export function PopupApp() {
 
   const menu = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const [saveAs, setSaveAs] = useState<{ mode: Mode; name: string; key: number }>();
+  const [saveAs, setSaveAs] = useState<{ mode: Mode; name: string; key: number } | undefined>();
   const [presetError, setPresetError] = useState<PresetAction>();
 
   const mode = player.mix.mode;
@@ -139,7 +139,7 @@ export function PopupApp() {
         >
           Delete preset
         </MenuItem>
-        <hr className="my-1 border-shade" />
+        <hr className="border-shade my-1" />
         <MenuItem
           id="manage-presets"
           icon="openTab"
@@ -155,9 +155,9 @@ export function PopupApp() {
 
       <fieldset id="controls" className="min-w-0" disabled={!available}>
         <legend className="sr-only">Media effects</legend>
-        <div className="mt-1 h-20 overflow-hidden border border-line bg-panel">
+        <div className="border-line bg-panel mt-1 h-20 overflow-hidden border">
           <img
-            className="size-full object-cover object-art [image-rendering:pixelated]"
+            className="object-art size-full object-cover [image-rendering:pixelated]"
             src="/miku.png"
             alt=""
             width="128"

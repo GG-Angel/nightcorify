@@ -15,7 +15,7 @@ it('keeps the active audible player and restores its original settings when anot
   const second = { ...first, currentSrc: 'https://example.test/second.mp3', paused: true, playbackRate: 0.9 };
   vi.stubGlobal('HTMLMediaElement', { HAVE_METADATA: 1 });
   vi.stubGlobal('document', { querySelectorAll: () => [second, first] });
-  const selection = new MediaSelection(() => {});
+  const selection = new MediaSelection(vi.fn());
 
   expect(selection.refresh(true).media).toBe(first);
   first.playbackRate = 1.5;

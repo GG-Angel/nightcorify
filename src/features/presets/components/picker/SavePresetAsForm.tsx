@@ -8,7 +8,9 @@ import { NoticeMessage } from '@/components/StatusLight';
 
 const saveErrorId = 'save-error';
 
-type SaveAsFields = { name: string };
+interface SaveAsFields {
+  name: string;
+}
 
 type SavePresetAsFormProps = Readonly<{
   initialName: string;
@@ -55,7 +57,7 @@ export function SavePresetAsForm({ initialName, save, close }: SavePresetAsFormP
         <input
           {...register('name', { validate: (name) => name.trim().length > 0 || 'Enter a preset name.' })}
           id="save-name"
-          className="h-6 min-w-0 flex-1 border border-shade border-r-white border-b-white bg-white px-2"
+          className="border-shade h-6 min-w-0 flex-1 border border-r-white border-b-white bg-white px-2"
           type="text"
           aria-label="Preset name"
           aria-invalid={Boolean(errors.name)}

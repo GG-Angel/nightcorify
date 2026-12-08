@@ -72,12 +72,12 @@ export function PresetTable<Row extends PresetRow>({
   }
 
   function sortDirection(by: SortColumn) {
-    if (sort.by !== by) return undefined;
+    if (sort.by !== by) return;
     return sort.descending ? 'descending' : 'ascending';
   }
 
   return (
-    <div className={cn('overflow-y-auto overscroll-contain border border-shade bg-button scroll-pt-8', className)}>
+    <div className={cn('border-shade bg-button scroll-pt-8 overflow-y-auto overscroll-contain border', className)}>
       <table className="w-full table-fixed border-separate border-spacing-0 text-left" aria-label={label}>
         <thead>
           <tr className={cellsClass}>
@@ -132,7 +132,7 @@ export function PresetTable<Row extends PresetRow>({
                 key={row.key}
                 className={cn(
                   cellsClass,
-                  'relative transition-colors last:*:border-b-0 hover:bg-on/12 has-checked:bg-on/24 has-checked:hover:bg-on/32',
+                  'hover:bg-on/12 has-checked:bg-on/24 has-checked:hover:bg-on/32 relative transition-colors last:*:border-b-0',
                   highlighted?.has(row.key) && 'bg-live/35',
                 )}
               >

@@ -114,7 +114,7 @@ export function EffectControls({ effect, settings, disabled, tabId, sampleRate, 
       );
     case effectId.clipper:
       return (
-        <EffectPanel className="grid grid-cols-scope items-center gap-2">
+        <EffectPanel className="grid-cols-scope grid items-center gap-2">
           <ClipperScope
             tabId={settings.clipperEnabled ? tabId : undefined}
             ceiling={settings.clipperEnabled ? settings.clipperCeiling : undefined}

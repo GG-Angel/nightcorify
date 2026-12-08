@@ -123,7 +123,7 @@ export function EqualizerEditor({
       <svg
         ref={graph}
         id="eq-graph"
-        className="block w-full border border-line bg-button text-ink select-none"
+        className="border-line bg-button text-ink block w-full border select-none"
         viewBox={graphViewBox}
         role="img"
         aria-label="EQ frequency response"
@@ -191,7 +191,7 @@ export function EqualizerEditor({
                 <text
                   x="0.0375em"
                   y="0.28125em"
-                  className="pointer-events-none fill-ink"
+                  className="fill-ink pointer-events-none"
                   letterSpacing="normal"
                   textAnchor="middle"
                 >

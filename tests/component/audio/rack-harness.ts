@@ -5,6 +5,8 @@ import { initSettings, type Settings } from '@/domain/mix-settings';
 
 const sampleRate = 48000;
 const makeContext = () => new OfflineAudioContext(1, sampleRate, sampleRate);
+// Offline renders are read whole, so nothing waits on a refresh.
+const skipRefresh = () => undefined;
 
 function tone(context: OfflineAudioContext, frequency: number, until = 1) {
   const buffer = context.createBuffer(1, Math.round(until * sampleRate), sampleRate);
@@ -37,7 +39,7 @@ export async function renderRack(
   const context = makeContext();
   const players = [new Audio(), new Audio()] as const;
   const captured: number[] = [];
-  const rack = new AudioRack(() => {}, {
+  const rack = new AudioRack(skipRefresh, {
     context,
     createSource(mediaElement) {
       const index = players.indexOf(mediaElement);
@@ -75,7 +77,7 @@ export async function renderReverb(scenario: 'tail' | 'toggle') {
   const audio = makeContext();
   const context = new Context({ context: audio, clockSource: 'offline', lookAhead: 0 });
   const decay = 0.5;
-  const chain = new EffectChain(context, decay, () => {});
+  const chain = new EffectChain(context, decay, skipRefresh);
   const reverb = chain.output.reverb;
   if (!('ready' in reverb)) throw new Error('Expected reverb output.');
   await reverb.ready;

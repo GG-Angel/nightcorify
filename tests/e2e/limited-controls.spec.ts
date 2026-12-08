@@ -191,9 +191,10 @@ test.describe('limited controls', () => {
     await expect
       .poll(() =>
         popup.evaluate(async () => {
-          const { userPresetsLimited } = await chrome.storage.local.get('userPresetsLimited');
-          const library = userPresetsLimited as { entries: Record<string, { name: string }> } | undefined;
-          return Object.values(library?.entries ?? {}).map(({ name }) => name);
+          const { userPresetsLimited } = await chrome.storage.local.get<{
+            userPresetsLimited?: { entries: Record<string, { name: string }> };
+          }>('userPresetsLimited');
+          return Object.values(userPresetsLimited?.entries ?? {}).map(({ name }) => name);
         }),
       )
       .toEqual(['Limited preset']);

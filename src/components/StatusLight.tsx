@@ -11,7 +11,7 @@ export function StatusLight({ id, mode }: StatusLightProps) {
   return (
     <span
       id={id}
-      className="mt-0.75 size-3 flex-none border border-line bg-shade data-[mode=live]:bg-live data-[mode=notice]:bg-notice"
+      className="border-line bg-shade data-[mode=live]:bg-live data-[mode=notice]:bg-notice mt-0.75 size-3 flex-none border"
       aria-hidden="true"
       data-mode={mode}
     />

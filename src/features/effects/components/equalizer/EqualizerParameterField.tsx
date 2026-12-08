@@ -34,7 +34,7 @@ export function EqualizerParameterField({ id, label, value, limits, change }: Eq
       {label}
       <input
         ref={inputRef}
-        className="mt-0.5 block h-6 w-full border border-line bg-button px-2 text-ink"
+        className="border-line bg-button text-ink mt-0.5 block h-6 w-full border px-2"
         id={id}
         type="number"
         required

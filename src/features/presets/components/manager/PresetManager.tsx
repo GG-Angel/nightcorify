@@ -12,11 +12,11 @@ import { RenamePresetField } from './RenamePresetField';
 const successNoticeMs = 5000;
 const dialogKind = { import: 'import', delete: 'delete' } as const;
 type DialogKind = (typeof dialogKind)[keyof typeof dialogKind];
-type SuccessNotice = {
+interface SuccessNotice {
   action: 'Imported' | 'Exported' | 'Deleted';
   count: number;
   highlighted?: ReadonlySet<string>;
-};
+}
 
 function presetTableEmptyMessage(loaded: boolean | undefined) {
   if (loaded === undefined) return 'Loading presets…';
@@ -30,7 +30,7 @@ export function PresetManager() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [editingKey, setEditingKey] = useState<string>();
   const [dialog, setDialog] = useState<DialogKind>();
-  const [notice, setNotice] = useState<SuccessNotice>();
+  const [notice, setNotice] = useState<SuccessNotice | undefined>();
   const [exportError, setExportError] = useState<string>();
   const [renameError, setRenameError] = useState<string>();
 
@@ -114,7 +114,7 @@ export function PresetManager() {
       />
       <output>
         {notice ? (
-          <span className="mt-2 flex items-start gap-2 border border-shade border-r-white border-b-white px-2 py-1">
+          <span className="border-shade mt-2 flex items-start gap-2 border border-r-white border-b-white px-2 py-1">
             <StatusLight mode="live" />
             {notice.action} {notice.count} {notice.count === 1 ? 'preset' : 'presets'}.
           </span>

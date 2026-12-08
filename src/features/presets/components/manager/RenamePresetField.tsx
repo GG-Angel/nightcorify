@@ -46,7 +46,7 @@ export function RenamePresetField({ preset, editing, disabled, edit, rename, rep
     <button
       ref={button}
       type="button"
-      className={`${nameFieldBox} group relative z-1 flex w-[calc(100%+10px)] items-baseline border border-dashed border-transparent px-1 py-0.5 text-left enabled:cursor-text enabled:hover:border-shade focus-visible:border-shade`}
+      className={`${nameFieldBox} group enabled:hover:border-shade focus-visible:border-shade relative z-1 flex w-[calc(100%+10px)] items-baseline border border-dashed border-transparent px-1 py-0.5 text-left enabled:cursor-text`}
       aria-label={`Rename ${label}, ${controlsLabel[preset.mode]}`}
       title={label}
       disabled={disabled}
@@ -56,13 +56,15 @@ export function RenamePresetField({ preset, editing, disabled, edit, rename, rep
       {preset.duplicateNumber !== undefined && <PresetTableLabel>#{preset.duplicateNumber}</PresetTableLabel>}
       <PixelIcon
         name="pencil"
-        className="ml-2 self-center opacity-0 group-enabled:group-hover:opacity-70 group-focus-visible:opacity-70"
+        className="ml-2 self-center opacity-0 group-focus-visible:opacity-70 group-enabled:group-hover:opacity-70"
       />
     </button>
   );
 }
 
-type RenameFields = { name: string };
+interface RenameFields {
+  name: string;
+}
 
 type RenameInputProps = Readonly<{
   initialName: string;
@@ -82,8 +84,8 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
     formState: { defaultValues, errors, isSubmitting },
   } = useForm<RenameFields>({ defaultValues: { name: initialName } });
   const draftName = useWatch({ control, name: 'name' });
-  const active = useRef(false);
-  const saving = useRef(false);
+  const active = useRef<boolean>(false);
+  const saving = useRef<boolean>(false);
   const notice = useRef<HTMLParagraphElement>(null);
   const countId = useId();
   const errorId = useId();
@@ -142,7 +144,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
     >
       <input
         {...register('name', { validate: (value) => value.trim().length > 0 || 'Enter a name.' })}
-        className="block h-full w-full border border-shade border-r-white border-b-white bg-white py-0.5 pr-11 pl-1 aria-invalid:border-notice"
+        className="border-shade aria-invalid:border-notice block h-full w-full border border-r-white border-b-white bg-white py-0.5 pr-11 pl-1"
         type="text"
         aria-label="Preset name"
         aria-invalid={Boolean(errors.name)}
@@ -152,7 +154,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
         onKeyDown={cancelOnEscape}
         onBlur={saveOnBlur}
       />
-      <span id={countId} className="pointer-events-none absolute top-1/2 right-1.25 -translate-y-1/2 text-shade">
+      <span id={countId} className="text-shade pointer-events-none absolute top-1/2 right-1.25 -translate-y-1/2">
         {draftName.length}/{presetNameMaxLength}
       </span>
       {errorMessage ? (
@@ -160,7 +162,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
           ref={notice}
           id={errorId}
           role="alert"
-          className="absolute top-[calc(100%+2px)] left-0 z-2 w-max max-w-full border border-line bg-notice px-1.5 py-0.5"
+          className="border-line bg-notice absolute top-[calc(100%+2px)] left-0 z-2 w-max max-w-full border px-1.5 py-0.5"
         >
           {errorMessage}
         </p>

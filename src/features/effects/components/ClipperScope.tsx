@@ -30,7 +30,7 @@ export function ClipperScope({ tabId, ceiling }: ClipperScopeProps) {
   return (
     <svg
       id="clipper-scope"
-      className="block aspect-square w-full overflow-hidden border border-line bg-groove"
+      className="border-line bg-groove block aspect-square w-full overflow-hidden border"
       viewBox={`0 0 ${scopeSize} ${scopeSize}`}
       role="img"
       aria-label="Live clip scope. Dashed trace: driven input. Solid trace: clipped output. Dotted lines: clipping ceiling."

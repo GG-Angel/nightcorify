@@ -34,10 +34,10 @@ export const test = extensionTest.extend<{ meter: { expectPeak: (hz: number) => 
             }
             return Reflect.apply(connect, this, args);
           };
-          Reflect.set(globalThis, Symbol.for('nightcorify.testPeak'), () => {
-            if (!analyser) return null;
-            const spectrum = new Float32Array(analyser.frequencyBinCount);
-            analyser.getFloatFrequencyData(spectrum);
+          // The helpers live inside this function because only its body is injected into the tab.
+          function loudestBin(meter: AnalyserNode) {
+            const spectrum = new Float32Array(meter.frequencyBinCount);
+            meter.getFloatFrequencyData(spectrum);
             let peak = 0;
             let max = -Infinity;
             for (const [index, magnitude] of spectrum.entries()) {
@@ -46,10 +46,16 @@ export const test = extensionTest.extend<{ meter: { expectPeak: (hz: number) => 
                 max = magnitude;
               }
             }
-            const pcm = new Float32Array(analyser.fftSize);
-            analyser.getFloatTimeDomainData(pcm);
-            const rms = Math.sqrt(pcm.reduce((sum, sample) => sum + sample ** 2, 0) / pcm.length);
-            return rms > 0.02 ? (peak * analyser.context.sampleRate) / analyser.fftSize : null;
+            return peak;
+          }
+          function rootMeanSquare(meter: AnalyserNode) {
+            const pcm = new Float32Array(meter.fftSize);
+            meter.getFloatTimeDomainData(pcm);
+            return Math.sqrt(pcm.reduce((sum, sample) => sum + sample ** 2, 0) / pcm.length);
+          }
+          Reflect.set(globalThis, Symbol.for('nightcorify.testPeak'), () => {
+            if (!analyser || rootMeanSquare(analyser) <= 0.02) return null;
+            return (loudestBin(analyser) * analyser.context.sampleRate) / analyser.fftSize;
           });
         },
       });

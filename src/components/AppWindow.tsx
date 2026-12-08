@@ -3,7 +3,7 @@ import { cn } from '@/lib/class-names';
 
 export function AppWindow({ children, className, ...props }: Readonly<ComponentProps<'main'>>) {
   return (
-    <main {...props} className={cn('border border-line bg-chrome p-1 shadow-raised', className)}>
+    <main {...props} className={cn('border-line bg-chrome shadow-raised border p-1', className)}>
       {children}
     </main>
   );
@@ -19,7 +19,7 @@ export function TitleBar({ children, actions }: TitleBarProps) {
   return (
     <header
       className={cn(
-        'flex min-h-7 items-center bg-bar text-bar-text',
+        'bg-bar text-bar-text flex min-h-7 items-center',
         hasActions ? 'justify-between gap-2 pr-0.5 pl-2' : 'px-2',
       )}
     >

@@ -30,15 +30,15 @@ export function OptionsApp() {
       <div className="grid flex-1 grid-cols-1 grid-rows-[auto_1fr] sm:grid-cols-[160px_minmax(0,1fr)] sm:grid-rows-none">
         <nav
           aria-label="Settings sections"
-          className="flex flex-col gap-1 border-b border-shade px-2 pt-4 pb-2 sm:border-r sm:border-b-0"
+          className="border-shade flex flex-col gap-1 border-b px-2 pt-4 pb-2 sm:border-r sm:border-b-0"
         >
-          <p className="mb-2 px-2 tracking-heading uppercase">Settings</p>
+          <p className="tracking-heading mb-2 px-2 uppercase">Settings</p>
           {optionsSections.map(({ id, label }) => (
             <a
               key={id}
               href={`#${id}`}
               aria-current={id === current ? 'page' : undefined}
-              className="flex h-7 items-center px-2 hover:bg-on/12 aria-[current=page]:bg-on aria-[current=page]:text-on-ink aria-[current=page]:shadow-key-pressed aria-[current=page]:inset-ring aria-[current=page]:inset-ring-line"
+              className="hover:bg-on/12 aria-[current=page]:bg-on aria-[current=page]:text-on-ink aria-[current=page]:shadow-key-pressed aria-[current=page]:inset-ring-line flex h-7 items-center px-2 aria-[current=page]:inset-ring"
             >
               {label}
             </a>

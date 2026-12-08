@@ -24,8 +24,9 @@ const stored = (settings: unknown) => ({
   userPresetsFull: { order: [id], entries: { [id]: { name, settings } } },
 });
 let data: { userPresetsFull?: { order: string[]; entries: Record<string, unknown> } };
-const persist = async (items: Parameters<typeof set>[0]) => {
+const persist = (items: Parameters<typeof set>[0]) => {
   data = items;
+  return Promise.resolve();
 };
 
 beforeEach(() => {
@@ -35,8 +36,8 @@ beforeEach(() => {
       request<T>(_name: string, _options: LockOptions, task: () => Promise<T>) {
         const result = queue.then(task);
         queue = result.then(
-          () => {},
-          () => {},
+          () => undefined,
+          () => undefined,
         );
         return result;
       },

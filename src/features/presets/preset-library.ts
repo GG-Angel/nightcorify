@@ -15,11 +15,11 @@ function findPreset<T>(presets: PresetSnapshot<T>, id: string) {
 type PresetOption<T> = SavedPreset<T> & PresetName & { value: string; id?: string };
 type UserPresetOption<T> = PresetOption<T> & { id: string };
 
-export type PresetView = {
+export interface PresetView {
   selectedValue: string;
   unsavedValue?: string;
   canDelete: boolean;
-};
+}
 
 export class PresetLibrary<T> {
   private userPresets: PresetSnapshot<T> = {};
@@ -123,7 +123,7 @@ export class PresetLibrary<T> {
   }
 
   prepareDelete(ids: readonly string[]) {
-    if (!ids.length) return undefined;
+    if (!ids.length) return;
     const removed = new Set(ids);
     return this.prepare((current) => {
       const remaining = Object.fromEntries(Object.entries(current).filter(([id]) => !removed.has(id)));

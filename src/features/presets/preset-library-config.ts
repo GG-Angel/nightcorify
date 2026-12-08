@@ -12,14 +12,14 @@ import {
 } from '@/domain/mix-settings';
 import { limitedPresets, presets } from './built-in-presets';
 
-export type PresetConfig<T> = {
+export interface PresetConfig<T> {
   initial: T;
   initialOption?: string;
   builtins: Record<string, T>;
   schema: GenericSchema<unknown, T>;
   mode: Mode;
   matches: (a: T, b: T) => boolean;
-};
+}
 
 export const fullPresetConfig: PresetConfig<Settings> = {
   initial: initSettings,

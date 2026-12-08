@@ -39,7 +39,10 @@ export type Effect = (typeof effects)[number];
 type ImplicitEffect = Exclude<Effect, typeof effectId.eq | typeof effectId.clipper>;
 
 export type SettingKey = keyof typeof limits;
-export const settingKeys = Object.keys(limits) as SettingKey[];
+export function isSettingKey(key: string): key is SettingKey {
+  return Object.hasOwn(limits, key);
+}
+export const settingKeys = Object.keys(limits).filter(isSettingKey);
 
 export type Settings = Record<SettingKey, number> & {
   chain: Effect[];
@@ -59,7 +62,7 @@ export function isEffectOn(effect: Effect, settings: Settings) {
   if (effect === effectId.eq) return settings.eq.enabled;
   if (effect === effectId.clipper) return settings.clipperEnabled;
 
-  return Object.entries(effectBypass[effect]).some(([key, value]) => settings[key as SettingKey] !== value);
+  return Object.entries(effectBypass[effect]).some(([key, value]) => isSettingKey(key) && settings[key] !== value);
 }
 
 export const initLimitedSettings: LimitedSettings = { speed: 1, preservePitch: false };

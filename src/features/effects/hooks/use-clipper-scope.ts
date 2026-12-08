@@ -31,36 +31,44 @@ export function useClipperScope(tabId?: number) {
         timer = setTimeout(() => void sample(), failed ? millisecondsPerSecond : intervalMs);
     }
 
-    async function sample() {
-      const request = generation;
-      const previous = inFlight.current;
-      if (previous !== null) {
-        await previous.then(
-          () => undefined,
-          () => undefined,
-        );
-        if (active && request === generation) schedule();
-        return;
-      }
+    const isCurrent = (request: number) => active && request === generation;
 
+    function showScope(next: ClipScope | null) {
+      failed = false;
+      setScope(next);
+    }
+
+    function showFailure(error: unknown) {
+      if (!failed) warn('Could not update the clip scope.', error);
+      failed = true;
+      setScope(null);
+    }
+
+    async function readScope(request: number) {
       const pending = readClipScope(tab);
       inFlight.current = pending;
       try {
         const next = await pending;
-        if (active && request === generation) {
-          failed = false;
-          setScope(next);
-        }
+        if (isCurrent(request)) showScope(next);
       } catch (error) {
-        if (active && request === generation) {
-          if (!failed) warn('Could not update the clip scope.', error);
-          failed = true;
-          setScope(null);
-        }
+        if (isCurrent(request)) showFailure(error);
       } finally {
         inFlight.current = null;
-        if (active && request === generation) schedule();
       }
+    }
+
+    async function sample() {
+      const request = generation;
+      const previous = inFlight.current;
+      if (previous === null) {
+        await readScope(request);
+      } else {
+        await previous.then(
+          () => undefined,
+          () => undefined,
+        );
+      }
+      if (isCurrent(request)) schedule();
     }
 
     function refresh() {

@@ -46,8 +46,8 @@ export function useExtensionSkin() {
   }, []);
 
   useEffect(() => {
-    if (scheme !== defaultScheme) document.documentElement.dataset.scheme = scheme;
-    else delete document.documentElement.dataset.scheme;
+    if (scheme === defaultScheme) delete document.documentElement.dataset.scheme;
+    else document.documentElement.dataset.scheme = scheme;
   }, [scheme]);
 
   function choose(value: string) {

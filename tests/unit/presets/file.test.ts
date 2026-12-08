@@ -32,7 +32,7 @@ it.each([
   ['a file over 1 MB', new Blob([' '.repeat(1024 * 1024 + 1)]), presetFileError.size],
   [
     'an unreadable file',
-    { size: 1, text: () => Promise.reject(new Error('Gone')) } as unknown as Blob,
+    Object.assign(new Blob([' ']), { text: () => Promise.reject(new Error('Gone')) }),
     presetFileError.read,
   ],
   ['text that is not JSON', new Blob(['presets']), presetFileError.format],

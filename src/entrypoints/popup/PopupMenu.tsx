@@ -22,7 +22,7 @@ export function PopupMenu({
   return (
     <div
       {...props}
-      className="fixed inset-auto top-10.25 right-3.75 m-0 min-w-40 border border-line bg-chrome p-1 text-ink shadow-raised"
+      className="border-line bg-chrome text-ink shadow-raised fixed inset-auto top-10.25 right-3.75 m-0 min-w-40 border p-1"
       popover="auto"
       onToggle={fitPageToMenu}
     >
@@ -38,7 +38,7 @@ type MenuLabelProps = Readonly<{
 
 export function MenuLabel({ as: Label = 'p', children }: MenuLabelProps) {
   return (
-    <Label className={cn('bg-bar px-2 py-0.75 text-bar-text not-first:mt-1', Label === 'legend' && 'w-full')}>
+    <Label className={cn('bg-bar text-bar-text px-2 py-0.75 not-first:mt-1', Label === 'legend' && 'w-full')}>
       {children}
     </Label>
   );
@@ -52,7 +52,7 @@ export function MenuItem({ children, icon, ...props }: MenuItemProps) {
     <button
       {...props}
       type="button"
-      className={cn('relative block w-full py-0.75 pr-2 pl-6 text-left enabled:hover:bg-on enabled:hover:text-on-ink')}
+      className={cn('enabled:hover:bg-on enabled:hover:text-on-ink relative block w-full py-0.75 pr-2 pl-6 text-left')}
     >
       {marker ? <PixelIcon name={marker} className="absolute top-1.5 left-2" /> : null}
       {children}

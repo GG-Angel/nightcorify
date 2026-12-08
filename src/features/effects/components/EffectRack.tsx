@@ -1,7 +1,7 @@
 import autoAnimate from '@formkit/auto-animate';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isEffectAvailable } from '@/domain/effect-availability';
-import { effectBypass, effectId, type Effect, type SettingKey, type Settings } from '@/domain/mix-settings';
+import { effectBypass, effectId, isSettingKey, type Effect, type Settings } from '@/domain/mix-settings';
 import { mixMode, type EditMix } from '@/domain/player-state';
 import { SectionHeading } from '@/components/SectionHeading';
 import { EffectControls } from './EffectControls';
@@ -158,7 +158,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
 
       const bypass = effectBypass[effect];
       if (!enabled) {
-        const keys = Object.keys(bypass) as SettingKey[];
+        const keys = Object.keys(bypass).filter(isSettingKey);
         beforeBypass.current[effect] = Object.fromEntries(keys.map((key) => [key, current[key]]));
       }
       return { ...current, ...(enabled ? (beforeBypass.current[effect] ?? firstTurnedOnSettings[effect]) : bypass) };
@@ -172,7 +172,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   function openChangeHandler(effect: Effect) {
     if (effect === effectId.clipper) return setClipperOpen;
     if (effect === effectId.eq && !eqOpened) return mountEq;
-    return undefined;
+    return;
   }
 
   return (

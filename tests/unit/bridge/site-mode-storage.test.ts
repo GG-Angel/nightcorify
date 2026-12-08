@@ -29,7 +29,7 @@ it('persists limited mode only for the selected origin and clears it on full mod
 it('reports storage read failures and falls back to full mode', async () => {
   const error = new Error('Storage unavailable');
   get.mockRejectedValueOnce(error);
-  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const warning = vi.spyOn(console, 'warn').mockReturnValue(undefined);
 
   await expect(siteMode('https://example.test').load()).resolves.toBe('full');
   expect(warning).toHaveBeenCalledWith(expect.any(String), error);

@@ -17,7 +17,7 @@ export class HardClipper {
   private wet?: ReturnType<HardClipper['createWet']>;
   private taps?: readonly [AnalyserNode, AnalyserNode];
   private samples?: Float32Array<ArrayBuffer>;
-  private enabled = false;
+  private enabled: boolean;
   private drive?: number;
   private ceiling?: number;
   private fadeOut?: ReturnType<typeof setTimeout>;
@@ -29,6 +29,7 @@ export class HardClipper {
     this.input = new Gain({ context });
     this.output = new Gain({ context });
     this.dry = new Gain({ context });
+    this.enabled = false;
     connectSeries(this.input, this.dry, this.output);
   }
 

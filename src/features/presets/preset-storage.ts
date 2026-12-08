@@ -54,9 +54,9 @@ export function preparePresetChange<T>(
   };
 }
 
-export async function commitPresetChanges(...changes: Array<PresetChange | undefined>) {
+export function commitPresetChanges(...changes: Array<PresetChange | undefined>) {
   const pending = changes.filter((change) => change !== undefined);
-  if (!pending.length) return false;
+  if (!pending.length) return Promise.resolve(false);
   return navigator.locks.request(writeLock, { mode: 'exclusive' }, async () => {
     const writes = (await Promise.all(pending.map((change) => change()))).filter((write) => write !== undefined);
     if (!writes.length) return false;

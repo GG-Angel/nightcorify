@@ -35,7 +35,7 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
   return (
     <>
       <SectionHeading>Playback</SectionHeading>
-      <div className="mt-1 grid grid-cols-slider items-center gap-x-2 gap-y-1 border border-line bg-panel p-2 text-text">
+      <div className="grid-cols-slider border-line bg-panel text-text mt-1 grid items-center gap-x-2 gap-y-1 border p-2">
         <AudioSettingSlider
           setting={speedSetting}
           label="Speed"
@@ -45,7 +45,7 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
         <label className="col-span-2 flex items-center gap-2">
           <input
             id={preservePitchId}
-            className="size-3.5 accent-on"
+            className="accent-on size-3.5"
             type="checkbox"
             checked={preservePitch}
             onChange={({ currentTarget: { checked } }) => update({ preservePitch: checked })}

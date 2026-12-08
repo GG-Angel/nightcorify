@@ -7,7 +7,12 @@ import { watchPresets } from '../preset-storage';
 const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 type PickAction = { value: string } | { step: number } | 'init';
 
-function pick<T>(library: PresetLibrary<T>, settings: T, id: string | undefined, action: PickAction) {
+function pick<T>(
+  library: PresetLibrary<T>,
+  settings: T,
+  id: string | undefined,
+  action: PickAction,
+): { settings: T; userPresetId: string | undefined } | undefined {
   if (action === 'init') return { settings: library.init(), userPresetId: undefined };
   const option =
     'step' in action
@@ -73,48 +78,55 @@ export function usePresetPicker(mix: Mix, tabId: number | undefined, readMix: ()
     );
   }, [editMix, id, loadedForMode, missingPreset, mix.mode, tabId]);
 
+  function pickMix(current: Mix, action: PickAction): Mix | undefined {
+    const enabled = action === 'init' ? current.enabled : true;
+    if (current.mode === mixMode.full) {
+      const next = pick(full, current.settings, current.userPresetId, action);
+      return next ? { ...current, ...next, enabled } : undefined;
+    }
+    const next = pick(limited, current.settings, current.userPresetId, action);
+    return next ? { ...current, ...next, enabled } : undefined;
+  }
+
   function choose(action: PickAction) {
     editMix((current) => {
       if (current.mode !== mix.mode) return current;
-      const enabled = action === 'init' ? current.enabled : true;
-      if (current.mode === mixMode.full) {
-        const next = pick(full, current.settings, current.userPresetId, action);
-        if (!next) return current;
-        selectionVersions.current.full++;
-        return { ...current, ...next, enabled };
-      }
-      const next = pick(limited, current.settings, current.userPresetId, action);
+      const next = pickMix(current, action);
       if (!next) return current;
-      selectionVersions.current.limited++;
-      return { ...current, ...next, enabled };
+      selectionVersions.current[current.mode]++;
+      return next;
     });
+  }
+
+  async function overwrite(current: Mix) {
+    if (id === undefined || current.userPresetId !== id || !view.canDelete) return false;
+    return current.mode === mixMode.full
+      ? await full.save(id, current.settings)
+      : await limited.save(id, current.settings);
+  }
+
+  async function saveAsNew(current: Mix, name: string) {
+    const mode = current.mode;
+    const version = ++selectionVersions.current[mode];
+    const savedId =
+      current.mode === mixMode.full
+        ? await full.saveAs(current.settings, name)
+        : await limited.saveAs(current.settings, name);
+    editMix((latest) =>
+      latest.mode === mode &&
+      latest.userPresetId === current.userPresetId &&
+      selectionVersions.current[mode] === version
+        ? { ...latest, userPresetId: savedId }
+        : latest,
+    );
+    return true;
   }
 
   async function save(name?: string) {
     const current = readMix();
-    const mode = current.mode;
-    if (mode !== mix.mode || !loadedForMode) return false;
-    if (name !== undefined) {
-      const version = ++selectionVersions.current[mode];
-      const savedId =
-        current.mode === mixMode.full
-          ? await full.saveAs(current.settings, name)
-          : await limited.saveAs(current.settings, name);
-      editMix((latest) =>
-        latest.mode === mode &&
-        latest.userPresetId === current.userPresetId &&
-        selectionVersions.current[mode] === version
-          ? { ...latest, userPresetId: savedId }
-          : latest,
-      );
-    } else {
-      if (id === undefined || current.userPresetId !== id || !view.canDelete) return false;
-      const saved =
-        current.mode === mixMode.full
-          ? await full.save(id, current.settings)
-          : await limited.save(id, current.settings);
-      if (!saved) return false;
-    }
+    if (current.mode !== mix.mode || !loadedForMode) return false;
+    const saved = name === undefined ? await overwrite(current) : await saveAsNew(current, name);
+    if (!saved) return false;
     refresh();
     return true;
   }

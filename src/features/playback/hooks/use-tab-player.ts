@@ -8,14 +8,14 @@ import { createMixSync } from '../popup/player-mix-sync';
 
 const tabPollIntervalMs = 900;
 
-type PlayerView = {
+interface PlayerView {
   mix: Mix;
   fullSettings: Settings;
   player?: PlayerState;
   tabId?: number;
   sampleRate?: number;
   unavailable?: boolean;
-};
+}
 
 export function useTabPlayer() {
   const [view, setView] = useState<PlayerView>({ mix: defaultMix, fullSettings: defaultMix.settings });

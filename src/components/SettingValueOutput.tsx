@@ -5,7 +5,7 @@ export function SettingValueOutput({ children, ...props }: Readonly<Omit<Compone
     <output
       aria-live="off"
       {...props}
-      className="rounded-xs bg-button px-2 py-px text-center whitespace-nowrap text-ink"
+      className="bg-button text-ink rounded-xs px-2 py-px text-center whitespace-nowrap"
     >
       {children}
     </output>

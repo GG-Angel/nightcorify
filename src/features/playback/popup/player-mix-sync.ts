@@ -3,13 +3,13 @@ import { mixMode, type Mix, type PlayerState } from '@/domain/player-state';
 import { defaultMix } from '../default-player-mix';
 import { playerMessage, type Command } from '@/features/playback/player-message-protocol';
 
-type MixSyncOptions = {
+interface MixSyncOptions {
   openTab: () => Promise<number>;
   sendCommand: (tabId: number, command: Command) => Promise<PlayerState>;
   onEdit: (mix: Mix) => void;
   onPlayerState: (state: PlayerState) => void;
   onUnavailable: (error: unknown) => void;
-};
+}
 
 function playerStatesMatch(a: PlayerState, b: PlayerState) {
   if (
@@ -39,6 +39,20 @@ export function createMixSync({ openTab, sendCommand, onEdit, onPlayerState, onU
     onUnavailable(error);
   }
 
+  function shouldPublish(command: Command, tabState: PlayerState) {
+    return command.type === playerMessage.set || !confirmed || !playerStatesMatch(confirmed, tabState);
+  }
+
+  function handleReply(command: Command, tabState: PlayerState) {
+    if (hasUnsentChanges) {
+      void sync();
+    } else if (shouldPublish(command, tabState)) {
+      confirmed = tabState;
+      mix = tabState;
+      onPlayerState(tabState);
+    }
+  }
+
   async function sync() {
     if (tabId === undefined || isRequestInFlight) return;
 
@@ -56,14 +70,7 @@ export function createMixSync({ openTab, sendCommand, onEdit, onPlayerState, onU
       isRequestInFlight = false;
     }
 
-    if (stopped) return;
-    if (hasUnsentChanges) {
-      void sync();
-    } else if (command.type === playerMessage.set || !confirmed || !playerStatesMatch(confirmed, tabState)) {
-      confirmed = tabState;
-      mix = tabState;
-      onPlayerState(tabState);
-    }
+    if (!stopped) handleReply(command, tabState);
   }
 
   return {

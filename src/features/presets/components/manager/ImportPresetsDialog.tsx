@@ -76,7 +76,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
   const chooser = useRef<HTMLButtonElement>(null);
   const reads = useRef(0);
   const errorId = useId();
-  const [file, setFile] = useState<{ name: string; rows: ImportRow[] }>();
+  const [file, setFile] = useState<{ name: string; rows: ImportRow[] } | undefined>();
   const [error, setError] = useState<string>();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [reading, setReading] = useState(false);
@@ -153,7 +153,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
       />
       {file ? (
         <>
-          <div className="flex h-8 items-center justify-between gap-2 rounded-xs border border-shade bg-button pr-0.75 pl-2">
+          <div className="border-shade bg-button flex h-8 items-center justify-between gap-2 rounded-xs border pr-0.75 pl-2">
             <b className="min-w-0 truncate" title={file.name}>
               {file.name}
             </b>
@@ -191,7 +191,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
           <p>Choose a Nightcorify preset file (.json).</p>
           <div
             className={cn(
-              'mt-3 grid min-h-28 flex-1 place-content-center justify-items-center gap-2 rounded-xs border-2 border-dashed border-shade bg-button p-3 text-center',
+              'border-shade bg-button mt-3 grid min-h-28 flex-1 place-content-center justify-items-center gap-2 rounded-xs border-2 border-dashed p-3 text-center',
               error && 'border-notice',
               dragging && 'border-on bg-on/24',
             )}

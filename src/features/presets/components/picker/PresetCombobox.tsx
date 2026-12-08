@@ -14,7 +14,10 @@ const typeaheadTimeoutMs = 500;
 const isActivationKey = (key: string) => key === 'Enter' || key === ' ';
 
 type PresetOption = PresetName & { value: string };
-type PresetGroup = { label: string; options: readonly PresetOption[] };
+interface PresetGroup {
+  label: string;
+  options: readonly PresetOption[];
+}
 
 function groupPresetOptions(builtins: readonly PresetOption[], users: readonly PresetOption[]) {
   const groups: PresetGroup[] = [
@@ -186,14 +189,14 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
         popover="auto"
         role="listbox"
         aria-label="Presets"
-        className="fixed inset-auto m-0 scrollbar-none overflow-y-auto overscroll-contain border border-line bg-button text-ink"
+        className="border-line bg-button text-ink fixed inset-auto m-0 scrollbar-none overflow-y-auto overscroll-contain border"
         onToggle={(event) => setOpen(event.currentTarget.matches(':popover-open'))}
       >
         {open
           ? groups.map((group) =>
               group.options.length ? (
                 <fieldset key={group.label} aria-label={group.label} className="min-w-0">
-                  <div className="bg-bar px-2 py-0.75 text-bar-text" aria-hidden="true">
+                  <div className="bg-bar text-bar-text px-2 py-0.75" aria-hidden="true">
                     {group.label}
                   </div>
                   {group.options.map((option) => (
@@ -204,7 +207,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
                       tabIndex={-1}
                       aria-selected={option.value === selectedValue}
                       data-active={option.value === activeValue}
-                      className="relative flex cursor-pointer justify-between gap-2 py-0.75 pr-2 pl-6 wrap-anywhere hover:bg-on hover:text-on-ink data-[active=true]:bg-on data-[active=true]:text-on-ink"
+                      className="hover:bg-on hover:text-on-ink data-[active=true]:bg-on data-[active=true]:text-on-ink relative flex cursor-pointer justify-between gap-2 py-0.75 pr-2 pl-6 wrap-anywhere"
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => select(option.value)}
                       onKeyDown={(event) => {

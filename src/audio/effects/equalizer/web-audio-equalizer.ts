@@ -73,7 +73,7 @@ export class Equalizer {
 
   private createWet(eq: EqSettings) {
     const bands = eq.enabled ? eqBands.filter((band) => eq[band].gain !== flatEqGainDb) : [];
-    if (!bands.length) return undefined;
+    if (!bands.length) return;
     const filters = bands.map((band) => {
       const { b0, b1, b2, a1, a2 } = eqCoefficients(band, eqParameters(eq, band), this.context.sampleRate);
       return this.context.rawContext.createIIRFilter([b0, b1, b2], [1, a1, a2]);

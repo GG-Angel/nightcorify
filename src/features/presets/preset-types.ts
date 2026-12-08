@@ -1,8 +1,14 @@
 import type { LimitedSettings, Settings } from '@/domain/mix-settings';
 
-export type SavedPreset<T> = { name: string; settings: T };
+export interface SavedPreset<T> {
+  name: string;
+  settings: T;
+}
 export type PresetSnapshot<T> = Record<string, SavedPreset<T>>;
-export type PresetName = { name: string; duplicateNumber?: number };
+export interface PresetName {
+  name: string;
+  duplicateNumber?: number;
+}
 
 export type PresetFileEntry =
   | { mode: 'full'; name: string; settings: Settings }

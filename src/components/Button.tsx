@@ -28,7 +28,7 @@ export function Button({
       {...props}
       type={type}
       className={cn(
-        'grid place-items-center rounded-xs border border-line bg-button text-ink shadow-key enabled:active:translate-y-px aria-pressed:bg-on aria-pressed:text-on-ink aria-pressed:shadow-key-pressed',
+        'border-line bg-button text-ink shadow-key aria-pressed:bg-on aria-pressed:text-on-ink aria-pressed:shadow-key-pressed grid place-items-center rounded-xs border enabled:active:translate-y-px',
         sizeClass[size],
         icon && 'grid-flow-col gap-2',
         primary

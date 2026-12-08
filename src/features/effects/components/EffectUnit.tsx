@@ -30,10 +30,10 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
   const enabled = isEffectOn(effect, settings);
 
   return (
-    <div className="relative mt-1 border border-line bg-panel text-text" id={effectUnitId(effect)}>
+    <div className="border-line bg-panel text-text relative mt-1 border" id={effectUnitId(effect)}>
       <button
         id={`${effect}-move`}
-        className="absolute top-0 left-0 grid h-7 w-5.5 cursor-grab touch-none place-items-center text-shade select-none"
+        className="text-shade absolute top-0 left-0 grid h-7 w-5.5 cursor-grab touch-none place-items-center select-none"
         type="button"
         aria-label={`Move ${title}`}
         aria-keyshortcuts="ArrowUp ArrowDown"
@@ -49,7 +49,7 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
       </button>
       <input
         id={`${effect}-on`}
-        className="peer absolute top-1.75 left-5.5 size-3.5 accent-on"
+        className="peer accent-on absolute top-1.75 left-5.5 size-3.5"
         type="checkbox"
         aria-label={`${title} on`}
         checked={enabled}
@@ -64,7 +64,7 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
         <summary
           id={`${effect}-header`}
           title={effect === effectId.pitch ? 'Experimental Signalsmith Stretch effect' : undefined}
-          className="flex h-7 cursor-pointer list-none items-center gap-2 pr-2 pl-11 select-none focus-visible:-outline-offset-3 details-marker:hidden"
+          className="details-marker:hidden flex h-7 cursor-pointer list-none items-center gap-2 pr-2 pl-11 select-none focus-visible:-outline-offset-3"
           onPointerDown={startPress}
         >
           {title}{' '}

@@ -18,7 +18,10 @@ const test = extensionTest.extend<{ manager: Page }>({
   },
 });
 
-type Seed = { full?: Array<[string, Settings]>; limited?: Array<[string, LimitedSettings]> };
+interface Seed {
+  full?: Array<[string, Settings]>;
+  limited?: Array<[string, LimitedSettings]>;
+}
 
 function seed(page: Page, presets: Seed) {
   return page.evaluate((seeded) => {
@@ -35,10 +38,16 @@ function seed(page: Page, presets: Seed) {
 
 const storedNames = (page: Page) =>
   page.evaluate(async () => {
-    type Stored = { order: string[]; entries: Record<string, { name: string }> } | undefined;
-    const stored = await chrome.storage.local.get(['userPresetsFull', 'userPresetsLimited']);
-    const names = (library: Stored) => library?.order.map((id) => library.entries[id]?.name) ?? [];
-    return { full: names(stored.userPresetsFull as Stored), limited: names(stored.userPresetsLimited as Stored) };
+    interface Library {
+      order: string[];
+      entries: Record<string, { name: string }>;
+    }
+    const stored = await chrome.storage.local.get<{ userPresetsFull?: Library; userPresetsLimited?: Library }>([
+      'userPresetsFull',
+      'userPresetsLimited',
+    ]);
+    const names = (library?: Library) => library?.order.map((id) => library.entries[id]?.name) ?? [];
+    return { full: names(stored.userPresetsFull), limited: names(stored.userPresetsLimited) };
   });
 
 async function chooseFile(page: Page, name: string, contents: unknown) {
@@ -380,9 +389,10 @@ test.describe('preset manager', () => {
 
     expect(await storedNames(manager)).toEqual({ full: ['Chill'], limited: [] });
     const speeds = await manager.evaluate(async () => {
-      const { userPresetsFull } = await chrome.storage.local.get('userPresetsFull');
-      const library = userPresetsFull as { entries: Record<string, { settings: Settings }> };
-      return Object.values(library.entries).map(({ settings }) => settings.speed);
+      const { userPresetsFull } = await chrome.storage.local.get<{
+        userPresetsFull: { entries: Record<string, { settings: Settings }> };
+      }>('userPresetsFull');
+      return Object.values(userPresetsFull.entries).map(({ settings }) => settings.speed);
     });
     expect(speeds).toEqual([1.4]);
   });

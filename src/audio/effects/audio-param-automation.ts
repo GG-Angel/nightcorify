@@ -2,12 +2,12 @@
 
 import { effectRampSeconds } from './effect-transition-timing';
 
-type RampPoint = {
+interface RampPoint {
   setRampPoint(time: number): unknown;
   getValueAtTime(time: number): number | string;
   cancelScheduledValues(time: number): unknown;
   setValueAtTime(value: number | string, time: number): unknown;
-};
+}
 
 const needsHoldFallback = () =>
   typeof AudioParam !== 'undefined' && typeof AudioParam.prototype.cancelAndHoldAtTime !== 'function';

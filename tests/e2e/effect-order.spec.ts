@@ -37,8 +37,10 @@ test.describe('Firefox-targeted build', () => {
 
     await saveAsPreset(reopened, 'Reordered mix');
     const settings = await reopened.evaluate(async () => {
-      const { userPresetsFull } = await chrome.storage.local.get('userPresetsFull');
-      const { entries } = userPresetsFull as { entries: Record<string, { name: string; settings: unknown }> };
+      const { userPresetsFull } = await chrome.storage.local.get<{
+        userPresetsFull: { entries: Record<string, { name: string; settings: unknown }> };
+      }>('userPresetsFull');
+      const { entries } = userPresetsFull;
       return Object.values(entries).find(({ name }) => name === 'Reordered mix')?.settings;
     });
     expect(settings).toMatchObject({
