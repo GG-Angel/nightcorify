@@ -253,6 +253,7 @@ export function EqualizerEditor({
       </div>
       <Button
         id="eq-reset"
+        icon="reset"
         className="justify-self-start"
         onClick={() => {
           update((current) => ({ ...initEq, enabled: current.enabled }));

@@ -76,15 +76,15 @@ export function PresetManager() {
         Your Presets
       </h2>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button size="large" disabled={!ready} onClick={() => setDialog(dialogKind.import)}>
+        <Button size="large" icon="import" disabled={!ready} onClick={() => setDialog(dialogKind.import)}>
           Import&hellip;
         </Button>
         <div className="ml-auto flex items-center gap-2">
           {count > 0 && <span>{count} selected</span>}
-          <Button size="large" disabled={!ready || !count} onClick={exportSelection}>
+          <Button size="large" icon="export" disabled={!ready || !count} onClick={exportSelection}>
             Export
           </Button>
-          <Button size="large" disabled={!ready || !count} onClick={() => setDialog(dialogKind.delete)}>
+          <Button size="large" icon="delete" disabled={!ready || !count} onClick={() => setDialog(dialogKind.delete)}>
             Delete
           </Button>
         </div>

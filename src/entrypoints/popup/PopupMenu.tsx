@@ -3,7 +3,7 @@
 
 import type { ComponentProps, ReactNode, ToggleEvent } from 'react';
 import { cn } from '@/lib/class-names';
-import { PixelIcon } from '@/components/PixelIcon';
+import { PixelIcon, type PixelIconName } from '@/components/PixelIcon';
 
 function fitPageToMenu({ currentTarget: menu, newState }: ToggleEvent<HTMLDivElement>) {
   const page = document.documentElement.style;
@@ -44,18 +44,17 @@ export function MenuLabel({ as: Label = 'p', children }: MenuLabelProps) {
   );
 }
 
-export function MenuItem({ children, ...props }: Readonly<Omit<ComponentProps<'button'>, 'className' | 'type'>>) {
-  const toggle = props['aria-pressed'] !== undefined;
+type MenuItemProps = Readonly<Omit<ComponentProps<'button'>, 'className' | 'type'> & { icon?: PixelIconName }>;
+
+export function MenuItem({ children, icon, ...props }: MenuItemProps) {
+  const marker = props['aria-pressed'] === true ? 'check' : icon;
   return (
     <button
       {...props}
       type="button"
-      className={cn(
-        'block w-full py-0.75 pr-2 text-left enabled:hover:bg-on enabled:hover:text-on-ink',
-        toggle ? 'relative pl-6' : 'pl-2',
-      )}
+      className={cn('relative block w-full py-0.75 pr-2 pl-6 text-left enabled:hover:bg-on enabled:hover:text-on-ink')}
     >
-      {props['aria-pressed'] === true && <PixelIcon name="check" className="absolute top-1.5 left-2" />}
+      {marker && <PixelIcon name={marker} className="absolute top-1.5 left-2" />}
       {children}
     </button>
   );

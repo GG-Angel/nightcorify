@@ -72,7 +72,7 @@ export function EffectUnit({ effect, settings, startPress, moveBy, toggle, chang
             {enabled ? summarizeEffect(effect, settings) : 'off'}
           </span>
           <PixelIcon name="expand" className="in-open:hidden" />
-          <PixelIcon name="dropdown" className="hidden in-open:block" />
+          <PixelIcon name="collapse" className="hidden in-open:block" />
         </summary>
         {children}
       </details>

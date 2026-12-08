@@ -102,6 +102,7 @@ export function PopupApp() {
         <MenuLabel>Presets</MenuLabel>
         <MenuItem
           id={presetAction.save}
+          icon="save"
           aria-keyshortcuts={`Control+${saveShortcutLabel} Meta+${saveShortcutLabel}`}
           disabled={presets.view.unsavedValue === undefined}
           onClick={() => chooseMenuAction(() => updatePresets(presetAction.save))}
@@ -110,6 +111,7 @@ export function PopupApp() {
         </MenuItem>
         <MenuItem
           id="save-as"
+          icon="saveAs"
           disabled={!presets.canSaveAs}
           onClick={() =>
             chooseMenuAction(() => {
@@ -122,6 +124,7 @@ export function PopupApp() {
         </MenuItem>
         <MenuItem
           id="init"
+          icon="init"
           title="Reset playback controls and every effect"
           disabled={!presets.ready}
           onClick={() => chooseMenuAction(() => presets.choose('init'))}
@@ -130,6 +133,7 @@ export function PopupApp() {
         </MenuItem>
         <MenuItem
           id={presetAction.delete}
+          icon="delete"
           disabled={!presets.view.canDelete}
           onClick={() => chooseMenuAction(() => updatePresets(presetAction.delete))}
         >
@@ -138,6 +142,7 @@ export function PopupApp() {
         <hr className="my-1 border-shade" />
         <MenuItem
           id="manage-presets"
+          icon="openTab"
           onClick={() =>
             chooseMenuAction(
               () => void openOptionsPage().catch((error: unknown) => warn('Could not open the preset manager.', error)),

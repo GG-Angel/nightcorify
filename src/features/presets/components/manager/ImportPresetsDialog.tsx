@@ -157,7 +157,13 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
             <b className="min-w-0 truncate" title={file.name}>
               {file.name}
             </b>
-            <Button ref={chooser} className="flex-none" disabled={pending} onClick={() => input.current?.click()}>
+            <Button
+              ref={chooser}
+              className="flex-none"
+              icon="chooseFile"
+              disabled={pending}
+              onClick={() => input.current?.click()}
+            >
               Change file&hellip;
             </Button>
           </div>
@@ -195,6 +201,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
             <Button
               ref={chooser}
               size="large"
+              icon="chooseFile"
               aria-describedby={error ? errorId : undefined}
               onClick={() => input.current?.click()}
             >
