@@ -7,7 +7,7 @@ export interface SavedPreset<T> {
 export type PresetSnapshot<T> = Record<string, SavedPreset<T>>;
 export interface PresetName {
   name: string;
-  duplicateNumber?: number;
+  duplicateNumber?: number | undefined;
 }
 
 export type PresetFileEntry =

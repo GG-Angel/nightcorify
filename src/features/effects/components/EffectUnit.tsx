@@ -21,7 +21,7 @@ type EffectUnitProps = Readonly<{
   startPress: (event: PointerEvent) => void;
   moveBy: (step: number) => void;
   toggle: (enabled: boolean) => void;
-  changeOpen?: (open: boolean) => void;
+  changeOpen?: ((open: boolean) => void) | undefined;
   children: ReactNode;
 }>;
 

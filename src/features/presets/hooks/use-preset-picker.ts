@@ -42,7 +42,7 @@ function pick<T>(
     'step' in action
       ? library.pickNeighbor(library.view(settings, id).selectedValue, action.step)
       : library.pick(action.value);
-  if (option) return { settings: { ...option.settings }, userPresetId: option.id };
+  return option && { settings: { ...option.settings }, userPresetId: option.id };
 }
 
 export function usePresetPicker(

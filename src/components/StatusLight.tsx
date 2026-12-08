@@ -2,11 +2,10 @@ import type { ComponentProps, JSX } from 'react';
 import { cn } from '@/lib/class-names';
 
 type StatusLightProps = Readonly<{
-  id?: string;
-  mode?: string;
+  id?: string | undefined;
+  mode?: string | undefined;
 }>;
 
-// The top margin centers the light on the first 18px line of the text beside it.
 export function StatusLight({ id, mode }: StatusLightProps): JSX.Element {
   return (
     <span

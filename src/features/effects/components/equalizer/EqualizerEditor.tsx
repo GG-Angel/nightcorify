@@ -59,7 +59,7 @@ const axisLabels = (
 
 type EqualizerEditorProps = Readonly<{
   eq: EqSettings;
-  sampleRate?: number;
+  sampleRate?: number | undefined;
   disabled: boolean;
   update: (edit: (eq: EqSettings) => EqSettings) => void;
 }>;

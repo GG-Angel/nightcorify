@@ -6,6 +6,9 @@
     "noEmit": true,
     "noUncheckedIndexedAccess": true,
     "declaration": true,
-    "isolatedDeclarations": true
+    "isolatedDeclarations": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "erasableSyntaxOnly": true
   }
 }

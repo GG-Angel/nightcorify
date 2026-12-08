@@ -21,8 +21,8 @@ const plot = (trace: number[]) =>
   trace.map((sample, i) => `${i ? 'L' : 'M'}${pointX[i]} ${formatSvgCoordinate(sampleY(sample))}`).join(' ');
 
 type ClipperScopeProps = Readonly<{
-  tabId?: number;
-  ceiling?: number;
+  tabId?: number | undefined;
+  ceiling?: number | undefined;
 }>;
 
 export function ClipperScope({ tabId, ceiling }: ClipperScopeProps): JSX.Element {

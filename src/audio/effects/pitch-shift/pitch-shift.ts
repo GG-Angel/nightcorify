@@ -14,16 +14,16 @@ const bypassSemitones = effectBypass.pitch.pitchShift;
 export class PitchShift {
   readonly input: Gain;
   readonly output: CrossFade;
-  private node?: Awaited<ReturnType<typeof import('signalsmith-stretch').default>>;
+  private node: Awaited<ReturnType<typeof import('signalsmith-stretch').default>> | undefined;
   private state: PitchStatus = pitchStatus.idle;
   private target = bypassSemitones;
   private wet = false;
+  private readonly nativeContext: AudioContext | undefined;
+  private readonly refresh: () => void;
 
-  constructor(
-    context: Context,
-    private readonly nativeContext: AudioContext | undefined,
-    private readonly refresh: () => void,
-  ) {
+  constructor(context: Context, nativeContext: AudioContext | undefined, refresh: () => void) {
+    this.nativeContext = nativeContext;
+    this.refresh = refresh;
     this.input = new Gain({ context });
     this.output = new CrossFade({ context, fade: 0 });
     this.input.connect(this.output.a);

@@ -6,7 +6,7 @@ import { glide } from '../audio-param-automation';
 
 export class ReverbEffect {
   readonly node: Reverb;
-  private wet?: number;
+  private wet: number | undefined;
 
   constructor(context: Context, decay: number) {
     this.node = new Reverb({ context, decay, wet: 0 });

@@ -11,10 +11,10 @@ const tabPollIntervalMs = 900;
 interface PlayerView {
   mix: Mix;
   fullSettings: Settings;
-  player?: PlayerState;
-  tabId?: number;
-  sampleRate?: number;
-  unavailable?: boolean;
+  player?: PlayerState | undefined;
+  tabId?: number | undefined;
+  sampleRate?: number | undefined;
+  unavailable?: boolean | undefined;
 }
 
 export interface TabPlayer extends PlayerView {

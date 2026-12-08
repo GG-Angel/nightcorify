@@ -33,9 +33,9 @@ function statusMessage(player?: PlayerState, unavailable?: boolean) {
 }
 
 type PlayerStatusProps = Readonly<{
-  player?: PlayerState;
-  unavailable?: boolean;
-  presetError?: string;
+  player?: PlayerState | undefined;
+  unavailable?: boolean | undefined;
+  presetError?: string | undefined;
   dismissPresetError: () => void;
 }>;
 

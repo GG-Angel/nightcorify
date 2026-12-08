@@ -25,7 +25,7 @@ type PresetTableProps<Row extends PresetRow> = Readonly<{
   select: (keys: ReadonlySet<string>) => void;
   renderName: (row: Row) => ReactNode;
   empty?: ReactNode;
-  highlighted?: ReadonlySet<string>;
+  highlighted?: ReadonlySet<string> | undefined;
   disabled?: boolean;
   className?: string;
 }>;

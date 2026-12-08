@@ -13,8 +13,8 @@ type EffectControlsProps = Readonly<{
   effect: Effect;
   settings: Settings;
   disabled: boolean;
-  tabId?: number;
-  sampleRate?: number;
+  tabId?: number | undefined;
+  sampleRate?: number | undefined;
   edit: (update: (settings: Settings) => Settings) => void;
 }>;
 

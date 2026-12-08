@@ -16,23 +16,26 @@ interface Route {
 }
 
 export class AudioRack {
-  private readonly nativeContext?: AudioContext;
+  private readonly nativeContext: AudioContext | undefined;
   private readonly context: Context;
   private readonly createSource: (media: HTMLMediaElement) => MediaSource;
   private readonly sources = new WeakMap<HTMLMediaElement, MediaSource>();
-  private rack?: EffectChain;
-  private pitch?: PitchShift;
-  private route?: Route;
+  private rack: EffectChain | undefined;
+  private pitch: PitchShift | undefined;
+  private route: Route | undefined;
+  private readonly refresh: () => void;
 
   constructor(
-    private readonly refresh: () => void,
+    refresh: () => void,
     audio?: { context: AudioContext | OfflineAudioContext; createSource: (media: HTMLMediaElement) => MediaSource },
   ) {
+    this.refresh = refresh;
     const context =
       audio?.context ??
       (!import.meta.env.FIREFOX && typeof AudioContext === 'function' ? new AudioContext() : undefined);
     this.nativeContext = typeof AudioContext === 'function' && context instanceof AudioContext ? context : undefined;
-    this.context = new Context({ context, clockSource: 'offline', lookAhead: 0 });
+    const timing = { clockSource: 'offline', lookAhead: 0 } as const;
+    this.context = new Context(context ? { ...timing, context } : timing);
     this.createSource = audio?.createSource ?? ((media) => this.context.createMediaElementSource(media));
     setContext(this.context);
     this.context.on('statechange', refresh);

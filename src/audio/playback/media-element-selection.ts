@@ -33,10 +33,13 @@ export interface MediaRefresh {
 }
 
 export class MediaSelection {
-  private selected?: HTMLMediaElement;
-  private active?: { media: HTMLMediaElement; originalSpeed: number; originalPreservesPitch: boolean };
+  private selected: HTMLMediaElement | undefined;
+  private active: { media: HTMLMediaElement; originalSpeed: number; originalPreservesPitch: boolean } | undefined;
+  private readonly bypassAudio: () => void;
 
-  constructor(private readonly bypassAudio: () => void) {}
+  constructor(bypassAudio: () => void) {
+    this.bypassAudio = bypassAudio;
+  }
 
   refresh(enabled: boolean): MediaRefresh {
     const media = findMedia(this.selected);

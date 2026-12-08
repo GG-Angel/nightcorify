@@ -15,7 +15,7 @@ type DialogKind = (typeof dialogKind)[keyof typeof dialogKind];
 interface SuccessNotice {
   action: 'Imported' | 'Exported' | 'Deleted';
   count: number;
-  highlighted?: ReadonlySet<string>;
+  highlighted?: ReadonlySet<string> | undefined;
 }
 
 function presetTableEmptyMessage(loaded: boolean | undefined) {

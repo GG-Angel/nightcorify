@@ -8,7 +8,7 @@ import { SavePresetAsForm } from './SavePresetAsForm';
 type PresetPickerProps = Readonly<{
   presets: PresetPickerState;
   available: boolean;
-  saveAs?: { name: string; key: number };
+  saveAs?: { name: string; key: number } | undefined;
   closeSaveAs: () => boolean;
 }>;
 

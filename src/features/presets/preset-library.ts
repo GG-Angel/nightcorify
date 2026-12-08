@@ -22,7 +22,7 @@ export interface PreparedAdd {
 
 export interface PresetView {
   selectedValue: string;
-  unsavedValue?: string;
+  unsavedValue?: string | undefined;
   canDelete: boolean;
 }
 
@@ -30,8 +30,10 @@ export class PresetLibrary<T> {
   private userPresets: PresetSnapshot<T> = {};
   private readonly builtinOptions: readonly PresetOption<T>[];
   private savedOptions: readonly UserPresetOption<T>[] = [];
+  private readonly config: PresetConfig<T>;
 
-  constructor(private readonly config: PresetConfig<T>) {
+  constructor(config: PresetConfig<T>) {
+    this.config = config;
     this.builtinOptions = Object.entries(config.builtins).map(([name, settings]) => ({
       name,
       value: builtinOptionValue(name),

@@ -13,7 +13,7 @@ const pitchDecimalPlaces = 1;
 
 type PlaybackControlsProps = Readonly<{
   mix: Mix;
-  player?: PlayerState;
+  player?: PlayerState | undefined;
   editMix: EditMix;
 }>;
 

@@ -2,7 +2,7 @@ import { cn } from '@/lib/class-names';
 import type { JSX } from 'react';
 
 type PresetDuplicateNumberProps = Readonly<{
-  number?: number;
+  number?: number | undefined;
   className?: string;
 }>;
 

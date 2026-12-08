@@ -20,8 +20,8 @@ type EffectRackProps = Readonly<{
   settings: Settings;
   hidden: boolean;
   disabled: boolean;
-  tabId?: number;
-  sampleRate?: number;
+  tabId?: number | undefined;
+  sampleRate?: number | undefined;
   editMix: EditMix;
 }>;
 
@@ -169,10 +169,9 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     if (open) setEqOpened(true);
   }
 
-  function openChangeHandler(effect: Effect) {
+  function openChangeHandler(effect: Effect): ((open: boolean) => void) | undefined {
     if (effect === effectId.clipper) return setClipperOpen;
-    if (effect === effectId.eq && !eqOpened) return mountEq;
-    return;
+    return effect === effectId.eq && !eqOpened ? mountEq : undefined;
   }
 
   return (

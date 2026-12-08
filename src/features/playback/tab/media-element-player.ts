@@ -16,17 +16,18 @@ export class MediaPlayer {
   private enabled: boolean = defaultMix.enabled;
   private fullSettings: Settings = defaultMix.settings;
   private limitedSettings = initLimitedSettings;
-  private fullPresetId?: string;
-  private limitedPresetId?: string;
-  private observedMode?: Mode;
+  private fullPresetId: string | undefined;
+  private limitedPresetId: string | undefined;
+  private observedMode: Mode | undefined;
   private readonly selection = new MediaSelection(() => this.rack?.bypass());
-  private rack?: AudioRack;
+  private rack: AudioRack | undefined;
   private readonly unroutableMedia = new WeakSet<HTMLMediaElement>();
+  private mode: Mode;
+  private readonly rememberMode: (mode: Mode) => void;
 
-  constructor(
-    private mode: Mode,
-    private readonly rememberMode: (mode: Mode) => void,
-  ) {
+  constructor(mode: Mode, rememberMode: (mode: Mode) => void) {
+    this.mode = mode;
+    this.rememberMode = rememberMode;
     for (const type of mediaEvents) document.addEventListener(type, (event) => this.onMediaEvent(event), true);
     for (const type of ['click', 'keydown']) {
       document.addEventListener(

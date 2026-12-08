@@ -14,18 +14,19 @@ export class HardClipper {
   readonly input: Gain;
   readonly output: Gain;
   private readonly dry: Gain;
-  private wet?: ReturnType<HardClipper['createWet']>;
-  private taps?: readonly [AnalyserNode, AnalyserNode];
-  private samples?: Float32Array<ArrayBuffer>;
+  private wet: ReturnType<HardClipper['createWet']> | undefined;
+  private taps: readonly [AnalyserNode, AnalyserNode] | undefined;
+  private samples: Float32Array<ArrayBuffer> | undefined;
   private enabled: boolean;
-  private drive?: number;
-  private ceiling?: number;
-  private fadeOut?: ReturnType<typeof setTimeout>;
+  private drive: number | undefined;
+  private ceiling: number | undefined;
+  private fadeOut: ReturnType<typeof setTimeout> | undefined;
+  private readonly context: Context;
+  private readonly refresh: () => void;
 
-  constructor(
-    private readonly context: Context,
-    private readonly refresh: () => void,
-  ) {
+  constructor(context: Context, refresh: () => void) {
+    this.context = context;
+    this.refresh = refresh;
     this.input = new Gain({ context });
     this.output = new Gain({ context });
     this.dry = new Gain({ context });

@@ -15,16 +15,17 @@ export class Equalizer {
   readonly input: Gain;
   readonly output: Gain;
   private readonly dry: Gain;
-  private wet?: { filters: IIRFilterNode[]; level: Gain };
+  private wet: { filters: IIRFilterNode[]; level: Gain } | undefined;
   private target = initEq;
   private applied = initEq;
-  private transition?: ReturnType<typeof setTimeout>;
+  private transition: ReturnType<typeof setTimeout> | undefined;
   private failed = false;
+  private readonly context: Context;
+  private readonly refresh: () => void;
 
-  constructor(
-    private readonly context: Context,
-    private readonly refresh: () => void,
-  ) {
+  constructor(context: Context, refresh: () => void) {
+    this.context = context;
+    this.refresh = refresh;
     this.input = new Gain({ context });
     this.output = new Gain({ context });
     this.dry = new Gain({ context });
