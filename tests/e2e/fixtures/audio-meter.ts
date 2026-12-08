@@ -4,9 +4,9 @@ import { test as extensionTest } from './extension';
 declare const chrome: typeof import('wxt/browser').browser;
 
 export async function withoutNativeHold(popup: Page, tabId: number) {
-  await popup.evaluate(async (tabId) => {
+  await popup.evaluate(async (targetTabId) => {
     await chrome.scripting.executeScript({
-      target: { tabId },
+      target: { tabId: targetTabId },
       func: () => {
         Object.defineProperty(AudioParam.prototype, 'cancelAndHoldAtTime', { value: undefined });
       },

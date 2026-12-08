@@ -54,7 +54,7 @@ export function MenuItem({ children, icon, ...props }: MenuItemProps) {
       type="button"
       className={cn('relative block w-full py-0.75 pr-2 pl-6 text-left enabled:hover:bg-on enabled:hover:text-on-ink')}
     >
-      {marker && <PixelIcon name={marker} className="absolute top-1.5 left-2" />}
+      {marker ? <PixelIcon name={marker} className="absolute top-1.5 left-2" /> : null}
       {children}
     </button>
   );

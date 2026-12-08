@@ -51,7 +51,7 @@ export function DeletePresetsDialog({ open, presets, remove, close, removed }: D
           Delete {count} {noun}? You cannot undo this.
         </p>
         <div role="alert">
-          {failed && <NoticeMessage className="mt-3">Could not save changes. Try again.</NoticeMessage>}
+          {failed ? <NoticeMessage className="mt-3">Could not save changes. Try again.</NoticeMessage> : null}
         </div>
         <div className="mt-3 flex justify-end gap-2">
           <Button size="large" disabled={pending} onClick={close}>

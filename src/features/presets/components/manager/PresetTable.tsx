@@ -11,9 +11,9 @@ const checkClass = 'relative z-1 block size-4 accent-on enabled:cursor-pointer';
 const sortIcon = { ascending: 'sortAscending', descending: 'sortDescending', none: 'sortNone' } as const;
 const sortColumn = { name: 'name', controls: 'controls' } as const;
 type SortColumn = (typeof sortColumn)[keyof typeof sortColumn];
-const columns: ReadonlyArray<{ key: SortColumn; label: string; className?: string }> = [
-  { key: sortColumn.name, label: 'Name' },
-  { key: sortColumn.controls, label: 'Controls', className: 'w-22' },
+const columns: ReadonlyArray<{ key: SortColumn; heading: string; widthClass?: string }> = [
+  { key: sortColumn.name, heading: 'Name' },
+  { key: sortColumn.controls, heading: 'Controls', widthClass: 'w-22' },
 ];
 
 type PresetRow = PresetName & { key: string; mode: Mode };
@@ -98,10 +98,10 @@ export function PresetTable<Row extends PresetRow>({
                 }
               />
             </th>
-            {columns.map(({ key, label, className }) => {
+            {columns.map(({ key, heading, widthClass }) => {
               const direction = sortDirection(key);
               return (
-                <th key={key} scope="col" className={cn(headingClass, className)} aria-sort={direction}>
+                <th key={key} scope="col" className={cn(headingClass, widthClass)} aria-sort={direction}>
                   <button
                     type="button"
                     className="flex w-full items-center gap-1 text-left hover:underline"
@@ -110,7 +110,7 @@ export function PresetTable<Row extends PresetRow>({
                       setSort((current) => ({ by: key, descending: current.by === key && !current.descending }))
                     }
                   >
-                    {label}{' '}
+                    {heading}{' '}
                     <PixelIcon name={sortIcon[direction ?? 'none']} className={cn(!direction && 'opacity-50')} />
                   </button>
                 </th>

@@ -54,11 +54,12 @@ export function AudioSettingSlider({
       {displayed}
     </SettingValueOutput>
   );
+  const [beside, below] = stacked ? [output, input] : [input, output];
   return (
     <>
       <label htmlFor={setting}>{label}</label>
-      {stacked ? output : input}
-      {stacked ? input : output}
+      {beside}
+      {below}
     </>
   );
 }

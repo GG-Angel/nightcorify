@@ -15,15 +15,16 @@ type TitleBarProps = Readonly<{
 }>;
 
 export function TitleBar({ children, actions }: TitleBarProps) {
+  const hasActions = actions !== undefined;
   return (
     <header
       className={cn(
         'flex min-h-7 items-center bg-bar text-bar-text',
-        actions ? 'justify-between gap-2 pr-0.5 pl-2' : 'px-2',
+        hasActions ? 'justify-between gap-2 pr-0.5 pl-2' : 'px-2',
       )}
     >
       {children}
-      {actions && <span className="flex gap-1">{actions}</span>}
+      {hasActions ? <span className="flex gap-1">{actions}</span> : null}
     </header>
   );
 }

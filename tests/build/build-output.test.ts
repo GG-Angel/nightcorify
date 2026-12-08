@@ -9,7 +9,7 @@ for (const browser of ['chrome', 'firefox', 'safari']) {
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
     const worklet = 'signalsmith-stretch.mjs';
-    const resources = manifest.web_accessible_resources?.flatMap(({ resources }: { resources: string[] }) => resources);
+    const resources = manifest.web_accessible_resources?.flatMap((entry: { resources: string[] }) => entry.resources);
     const player = await readFile(resolve(root, 'player.js'), 'utf8');
     if (browser === 'firefox') {
       expect(resources ?? []).not.toContain(worklet);

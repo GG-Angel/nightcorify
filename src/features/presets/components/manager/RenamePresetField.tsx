@@ -81,7 +81,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
     setFocus,
     formState: { defaultValues, errors, isSubmitting },
   } = useForm<RenameFields>({ defaultValues: { name: initialName } });
-  const name = useWatch({ control, name: 'name' });
+  const draftName = useWatch({ control, name: 'name' });
   const active = useRef(false);
   const saving = useRef(false);
   const notice = useRef<HTMLParagraphElement>(null);
@@ -153,7 +153,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
         onBlur={saveOnBlur}
       />
       <span id={countId} className="pointer-events-none absolute top-1/2 right-1.25 -translate-y-1/2 text-shade">
-        {name.length}/{presetNameMaxLength}
+        {draftName.length}/{presetNameMaxLength}
       </span>
       {errorMessage ? (
         <p

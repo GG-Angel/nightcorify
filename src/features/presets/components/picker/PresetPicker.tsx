@@ -34,7 +34,7 @@ export function PresetPicker({ presets, available, saveAs, closeSaveAs }: Preset
           <PixelIcon name="next" />
         </Button>
       </div>
-      {saveAs && (
+      {saveAs ? (
         <SavePresetAsForm
           key={saveAs.key}
           initialName={saveAs.name}
@@ -43,7 +43,7 @@ export function PresetPicker({ presets, available, saveAs, closeSaveAs }: Preset
             restoreFocus.current = closeSaveAs();
           }}
         />
-      )}
+      ) : null}
     </>
   );
 }

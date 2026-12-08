@@ -117,9 +117,9 @@ test.describe('limited controls', () => {
                   reply({ mode: 'full', settings, enabled: false, phase: 'off' });
                   await Promise.resolve();
                   await Promise.resolve();
-                  const displayedMode = document.getElementById('status')?.dataset.playerMode;
+                  const modeAtSave = document.getElementById('status')?.dataset.playerMode;
                   document.querySelector<HTMLButtonElement>('#save-form button[type="submit"]')?.click();
-                  resolve(displayedMode);
+                  resolve(modeAtSave);
                 }, 0);
               });
             },

@@ -31,8 +31,8 @@ function EqualizerControls({ eq, sampleRate, disabled, edit }: EqualizerControls
   useEffect(() => {
     let active = true;
     void import('./equalizer/EqualizerEditor').then(
-      ({ EqualizerEditor }) => {
-        if (active) setLoad({ status: 'ready', component: EqualizerEditor });
+      (editorModule) => {
+        if (active) setLoad({ status: 'ready', component: editorModule.EqualizerEditor });
       },
       (error: unknown) => {
         if (!active) return;

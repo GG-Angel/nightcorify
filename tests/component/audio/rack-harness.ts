@@ -49,7 +49,6 @@ export async function renderRack(
   const dryWhileSuspended = rack.apply(players[0], initSettings);
   const wetWhileSuspended = rack.apply(players[0], { ...initSettings, ...initial });
   const capturedWhileSuspended = captured.length;
-  const phases = [];
   const apply = (settings: Partial<Settings>, media: 0 | 1) => {
     Object.defineProperty(context, 'state', { value: 'running', configurable: true });
     try {
@@ -58,6 +57,7 @@ export async function renderRack(
       Reflect.deleteProperty(context, 'state');
     }
   };
+  const phases: ReturnType<typeof apply>[] = [];
   phases.push(apply(initial, 0));
   const samples = await render(
     context,

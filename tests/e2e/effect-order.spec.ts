@@ -12,10 +12,10 @@ test.describe('Firefox-targeted build', () => {
     const legacy: Partial<Settings> = { ...initSettings };
     delete legacy.eq;
     const stored = { ...legacy, pitchShift: -3, chain: ['tape', 'distortion', 'pitch', 'reverb'] };
-    await popup.evaluate((settings) => {
+    await popup.evaluate((legacySettings) => {
       const id = crypto.randomUUID();
       return chrome.storage.local.set({
-        userPresetsFull: { order: [id], entries: { [id]: { name: 'Shifted mix', settings } } },
+        userPresetsFull: { order: [id], entries: { [id]: { name: 'Shifted mix', settings: legacySettings } } },
       });
     }, stored);
 

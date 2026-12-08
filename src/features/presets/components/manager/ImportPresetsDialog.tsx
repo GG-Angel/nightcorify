@@ -93,12 +93,12 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
   }, [file, error, reading]);
 
   async function read(chosen: File) {
-    const read = ++reads.current;
+    const attempt = ++reads.current;
     setReading(true);
     setError(undefined);
     setFailed(false);
     const result = await readPresetFile(chosen);
-    if (read !== reads.current) return;
+    if (attempt !== reads.current) return;
     setReading(false);
     if (result.error) {
       setFile(undefined);
@@ -115,8 +115,8 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
 
   function importSelection() {
     setFailed(false);
-    submit(selection).catch((error: unknown) => {
-      warn('Could not import presets.', error);
+    submit(selection).catch((importError: unknown) => {
+      warn('Could not import presets.', importError);
       setFailed(true);
     });
   }
@@ -211,12 +211,12 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
         </>
       )}
       <div role="alert">
-        {error && (
+        {error ? (
           <NoticeMessage id={errorId} className="mt-3 wrap-anywhere">
             {error}
           </NoticeMessage>
-        )}
-        {failed && <NoticeMessage className="mt-3">Could not import presets. Try again.</NoticeMessage>}
+        ) : null}
+        {failed ? <NoticeMessage className="mt-3">Could not import presets. Try again.</NoticeMessage> : null}
       </div>
       <div className="mt-3 flex shrink-0 justify-end gap-2">
         <Button size="large" disabled={pending} onClick={cancel}>

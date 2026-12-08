@@ -24,7 +24,7 @@ export function SelectedPresetLabel({ label: preset, unsaved }: SelectedPresetLa
       >
         <span ref={textRef} className="shrink-0">
           {preset.name}
-          {unsaved && unsavedPresetMarker}
+          {unsaved ? unsavedPresetMarker : null}
         </span>
       </span>{' '}
       <PresetDuplicateNumber className="flex-none" number={preset.duplicateNumber} />

@@ -15,7 +15,24 @@
   },
   "linter": {
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "nursery": {
+        "noBaseToString": "error",
+        "noConstantComparisons": "error",
+        "noDuplicateIfBranches": "error",
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "useExhaustiveSwitchCases": "error"
+      },
+      "style": {
+        "noParameterAssign": "error"
+      },
+      "suspicious": {
+        "noEvolvingTypes": "error",
+        "noImportCycles": "error",
+        "noLeakedRender": "error",
+        "noShadow": "error"
+      }
     }
   },
   "assist": {

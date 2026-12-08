@@ -21,12 +21,15 @@ const test = extensionTest.extend<{ manager: Page }>({
 type Seed = { full?: Array<[string, Settings]>; limited?: Array<[string, LimitedSettings]> };
 
 function seed(page: Page, presets: Seed) {
-  return page.evaluate(({ full = [], limited = [] }) => {
-    const library = (presets: Array<[string, unknown]>) => {
-      const entries = Object.fromEntries(presets.map(([name, settings]) => [crypto.randomUUID(), { name, settings }]));
+  return page.evaluate((seeded) => {
+    const library = (rows: Array<[string, unknown]> = []) => {
+      const entries = Object.fromEntries(rows.map(([name, settings]) => [crypto.randomUUID(), { name, settings }]));
       return { order: Object.keys(entries), entries };
     };
-    return chrome.storage.local.set({ userPresetsFull: library(full), userPresetsLimited: library(limited) });
+    return chrome.storage.local.set({
+      userPresetsFull: library(seeded.full),
+      userPresetsLimited: library(seeded.limited),
+    });
   }, presets);
 }
 

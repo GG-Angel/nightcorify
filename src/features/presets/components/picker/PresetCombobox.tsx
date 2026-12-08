@@ -13,6 +13,17 @@ const listViewportGapPx = 2;
 const typeaheadTimeoutMs = 500;
 const isActivationKey = (key: string) => key === 'Enter' || key === ' ';
 
+type PresetOption = PresetName & { value: string };
+type PresetGroup = { label: string; options: readonly PresetOption[] };
+
+function groupPresetOptions(builtins: readonly PresetOption[], users: readonly PresetOption[]) {
+  const groups: PresetGroup[] = [
+    { label: 'Built-in', options: builtins },
+    { label: 'Mine', options: users },
+  ];
+  return { groups, options: groups.flatMap((group) => group.options) };
+}
+
 function placePresetList(list: HTMLElement, trigger: HTMLElement) {
   const { top: spaceAbove, bottom, left, width } = trigger.getBoundingClientRect();
   const viewportHeight = document.documentElement.clientHeight;
@@ -40,13 +51,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
   const search = useRef({ text: '', time: 0 });
 
   const { builtins, users } = presets;
-  const { groups, options } = useMemo(() => {
-    const groups: { label: string; options: readonly (PresetName & { value: string })[] }[] = [
-      { label: 'Built-in', options: builtins },
-      { label: 'Mine', options: users },
-    ];
-    return { groups, options: groups.flatMap(({ options }) => options) };
-  }, [builtins, users]);
+  const { groups, options } = useMemo(() => groupPresetOptions(builtins, users), [builtins, users]);
   const selectedValue = presets.view.selectedValue;
   const activeIndex = open ? options.findIndex(({ value }) => value === activeValue) : -1;
   const activeOption = options[activeIndex];
@@ -185,13 +190,13 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
         onToggle={(event) => setOpen(event.currentTarget.matches(':popover-open'))}
       >
         {open
-          ? groups.map(({ label, options }) =>
-              options.length ? (
-                <fieldset key={label} aria-label={label} className="min-w-0">
+          ? groups.map((group) =>
+              group.options.length ? (
+                <fieldset key={group.label} aria-label={group.label} className="min-w-0">
                   <div className="bg-bar px-2 py-0.75 text-bar-text" aria-hidden="true">
-                    {label}
+                    {group.label}
                   </div>
-                  {options.map((option) => (
+                  {group.options.map((option) => (
                     <div
                       key={option.value}
                       id={optionId(option.value)}

@@ -55,11 +55,11 @@ export class MediaPlayer {
     return this.rack?.readClipScope() ?? null;
   }
 
-  update(shouldApplySpeed = false): PlayerState {
+  update(speedRequested = false): PlayerState {
     const { media, changed } = this.selection.refresh(this.enabled);
     let mode = this.mode;
     if (media) mode = canRouteAudio(media) ? mixMode.full : mixMode.limited;
-    shouldApplySpeed ||= changed || mode !== this.mode;
+    const shouldApplySpeed = speedRequested || changed || mode !== this.mode;
     this.mode = mode;
 
     if (media && mode !== this.observedMode) {

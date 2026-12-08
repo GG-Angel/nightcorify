@@ -153,7 +153,7 @@ test('distortion preamp increases harmonics, and lowering tone attenuates them',
 test('a high shelf boosts or cuts a tone above its cutoff by the requested gain', async ({ page }) => {
   for (const gain of [-6, 6]) {
     const eq = { ...initEq, enabled: true, high: { ...initEq.high, frequency: 50, gain } };
-    const { samples } = await page.evaluate((eq) => rackHarness.renderRack({ eq }), eq);
+    const { samples } = await page.evaluate((shelfEq) => rackHarness.renderRack({ eq: shelfEq }), eq);
     const measured = amplitude(windowAt(samples, 0.15, 0.25), 500);
     expect(20 * Math.log10(measured / 0.2)).toBeCloseTo(gain, 1);
   }

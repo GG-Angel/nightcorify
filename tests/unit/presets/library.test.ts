@@ -70,12 +70,12 @@ it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values
   expect(migrated.chain).toEqual(['tape', 'eq', 'reverb', 'distortion', 'pitch', 'clipper']);
   expect(migrated.eq).toEqual(initEq);
 
-  const edited = { ...migrated, eq: { ...initEq, low: { ...initEq.low, gain: 4, slope: 0.6 } } };
-  expect(library.view(edited, id).unsavedValue).toBe(value);
-  await library.save(id, edited);
-  get.mockResolvedValueOnce(stored(edited).userPresetsFull);
+  const eqEdited = { ...migrated, eq: { ...initEq, low: { ...initEq.low, gain: 4, slope: 0.6 } } };
+  expect(library.view(eqEdited, id).unsavedValue).toBe(value);
+  await library.save(id, eqEdited);
+  get.mockResolvedValueOnce(stored(eqEdited).userPresetsFull);
   await library.load();
-  expect(library.pick(value)?.settings).toEqual(edited);
+  expect(library.pick(value)?.settings).toEqual(eqEdited);
 });
 
 it('adds an off clipper to old presets and treats enabling it as a preset edit', async () => {
@@ -163,7 +163,7 @@ it('serializes same-name saves across library instances and updates or deletes o
     entries: { [second]: { name, settings: edited }, [id]: { name, settings: original } },
   });
   await expect(library.load()).resolves.toBe(true);
-  expect(library.userOptions().map(({ id }) => id)).toEqual([id, second]);
+  expect(library.userOptions().map((option) => option.id)).toEqual([id, second]);
   expect(library.find(second)?.settings).toEqual(edited);
   expect(library.find(first)).toBeUndefined();
 });
@@ -183,7 +183,7 @@ it('adds, renames, and deletes several presets with one write each', async () =>
   assert.isDefined(first, 'Expected the first preset ID.');
   assert.isDefined(second, 'Expected the second preset ID.');
   expect(set).toHaveBeenCalledTimes(1);
-  expect(library.userOptions().map(({ name, duplicateNumber }) => [name, duplicateNumber])).toEqual([
+  expect(library.userOptions().map((option) => [option.name, option.duplicateNumber])).toEqual([
     [name, 1],
     [name, 2],
     ['Tape', undefined],
@@ -192,7 +192,7 @@ it('adds, renames, and deletes several presets with one write each', async () =>
   await expect(library.rename(second, 'Tape deck')).resolves.toBe(true);
   expect(library.find(second)).toEqual({ name: 'Tape deck', settings: original });
   await expect(commitPresetChanges(library.prepareDelete([id, first]))).resolves.toBe(true);
-  expect(library.userOptions().map(({ id }) => id)).toEqual([second]);
+  expect(library.userOptions().map((option) => option.id)).toEqual([second]);
   await expect(library.delete(id)).resolves.toBe(false);
   await expect(library.rename(id, 'Missing')).resolves.toBe(false);
   expect(set).toHaveBeenCalledTimes(3);

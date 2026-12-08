@@ -113,17 +113,19 @@ export function PresetManager() {
         )}
       />
       <output>
-        {notice && (
+        {notice ? (
           <span className="mt-2 flex items-start gap-2 border border-shade border-r-white border-b-white px-2 py-1">
             <StatusLight mode="live" />
             {notice.action} {notice.count} {notice.count === 1 ? 'preset' : 'presets'}.
           </span>
-        )}
+        ) : null}
       </output>
       <div role="alert">
         {loaded === false && <NoticeMessage className="mt-2">Could not load presets.</NoticeMessage>}
-        {exportError && <NoticeMessage className="mt-2">{exportError}</NoticeMessage>}
-        {renameError && <NoticeMessage className="mt-2">Could not rename “{renameError}”. Try again.</NoticeMessage>}
+        {exportError ? <NoticeMessage className="mt-2">{exportError}</NoticeMessage> : null}
+        {renameError ? (
+          <NoticeMessage className="mt-2">Could not rename “{renameError}”. Try again.</NoticeMessage>
+        ) : null}
       </div>
       <ImportPresetsDialog
         open={dialog === dialogKind.import}
@@ -140,10 +142,10 @@ export function PresetManager() {
         presets={selection}
         remove={remove}
         close={() => closeDialog(dialogKind.delete)}
-        removed={(count) => {
+        removed={(deletedCount) => {
           closeDialog(dialogKind.delete);
           setSelected(new Set());
-          if (count) setNotice({ action: 'Deleted', count });
+          if (deletedCount) setNotice({ action: 'Deleted', count: deletedCount });
         }}
       />
     </section>

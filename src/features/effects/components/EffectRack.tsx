@@ -56,12 +56,12 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
         reordered.splice(Math.max(0, index), 0, effect);
         if (visible.every((item, i) => item === reordered[i])) return current;
 
-        const next = reordered.values();
+        const placements = reordered.values();
         const order = current.chain.map((item) => {
           if (!isEffectAvailable(item)) return item;
-          const effect = next.next().value;
-          if (effect === undefined) throw new Error('Reordered effect chain is incomplete.');
-          return effect;
+          const placed = placements.next().value;
+          if (placed === undefined) throw new Error('Reordered effect chain is incomplete.');
+          return placed;
         });
         const focused = document.activeElement;
         if (focused instanceof HTMLElement && chain.current?.contains(focused)) {

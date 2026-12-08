@@ -60,7 +60,7 @@ export function PresetManagerDialog({ open, title, busy, children, className, ..
       <TitleBar>
         <h2 id={titleId}>{title}</h2>
       </TitleBar>
-      {open && children}
+      {open ? children : null}
     </dialog>
   );
 }

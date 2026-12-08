@@ -9,7 +9,7 @@ const scopeFullScaleAmplitude = 1.25;
 const gridDivisions = 8;
 const midpoint = scopeSize / 2;
 const scale = (midpoint - scopePadding) / scopeFullScaleAmplitude;
-const y = (sample: number) => midpoint - sample * scale;
+const sampleY = (sample: number) => midpoint - sample * scale;
 const pointX = Array.from({ length: scopePoints }, (_, i) => formatSvgCoordinate((scopeSize * i) / (scopePoints - 1)));
 const gridTicks = Array.from({ length: gridDivisions - 1 }, (_, i) => (scopeSize * (i + 1)) / gridDivisions);
 const gridPath = [
@@ -17,7 +17,7 @@ const gridPath = [
   ...gridTicks.map((y) => `M0 ${y}H${scopeSize}`),
 ].join(' ');
 const plot = (trace: number[]) =>
-  trace.map((sample, i) => `${i ? 'L' : 'M'}${pointX[i]} ${formatSvgCoordinate(y(sample))}`).join(' ');
+  trace.map((sample, i) => `${i ? 'L' : 'M'}${pointX[i]} ${formatSvgCoordinate(sampleY(sample))}`).join(' ');
 
 type ClipperScopeProps = Readonly<{
   tabId?: number;
@@ -38,7 +38,7 @@ export function ClipperScope({ tabId, ceiling }: ClipperScopeProps) {
       <path d={gridPath} fill="none" stroke="var(--color-shade)" strokeWidth=".4" opacity=".6" />
       <path
         id="clipper-guides"
-        d={limit === undefined ? '' : `M0 ${y(limit)}H${scopeSize} M0 ${y(-limit)}H${scopeSize}`}
+        d={limit === undefined ? '' : `M0 ${sampleY(limit)}H${scopeSize} M0 ${sampleY(-limit)}H${scopeSize}`}
         fill="none"
         stroke="var(--color-thumb)"
         strokeWidth=".75"

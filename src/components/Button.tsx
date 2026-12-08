@@ -37,7 +37,7 @@ export function Button({
         className,
       )}
     >
-      {icon && <PixelIcon name={icon} />}
+      {icon ? <PixelIcon name={icon} /> : null}
       {children}
     </button>
   );
