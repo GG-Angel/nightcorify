@@ -47,7 +47,7 @@ export function PresetManager() {
   }
 
   return (
-    <section aria-labelledby={headingId}>
+    <section aria-labelledby={headingId} className="flex grow flex-col">
       <h2 id={headingId} className="font-pixel text-xs/normal font-bold">
         Your Presets
       </h2>
@@ -83,7 +83,7 @@ export function PresetManager() {
         </div>
       </div>
       <PresetTable
-        className="mt-2.5 max-h-120 min-h-36"
+        className="mt-2.5 max-h-120 min-h-36 grow"
         label="Saved presets"
         rows={presets}
         selected={selected}

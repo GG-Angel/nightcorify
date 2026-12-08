@@ -4,8 +4,10 @@ import { presetNameMaxLength } from '../../preset-names';
 import type { ManagedPreset } from '@/features/presets/preset-types';
 import { warn } from '@/lib/log';
 import { glyph } from '@/components/glyphs';
-import { PresetNameLabel } from '@/features/presets/components/PresetNameLabel';
+import { PresetTableLabel } from './PresetTableLabel';
 import { controlsLabel, presetText } from './preset-table-labels';
+
+const nameFieldBox = '-mx-1.25 -my-0.75 h-[calc(1lh+0.375rem)]';
 
 type RenamePresetFieldProps = Readonly<{
   preset: ManagedPreset;
@@ -44,15 +46,14 @@ export function RenamePresetField({ preset, editing, disabled, edit, rename, rep
     <button
       ref={button}
       type="button"
-      className="group relative z-1 -mx-1.25 -my-0.75 flex w-[calc(100%+10px)] items-baseline border border-dashed border-transparent px-1 py-0.5 text-left enabled:cursor-text enabled:hover:border-shade focus-visible:border-shade"
+      className={`${nameFieldBox} group relative z-1 flex w-[calc(100%+10px)] items-baseline border border-dashed border-transparent px-1 py-0.5 text-left enabled:cursor-text enabled:hover:border-shade focus-visible:border-shade`}
       aria-label={`Rename ${label}, ${controlsLabel[preset.mode]}`}
       title={label}
       disabled={disabled}
       onClick={() => edit(true)}
     >
-      <span className="truncate">
-        <PresetNameLabel name={preset.name} duplicateNumber={preset.duplicateNumber} />
-      </span>
+      <span className="min-w-0 truncate">{preset.name}</span>
+      {preset.duplicateNumber !== undefined && <PresetTableLabel>#{preset.duplicateNumber}</PresetTableLabel>}
       <span
         aria-hidden="true"
         className="ml-1 shrink-0 text-xs opacity-0 group-enabled:group-hover:opacity-70 group-focus-visible:opacity-70"
@@ -135,7 +136,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
 
   return (
     <form
-      className="relative -mx-1.25 -my-0.75"
+      className={`${nameFieldBox} relative`}
       onSubmit={(event) => {
         event.preventDefault();
         void save(true);
@@ -143,7 +144,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
     >
       <input
         {...register('name', { validate: (value) => value.trim().length > 0 || 'Enter a name.' })}
-        className="block w-full border border-shade border-r-white border-b-white bg-white py-0.5 pr-11 pl-1 aria-invalid:border-notice"
+        className="block h-full w-full border border-shade border-r-white border-b-white bg-white py-0.5 pr-11 pl-1 aria-invalid:border-notice"
         type="text"
         aria-label="Preset name"
         aria-invalid={Boolean(errors.name)}

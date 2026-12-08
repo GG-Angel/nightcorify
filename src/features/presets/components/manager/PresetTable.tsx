@@ -12,7 +12,7 @@ const sortArrow = { ascending: glyph.arrowUp, descending: glyph.arrowDown, none:
 const sortColumn = { name: 'name', controls: 'controls' } as const;
 type SortColumn = (typeof sortColumn)[keyof typeof sortColumn];
 const columns: ReadonlyArray<{ key: SortColumn; label: string; className?: string }> = [
-  { key: sortColumn.name, label: 'Preset name' },
+  { key: sortColumn.name, label: 'Name' },
   { key: sortColumn.controls, label: 'Controls', className: 'w-22' },
 ];
 
@@ -77,12 +77,7 @@ export function PresetTable<Row extends PresetRow>({
   }
 
   return (
-    <div
-      className={cn(
-        'overflow-y-auto overscroll-contain rounded-sm border border-shade bg-button scroll-pt-8.5',
-        className,
-      )}
-    >
+    <div className={cn('overflow-y-auto overscroll-contain border border-shade bg-button scroll-pt-8.5', className)}>
       <table className="w-full table-fixed border-separate border-spacing-0 text-left" aria-label={label}>
         <thead>
           <tr className={cellsClass}>

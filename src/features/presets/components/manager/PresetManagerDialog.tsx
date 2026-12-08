@@ -1,17 +1,24 @@
-import { useId, useLayoutEffect, useRef, type ComponentProps } from 'react';
+import { useId, useLayoutEffect, useRef, type ComponentProps, type MouseEvent } from 'react';
 import { cn } from '@/lib/class-names';
 import { TitleBar } from '@/components/AppWindow';
 
 type PresetManagerDialogProps = Readonly<
-  Omit<ComponentProps<'dialog'>, 'open' | 'title' | 'onCancel'> & {
+  Omit<ComponentProps<'dialog'>, 'open' | 'title' | 'onCancel' | 'onClick' | 'onPointerDown'> & {
     open: boolean;
     title: string;
     busy?: boolean;
   }
 >;
 
+function isBackdrop({ currentTarget, target, clientX, clientY }: MouseEvent<HTMLDialogElement>) {
+  if (target !== currentTarget) return false;
+  const { left, right, top, bottom } = currentTarget.getBoundingClientRect();
+  return clientX < left || clientX >= right || clientY < top || clientY >= bottom;
+}
+
 export function PresetManagerDialog({ open, title, busy, children, className, ...props }: PresetManagerDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const pressedBackdrop = useRef(false);
   const titleId = useId();
 
   useLayoutEffect(() => {
@@ -32,6 +39,14 @@ export function PresetManagerDialog({ open, title, busy, children, className, ..
       )}
       onCancel={(event) => {
         if (busy) event.preventDefault();
+      }}
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.button === 0 && isBackdrop(event);
+      }}
+      onClick={(event) => {
+        const dismiss = pressedBackdrop.current && !busy && isBackdrop(event);
+        pressedBackdrop.current = false;
+        if (dismiss) event.currentTarget.close();
       }}
     >
       <TitleBar>

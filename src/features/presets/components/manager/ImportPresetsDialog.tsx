@@ -5,9 +5,9 @@ import type { PresetFileEntry, PresetName } from '@/features/presets/preset-type
 import { cn } from '@/lib/class-names';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
-import { PresetNameLabel } from '@/features/presets/components/PresetNameLabel';
 import { PresetManagerDialog } from './PresetManagerDialog';
 import { PresetTable } from './PresetTable';
+import { PresetTableLabel } from './PresetTableLabel';
 
 const fileErrorMessage: Record<PresetFileError, (file: string) => string> = {
   [presetFileError.read]: (file) => `Could not read “${file}”. Try again.`,
@@ -168,14 +168,10 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
             disabled={pending || reading}
             renderName={(row) => (
               <>
-                <PresetNameLabel name={row.name} duplicateNumber={row.duplicateNumber} />
+                <span>{row.name}</span>
+                {row.duplicateNumber !== undefined && <PresetTableLabel>#{row.duplicateNumber}</PresetTableLabel>}
                 {existingNames.has(nameKey(row)) && (
-                  <span
-                    className="relative z-1 ml-1.5 rounded-xs border border-shade bg-chrome px-1 text-xs"
-                    title="You already have a preset with this name"
-                  >
-                    Exists
-                  </span>
+                  <PresetTableLabel title="You already have a preset with this name">Exists</PresetTableLabel>
                 )}
               </>
             )}

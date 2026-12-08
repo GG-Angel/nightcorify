@@ -11,7 +11,7 @@ export function OptionsApp() {
   const { id: current, Content } = useOptionsSection();
 
   return (
-    <AppWindow className="mx-auto max-w-190">
+    <AppWindow className="mx-auto flex min-h-120 max-w-190 flex-col">
       <TitleBar
         actions={
           <ToolbarButton
@@ -27,7 +27,7 @@ export function OptionsApp() {
       >
         <h1>nightcorify.exe — Settings</h1>
       </TitleBar>
-      <div className="grid grid-cols-1 sm:grid-cols-[150px_minmax(0,1fr)]">
+      <div className="grid flex-1 grid-cols-1 grid-rows-[auto_1fr] sm:grid-cols-[150px_minmax(0,1fr)] sm:grid-rows-none">
         <nav
           aria-label="Settings sections"
           className="grid content-start gap-0.5 border-b border-shade px-1.5 py-2 sm:border-r sm:border-b-0"
@@ -44,7 +44,7 @@ export function OptionsApp() {
             </a>
           ))}
         </nav>
-        <div className="p-3.5">
+        <div className="flex min-w-0 flex-col p-3.5">
           <Content />
         </div>
       </div>

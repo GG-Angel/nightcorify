@@ -128,7 +128,7 @@ test.describe('preset manager', () => {
     const exportButton = manager.getByRole('button', { name: 'Export', exact: true });
     await expect(exportButton).toBeDisabled();
 
-    const header = table.getByRole('columnheader', { name: 'Preset name' });
+    const header = table.getByRole('columnheader', { name: 'Name', exact: true });
     const headerY = (await header.boundingBox())?.y;
     expect(await frame.evaluate((element) => (element.scrollTop = element.scrollHeight))).toBeGreaterThan(0);
     expect((await header.boundingBox())?.y).toBe(headerY);
@@ -262,6 +262,13 @@ test.describe('preset manager', () => {
     await remove.click();
     await expect(dialog).toContainText('Delete 2 presets? You cannot undo this.');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(remove).toBeFocused();
+
+    await remove.click();
+    await dialog.getByRole('heading', { name: 'Delete presets' }).click();
+    await expect(dialog).toBeVisible();
+    await manager.mouse.click(1, 1);
     await expect(dialog).toBeHidden();
     await expect(remove).toBeFocused();
 
