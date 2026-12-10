@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 export const presetPicker = (popup: Page): Locator => popup.getByRole('combobox', { name: 'Preset' });
+export const changePitchCheckbox = (popup: Page): Locator => popup.getByRole('checkbox', { name: 'Change pitch' });
 export const selectedPreset = (popup: Page): Locator => popup.locator('#preset-label');
 export async function pickPreset(popup: Page, label: string): Promise<void> {
   await presetPicker(popup).click();

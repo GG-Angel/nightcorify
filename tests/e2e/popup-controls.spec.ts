@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { playerState, reopenPopup, siteSpeed, test } from './fixtures/extension';
 import {
+  changePitchCheckbox,
   expectNoUserPresets,
   pickPreset,
   presetPicker,
@@ -21,6 +22,7 @@ test.describe('popup controls', () => {
 
   test('a fresh popup starts on Nightcore', async ({ popup }) => {
     await expect(presetPicker(popup)).toHaveAttribute('data-value', 'b:nightcore');
+    await expect(changePitchCheckbox(popup)).toBeChecked();
   });
 
   test('full controls do not wait for limited presets or the skin', async ({ mediaTab, popup }) => {
@@ -58,21 +60,19 @@ test.describe('popup controls', () => {
     await expect(presetPicker(await reopenPopup(popup, mediaTab))).toHaveAttribute('data-value', 'b:nightcore');
   });
 
-  test('full presets restore their saved Preserve pitch setting', async ({ mediaTab, popup }) => {
+  test('full presets restore their saved pitch behavior', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Nostalgic');
-    const preserve = popup.getByRole('checkbox', { name: 'Preserve pitch' });
-    await preserve.check();
+    await changePitchCheckbox(popup).uncheck();
     await saveAsPreset(popup, 'Original pitch');
-    await preserve.uncheck();
+    await changePitchCheckbox(popup).check();
     await pickPreset(popup, 'Nightcore');
     const reopened = await reopenPopup(popup, mediaTab);
     await pickPreset(reopened, 'Original pitch');
-    const reopenedPreserve = reopened.getByRole('checkbox', { name: 'Preserve pitch' });
-    await expect(reopenedPreserve).toBeChecked();
+    await expect(changePitchCheckbox(reopened)).not.toBeChecked();
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.89, preservesPitch: true });
     await reopened.getByRole('button', { name: 'Menu' }).click();
     await reopened.getByRole('button', { name: 'Init preset' }).click();
-    await expect(reopenedPreserve).not.toBeChecked();
+    await expect(changePitchCheckbox(reopened)).toBeChecked();
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
   });
 

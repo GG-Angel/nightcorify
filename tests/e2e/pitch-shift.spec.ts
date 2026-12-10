@@ -1,14 +1,14 @@
 import { expect } from '@playwright/test';
 import { test, withoutNativeHold } from './fixtures/audio-meter';
 import { playerState, toneHz } from './fixtures/extension';
-import { pickPreset, status } from './fixtures/popup';
+import { changePitchCheckbox, pickPreset, status } from './fixtures/popup';
 
 test.describe('with WebAssembly', () => {
   test.use({ allowWasm: true });
 
   test('Pitch Shift changes the playing tone without changing playback speed', async ({ mediaTab, popup, meter }) => {
     await pickPreset(popup, 'Slowed');
-    await popup.getByRole('checkbox', { name: 'Preserve pitch' }).check();
+    await changePitchCheckbox(popup).uncheck();
     await meter.expectPeak(toneHz);
     const toggle = popup.getByRole('checkbox', { name: 'Pitch Shift on' });
     await expect(toggle).not.toBeChecked();

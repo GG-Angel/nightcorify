@@ -8,7 +8,7 @@ import { SettingValueOutput } from '@/components/SettingValueOutput';
 import type { JSX } from 'react';
 
 const speedSetting = 'speed';
-const preservePitchId = 'preserve-pitch';
+const changePitchId = 'change-pitch';
 const pitchDecimalPlaces = 1;
 
 type PlaybackControlsProps = Readonly<{
@@ -45,17 +45,17 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
         />
         <label className="col-span-2 flex items-center gap-2">
           <input
-            id={preservePitchId}
+            id={changePitchId}
             className="accent-on size-3.5"
             type="checkbox"
-            checked={preservePitch}
-            onChange={({ currentTarget: { checked } }) => update({ preservePitch: checked })}
+            checked={!preservePitch}
+            onChange={({ currentTarget: { checked } }) => update({ preservePitch: !checked })}
           />
-          <span>Preserve pitch</span>
+          <span>Change pitch</span>
         </label>
         <SettingValueOutput
           id="resulting-pitch"
-          htmlFor={`${speedSetting} ${preservePitchId}`}
+          htmlFor={`${speedSetting} ${changePitchId}`}
           aria-label="Resulting pitch"
           title="Playback pitch change before effects"
         >
