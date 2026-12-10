@@ -2,6 +2,10 @@
 
 Real-time nightcore, slowed, and reverb for the audio and video in your browser tab.
 
+<p align="center">
+  <img src="docs/nightcorify-hero.png" alt="Nightcorify in Ramune with Nightcore active">
+</p>
+
 ## Installation
 
 **Prerequisites:** Bun (use the version in `package.json`) and Node.js 22.18 or later.
