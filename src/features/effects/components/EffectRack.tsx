@@ -1,4 +1,4 @@
-import autoAnimate from '@formkit/auto-animate';
+import autoAnimate, { type AnimationController } from '@formkit/auto-animate';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type JSX } from 'react';
 import { effectType, maxChainLength, newUnit, type EffectType, type Settings } from '@/domain/mix-settings';
 import { mixMode, type EditMix } from '@/domain/player-state';
@@ -26,12 +26,17 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   // After adding or removing a unit, focus moves to this element, opening the added unit's panel first.
   const focusAfterEdit = useRef<{ focus: string; open?: string } | null>(null);
   const press = useRef<{ id: string; pointer: number; startY: number; dragging: boolean } | null>(null);
+  const animator = useRef<AnimationController | null>(null);
   const [dragging, setDragging] = useState(false);
   const [openUnits, setOpenUnits] = useState<ReadonlySet<string>>(new Set());
   // EQ controls load on first open, then stay mounted to keep their state.
   const [openedEqs, setOpenedEqs] = useState<ReadonlySet<string>>(new Set());
   const titles = unitTitles(settings.chain);
   const order = settings.chain.map((unit) => unit.id).join();
+  const members = settings.chain
+    .map((unit) => unit.id)
+    .toSorted((a, b) => a.localeCompare(b))
+    .join();
 
   const edit = useCallback(
     (update: (settings: Settings) => Settings) => {
@@ -86,8 +91,19 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   useEffect(() => {
     if (!chain.current) return;
     const animation = autoAnimate(chain.current, { duration: reorderAnimationMs });
+    animator.current = animation;
     return () => animation.destroy?.();
   }, []);
+
+  // Units that join or leave the chain (add, remove, a preset) appear at once; only reordering animates. The
+  // animator reacts to the DOM change in a microtask after this commit, so turning it back on next frame skips it.
+  const lastMembers = useRef(members);
+  useLayoutEffect(() => {
+    if (lastMembers.current === members) return;
+    lastMembers.current = members;
+    animator.current?.disable();
+    requestAnimationFrame(() => animator.current?.enable());
+  });
 
   useEffect(() => {
     let afterDrag = false;
