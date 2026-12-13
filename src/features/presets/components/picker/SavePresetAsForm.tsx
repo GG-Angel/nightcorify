@@ -47,7 +47,7 @@ export function SavePresetAsForm({ initialName, save, close }: SavePresetAsFormP
       if (saved && active.current) close();
     } catch (error) {
       warn('Could not store presets.', error);
-      if (active.current) setError('root', { type: 'storage', message: 'Could not save presets. Try again.' });
+      if (active.current) setError('root', { type: 'storage', message: 'Couldn’t save preset. Try again.' });
     }
   }
 
@@ -55,7 +55,7 @@ export function SavePresetAsForm({ initialName, save, close }: SavePresetAsFormP
     <>
       <form id="save-form" className="mt-1 flex gap-1" onSubmit={(event) => void handleSubmit(submit)(event)}>
         <input
-          {...register('name', { validate: (name) => name.trim().length > 0 || 'Enter a preset name.' })}
+          {...register('name', { validate: (name) => name.trim().length > 0 || 'Enter a name.' })}
           id="save-name"
           className="border-shade h-6 min-w-0 flex-1 border border-r-white border-b-white bg-white px-2"
           type="text"

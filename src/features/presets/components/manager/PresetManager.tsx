@@ -20,9 +20,9 @@ interface SuccessNotice {
 }
 
 function presetTableEmptyMessage(loaded: boolean | undefined) {
-  if (loaded === undefined) return 'Loading presets…';
-  if (loaded) return 'No saved presets. Use “Save as…” in the popup, or import a file.';
-  return 'Saved presets are unavailable.';
+  if (loaded === undefined) return 'Loading…';
+  if (loaded) return 'No presets yet. Create one or import a file.';
+  return 'No presets.';
 }
 
 export function PresetManager(): JSX.Element {
@@ -63,10 +63,10 @@ export function PresetManager(): JSX.Element {
         setNotice({ action: 'Exported', count });
         return;
       }
-      setExportError('The export file is too large. Select fewer presets.');
+      setExportError('Too many to export. Select fewer.');
     } catch (error) {
       warn('Could not export presets.', error);
-      setExportError('Could not export presets. Try again.');
+      setExportError('Couldn’t export presets. Try again.');
     }
     setNotice((current) => (current?.action === 'Exported' ? undefined : current));
   }
@@ -124,7 +124,7 @@ export function PresetManager(): JSX.Element {
       <div role="alert">
         {loaded === false && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <NoticeMessage>Saved presets could not be read. Reset them to save new presets.</NoticeMessage>
+            <NoticeMessage>Couldn’t load presets. Reset them to keep saving.</NoticeMessage>
             <Button size="large" icon="delete" className="ml-auto" onClick={() => setDialog(dialogKind.reset)}>
               Reset presets&hellip;
             </Button>
@@ -132,7 +132,7 @@ export function PresetManager(): JSX.Element {
         )}
         {exportError ? <NoticeMessage className="mt-2">{exportError}</NoticeMessage> : null}
         {renameError ? (
-          <NoticeMessage className="mt-2">Could not rename “{renameError}”. Try again.</NoticeMessage>
+          <NoticeMessage className="mt-2">Couldn’t rename “{renameError}”. Try again.</NoticeMessage>
         ) : null}
       </div>
       <ImportPresetsDialog

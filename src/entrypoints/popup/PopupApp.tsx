@@ -22,8 +22,8 @@ const saveShortcutLabel = saveShortcutKey.toUpperCase();
 const presetAction = { save: 'save', delete: 'delete' } as const;
 type PresetAction = (typeof presetAction)[keyof typeof presetAction];
 const presetErrorMessage: Record<PresetAction, string> = {
-  [presetAction.save]: 'Could not save presets.',
-  [presetAction.delete]: 'Could not delete preset.',
+  [presetAction.save]: 'Couldn’t save preset. Try again.',
+  [presetAction.delete]: 'Couldn’t delete preset. Try again.',
 };
 
 export function PopupApp(): JSX.Element {

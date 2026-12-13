@@ -45,7 +45,7 @@ export function ResetPresetsDialog({ open, reset, close }: ResetPresetsDialogPro
       <div className="p-3">
         <p id={textId}>Delete every saved preset? You cannot undo this.</p>
         <div role="alert">
-          {failed ? <NoticeMessage className="mt-3">Could not reset presets. Try again.</NoticeMessage> : null}
+          {failed ? <NoticeMessage className="mt-3">Couldn’t reset presets. Try again.</NoticeMessage> : null}
         </div>
         <div className="mt-3 flex justify-end gap-2">
           <Button size="large" disabled={pending} onClick={close}>

@@ -11,11 +11,11 @@ import { PresetTable } from './PresetTable';
 import { PresetTableLabel } from './PresetTableLabel';
 
 const fileErrorMessage: Record<PresetFileError, (file: string) => string> = {
-  [presetFileError.read]: (file) => `Could not read “${file}”. Try again.`,
+  [presetFileError.read]: (file) => `Couldn’t read “${file}”. Try again.`,
   [presetFileError.size]: (file) => `“${file}” is too large.`,
-  [presetFileError.format]: (file) => `“${file}” is not a Nightcorify preset file.`,
+  [presetFileError.format]: (file) => `“${file}” isn’t a preset file.`,
   [presetFileError.empty]: (file) => `“${file}” has no presets.`,
-  [presetFileError.preset]: (file) => `“${file}” has a preset that is not valid.`,
+  [presetFileError.preset]: (file) => `“${file}” has a damaged preset.`,
 };
 
 function importButtonLabel(pending: boolean, reading: boolean, count: number) {
@@ -216,7 +216,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
             {error}
           </NoticeMessage>
         ) : null}
-        {failed ? <NoticeMessage className="mt-3">Could not import presets. Try again.</NoticeMessage> : null}
+        {failed ? <NoticeMessage className="mt-3">Couldn’t import presets. Try again.</NoticeMessage> : null}
       </div>
       <div className="mt-3 flex shrink-0 justify-end gap-2">
         <Button size="large" disabled={pending} onClick={cancel}>

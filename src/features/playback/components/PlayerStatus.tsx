@@ -4,29 +4,27 @@ import { Button } from '@/components/Button';
 import { StatusLight } from '@/components/StatusLight';
 import type { JSX } from 'react';
 
-const detailId = 'status-detail';
 const noticeLight = 'notice';
+const speedOnlyText = 'Only speed works on this page';
 const statusTextByPhase: Record<Phase, string> = {
-  [playerPhase.off]: 'Disabled. Pick a preset or press power.',
-  [playerPhase.waiting]: 'Ready. Start audio or video.',
+  [playerPhase.off]: 'Off. Pick a preset to start.',
+  [playerPhase.waiting]: 'Ready. Play something.',
   [playerPhase.live]: 'Live.',
-  [playerPhase.gesture]: 'Click the page to unlock audio effects.',
-  [playerPhase.audioError]: 'Audio effects unavailable for this player.',
+  [playerPhase.gesture]: 'Click the page to turn on effects.',
+  [playerPhase.audioError]: `${speedOnlyText}.`,
   [playerPhase.eqError]: 'EQ unavailable. Other effects are still active.',
 };
 
 function statusMessage(player?: PlayerState, unavailable?: boolean) {
-  if (unavailable)
-    return { text: 'Cannot mix this tab. Open a media page and allow site access if asked.', light: noticeLight };
-  if (!player) return { text: 'Connecting to this tab…' };
+  if (unavailable) return { text: 'Effects don’t work on this page.', light: noticeLight };
+  if (!player) return { text: 'Connecting…' };
   const { phase, actual, settings, mode } = player;
-  if (mode === mixMode.limited)
-    return { text: 'Limited controls', light: noticeLight, detail: 'Audio effects are not available for this site.' };
+  if (mode === mixMode.limited) return { text: 'Only speed works on this site.', light: noticeLight };
 
   let text = statusTextByPhase[phase];
   if (actual && phase === playerPhase.live && actual.speed !== settings.speed)
     text += ` Player set to ${formatSpeed(actual.speed)}.`;
-  if (actual && phase === playerPhase.audioError) text += ` ${formatSpeed(actual.speed)}.`;
+  if (actual && phase === playerPhase.audioError) text = `${speedOnlyText} (${formatSpeed(actual.speed)}).`;
   return { text, light: phase === playerPhase.off || phase === playerPhase.live ? phase : noticeLight };
 }
 
@@ -38,23 +36,14 @@ type PlayerStatusProps = Readonly<{
 }>;
 
 export function PlayerStatus({ player, unavailable, presetError, dismissPresetError }: PlayerStatusProps): JSX.Element {
-  const { text, light, detail } = statusMessage(player, unavailable);
+  const { text, light } = statusMessage(player, unavailable);
   return (
     <footer className="border-shade mt-1 flex items-start gap-2 border border-r-white border-b-white px-2 py-1">
       <StatusLight id="status-light" mode={light} />
       <div className="min-w-0 flex-1">
-        <output
-          id="status"
-          className="block"
-          aria-describedby={detailId}
-          data-phase={player?.phase}
-          data-player-mode={player?.mode}
-        >
+        <output id="status" className="block" data-phase={player?.phase} data-player-mode={player?.mode}>
           {text}
         </output>
-        <p id={detailId} hidden={!detail}>
-          {detail}
-        </p>
         {presetError ? (
           <div className="mt-1 flex items-center justify-between gap-2">
             <p role="alert">{presetError}</p>

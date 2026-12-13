@@ -122,7 +122,7 @@ function RenameInput({ initialName, rename, close, reportFailure }: RenameInputP
       })();
     } catch (error) {
       warn('Could not rename preset.', error);
-      if (active.current) setError('root', { type: 'storage', message: 'Could not save changes. Try again.' });
+      if (active.current) setError('root', { type: 'storage', message: 'Couldn’t rename preset. Try again.' });
       else reportFailure();
     } finally {
       saving.current = false;
