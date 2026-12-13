@@ -19,11 +19,13 @@ interface UnitFields {
   id: string;
   on: boolean;
 }
+
 export interface TapeUnit extends UnitFields {
   type: typeof effectType.tape;
   tone: number;
   wow: number;
 }
+
 export interface DistortionUnit extends UnitFields {
   type: typeof effectType.distortion;
   preamp: number;
@@ -31,19 +33,23 @@ export interface DistortionUnit extends UnitFields {
   tone: number;
   mix: number;
 }
+
 export interface EqUnit extends UnitFields, EqSettings {
   type: typeof effectType.eq;
 }
+
 export interface ReverbUnit extends UnitFields {
   type: typeof effectType.reverb;
   mix: number;
   decay: number;
 }
+
 export interface ClipperUnit extends UnitFields {
   type: typeof effectType.clipper;
   drive: number;
   ceiling: number;
 }
+
 export type EffectUnit = TapeUnit | DistortionUnit | EqUnit | ReverbUnit | ClipperUnit;
 
 const percentLimits: NumberLimits = { min: 0, max: percentPerUnit, step: 1 };
@@ -71,6 +77,7 @@ export interface LimitedSettings {
   speed: number;
   preservePitch: boolean;
 }
+
 export interface Settings extends LimitedSettings {
   chain: EffectUnit[];
 }

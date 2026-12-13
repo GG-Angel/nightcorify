@@ -26,9 +26,11 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   const focusAfterEdit = useRef<{ focus: string; open?: string } | null>(null);
   const press = useRef<{ id: string; pointer: number; startY: number; dragging: boolean } | null>(null);
   const animator = useRef<AnimationController | null>(null);
+
   const [dragging, setDragging] = useState(false);
   const [openUnits, setOpenUnits] = useState<ReadonlySet<string>>(new Set());
   const [openedEqs, setOpenedEqs] = useState<ReadonlySet<string>>(new Set());
+
   const titles = unitTitles(settings.chain);
   const order = settings.chain.map((unit) => unit.id).join();
   const members = settings.chain
@@ -80,6 +82,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     const target = pending && document.getElementById(pending.focus);
     if (!target) return;
     focusAfterEdit.current = null;
+
     const panel = pending.open && document.querySelector(`#${unitElementId(pending.open)} details`);
     if (panel instanceof HTMLDetailsElement) panel.open = true;
     target.focus();
@@ -96,6 +99,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   useLayoutEffect(() => {
     if (lastMembers.current === members) return;
     lastMembers.current = members;
+
     animator.current?.disable();
     requestAnimationFrame(() => animator.current?.enable());
   });
@@ -192,6 +196,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
       else next.delete(id);
       return next;
     });
+
     if (open && type === effectType.eq)
       setOpenedEqs((current) => (current.has(id) ? current : new Set(current).add(id)));
   }

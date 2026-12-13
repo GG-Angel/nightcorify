@@ -44,6 +44,7 @@ function EqualizerControls({ unit, title, sampleRate, disabled, editUnit }: Equa
         setLoad({ status: 'failed' });
       },
     );
+
     return () => {
       active = false;
     };
@@ -67,6 +68,7 @@ function EqualizerControls({ unit, title, sampleRate, disabled, editUnit }: Equa
   }
 
   const EqualizerEditor = load.component;
+
   return (
     <EqualizerEditor
       idPrefix={unit.id}
@@ -128,6 +130,7 @@ export function EffectControls({
         </EffectPanel>
       );
     }
+
     case effectType.distortion: {
       const [limits, format] = [unitLimits.distortion, formatUnitSetting.distortion];
       return (
@@ -152,10 +155,12 @@ export function EffectControls({
         </EffectPanel>
       );
     }
+
     case effectType.eq:
       return (
         <EqualizerControls unit={unit} title={title} sampleRate={sampleRate} disabled={disabled} editUnit={editUnit} />
       );
+
     case effectType.reverb: {
       const [limits, format] = [unitLimits.reverb, formatUnitSetting.reverb];
       return (
@@ -165,6 +170,7 @@ export function EffectControls({
         </EffectPanel>
       );
     }
+
     case effectType.clipper: {
       const [limits, format] = [unitLimits.clipper, formatUnitSetting.clipper];
       return (

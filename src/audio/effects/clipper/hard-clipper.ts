@@ -84,8 +84,10 @@ export class HardClipper {
   dispose(): void {
     clearTimeout(this.fadeOut);
     this.fadeOut = undefined;
+
     const taps = this.taps ?? [];
     for (const tap of taps) tap.disconnect();
+
     const gains = [this.input, this.dry, this.output, ...(this.wet ? Object.values(this.wet) : [])];
     for (const gain of gains) gain.dispose();
   }

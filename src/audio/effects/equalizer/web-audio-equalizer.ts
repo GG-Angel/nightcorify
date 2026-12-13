@@ -45,8 +45,10 @@ export class Equalizer {
   dispose(): void {
     clearTimeout(this.transition);
     this.transition = undefined;
+
     const filters = this.wet?.filters ?? [];
     for (const filter of filters) filter.disconnect();
+
     const gains = [this.input, this.dry, this.output, this.wet?.level];
     for (const gain of gains) gain?.dispose();
   }

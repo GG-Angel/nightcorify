@@ -34,6 +34,7 @@ function createNodes(unit: EffectUnit, context: Context, refresh: () => void): U
         dispose: () => tape.dispose(),
       };
     }
+
     case effectType.distortion: {
       const distortion = new DistortionEffect(context);
       return {
@@ -46,6 +47,7 @@ function createNodes(unit: EffectUnit, context: Context, refresh: () => void): U
         dispose: () => distortion.dispose(),
       };
     }
+
     case effectType.eq: {
       const eq = new Equalizer(context, refresh);
       return {
@@ -55,6 +57,7 @@ function createNodes(unit: EffectUnit, context: Context, refresh: () => void): U
         dispose: () => eq.dispose(),
       };
     }
+
     case effectType.reverb: {
       const reverb = new ReverbEffect(context, unit.decay);
       return {
@@ -67,6 +70,7 @@ function createNodes(unit: EffectUnit, context: Context, refresh: () => void): U
         dispose: () => reverb.dispose(),
       };
     }
+
     case effectType.clipper: {
       const clipper = new HardClipper(context, refresh);
       return {
@@ -99,10 +103,12 @@ export class EffectChain {
         this.units.set(unit.id, nodes);
       }
       if (!nodes) continue;
+
       const { failed, fadingOut } = nodes.tune(unit);
       result.failed ||= unit.on && failed;
       result.fadingOut ||= fadingOut;
     }
+
     return result;
   }
 
