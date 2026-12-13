@@ -77,7 +77,9 @@ export function PresetTable<Row extends PresetRow>({
   }
 
   return (
-    <div className={cn('border-shade bg-button scroll-pt-8 overflow-y-auto overscroll-contain border', className)}>
+    <div
+      className={cn('border-shade bg-button relative scroll-pt-8 overflow-y-auto overscroll-contain border', className)}
+    >
       <table className="w-full table-fixed border-separate border-spacing-0 text-left" aria-label={label}>
         <thead>
           <tr className={cellsClass}>
@@ -121,7 +123,11 @@ export function PresetTable<Row extends PresetRow>({
         <tbody>
           {sorted.length === 0 && (
             <tr className={cn(cellsClass, 'last:*:border-b-0')}>
-              <td colSpan={columns.length + 1}>{empty}</td>
+              <td colSpan={columns.length + 1}>
+                <span className="absolute inset-x-0 top-8 bottom-0 grid place-items-center px-2 text-center">
+                  {empty}
+                </span>
+              </td>
             </tr>
           )}
           {sorted.map((row) => {
