@@ -5,9 +5,8 @@ const config: PlaywrightTestConfig = defineConfig({
   testMatch: '**/*.spec.ts',
   globalSetup: './tests/e2e/build-extension.ts',
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 4,
-  retries: process.env.CI ? 1 : 0,
+  workers: 4,
   reporter: 'list',
-  use: { trace: 'on-first-retry' },
+  use: { trace: 'retain-on-failure' },
 });
 export default config;

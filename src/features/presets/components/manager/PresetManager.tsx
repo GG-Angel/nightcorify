@@ -8,9 +8,10 @@ import { DeletePresetsDialog } from './DeletePresetsDialog';
 import { ImportPresetsDialog } from './ImportPresetsDialog';
 import { PresetTable } from './PresetTable';
 import { RenamePresetField } from './RenamePresetField';
+import { ResetPresetsDialog } from './ResetPresetsDialog';
 
 const successNoticeMs = 5000;
-const dialogKind = { import: 'import', delete: 'delete' } as const;
+const dialogKind = { import: 'import', delete: 'delete', reset: 'reset' } as const;
 type DialogKind = (typeof dialogKind)[keyof typeof dialogKind];
 interface SuccessNotice {
   action: 'Imported' | 'Exported' | 'Deleted';
@@ -25,7 +26,7 @@ function presetTableEmptyMessage(loaded: boolean | undefined) {
 }
 
 export function PresetManager(): JSX.Element {
-  const { loaded, presets, rename, remove, add } = usePresetManager();
+  const { loaded, presets, rename, remove, add, reset } = usePresetManager();
   const headingId = useId();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [editingKey, setEditingKey] = useState<string>();
@@ -121,7 +122,14 @@ export function PresetManager(): JSX.Element {
         ) : null}
       </output>
       <div role="alert">
-        {loaded === false && <NoticeMessage className="mt-2">Could not load presets.</NoticeMessage>}
+        {loaded === false && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <NoticeMessage>Saved presets could not be read. Reset them to save new presets.</NoticeMessage>
+            <Button size="large" icon="delete" className="ml-auto" onClick={() => setDialog(dialogKind.reset)}>
+              Reset presets&hellip;
+            </Button>
+          </div>
+        )}
         {exportError ? <NoticeMessage className="mt-2">{exportError}</NoticeMessage> : null}
         {renameError ? (
           <NoticeMessage className="mt-2">Could not rename “{renameError}”. Try again.</NoticeMessage>
@@ -147,6 +155,11 @@ export function PresetManager(): JSX.Element {
           setSelected(new Set());
           if (deletedCount) setNotice({ action: 'Deleted', count: deletedCount });
         }}
+      />
+      <ResetPresetsDialog
+        open={dialog === dialogKind.reset}
+        reset={reset}
+        close={() => closeDialog(dialogKind.reset)}
       />
     </section>
   );

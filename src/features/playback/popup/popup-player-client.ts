@@ -41,11 +41,15 @@ export async function sendCommandToPlayer(tabId: number, command: Command): Prom
   return parsed.output;
 }
 
-export async function readClipScope(tabId: number): Promise<{
+export async function readClipScope(
+  tabId: number,
+  unitId: string,
+): Promise<{
   input: number[];
   output: number[];
 } | null> {
-  const response: unknown = await browser.tabs.sendMessage(tabId, { type: playerMessage.clipScope }, topFrame);
+  const request = { type: playerMessage.clipScope, unitId };
+  const response: unknown = await browser.tabs.sendMessage(tabId, request, topFrame);
   const parsed = v.safeParse(ClipScopeSchema, response);
   if (!parsed.success) throw new Error('Invalid clip scope response from the tab player.');
   return parsed.output;

@@ -1,5 +1,5 @@
 import { Reverb, type Context } from 'tone/build/esm/classes.js';
-import type { Settings } from '@/domain/mix-settings';
+import type { ReverbUnit } from '@/domain/mix-settings';
 import { warn } from '@/lib/log';
 import { percentPerUnit } from '@/lib/units';
 import { glide } from '../audio-param-automation';
@@ -12,10 +12,10 @@ export class ReverbEffect {
     this.node = new Reverb({ context, decay, wet: 0 });
   }
 
-  tune(settings: Settings): void {
-    const wet = settings.reverb / percentPerUnit;
-    const decayChanged = wet > 0 && this.node.decay !== settings.reverbDecay;
-    if (decayChanged) this.node.decay = settings.reverbDecay;
+  tune({ on, mix, decay }: ReverbUnit): void {
+    const wet = on ? mix / percentPerUnit : 0;
+    const decayChanged = wet > 0 && this.node.decay !== decay;
+    if (decayChanged) this.node.decay = decay;
     if (!decayChanged && wet === this.wet) return;
     this.wet = wet;
     if (wet === 0) glide(this.node.wet, 0);
@@ -27,5 +27,9 @@ export class ReverbEffect {
       },
       (error: unknown) => warn('The reverb could not be generated.', error),
     );
+  }
+
+  dispose(): void {
+    this.node.dispose();
   }
 }

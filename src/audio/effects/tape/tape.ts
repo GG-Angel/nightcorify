@@ -1,5 +1,5 @@
 import { CrossFade, Filter, Gain, Vibrato, connectSeries, type Context } from 'tone/build/esm/classes.js';
-import { effectBypass, effectId, isEffectOn, type Settings } from '@/domain/mix-settings';
+import { unitLimits, type TapeUnit } from '@/domain/mix-settings';
 import { hertzPerKilohertz, percentPerUnit } from '@/lib/units';
 import { glide } from '../audio-param-automation';
 
@@ -20,7 +20,7 @@ export class Tape {
       context,
       type: 'lowpass',
       Q: 0,
-      frequency: effectBypass.tape.tapeTone * hertzPerKilohertz,
+      frequency: unitLimits.tape.tone.max * hertzPerKilohertz,
     });
     this.wobble = new Vibrato({ context, frequency: tapeWowFrequencyHz, depth: 0, maxDelay: tapeWowMaxDelaySeconds });
 
@@ -28,9 +28,13 @@ export class Tape {
     connectSeries(this.input, this.filter, this.wobble, this.output.b);
   }
 
-  tune(settings: Settings): void {
-    glide(this.output.fade, Number(isEffectOn(effectId.tape, settings)));
-    glide(this.filter.frequency, settings.tapeTone * hertzPerKilohertz);
-    glide(this.wobble.depth, (tapeWowMaxDepth * settings.tapeWow) / percentPerUnit);
+  tune({ on, tone, wow }: TapeUnit): void {
+    glide(this.output.fade, Number(on));
+    glide(this.filter.frequency, tone * hertzPerKilohertz);
+    glide(this.wobble.depth, (tapeWowMaxDepth * wow) / percentPerUnit);
+  }
+
+  dispose(): void {
+    for (const node of [this.input, this.filter, this.wobble, this.output]) node.dispose();
   }
 }

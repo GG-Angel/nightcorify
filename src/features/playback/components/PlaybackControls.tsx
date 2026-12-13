@@ -1,13 +1,13 @@
 import { semitonesPerOctave } from '@/lib/units';
-import type { LimitedSettings } from '@/domain/mix-settings';
+import { speedLimits, type LimitedSettings } from '@/domain/mix-settings';
 import { mixMode, type EditMix, type Mix, type PlayerState } from '@/domain/player-state';
-import { formatSemitones } from '@/lib/format-audio-settings';
+import { formatSemitones, formatSpeed } from '@/lib/format-audio-settings';
 import { SectionHeading } from '@/components/SectionHeading';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';
 import { SettingValueOutput } from '@/components/SettingValueOutput';
 import type { JSX } from 'react';
 
-const speedSetting = 'speed';
+const speedId = 'speed';
 const changePitchId = 'change-pitch';
 const pitchDecimalPlaces = 1;
 
@@ -38,10 +38,12 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
       <SectionHeading>Playback</SectionHeading>
       <div className="grid-cols-slider border-line bg-panel text-text mt-1 grid items-center gap-x-2 gap-y-1 border p-2">
         <AudioSettingSlider
-          setting={speedSetting}
+          id={speedId}
           label="Speed"
           value={speed}
-          change={(_, value) => update({ speed: value })}
+          limits={speedLimits}
+          format={formatSpeed}
+          change={(value) => update({ speed: value })}
         />
         <label className="col-span-2 flex items-center gap-2">
           <input
@@ -55,7 +57,7 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
         </label>
         <SettingValueOutput
           id="resulting-pitch"
-          htmlFor={`${speedSetting} ${changePitchId}`}
+          htmlFor={`${speedId} ${changePitchId}`}
           aria-label="Resulting pitch"
           title="Playback pitch change before effects"
         >

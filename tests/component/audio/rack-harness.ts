@@ -1,7 +1,7 @@
 import { Context, connectSeries } from 'tone/build/esm/classes.js';
 import { EffectChain } from '@/audio/rack/effect-chain';
 import { AudioRack } from '@/audio/rack/audio-rack';
-import { initSettings, type Settings } from '@/domain/mix-settings';
+import { initSettings, unitDefaults, type EffectUnit } from '@/domain/mix-settings';
 import type { Phase } from '@/domain/player-state';
 
 const sampleRate = 48000;
@@ -43,8 +43,8 @@ export interface RackRender {
 }
 
 export async function renderRack(
-  initial: Partial<Settings>,
-  changes: readonly { at: number; settings: Partial<Settings>; media?: 0 | 1 }[] = [],
+  initial: EffectUnit[],
+  changes: readonly { at: number; chain: EffectUnit[]; media?: 0 | 1 }[] = [],
 ): Promise<RackRender> {
   const context = makeContext();
   const players = [new Audio(), new Audio()] as const;
@@ -59,12 +59,12 @@ export async function renderRack(
   });
 
   const dryWhileSuspended = rack.apply(players[0], initSettings);
-  const wetWhileSuspended = rack.apply(players[0], { ...initSettings, ...initial });
+  const wetWhileSuspended = rack.apply(players[0], { ...initSettings, chain: initial });
   const capturedWhileSuspended = captured.length;
-  const apply = (settings: Partial<Settings>, media: 0 | 1) => {
+  const apply = (chain: EffectUnit[], media: 0 | 1) => {
     Object.defineProperty(context, 'state', { value: 'running', configurable: true });
     try {
-      return rack.apply(players[media], { ...initSettings, ...settings });
+      return rack.apply(players[media], { ...initSettings, chain });
     } finally {
       Reflect.deleteProperty(context, 'state');
     }
@@ -73,10 +73,10 @@ export async function renderRack(
   phases.push(apply(initial, 0));
   const samples = await render(
     context,
-    changes.map(({ at, settings, media = 0 }) => ({
+    changes.map(({ at, chain, media = 0 }) => ({
       at,
       apply: () => {
-        phases.push(apply(settings, media));
+        phases.push(apply(chain, media));
       },
     })),
   );
@@ -87,24 +87,34 @@ export async function renderReverb(scenario: 'tail' | 'toggle'): Promise<number[
   const audio = makeContext();
   const context = new Context({ context: audio, clockSource: 'offline', lookAhead: 0 });
   const decay = 0.5;
-  const chain = new EffectChain(context, decay, skipRefresh);
-  const reverb = chain.output.reverb;
-  if (!('ready' in reverb)) throw new Error('Expected reverb output.');
-  await reverb.ready;
+  const chain = new EffectChain(context, skipRefresh);
+  const wet = { ...unitDefaults.reverb, id: 'reverb-1', on: true, mix: scenario === 'tail' ? 100 : 30, decay };
+  const dry = { ...wet, on: false };
+  chain.tune([wet]);
+  const reverb = chain.nodes(wet.id);
+  if (!reverb || !('ready' in reverb.output)) throw new Error('Expected reverb output.');
+  await reverb.output.ready;
 
-  const wet = { ...initSettings, reverb: scenario === 'tail' ? 100 : 30, reverbDecay: decay };
-  const dry = { ...wet, reverb: 0 };
-  connectSeries(tone(audio, 500, scenario === 'tail' ? 0.256 : 1), chain.input.reverb);
-  reverb.connect(audio.destination);
-  chain.tune(wet);
+  connectSeries(tone(audio, 500, scenario === 'tail' ? 0.256 : 1), reverb.input);
+  reverb.output.connect(audio.destination);
   await Promise.resolve();
   return render(
     audio,
     scenario === 'tail'
       ? []
       : [
-          { at: 0.256, apply: () => chain.tune(dry) },
-          { at: 0.512, apply: () => chain.tune(wet) },
+          {
+            at: 0.256,
+            apply: () => {
+              chain.tune([dry]);
+            },
+          },
+          {
+            at: 0.512,
+            apply: () => {
+              chain.tune([wet]);
+            },
+          },
         ],
   );
 }

@@ -87,6 +87,25 @@ test.describe('preset manager', () => {
     await expect(importButton).toBeEnabled();
   });
 
+  test('resets presets that could not be read after confirmation', async ({ manager }) => {
+    const alert = manager.getByRole('alert');
+    await manager.evaluate(() =>
+      chrome.storage.local.set({ userPresetsFull: { invalid: true }, userPresetsLimited: { invalid: true } }),
+    );
+    await manager.getByRole('button', { name: 'Reset presets…', exact: true }).click();
+    const dialog = manager.getByRole('alertdialog', { name: 'Reset presets' });
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(alert).not.toBeEmpty();
+
+    await manager.getByRole('button', { name: 'Reset presets…', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Reset presets', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(alert).toBeEmpty();
+    await expect(manager.getByRole('button', { name: 'Import…' })).toBeEnabled();
+    expect(await storedNames(manager)).toEqual({ full: [], limited: [] });
+  });
+
   test('keeps all preset columns usable in a narrow viewport', async ({ manager }) => {
     await manager.setViewportSize({ width: 320, height: 720 });
     const name = 'W'.repeat(24);

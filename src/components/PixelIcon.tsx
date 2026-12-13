@@ -12,6 +12,7 @@ import { Download } from 'pixelarticons/react/Download.js';
 import { ExternalLink } from 'pixelarticons/react/ExternalLink.js';
 import { Folder } from 'pixelarticons/react/Folder.js';
 import { MoreVertical } from 'pixelarticons/react/MoreVertical.js';
+import { Plus } from 'pixelarticons/react/Plus.js';
 import { Pencil } from 'pixelarticons/react/Pencil.js';
 import { Power } from 'pixelarticons/react/Power.js';
 import { Refresh } from 'pixelarticons/react/Refresh.js';
@@ -36,6 +37,7 @@ type IconEntry = Readonly<{ icon: PixelArtIcon; gridOffset?: Readonly<{ x: GridU
 export type PixelIconName =
   | 'menu'
   | 'close'
+  | 'add'
   | 'previous'
   | 'next'
   | 'expand'
@@ -61,6 +63,7 @@ export type PixelIconName =
 const icons: Record<PixelIconName, IconEntry> = {
   menu: { icon: TextAlignJustify, gridOffset: { x: 0, y: 1 } },
   close: { icon: Close, gridOffset: { x: 1, y: 1 } },
+  add: { icon: Plus, gridOffset: { x: 1, y: 1 } },
   previous: { icon: ChevronLeft, gridOffset: { x: 0, y: 1 } },
   next: { icon: ChevronRight, gridOffset: { x: 0, y: 1 } },
   expand: { icon: ChevronRight, gridOffset: { x: 0, y: 1 } },

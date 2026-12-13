@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test as playwright } from '@playwright/test';
 import { build } from 'vite';
-import { initEq } from '../../../src/domain/equalizer-settings';
+import { unitDefaults, type ClipperUnit, type DistortionUnit, type EqUnit } from '../../../src/domain/mix-settings';
 
 declare const rackHarness: typeof import('./rack-harness');
 
@@ -56,6 +56,21 @@ function longestGapSeconds(samples: number[]) {
   return longest / sampleRate;
 }
 
+const distortion = (settings: Partial<DistortionUnit> = {}): DistortionUnit => ({
+  ...unitDefaults.distortion,
+  id: 'distortion-1',
+  on: true,
+  ...settings,
+});
+const eq = (settings: Partial<EqUnit> = {}): EqUnit => ({ ...unitDefaults.eq, id: 'eq-1', on: true, ...settings });
+const clipper = (settings: Partial<ClipperUnit> = {}): ClipperUnit => ({
+  ...unitDefaults.clipper,
+  id: 'clipper-1',
+  on: true,
+  ...settings,
+});
+const highBoost = (gain: number, frequency = 100) => eq({ high: { ...unitDefaults.eq.high, frequency, gain } });
+
 function amplitude(samples: number[], frequency: number) {
   let real = 0;
   let imaginary = 0;
@@ -68,11 +83,14 @@ function amplitude(samples: number[], frequency: number) {
 }
 
 test('requires a gesture only for wet playback and returns the original signal on bypass', async ({ page }) => {
-  const result = await page.evaluate(() =>
-    rackHarness.renderRack({ distortionMix: 100 }, [
-      { at: 0.256, settings: {} },
-      { at: 0.512, settings: { distortionMix: 100 } },
-    ]),
+  const wet = [distortion({ mix: 100 })];
+  const result = await page.evaluate(
+    (chains) =>
+      rackHarness.renderRack(chains.wet, [
+        { at: 0.256, chain: chains.off },
+        { at: 0.512, chain: chains.wet },
+      ]),
+    { wet, off: [distortion({ mix: 100, on: false })] },
   );
   expect(result.dryWhileSuspended).toBe('live');
   expect(result.wetWhileSuspended).toBe('gesture');
@@ -88,14 +106,11 @@ test('requires a gesture only for wet playback and returns the original signal o
 });
 
 test('changes signal order without recapturing media', async ({ page }) => {
+  const boost = highBoost(12);
+  const clip = clipper({ drive: 0, ceiling: -6 });
   const { samples, captured } = await page.evaluate(
-    (eq) => {
-      const clipper = { clipperEnabled: true, clipperDrive: 0, clipperCeiling: -6 };
-      return rackHarness.renderRack({ eq, ...clipper }, [
-        { at: 0.256, settings: { eq, ...clipper, chain: ['tape', 'distortion', 'clipper', 'eq', 'reverb'] } },
-      ]);
-    },
-    { ...initEq, enabled: true, high: { ...initEq.high, frequency: 100, gain: 12 } },
+    (chains) => rackHarness.renderRack(chains.clipAfterEq, [{ at: 0.256, chain: chains.eqAfterClip }]),
+    { clipAfterEq: [boost, clip], eqAfterClip: [clip, boost] },
   );
   const clipAfterEq = windowAt(samples, 0.15, 0.25);
   expect(Math.max(...clipAfterEq)).toBeCloseTo(0.501, 2);
@@ -104,9 +119,23 @@ test('changes signal order without recapturing media', async ({ page }) => {
   expect(captured).toEqual([0]);
 });
 
+test('runs copies of one effect in series and drops a removed unit', async ({ page }) => {
+  const boost = highBoost(12);
+  const gentle = clipper({ drive: 0, ceiling: -6 });
+  const hard = clipper({ id: 'clipper-2', drive: 0, ceiling: -12 });
+  const { samples, captured } = await page.evaluate(
+    (chains) => rackHarness.renderRack(chains.both, [{ at: 0.256, chain: chains.removed }]),
+    { both: [boost, gentle, hard], removed: [boost, gentle] },
+  );
+  expect(peak(windowAt(samples, 0.15, 0.25))).toBeCloseTo(0.251, 2);
+  expect(peak(windowAt(samples, 0.35, 0.45))).toBeCloseTo(0.501, 2);
+  expect(captured).toEqual([0]);
+});
+
 test('returns the previous media to the dry output when another player takes over', async ({ page }) => {
-  const { samples, captured } = await page.evaluate(() =>
-    rackHarness.renderRack({ distortionMix: 100 }, [{ at: 0.256, media: 1, settings: { distortionMix: 100 } }]),
+  const { samples, captured } = await page.evaluate(
+    (chain) => rackHarness.renderRack(chain, [{ at: 0.256, media: 1, chain }]),
+    [distortion({ mix: 100 })],
   );
   const switched = windowAt(samples, 0.35, 0.45);
   expect(amplitude(switched, 500)).toBeCloseTo(0.2, 3);
@@ -116,15 +145,14 @@ test('returns the previous media to the dry output when another player takes ove
 });
 
 test('bypasses and restores clipping while the rack stays on', async ({ page }) => {
+  const active = [eq(), clipper({ drive: 24, ceiling: -6 })];
   const { samples, captured } = await page.evaluate(
-    (eq) => {
-      const active = { eq, clipperEnabled: true, clipperDrive: 24, clipperCeiling: -6 };
-      return rackHarness.renderRack(active, [
-        { at: 0.256, settings: { eq } },
-        { at: 0.512, settings: active },
-      ]);
-    },
-    { ...initEq, enabled: true },
+    (chains) =>
+      rackHarness.renderRack(chains.active, [
+        { at: 0.256, chain: chains.unclipped },
+        { at: 0.512, chain: chains.active },
+      ]),
+    { active, unclipped: [eq(), clipper({ drive: 24, ceiling: -6, on: false })] },
   );
   expect(peak(windowAt(samples, 0.15, 0.25))).toBeCloseTo(0.501, 2);
   expect(peak(windowAt(samples, 0.35, 0.45))).toBeCloseTo(0.2, 3);
@@ -133,15 +161,22 @@ test('bypasses and restores clipping while the rack stays on', async ({ page }) 
 });
 
 test('distortion preamp increases harmonics, and lowering tone attenuates them', async ({ page }) => {
-  const { samples } = await page.evaluate(() => {
-    const wet = { distortionMix: 100, distortionDrive: 0, distortionTone: 8 };
-    const boosted = { ...wet, distortionPreamp: 24 };
-    return rackHarness.renderRack(wet, [
-      { at: 0.256, settings: boosted },
-      { at: 0.512, settings: { ...boosted, distortionTone: 0.5 } },
-      { at: 0.768, settings: {} },
-    ]);
-  });
+  const wet = { mix: 100, drive: 0, tone: 8 };
+  const boosted = { ...wet, preamp: 24 };
+  const { samples } = await page.evaluate(
+    (chains) =>
+      rackHarness.renderRack(chains.wet, [
+        { at: 0.256, chain: chains.boosted },
+        { at: 0.512, chain: chains.filtered },
+        { at: 0.768, chain: chains.off },
+      ]),
+    {
+      wet: [distortion(wet)],
+      boosted: [distortion(boosted)],
+      filtered: [distortion({ ...boosted, tone: 0.5 })],
+      off: [distortion({ ...boosted, on: false })],
+    },
+  );
   const unity = amplitude(windowAt(samples, 0.15, 0.25), 1500);
   const bright = amplitude(windowAt(samples, 0.4, 0.5), 1500);
   const filtered = amplitude(windowAt(samples, 0.65, 0.75), 1500);
@@ -152,8 +187,7 @@ test('distortion preamp increases harmonics, and lowering tone attenuates them',
 
 test('a high shelf boosts or cuts a tone above its cutoff by the requested gain', async ({ page }) => {
   for (const gain of [-6, 6]) {
-    const eq = { ...initEq, enabled: true, high: { ...initEq.high, frequency: 50, gain } };
-    const { samples } = await page.evaluate((shelfEq) => rackHarness.renderRack({ eq: shelfEq }), eq);
+    const { samples } = await page.evaluate((chain) => rackHarness.renderRack(chain), [highBoost(gain, 50)]);
     const measured = amplitude(windowAt(samples, 0.15, 0.25), 500);
     expect(20 * Math.log10(measured / 0.2)).toBeCloseTo(gain, 1);
   }

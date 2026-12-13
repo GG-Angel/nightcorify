@@ -8,7 +8,7 @@ import { millisecondsPerSecond } from '@/lib/units';
 
 const intervalMs = 50;
 
-export function useClipperScope(tabId?: number): ClipScope | null {
+export function useClipperScope(unitId: string, tabId?: number): ClipScope | null {
   const [scope, setScope] = useState<ClipScope | null>(null);
   const [scopeTabId, setScopeTabId] = useState(tabId);
   const inFlight = useRef<Promise<ClipScope | null> | null>(null);
@@ -45,7 +45,7 @@ export function useClipperScope(tabId?: number): ClipScope | null {
     }
 
     async function readScope(request: number) {
-      const pending = readClipScope(tab);
+      const pending = readClipScope(tab, unitId);
       inFlight.current = pending;
       try {
         const next = await pending;
@@ -90,7 +90,7 @@ export function useClipperScope(tabId?: number): ClipScope | null {
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('pagehide', stop);
     };
-  }, [tabId]);
+  }, [tabId, unitId]);
 
   return scope;
 }

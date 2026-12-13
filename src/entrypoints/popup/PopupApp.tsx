@@ -13,7 +13,8 @@ import { AppWindow, TitleBar } from '@/components/AppWindow';
 import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
 import { PresetPicker } from '@/features/presets/components/picker/PresetPicker';
-import { MenuItem, MenuLabel, PopupMenu } from './PopupMenu';
+import { MenuItem } from '@/components/MenuItem';
+import { MenuLabel, PopupMenu } from './PopupMenu';
 
 const menuId = 'menu';
 const saveShortcutKey = 's';

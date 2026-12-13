@@ -21,16 +21,17 @@ const plot = (trace: number[]) =>
   trace.map((sample, i) => `${i ? 'L' : 'M'}${pointX[i]} ${formatSvgCoordinate(sampleY(sample))}`).join(' ');
 
 type ClipperScopeProps = Readonly<{
+  unitId: string;
   tabId?: number | undefined;
   ceiling?: number | undefined;
 }>;
 
-export function ClipperScope({ tabId, ceiling }: ClipperScopeProps): JSX.Element {
-  const scope = useClipperScope(tabId);
+export function ClipperScope({ unitId, tabId, ceiling }: ClipperScopeProps): JSX.Element {
+  const scope = useClipperScope(unitId, tabId);
   const limit = ceiling === undefined ? undefined : dbToAmplitude(ceiling);
   return (
     <svg
-      id="clipper-scope"
+      id={`${unitId}-scope`}
       className="border-line bg-groove block aspect-square w-full overflow-hidden border"
       viewBox={`0 0 ${scopeSize} ${scopeSize}`}
       role="img"
@@ -38,7 +39,7 @@ export function ClipperScope({ tabId, ceiling }: ClipperScopeProps): JSX.Element
     >
       <path d={gridPath} fill="none" stroke="var(--color-shade)" strokeWidth=".4" opacity=".6" />
       <path
-        id="clipper-guides"
+        id={`${unitId}-guides`}
         d={limit === undefined ? '' : `M0 ${sampleY(limit)}H${scopeSize} M0 ${sampleY(-limit)}H${scopeSize}`}
         fill="none"
         stroke="var(--color-thumb)"
@@ -46,7 +47,7 @@ export function ClipperScope({ tabId, ceiling }: ClipperScopeProps): JSX.Element
         strokeDasharray="1 2"
       />
       <path
-        id="clipper-input"
+        id={`${unitId}-input`}
         d={tabId !== undefined && scope ? plot(scope.input) : ''}
         fill="none"
         stroke="var(--color-text)"
@@ -54,7 +55,7 @@ export function ClipperScope({ tabId, ceiling }: ClipperScopeProps): JSX.Element
         strokeDasharray="2 2"
       />
       <path
-        id="clipper-output"
+        id={`${unitId}-output`}
         d={tabId !== undefined && scope ? plot(scope.output) : ''}
         fill="none"
         stroke="var(--color-focus)"

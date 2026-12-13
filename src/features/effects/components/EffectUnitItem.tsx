@@ -1,45 +1,40 @@
 import type { JSX, PointerEvent, ReactNode } from 'react';
 import { PixelIcon } from '@/components/PixelIcon';
-import { effectId, isEffectOn, type Effect, type Settings } from '@/domain/mix-settings';
-import { summarizeEffect } from '../format-effect-summary';
+import type { EffectUnit } from '@/domain/mix-settings';
+import { summarizeUnit } from '../format-effect-summary';
 import { cn } from '@/lib/class-names';
 
-const panelTitle: Record<Effect, string> = {
-  tape: 'Tape',
-  distortion: 'Distortion',
-  eq: 'EQ',
-  reverb: 'Reverb',
-  clipper: 'Hard Clipper',
-};
+export const unitElementId = (id: string) => `${id}-unit`;
+export const removeButtonId = (id: string) => `${id}-remove`;
+export const unitHeaderId = (id: string) => `${id}-header`;
 
-export const effectUnitId = (effect: Effect) => `${effect}-unit`;
-
-type EffectUnitProps = Readonly<{
-  effect: Effect;
-  settings: Settings;
+type EffectUnitItemProps = Readonly<{
+  unit: EffectUnit;
+  title: string;
   startPress: (event: PointerEvent) => void;
   moveBy: (step: number) => void;
-  toggle: (enabled: boolean) => void;
-  changeOpen?: ((open: boolean) => void) | undefined;
+  toggle: (on: boolean) => void;
+  remove: () => void;
+  changeOpen: (open: boolean) => void;
   children: ReactNode;
 }>;
 
-export function EffectUnit({
-  effect,
-  settings,
+export function EffectUnitItem({
+  unit,
+  title,
   startPress,
   moveBy,
   toggle,
+  remove,
   changeOpen,
   children,
-}: EffectUnitProps): JSX.Element {
-  const title = panelTitle[effect];
-  const enabled = isEffectOn(effect, settings);
+}: EffectUnitItemProps): JSX.Element {
+  const { id, on } = unit;
 
   return (
-    <div className="border-line bg-panel text-text relative mt-1 border" id={effectUnitId(effect)}>
+    <div className="border-line bg-panel text-text relative mt-1 border" id={unitElementId(id)}>
       <button
-        id={`${effect}-move`}
+        id={`${id}-move`}
         className="text-shade absolute top-0 left-0 grid h-7 w-5.5 cursor-grab touch-none place-items-center select-none"
         type="button"
         aria-label={`Move ${title}`}
@@ -55,27 +50,35 @@ export function EffectUnit({
         <PixelIcon name="dragHandle" />
       </button>
       <input
-        id={`${effect}-on`}
+        id={`${id}-on`}
         className="peer accent-on absolute top-1.75 left-5.5 size-3.5"
         type="checkbox"
         aria-label={`${title} on`}
-        checked={enabled}
+        checked={on}
         onChange={({ currentTarget: { checked } }) => toggle(checked)}
       />
+      <button
+        id={removeButtonId(id)}
+        className="text-shade enabled:hover:text-text absolute top-0 right-0 grid h-7 w-6 place-items-center"
+        type="button"
+        aria-label={`Remove ${title}`}
+        title="Remove"
+        onClick={remove}
+      >
+        <PixelIcon name="close" />
+      </button>
       <details
-        id={effect === effectId.clipper ? 'clipper-panel' : undefined}
         className="text-title peer-not-checked:text-shade"
-        name="fx"
-        onToggle={changeOpen ? ({ currentTarget }) => changeOpen(currentTarget.open) : undefined}
+        onToggle={({ currentTarget }) => changeOpen(currentTarget.open)}
       >
         <summary
-          id={`${effect}-header`}
-          className="details-marker:hidden flex h-7 cursor-pointer list-none items-center gap-2 pr-2 pl-11 select-none focus-visible:-outline-offset-3"
+          id={unitHeaderId(id)}
+          className="details-marker:hidden mr-6 flex h-7 cursor-pointer list-none items-center gap-2 pr-1 pl-11 select-none focus-visible:-outline-offset-3"
           onPointerDown={startPress}
         >
           {title}{' '}
-          <span id={`${effect}-summary`} className={cn('ml-auto', enabled && 'text-text')}>
-            {enabled ? summarizeEffect(effect, settings) : 'off'}
+          <span id={`${id}-summary`} className={cn('ml-auto', on && 'text-text')}>
+            {on ? summarizeUnit(unit) : 'off'}
           </span>
           <PixelIcon name="expand" className="in-open:hidden" />
           <PixelIcon name="collapse" className="hidden in-open:block" />

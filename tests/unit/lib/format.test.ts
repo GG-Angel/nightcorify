@@ -1,27 +1,35 @@
 import { expect, it } from 'vitest';
-import { initSettings, type Effect, type Settings } from '@/domain/mix-settings';
-import { summarizeEffect } from '@/features/effects/format-effect-summary';
-import { formatSemitones, formatSetting } from '@/lib/format-audio-settings';
+import { newUnit, unitDefaults, type EffectUnit } from '@/domain/mix-settings';
+import { summarizeUnit, unitTitles } from '@/features/effects/format-effect-summary';
+import { formatSemitones, formatSpeed } from '@/lib/format-audio-settings';
 
 it('formats playback speed and signed pitch for the controls', () => {
-  expect(formatSetting.speed(1)).toBe('1.00x');
+  expect(formatSpeed(1)).toBe('1.00x');
   expect(formatSemitones(12)).toBe('+12 st');
   expect(formatSemitones(-3)).toBe('-3 st');
 });
 
-it.each<{ effect: Effect; settings: Partial<Settings>; summary: string }>([
-  { effect: 'reverb', settings: { reverb: 100, reverbDecay: 8 }, summary: '100% · 8.0 s' },
-  { effect: 'distortion', settings: { distortionDrive: 40, distortionMix: 35 }, summary: '40% · 35%' },
-  { effect: 'tape', settings: { tapeTone: 10.7, tapeWow: 30 }, summary: '10.7 kHz · 30%' },
-])('summarizes $effect using the relevant settings', ({ effect, settings, summary }) => {
-  expect(summarizeEffect(effect, { ...initSettings, ...settings })).toBe(summary);
+it.each<{ unit: EffectUnit; summary: string }>([
+  { unit: { ...unitDefaults.reverb, id: 'reverb-1', on: true, mix: 100, decay: 8 }, summary: '100% · 8.0 s' },
+  { unit: newUnit('distortion', []), summary: '40% · 35%' },
+  { unit: newUnit('tape', []), summary: '10.7 kHz · 30%' },
+  { unit: newUnit('clipper', []), summary: '-1 dB' },
+])('summarizes $unit.type using the relevant settings', ({ unit, summary }) => {
+  expect(summarizeUnit(unit)).toBe(summary);
 });
 
 it('counts nonflat EQ bands, not frequency edits', () => {
-  const eq = { ...initSettings.eq, low: { ...initSettings.eq.low, frequency: 200 } };
-  expect(summarizeEffect('eq', { ...initSettings, eq })).toBe('flat');
-  eq.low.gain = 3;
-  expect(summarizeEffect('eq', { ...initSettings, eq })).toBe('1 band adjusted');
-  eq.high = { ...eq.high, gain: -3 };
-  expect(summarizeEffect('eq', { ...initSettings, eq })).toBe('2 bands adjusted');
+  const eq = { ...unitDefaults.eq, id: 'eq-1', on: true };
+  const moved = { ...eq, low: { ...eq.low, frequency: 200 } };
+  expect(summarizeUnit(moved)).toBe('flat');
+  const lowBoost = { ...moved, low: { ...moved.low, gain: 3 } };
+  expect(summarizeUnit(lowBoost)).toBe('1 band adjusted');
+  expect(summarizeUnit({ ...lowBoost, high: { ...lowBoost.high, gain: -3 } })).toBe('2 bands adjusted');
+});
+
+it('numbers copies of an effect type by position and leaves a lone unit plain', () => {
+  const distortion = newUnit('distortion', []);
+  const chain = [distortion, newUnit('tape', []), newUnit('distortion', [distortion]), newUnit('eq', [])];
+  expect(unitTitles(chain)).toEqual(['Distortion', 'Tape', 'Distortion 2', 'EQ']);
+  expect(unitTitles([...chain].reverse())).toEqual(['EQ', 'Distortion', 'Tape', 'Distortion 2']);
 });
