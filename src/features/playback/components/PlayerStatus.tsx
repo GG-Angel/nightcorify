@@ -5,13 +5,13 @@ import { StatusLight } from '@/components/StatusLight';
 import type { JSX } from 'react';
 
 const noticeLight = 'notice';
-const speedOnlyText = 'Only speed works on this page';
+const noEffectsText = 'Effects aren’t available on this page';
 const statusTextByPhase: Record<Phase, string> = {
   [playerPhase.off]: 'Off. Pick a preset to start.',
   [playerPhase.waiting]: 'Ready. Play something.',
   [playerPhase.live]: 'Live.',
   [playerPhase.gesture]: 'Click the page to turn on effects.',
-  [playerPhase.audioError]: `${speedOnlyText}.`,
+  [playerPhase.audioError]: `${noEffectsText}.`,
   [playerPhase.eqError]: 'EQ unavailable. Other effects are still active.',
 };
 
@@ -19,12 +19,12 @@ function statusMessage(player?: PlayerState, unavailable?: boolean) {
   if (unavailable) return { text: 'Effects don’t work on this page.', light: noticeLight };
   if (!player) return { text: 'Connecting…' };
   const { phase, actual, settings, mode } = player;
-  if (mode === mixMode.limited) return { text: 'Only speed works on this site.', light: noticeLight };
+  if (mode === mixMode.limited) return { text: 'Effects aren’t available on this site.', light: noticeLight };
 
   let text = statusTextByPhase[phase];
   if (actual && phase === playerPhase.live && actual.speed !== settings.speed)
     text += ` Player set to ${formatSpeed(actual.speed)}.`;
-  if (actual && phase === playerPhase.audioError) text = `${speedOnlyText} (${formatSpeed(actual.speed)}).`;
+  if (actual && phase === playerPhase.audioError) text = `${noEffectsText} (${formatSpeed(actual.speed)}).`;
   return { text, light: phase === playerPhase.off || phase === playerPhase.live ? phase : noticeLight };
 }
 
