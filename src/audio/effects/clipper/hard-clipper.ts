@@ -1,11 +1,11 @@
 // The clipper applies input drive and a hard output ceiling, with taps for the scope.
 
-import { Gain, connectSeries, type Context } from "tone/build/esm/classes.js";
-import { scopePoints, type ClipScope } from "@/domain/clipper-scope-trace";
-import type { Settings } from "@/domain/mix-settings";
-import { dbToAmplitude, millisecondsPerSecond } from "@/lib/units";
-import { holdRampPoint } from "../audio-param-automation";
-import { bypassFadeSeconds } from "../effect-transition-timing";
+import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
+import { scopePoints, type ClipScope } from '@/domain/clipper-scope-trace';
+import type { Settings } from '@/domain/mix-settings';
+import { dbToAmplitude, millisecondsPerSecond } from '@/lib/units';
+import { holdRampPoint } from '../audio-param-automation';
+import { bypassFadeSeconds } from '../effect-transition-timing';
 
 const scopeWindowSamples = 8192;
 const samplesPerScopePoint = scopeWindowSamples / scopePoints;
@@ -15,7 +15,7 @@ export class HardClipper {
   readonly input: Gain;
   readonly output: Gain;
   private readonly dry: Gain;
-  private wet: ReturnType<HardClipper["createWet"]> | undefined;
+  private wet: ReturnType<HardClipper['createWet']> | undefined;
   private taps: readonly [AnalyserNode, AnalyserNode] | undefined;
   private samples: Float32Array<ArrayBuffer> | undefined;
   private enabled: boolean;
@@ -44,21 +44,12 @@ export class HardClipper {
     const end = start + bypassFadeSeconds;
     if (clipperEnabled) {
       if (this.drive !== clipperDrive) {
-        holdRampPoint(wet.drive.gain, start).exponentialRampToValueAtTime(
-          dbToAmplitude(clipperDrive),
-          end,
-        );
+        holdRampPoint(wet.drive.gain, start).exponentialRampToValueAtTime(dbToAmplitude(clipperDrive), end);
         this.drive = clipperDrive;
       }
       if (this.ceiling !== clipperCeiling) {
-        holdRampPoint(wet.normalize.gain, start).exponentialRampToValueAtTime(
-          dbToAmplitude(-clipperCeiling),
-          end,
-        );
-        holdRampPoint(wet.restore.gain, start).exponentialRampToValueAtTime(
-          dbToAmplitude(clipperCeiling),
-          end,
-        );
+        holdRampPoint(wet.normalize.gain, start).exponentialRampToValueAtTime(dbToAmplitude(-clipperCeiling), end);
+        holdRampPoint(wet.restore.gain, start).exponentialRampToValueAtTime(dbToAmplitude(clipperCeiling), end);
         this.ceiling = clipperCeiling;
       }
     }
@@ -74,7 +65,7 @@ export class HardClipper {
       if (!clipperEnabled) {
         const finish = () => {
           const remaining = end - this.context.immediate();
-          if (remaining > 0 && this.context.state === "running") {
+          if (remaining > 0 && this.context.state === 'running') {
             this.fadeOut = setTimeout(finish, remaining * millisecondsPerSecond);
             return;
           }
@@ -91,16 +82,14 @@ export class HardClipper {
   }
 
   readScope(): ClipScope | null {
-    if (!this.enabled || !this.wet || this.context.state !== "running") return null;
+    if (!this.enabled || !this.wet || this.context.state !== 'running') return null;
     this.taps ??= [this.createTap(this.wet.drive), this.createTap(this.wet.restore)];
 
     this.samples ??= new Float32Array(scopeWindowSamples);
     const samples = this.samples;
     const read = (tap: AnalyserNode) => {
       tap.getFloatTimeDomainData(samples);
-      return Array.from({ length: scopePoints }, (_, i) =>
-        peakSample(samples, i * samplesPerScopePoint),
-      );
+      return Array.from({ length: scopePoints }, (_, i) => peakSample(samples, i * samplesPerScopePoint));
     };
     return { input: read(this.taps[0]), output: read(this.taps[1]) };
   }
