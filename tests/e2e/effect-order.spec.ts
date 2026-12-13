@@ -13,6 +13,16 @@ test.describe('adding and removing effects', () => {
     await expect(addEffectButton(popup)).toBeVisible();
   });
 
+  test('the effect types float above the Add button and close on Escape', async ({ popup }) => {
+    await addEffectButton(popup).click();
+    const list = popup.getByRole('group', { name: 'Effects', exact: true });
+    await expect(list).toBeVisible();
+    const [listBox, buttonBox] = await Promise.all([list.boundingBox(), addEffectButton(popup).boundingBox()]);
+    expect((listBox?.y ?? 0) + (listBox?.height ?? 0)).toBeLessThanOrEqual(buttonBox?.y ?? 0);
+    await popup.keyboard.press('Escape');
+    await expect(list).toBeHidden();
+  });
+
   test('an added unit goes to the end, on, open and focused', async ({ popup }) => {
     await addEffect(popup, 'Reverb');
     await addEffect(popup, 'Tape');
@@ -21,7 +31,7 @@ test.describe('adding and removing effects', () => {
     await expect(popup.locator('#tape-1-unit details')).toHaveAttribute('open');
     await expect(popup.locator('#reverb-1-unit details')).not.toHaveAttribute('open');
     await expect(popup.locator('#tape-1-header')).toBeFocused();
-    await expect(popup.getByRole('group', { name: 'Effect types' })).toHaveCount(0);
+    await expect(popup.getByRole('group', { name: 'Effects', exact: true })).toHaveCount(0);
   });
 
   test('copies of an effect are numbered by position', async ({ popup }) => {

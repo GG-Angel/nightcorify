@@ -4,12 +4,11 @@ import { PresetDuplicateNumber } from '@/features/presets/components/PresetDupli
 import type { PresetName } from '../../preset-types';
 import type { PresetPickerState } from '../../hooks/use-preset-picker';
 import { Button } from '@/components/Button';
+import { placeFloatingList } from '@/lib/place-floating-list';
 import { SelectedPresetLabel, unsavedPresetMarker } from './SelectedPresetLabel';
 
 const listId = 'preset-options';
 const optionId = (value: string) => `${listId}-${encodeURIComponent(value)}`;
-const preferredListHeightPx = 150;
-const listViewportGapPx = 2;
 const typeaheadTimeoutMs = 500;
 const isActivationKey = (key: string) => key === 'Enter' || key === ' ';
 
@@ -25,20 +24,6 @@ function groupPresetOptions(builtins: readonly PresetOption[], users: readonly P
     { label: 'Mine', options: users },
   ];
   return { groups, options: groups.flatMap((group) => group.options) };
-}
-
-function placePresetList(list: HTMLElement, trigger: HTMLElement) {
-  const { top: spaceAbove, bottom, left, width } = trigger.getBoundingClientRect();
-  const viewportHeight = document.documentElement.clientHeight;
-  const spaceBelow = viewportHeight - bottom;
-  const opensAbove = spaceBelow < Math.min(preferredListHeightPx, spaceAbove);
-
-  const { style } = list;
-  style.left = `${left}px`;
-  style.width = `${width}px`;
-  style.top = opensAbove ? 'auto' : `${bottom}px`;
-  style.bottom = opensAbove ? `${viewportHeight - spaceAbove}px` : 'auto';
-  style.maxHeight = `${(opensAbove ? spaceAbove : spaceBelow) - listViewportGapPx}px`;
 }
 
 type PresetComboboxProps = Readonly<{
@@ -64,7 +49,7 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
     const popup = list.current;
     if (inactive || !trigger || !popup || !options.length) return;
 
-    placePresetList(popup, trigger);
+    placeFloatingList(popup, trigger, 'below');
     search.current.text = '';
     setActiveValue(options[index]?.value ?? options[0]?.value);
     popup.showPopover();

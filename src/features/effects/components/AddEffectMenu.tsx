@@ -1,7 +1,8 @@
-import { useState, type JSX } from 'react';
+import { useLayoutEffect, useRef, type JSX } from 'react';
 import { Button } from '@/components/Button';
 import { MenuItem } from '@/components/MenuItem';
 import { effectTypes, type EffectType } from '@/domain/mix-settings';
+import { placeFloatingList } from '@/lib/place-floating-list';
 import { effectTitle } from '../format-effect-summary';
 
 export const addEffectButtonId = 'add-effect';
@@ -13,36 +14,50 @@ type AddEffectMenuProps = Readonly<{
 }>;
 
 export function AddEffectMenu({ hidden, add }: AddEffectMenuProps): JSX.Element {
-  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLFieldSetElement>(null);
+
+  useLayoutEffect(() => {
+    if (hidden) list.current?.hidePopover();
+  }, [hidden]);
 
   return (
     <div className="mt-1" hidden={hidden}>
       <Button
+        ref={trigger}
         id={addEffectButtonId}
         className="w-full justify-center"
         icon="add"
-        aria-expanded={open}
-        aria-controls={open ? effectTypesId : undefined}
-        onClick={() => setOpen(!open)}
+        popoverTarget={effectTypesId}
       >
         Add effect
       </Button>
-      {open ? (
-        <fieldset id={effectTypesId} className="border-line bg-chrome text-ink mt-1 border p-1">
-          <legend className="sr-only">Effect types</legend>
-          {effectTypes.map((type) => (
-            <MenuItem
-              key={type}
-              onClick={() => {
-                setOpen(false);
-                add(type);
-              }}
-            >
-              {effectTitle[type]}
-            </MenuItem>
-          ))}
-        </fieldset>
-      ) : null}
+      <fieldset
+        ref={list}
+        id={effectTypesId}
+        popover="auto"
+        aria-label="Effects"
+        className="border-line bg-button text-ink fixed inset-auto m-0 scrollbar-none overflow-y-auto overscroll-contain border"
+        onBeforeToggle={(event) => {
+          if (event.newState === 'open' && trigger.current)
+            placeFloatingList(event.currentTarget, trigger.current, 'above');
+        }}
+      >
+        <div className="bg-bar text-bar-text px-2 py-0.75" aria-hidden="true">
+          Effects
+        </div>
+        {effectTypes.map((type) => (
+          <MenuItem
+            key={type}
+            onClick={() => {
+              list.current?.hidePopover();
+              add(type);
+            }}
+          >
+            {effectTitle[type]}
+          </MenuItem>
+        ))}
+      </fieldset>
     </div>
   );
 }

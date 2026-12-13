@@ -21,7 +21,7 @@ export const unitOrder = (popup: Page): Promise<string[]> =>
 export const addEffectButton = (popup: Page): Locator => popup.getByRole('button', { name: 'Add effect' });
 export async function addEffect(popup: Page, name: string): Promise<void> {
   await addEffectButton(popup).click();
-  await popup.getByRole('group', { name: 'Effect types' }).getByRole('button', { name, exact: true }).click();
+  await popup.getByRole('group', { name: 'Effects', exact: true }).getByRole('button', { name, exact: true }).click();
   // The added unit animates in, so measuring it before then lands on moving targets.
   await popup
     .locator('#chain')
