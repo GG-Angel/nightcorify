@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { test, withoutNativeHold } from './fixtures/audio-meter';
 import { playerState, siteSpeed, toneHz } from './fixtures/extension';
-import { pickPreset, status } from './fixtures/popup';
+import { changePitchCheckbox, pickPreset, status } from './fixtures/popup';
 
 test('switching presets applies each preset speed and pitch to the playing media', async ({
   mediaTab,
@@ -19,20 +19,20 @@ test('switching presets applies each preset speed and pitch to the playing media
   }
 });
 
-test('Preserve pitch restores the original tone without changing speed or disabling effects', async ({
+test('turning off Change pitch restores the original tone without changing speed or disabling effects', async ({
   mediaTab,
   popup,
   meter,
 }) => {
-  const preserve = popup.getByRole('checkbox', { name: 'Preserve pitch' });
+  const pitch = changePitchCheckbox(popup);
   await pickPreset(popup, 'Slowed');
-  await expect(preserve).not.toBeChecked();
+  await expect(pitch).toBeChecked();
   await meter.expectPeak(toneHz * 0.84);
-  await preserve.check();
+  await pitch.uncheck();
   await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.84, preservesPitch: true });
   await meter.expectPeak(toneHz);
   await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
-  await preserve.uncheck();
+  await pitch.check();
   await meter.expectPeak(toneHz * 0.84);
 });
 

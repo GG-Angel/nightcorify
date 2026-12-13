@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { initSettings, type Settings } from '../../src/domain/mix-settings';
 import { reopenPopup, test } from './fixtures/extension';
-import { pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
+import { changePitchCheckbox, pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
@@ -23,7 +23,7 @@ test.describe('Firefox-targeted build', () => {
     await pickPreset(reopened, 'Shifted mix');
     await expect(status(reopened)).toHaveAttribute('data-phase', 'live');
     await expect(reopened.locator('#pitch-unit')).toHaveCount(0);
-    await expect(reopened.getByRole('checkbox', { name: 'Preserve pitch' })).toBeVisible();
+    await expect(changePitchCheckbox(reopened)).toBeVisible();
     await reopened.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
     await expect
       .poll(() => unitOrder(reopened))

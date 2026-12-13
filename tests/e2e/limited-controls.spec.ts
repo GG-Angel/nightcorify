@@ -1,7 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 import { initSettings } from '../../src/domain/mix-settings';
 import { origin, playerState, reopenPopup, test } from './fixtures/extension';
-import { expectNoUserPresets, pickPreset, presetPicker, saveAsPreset, status } from './fixtures/popup';
+import {
+  changePitchCheckbox,
+  expectNoUserPresets,
+  pickPreset,
+  presetPicker,
+  saveAsPreset,
+  status,
+} from './fixtures/popup';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
@@ -11,14 +18,14 @@ test.describe('limited controls', () => {
   test.use({ crossOriginMedia: true });
 
   test('limited presets and playback controls set native speed and pitch preservation', async ({ mediaTab, popup }) => {
-    const preservePitch = popup.getByRole('checkbox', { name: 'Preserve pitch' });
+    const pitch = changePitchCheckbox(popup);
     const speed = popup.getByRole('slider', { name: 'Speed' });
     const resultingPitch = () => popup.locator('#resulting-pitch').evaluate((output) => parseFloat(output.textContent));
     await expect(status(popup)).toHaveAttribute('data-player-mode', 'limited');
     await expect(popup.locator('#chain')).toBeHidden();
     await expect(presetPicker(popup)).toHaveAttribute('data-value', '');
     await expect(speed).toHaveValue('1');
-    await expect(preservePitch).not.toBeChecked();
+    await expect(pitch).toBeChecked();
 
     await pickPreset(popup, 'Ultra slowed');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 0.7, preservesPitch: false });
@@ -29,12 +36,13 @@ test.describe('limited controls', () => {
       video.playbackRate = 2;
     });
     await expect.poll(resultingPitch).toBe(12);
-    await preservePitch.check();
+    await pitch.uncheck();
     await expect.poll(resultingPitch).toBe(0);
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.67, preservesPitch: true });
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Init preset' }).click();
     await expect(presetPicker(popup)).toHaveAttribute('data-value', '');
+    await expect(pitch).toBeChecked();
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1, preservesPitch: false });
   });
 
@@ -61,7 +69,7 @@ test.describe('limited controls', () => {
     await pickPreset(popup, 'Hyper nightcore');
     await speed.fill('1.67');
     const limitedId = await saveAsPreset(popup, 'Late night');
-    await popup.getByRole('checkbox', { name: 'Preserve pitch' }).check();
+    await changePitchCheckbox(popup).uncheck();
     await popup.keyboard.press('ControlOrMeta+S');
 
     await video.evaluate(async (media: HTMLMediaElement, src) => {
@@ -81,7 +89,7 @@ test.describe('limited controls', () => {
     await audio.evaluate((media: HTMLMediaElement) => media.pause());
     await expect(status(popup)).toHaveAttribute('data-player-mode', 'limited');
     await expect(speed).toHaveValue('1.67');
-    await expect(popup.getByRole('checkbox', { name: 'Preserve pitch' })).toBeChecked();
+    await expect(changePitchCheckbox(popup)).not.toBeChecked();
     await expect(presetPicker(popup)).toHaveAttribute('data-value', limitedId);
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Delete preset' }).click();
@@ -90,7 +98,7 @@ test.describe('limited controls', () => {
     await audio.evaluate((media: HTMLMediaElement) => media.play());
     await video.evaluate((media: HTMLMediaElement) => media.pause());
     await expect(speed).toHaveValue('1.35');
-    await expect(popup.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
+    await expect(changePitchCheckbox(popup)).toBeChecked();
     await expect(presetPicker(popup)).toHaveAttribute('data-value', fullId);
 
     await audio.evaluate((media: HTMLMediaElement) => media.pause());
@@ -134,7 +142,7 @@ test.describe('limited controls', () => {
 
   test('reopening with a deleted Limited preset keeps speed and pitch preservation', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Hyper nightcore');
-    await popup.getByRole('checkbox', { name: 'Preserve pitch' }).check();
+    await changePitchCheckbox(popup).uncheck();
     await saveAsPreset(popup, 'Late night');
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Delete preset' }).click();
@@ -217,7 +225,7 @@ test.describe('limited controls', () => {
     await expect(status(remembered)).toHaveAttribute('data-player-mode', 'limited');
     await pickPreset(remembered, 'Slowed');
     await expect(remembered.getByRole('slider', { name: 'Speed' })).toHaveValue('0.84');
-    await expect(remembered.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
+    await expect(changePitchCheckbox(remembered)).toBeChecked();
 
     await page.evaluate((src) => {
       const audio = document.createElement('audio');
@@ -229,7 +237,7 @@ test.describe('limited controls', () => {
     await expect.poll(() => memory(remembered)).toBeUndefined();
     await page.goto(blank);
     const cleared = await reopenPopup(remembered, mediaTab);
-    await expect(cleared.getByRole('checkbox', { name: 'Preserve pitch' })).not.toBeChecked();
+    await expect(changePitchCheckbox(cleared)).toBeChecked();
     await expect(status(cleared)).toHaveAttribute('data-player-mode', 'full');
     await expect(status(cleared)).toHaveAttribute('data-phase', 'off');
   });
