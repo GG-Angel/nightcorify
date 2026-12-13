@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { test } from './fixtures/extension';
-import { pickPreset } from './fixtures/popup';
+import { addEffect, pickPreset } from './fixtures/popup';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
 test('the expanded scope shows the live input and output and clears when collapsed', async ({ popup }) => {
   await pickPreset(popup, 'Nightcore');
-  const header = popup.locator('#clipper-header');
-  const input = popup.locator('#clipper-input');
-  const output = popup.locator('#clipper-output');
-  await header.click();
-  await popup.getByRole('checkbox', { name: 'Hard Clipper on' }).check();
+  await addEffect(popup, 'Hard Clipper');
+  const header = popup.locator('#clipper-1-header');
+  const input = popup.locator('#clipper-1-input');
+  const output = popup.locator('#clipper-1-output');
   await expect(input).toHaveAttribute('d', /^M/);
   await expect(output).toHaveAttribute('d', /^M/);
   await header.click();
@@ -22,13 +21,12 @@ test('the expanded scope shows the live input and output and clears when collaps
 
 test('the ceiling changes the guides and bypass preserves both clipper settings', async ({ popup }) => {
   await pickPreset(popup, 'Nightcore');
-  await popup.locator('#clipper-header').click();
+  await addEffect(popup, 'Hard Clipper');
   const toggle = popup.getByRole('checkbox', { name: 'Hard Clipper on' });
   const drive = popup.getByRole('slider', { name: 'Hard Clipper drive' });
   const ceiling = popup.getByRole('slider', { name: 'Hard Clipper ceiling' });
-  const guides = popup.locator('#clipper-guides');
-  await expect(toggle).not.toBeChecked();
-  await toggle.check();
+  const guides = popup.locator('#clipper-1-guides');
+  await expect(toggle).toBeChecked();
   await expect(guides).toHaveAttribute('d', /^M/);
   const initialGuides = await guides.getAttribute('d');
   assert.ok(initialGuides, 'Expected the initial clipper guide path.');
@@ -57,8 +55,7 @@ test('the scope recovers from one failed read without reopening', async ({ popup
       },
     });
   });
-  await popup.getByRole('checkbox', { name: 'Hard Clipper on' }).check();
-  await popup.locator('#clipper-header').click();
+  await addEffect(popup, 'Hard Clipper');
   await expect(popup.locator('body')).toHaveAttribute('data-scope-read-failed', '');
-  await expect(popup.locator('#clipper-output')).toHaveAttribute('d', /^M/);
+  await expect(popup.locator('#clipper-1-output')).toHaveAttribute('d', /^M/);
 });

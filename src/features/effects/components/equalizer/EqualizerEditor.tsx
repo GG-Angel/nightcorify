@@ -19,7 +19,6 @@ import { cn } from '@/lib/class-names';
 
 const bandLabel = { low: 'Low shelf', mid: 'Mid bell', high: 'High shelf' } satisfies Record<EqBand, string>;
 const graphFallbackSampleRateHz = 48_000;
-const plotClipId = 'eq-plot';
 const plotRight = plot.x + plot.width;
 const plotBottom = plot.y + plot.height;
 const plotMargins = { top: 14, right: 14, bottom: 23, left: 51 };
@@ -58,6 +57,9 @@ const axisLabels = (
 );
 
 type EqualizerEditorProps = Readonly<{
+  // Prefixes element ids, so several EQ units can share the popup.
+  idPrefix: string;
+  title: string;
   eq: EqSettings;
   sampleRate?: number | undefined;
   disabled: boolean;
@@ -65,6 +67,8 @@ type EqualizerEditorProps = Readonly<{
 }>;
 
 export function EqualizerEditor({
+  idPrefix,
+  title,
   eq,
   sampleRate = graphFallbackSampleRateHz,
   disabled,
@@ -74,6 +78,7 @@ export function EqualizerEditor({
   const [front, setFront] = useState<EqBand>(eqBandId.low);
   const [reset, setReset] = useState(0);
   const graph = useRef<SVGSVGElement>(null);
+  const plotClipId = `${idPrefix}-plot`;
   const drag = useRef<{ id: number; band: EqBand; x: number; y: number } | null>(null);
   const refocus = useRef<SVGGElement | null>(null);
 
@@ -84,7 +89,6 @@ export function EqualizerEditor({
     () =>
       traceResponse(
         {
-          enabled: false,
           low: { frequency: lowFrequency, gain: lowGain, slope: lowSlope },
           mid: { frequency: midFrequency, gain: midGain, q: midQ },
           high: { frequency: highFrequency, gain: highGain, slope: highSlope },
@@ -122,28 +126,28 @@ export function EqualizerEditor({
     <EffectPanel className="grid gap-2">
       <svg
         ref={graph}
-        id="eq-graph"
+        id={`${idPrefix}-graph`}
         className="border-line bg-button text-ink block w-full border select-none"
         viewBox={graphViewBox}
         role="img"
-        aria-label="EQ frequency response"
+        aria-label={`${title} frequency response`}
       >
         <path d={gridPath} fill="none" stroke="currentColor" opacity=".3" />
         <g fill="currentColor">{axisLabels}</g>
         <defs>
           <clipPath id={plotClipId}>
-            <rect id="eq-plot-bounds" {...plot} />
+            <rect id={`${idPrefix}-plot-bounds`} {...plot} />
           </clipPath>
         </defs>
         <path
-          id="eq-response"
+          id={`${idPrefix}-response`}
           d={responsePath}
           clipPath={`url(#${plotClipId})`}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
         />
-        <g id="eq-handles">
+        <g id={`${idPrefix}-handles`}>
           {bands.map((band) => {
             const values = eq[band];
             return (
@@ -202,8 +206,8 @@ export function EqualizerEditor({
           })}
         </g>
       </svg>
-      <fieldset id="eq-band-selectors" className="grid grid-cols-3 gap-2">
-        <legend className="sr-only">EQ bands</legend>
+      <fieldset id={`${idPrefix}-band-selectors`} className="grid grid-cols-3 gap-2">
+        <legend className="sr-only">{title} bands</legend>
         {eqBands.map((band) => (
           <Button
             key={band}
@@ -222,7 +226,7 @@ export function EqualizerEditor({
       </fieldset>
       <div key={`${selected}:${reset}`} className="grid grid-cols-3 gap-2">
         <EqualizerParameterField
-          id="eq-frequency"
+          id={`${idPrefix}-frequency`}
           label="Freq (Hz)"
           value={frequency}
           limits={eqLimits.frequency}
@@ -231,15 +235,15 @@ export function EqualizerEditor({
           }
         />
         <EqualizerParameterField
-          id="eq-gain"
+          id={`${idPrefix}-gain`}
           label="Gain (dB)"
           value={gain}
           limits={eqLimits.gain}
           change={(value) => update((current) => ({ ...current, [selected]: { ...current[selected], gain: value } }))}
         />
         <EqualizerParameterField
-          id="eq-shape"
-          label={<span id="eq-shape-label">{isMid ? 'Q' : 'Slope'}</span>}
+          id={`${idPrefix}-shape`}
+          label={<span id={`${idPrefix}-shape-label`}>{isMid ? 'Q' : 'Slope'}</span>}
           value={shape}
           limits={isMid ? eqLimits.q : eqLimits.slope}
           change={(value) =>
@@ -252,11 +256,11 @@ export function EqualizerEditor({
         />
       </div>
       <Button
-        id="eq-reset"
+        id={`${idPrefix}-reset`}
         icon="reset"
         className="justify-self-start"
         onClick={() => {
-          update((current) => ({ ...initEq, enabled: current.enabled }));
+          update(() => initEq);
           setReset((version) => version + 1);
         }}
       >

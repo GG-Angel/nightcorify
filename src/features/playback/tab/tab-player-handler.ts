@@ -22,7 +22,7 @@ export function installPlayer(): void {
 
     if (v.is(ClipScopeRequestSchema, message)) {
       void playerReady
-        .then((player) => respond(player.readClipScope()))
+        .then((player) => respond(player.readClipScope(message.unitId)))
         .catch((error: unknown) => {
           warn('Could not read the clip scope.', error);
           respond(undefined);

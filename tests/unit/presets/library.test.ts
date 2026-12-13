@@ -1,6 +1,5 @@
 import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest';
-import { initEq } from '@/domain/equalizer-settings';
-import { initSettings, type Settings } from '@/domain/mix-settings';
+import { initSettings, newUnit, type Settings } from '@/domain/mix-settings';
 import { fullPresetConfig } from '@/features/presets/preset-library-config';
 import { PresetLibrary } from '@/features/presets/preset-library';
 import { commitPresetChanges } from '@/features/presets/preset-storage';
@@ -15,7 +14,7 @@ const { get, set } = vi.hoisted(() => ({
 
 vi.mock('@/extension/browser-local-storage', () => ({ readStorage: get, writeStorage: set }));
 
-const original = { ...initSettings, speed: 1.1 };
+const original = { ...initSettings, speed: 1.1, chain: [newUnit('tape', []), newUnit('reverb', [])] };
 const edited = { ...original, speed: 1.2 };
 const id = 'fb03a75c-349c-4b09-9b11-75504c3bea05';
 const name = 'Late night';
@@ -49,55 +48,6 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.unstubAllGlobals());
-
-it('loads a saved Distortion preset without a Preamp setting at unity gain', async () => {
-  const legacy: Partial<Settings> = { ...original, distortionMix: 35 };
-  delete legacy.distortionPreamp;
-  get.mockResolvedValueOnce(stored(legacy).userPresetsFull);
-  const library = new PresetLibrary(fullPresetConfig);
-  await library.load();
-
-  expect(library.pick(value)?.settings).toEqual({ ...legacy, distortionPreamp: 0 });
-});
-
-it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values while off', async () => {
-  const legacy: Partial<Settings> = { ...original };
-  delete legacy.eq;
-  get.mockResolvedValueOnce(stored({ ...legacy, chain: ['tape', 'reverb', 'distortion'] }).userPresetsFull);
-  const library = new PresetLibrary(fullPresetConfig);
-  await library.load();
-  const migrated = library.pick(value)?.settings;
-  assert.isDefined(migrated, 'Expected the saved preset.');
-  expect(migrated.chain).toEqual(['tape', 'eq', 'reverb', 'distortion', 'clipper']);
-  expect(migrated.eq).toEqual(initEq);
-
-  const eqEdited = { ...migrated, eq: { ...initEq, low: { ...initEq.low, gain: 4, slope: 0.6 } } };
-  expect(library.view(eqEdited, id).unsavedValue).toBe(value);
-  await library.save(id, eqEdited);
-  get.mockResolvedValueOnce(stored(eqEdited).userPresetsFull);
-  await library.load();
-  expect(library.pick(value)?.settings).toEqual(eqEdited);
-});
-
-it('adds an off clipper to old presets and treats enabling it as a preset edit', async () => {
-  const { clipperEnabled, clipperDrive, clipperCeiling, ...legacy } = original;
-  get.mockResolvedValueOnce(stored({ ...legacy, chain: ['tape', 'distortion', 'reverb', 'eq'] }).userPresetsFull);
-  const library = new PresetLibrary(fullPresetConfig);
-  await library.load();
-  const migrated = library.pick(value)?.settings;
-  assert.isDefined(migrated, 'Expected the saved preset.');
-  expect(migrated).toEqual({
-    ...legacy,
-    chain: ['tape', 'distortion', 'reverb', 'eq', 'clipper'],
-    clipperEnabled,
-    clipperDrive,
-    clipperCeiling,
-  });
-  const enabled = { ...migrated, clipperEnabled: true };
-  expect(library.view(enabled, id).unsavedValue).toBe(value);
-  await library.save(id, enabled);
-  expect(set).toHaveBeenLastCalledWith(stored(enabled));
-});
 
 it('treats a different effect order as an unsaved edit and matches again when restored', async () => {
   const library = new PresetLibrary(fullPresetConfig);

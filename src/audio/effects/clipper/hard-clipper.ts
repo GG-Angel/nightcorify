@@ -2,7 +2,7 @@
 
 import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
 import { scopePoints, type ClipScope } from '@/domain/clipper-scope-trace';
-import type { Settings } from '@/domain/mix-settings';
+import type { ClipperUnit } from '@/domain/mix-settings';
 import { dbToAmplitude, millisecondsPerSecond } from '@/lib/units';
 import { holdRampPoint } from '../audio-param-automation';
 import { bypassFadeSeconds } from '../effect-transition-timing';
@@ -35,34 +35,34 @@ export class HardClipper {
     connectSeries(this.input, this.dry, this.output);
   }
 
-  tune({ clipperEnabled, clipperDrive, clipperCeiling }: Settings): boolean {
-    if (!clipperEnabled && !this.enabled) return this.fadeOut !== undefined;
+  tune({ on, drive, ceiling }: ClipperUnit): boolean {
+    if (!on && !this.enabled) return this.fadeOut !== undefined;
 
-    this.wet ??= this.createWet(clipperDrive, clipperCeiling);
+    this.wet ??= this.createWet(drive, ceiling);
     const wet = this.wet;
     const start = this.context.immediate();
     const end = start + bypassFadeSeconds;
-    if (clipperEnabled) {
-      if (this.drive !== clipperDrive) {
-        holdRampPoint(wet.drive.gain, start).exponentialRampToValueAtTime(dbToAmplitude(clipperDrive), end);
-        this.drive = clipperDrive;
+    if (on) {
+      if (this.drive !== drive) {
+        holdRampPoint(wet.drive.gain, start).exponentialRampToValueAtTime(dbToAmplitude(drive), end);
+        this.drive = drive;
       }
-      if (this.ceiling !== clipperCeiling) {
-        holdRampPoint(wet.normalize.gain, start).exponentialRampToValueAtTime(dbToAmplitude(-clipperCeiling), end);
-        holdRampPoint(wet.restore.gain, start).exponentialRampToValueAtTime(dbToAmplitude(clipperCeiling), end);
-        this.ceiling = clipperCeiling;
+      if (this.ceiling !== ceiling) {
+        holdRampPoint(wet.normalize.gain, start).exponentialRampToValueAtTime(dbToAmplitude(-ceiling), end);
+        holdRampPoint(wet.restore.gain, start).exponentialRampToValueAtTime(dbToAmplitude(ceiling), end);
+        this.ceiling = ceiling;
       }
     }
 
-    if (clipperEnabled !== this.enabled) {
-      this.enabled = clipperEnabled;
-      if (clipperEnabled && this.fadeOut === undefined) this.input.connect(wet.drive);
-      holdRampPoint(this.dry.gain, start).linearRampToValueAtTime(Number(!clipperEnabled), end);
-      holdRampPoint(wet.level.gain, start).linearRampToValueAtTime(Number(clipperEnabled), end);
+    if (on !== this.enabled) {
+      this.enabled = on;
+      if (on && this.fadeOut === undefined) this.input.connect(wet.drive);
+      holdRampPoint(this.dry.gain, start).linearRampToValueAtTime(Number(!on), end);
+      holdRampPoint(wet.level.gain, start).linearRampToValueAtTime(Number(on), end);
       clearTimeout(this.fadeOut);
       this.fadeOut = undefined;
 
-      if (!clipperEnabled) {
+      if (!on) {
         const finish = () => {
           const remaining = end - this.context.immediate();
           if (remaining > 0 && this.context.state === 'running') {
@@ -79,6 +79,15 @@ export class HardClipper {
     }
 
     return this.fadeOut !== undefined;
+  }
+
+  dispose(): void {
+    clearTimeout(this.fadeOut);
+    this.fadeOut = undefined;
+    const taps = this.taps ?? [];
+    for (const tap of taps) tap.disconnect();
+    const gains = [this.input, this.dry, this.output, ...(this.wet ? Object.values(this.wet) : [])];
+    for (const gain of gains) gain.dispose();
   }
 
   readScope(): ClipScope | null {

@@ -1,5 +1,5 @@
 import { mixMode, playerPhase, type Phase, type PlayerState } from '@/domain/player-state';
-import { formatSetting } from '@/lib/format-audio-settings';
+import { formatSpeed } from '@/lib/format-audio-settings';
 import { Button } from '@/components/Button';
 import { StatusLight } from '@/components/StatusLight';
 import type { JSX } from 'react';
@@ -25,8 +25,8 @@ function statusMessage(player?: PlayerState, unavailable?: boolean) {
 
   let text = statusTextByPhase[phase];
   if (actual && phase === playerPhase.live && actual.speed !== settings.speed)
-    text += ` Player set to ${formatSetting.speed(actual.speed)}.`;
-  if (actual && phase === playerPhase.audioError) text += ` ${formatSetting.speed(actual.speed)}.`;
+    text += ` Player set to ${formatSpeed(actual.speed)}.`;
+  if (actual && phase === playerPhase.audioError) text += ` ${formatSpeed(actual.speed)}.`;
   return { text, light: phase === playerPhase.off || phase === playerPhase.live ? phase : noticeLight };
 }
 

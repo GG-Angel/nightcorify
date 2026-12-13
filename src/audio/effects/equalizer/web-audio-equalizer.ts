@@ -11,13 +11,17 @@ export interface EqTuneResult {
   fadingOut: boolean;
 }
 
+type EqTarget = EqSettings & { on: boolean };
+const offEq: EqTarget = { ...initEq, on: false };
+const targetsMatch = (a: EqTarget, b: EqTarget) => a.on === b.on && eqMatches(a, b);
+
 export class Equalizer {
   readonly input: Gain;
   readonly output: Gain;
   private readonly dry: Gain;
   private wet: { filters: IIRFilterNode[]; level: Gain } | undefined;
-  private target = initEq;
-  private applied = initEq;
+  private target = offEq;
+  private applied = offEq;
   private transition: ReturnType<typeof setTimeout> | undefined;
   private failed = false;
   private readonly context: Context;
@@ -32,14 +36,23 @@ export class Equalizer {
     connectSeries(this.input, this.dry, this.output);
   }
 
-  tune(eq: EqSettings): EqTuneResult {
+  tune(eq: EqTarget): EqTuneResult {
     this.target = eq;
     this.apply();
-    return { failed: this.failed, fadingOut: !eq.enabled && this.transition !== undefined };
+    return { failed: this.failed, fadingOut: !eq.on && this.transition !== undefined };
+  }
+
+  dispose(): void {
+    clearTimeout(this.transition);
+    this.transition = undefined;
+    const filters = this.wet?.filters ?? [];
+    for (const filter of filters) filter.disconnect();
+    const gains = [this.input, this.dry, this.output, this.wet?.level];
+    for (const gain of gains) gain?.dispose();
   }
 
   private apply() {
-    if (this.transition !== undefined || this.failed || eqMatches(this.target, this.applied)) return;
+    if (this.transition !== undefined || this.failed || targetsMatch(this.target, this.applied)) return;
 
     const previous = this.wet;
     const target = this.target;
@@ -72,13 +85,13 @@ export class Equalizer {
         previous.level.dispose();
       }
       this.apply();
-      if (!this.target.enabled || this.failed) this.refresh();
+      if (!this.target.on || this.failed) this.refresh();
     };
     this.transition = setTimeout(finish, bypassFadeSeconds * millisecondsPerSecond);
   }
 
-  private createWet(eq: EqSettings) {
-    const bands = eq.enabled ? eqBands.filter((band) => eq[band].gain !== flatEqGainDb) : [];
+  private createWet(eq: EqTarget) {
+    const bands = eq.on ? eqBands.filter((band) => eq[band].gain !== flatEqGainDb) : [];
     if (!bands.length) return;
     const filters = bands.map((band) => {
       const { b0, b1, b2, a1, a2 } = eqCoefficients(band, eqParameters(eq, band), this.context.sampleRate);

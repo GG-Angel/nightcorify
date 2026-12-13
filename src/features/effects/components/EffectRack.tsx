@@ -1,16 +1,13 @@
 import autoAnimate from '@formkit/auto-animate';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type JSX } from 'react';
-import { effectBypass, effectId, isSettingKey, type Effect, type Settings } from '@/domain/mix-settings';
+import { effectType, maxChainLength, newUnit, type EffectType, type Settings } from '@/domain/mix-settings';
 import { mixMode, type EditMix } from '@/domain/player-state';
 import { SectionHeading } from '@/components/SectionHeading';
-import { EffectControls } from './EffectControls';
-import { EffectUnit, effectUnitId } from './EffectUnit';
+import { unitTitles } from '../format-effect-summary';
+import { AddEffectMenu, addEffectButtonId } from './AddEffectMenu';
+import { EffectControls, type EditUnit } from './EffectControls';
+import { EffectUnitItem, removeButtonId, unitElementId, unitHeaderId } from './EffectUnitItem';
 
-const firstTurnedOnSettings: Record<keyof typeof effectBypass, Partial<Settings>> = {
-  reverb: { reverb: 30 },
-  tape: { tapeTone: 10.7, tapeWow: 30 },
-  distortion: { distortionMix: 35 },
-};
 const dragThresholdPx = 4;
 const reorderAnimationMs = 150;
 
@@ -25,12 +22,16 @@ type EffectRackProps = Readonly<{
 
 export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, editMix }: EffectRackProps): JSX.Element {
   const chain = useRef<HTMLDivElement>(null);
-  const restoreFocus = useRef<{ element: HTMLElement; order: Settings['chain'] } | null>(null);
-  const beforeBypass = useRef<Partial<Record<Effect, Partial<Settings>>>>({});
-  const press = useRef<{ effect: Effect; pointer: number; startY: number; dragging: boolean } | null>(null);
+  const restoreFocus = useRef<{ element: HTMLElement; order: string } | null>(null);
+  // After adding or removing a unit, focus moves to this element, opening the added unit's panel first.
+  const focusAfterEdit = useRef<{ focus: string; open?: string } | null>(null);
+  const press = useRef<{ id: string; pointer: number; startY: number; dragging: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [eqOpened, setEqOpened] = useState(false);
-  const [clipperOpen, setClipperOpen] = useState(false);
+  const [openUnit, setOpenUnit] = useState<string>();
+  // EQ controls load on first open, then stay mounted to keep their state.
+  const [openedEqs, setOpenedEqs] = useState<ReadonlySet<string>>(new Set());
+  const titles = unitTitles(settings.chain);
+  const order = settings.chain.map((unit) => unit.id).join();
 
   const edit = useCallback(
     (update: (settings: Settings) => Settings) => {
@@ -44,18 +45,20 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   );
 
   const move = useCallback(
-    (effect: Effect, target: (order: Effect[]) => number) => {
+    (id: string, target: (ids: string[]) => number) => {
       edit((current) => {
-        const index = target(current.chain);
-        const order = current.chain.filter((item) => item !== effect);
-        order.splice(Math.max(0, index), 0, effect);
-        if (current.chain.every((item, i) => item === order[i])) return current;
+        const index = target(current.chain.map((item) => item.id));
+        const unit = current.chain.find((item) => item.id === id);
+        if (!unit) return current;
+        const moved = current.chain.filter((item) => item !== unit);
+        moved.splice(Math.max(0, index), 0, unit);
+        if (current.chain.every((item, i) => item === moved[i])) return current;
 
         const focused = document.activeElement;
         if (focused instanceof HTMLElement && chain.current?.contains(focused)) {
-          restoreFocus.current = { element: focused, order };
+          restoreFocus.current = { element: focused, order: moved.map((item) => item.id).join() };
         }
-        return { ...current, chain: order };
+        return { ...current, chain: moved };
       });
     },
     [edit],
@@ -64,10 +67,21 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   useLayoutEffect(() => {
     const pending = restoreFocus.current;
     restoreFocus.current = null;
-    if (!pending || !settings.chain.every((effect, index) => effect === pending.order[index])) return;
+    if (pending?.order !== order) return;
     const { element } = pending;
     if (element.isConnected && document.activeElement !== element) element.focus();
-  }, [settings.chain]);
+  }, [order]);
+
+  // Runs after every render, so it acts on the first render of the edited chain.
+  useLayoutEffect(() => {
+    const pending = focusAfterEdit.current;
+    const target = pending && document.getElementById(pending.focus);
+    if (!target) return;
+    focusAfterEdit.current = null;
+    const panel = pending.open && document.querySelector(`#${unitElementId(pending.open)} details`);
+    if (panel instanceof HTMLDetailsElement) panel.open = true;
+    target.focus();
+  });
 
   useEffect(() => {
     if (!chain.current) return;
@@ -87,7 +101,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     function onMove(event: PointerEvent) {
       if (press.current?.pointer !== event.pointerId) return;
       if (!event.buttons) return cancel();
-      const { effect, startY, dragging: active } = press.current;
+      const { id, startY, dragging: active } = press.current;
       if (!active && Math.abs(event.clientY - startY) < dragThresholdPx) return;
       if (!active) {
         press.current.dragging = true;
@@ -95,11 +109,11 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
       }
 
       const index = Array.from(chain.current?.children ?? []).filter((item) => {
-        if (item.id === effectUnitId(effect)) return false;
+        if (item.id === unitElementId(id)) return false;
         const { top, height } = item.getBoundingClientRect();
         return top + height / 2 < event.clientY;
       }).length;
-      move(effect, () => index);
+      move(id, () => index);
     }
 
     function onUp(event: PointerEvent) {
@@ -139,27 +153,33 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     };
   }, [disabled, hidden, move]);
 
-  function toggle(effect: Effect, enabled: boolean) {
+  function add(type: EffectType) {
     edit((current) => {
-      if (effect === effectId.eq) return { ...current, eq: { ...current.eq, enabled } };
-      if (effect === effectId.clipper) return { ...current, clipperEnabled: enabled };
-
-      const bypass = effectBypass[effect];
-      if (!enabled) {
-        const keys = Object.keys(bypass).filter(isSettingKey);
-        beforeBypass.current[effect] = Object.fromEntries(keys.map((key) => [key, current[key]]));
-      }
-      return { ...current, ...(enabled ? (beforeBypass.current[effect] ?? firstTurnedOnSettings[effect]) : bypass) };
+      if (current.chain.length >= maxChainLength) return current;
+      const unit = newUnit(type, current.chain);
+      focusAfterEdit.current = { focus: unitHeaderId(unit.id), open: unit.id };
+      return { ...current, chain: [...current.chain, unit] };
     });
   }
 
-  function mountEq(open: boolean) {
-    if (open) setEqOpened(true);
+  function remove(id: string) {
+    const next = settings.chain[settings.chain.findIndex((unit) => unit.id === id) + 1];
+    focusAfterEdit.current = { focus: next ? removeButtonId(next.id) : addEffectButtonId };
+    edit((current) => ({ ...current, chain: current.chain.filter((unit) => unit.id !== id) }));
   }
 
-  function openChangeHandler(effect: Effect): ((open: boolean) => void) | undefined {
-    if (effect === effectId.clipper) return setClipperOpen;
-    return effect === effectId.eq && !eqOpened ? mountEq : undefined;
+  const editUnit =
+    (id: string): EditUnit =>
+    (update) =>
+      edit((current) => ({ ...current, chain: current.chain.map((unit) => (unit.id === id ? update(unit) : unit)) }));
+
+  function changeOpen(id: string, type: EffectType, open: boolean) {
+    setOpenUnit((current) => {
+      if (open) return id;
+      return current === id ? undefined : current;
+    });
+    if (open && type === effectType.eq)
+      setOpenedEqs((current) => (current.has(id) ? current : new Set(current).add(id)));
   }
 
   return (
@@ -174,32 +194,34 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
         data-dragging={dragging || undefined}
         hidden={hidden}
       >
-        {settings.chain.map((effect) => (
-          <EffectUnit
-            key={effect}
-            effect={effect}
-            settings={settings}
+        {settings.chain.map((unit, index) => (
+          <EffectUnitItem
+            key={unit.id}
+            unit={unit}
+            title={titles[index] ?? ''}
             startPress={(event) => {
               if (event.button !== 0 || disabled || press.current) return;
-              press.current = { effect, pointer: event.pointerId, startY: event.clientY, dragging: false };
+              press.current = { id: unit.id, pointer: event.pointerId, startY: event.clientY, dragging: false };
             }}
-            moveBy={(step) => move(effect, (order) => order.indexOf(effect) + step)}
-            toggle={(checked) => toggle(effect, checked)}
-            changeOpen={openChangeHandler(effect)}
+            moveBy={(step) => move(unit.id, (ids) => ids.indexOf(unit.id) + step)}
+            toggle={(on) => editUnit(unit.id)((current) => ({ ...current, on }))}
+            remove={() => remove(unit.id)}
+            changeOpen={(open) => changeOpen(unit.id, unit.type, open)}
           >
-            {effect !== effectId.eq || eqOpened ? (
+            {unit.type !== effectType.eq || openedEqs.has(unit.id) ? (
               <EffectControls
-                effect={effect}
-                settings={settings}
+                unit={unit}
+                title={titles[index] ?? ''}
                 disabled={disabled || hidden}
-                tabId={clipperOpen ? tabId : undefined}
+                tabId={openUnit === unit.id ? tabId : undefined}
                 sampleRate={sampleRate}
-                edit={edit}
+                editUnit={editUnit(unit.id)}
               />
             ) : null}
-          </EffectUnit>
+          </EffectUnitItem>
         ))}
       </div>
+      <AddEffectMenu hidden={hidden || settings.chain.length >= maxChainLength} add={add} />
     </>
   );
 }

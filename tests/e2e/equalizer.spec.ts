@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { test } from './fixtures/audio-meter';
 import { toneHz } from './fixtures/extension';
-import { pickPreset, status, unitOrder } from './fixtures/popup';
+import { addEffect, pickPreset, status, unitOrder } from './fixtures/popup';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
 const equalizerChunk = /\/chunks\/EqualizerEditor-[^/]+\.js$/;
 
 test('dragging a band updates the graph and exact fields without reordering the chain', async ({ popup }) => {
-  await popup.locator('#eq-header').click();
+  await addEffect(popup, 'Tape');
+  await addEffect(popup, 'EQ');
   const order = await unitOrder(popup);
   const graph = popup.getByRole('img', { name: 'EQ frequency response' });
   const mid = graph.locator('[data-band="mid"]');
@@ -17,7 +18,7 @@ test('dragging a band updates the graph and exact fields without reordering the 
   const center = await mid.boundingBox();
   assert.ok(plot && center, 'Expected a visible EQ plot and mid-band handle.');
   expect(plot.x + plot.width).toBeLessThanOrEqual(354);
-  const curve = popup.locator('#eq-response');
+  const curve = popup.locator('#eq-1-response');
   const flat = await curve.getAttribute('d');
   assert.ok(flat, 'Expected the flat EQ response path.');
   await popup.mouse.move(center.x + center.width / 2, center.y + center.height / 2);
@@ -44,10 +45,9 @@ test('EQ loads on first open and keeps its settings and selected band', async ({
   await cdp.send('Debugger.enable');
 
   await pickPreset(popup, 'Nightcore');
-  const header = popup.locator('#eq-header');
-  await expect(popup.locator('#eq-graph')).toHaveCount(0);
+  const header = popup.locator('#eq-1-header');
   expect(loads).toBe(0);
-  await header.click();
+  await addEffect(popup, 'EQ');
   const toggle = popup.getByRole('checkbox', { name: 'EQ on' });
   const gain = popup.getByRole('spinbutton', { name: 'Gain (dB)' });
   const high = popup.getByRole('button', { name: 'High shelf', exact: true });
@@ -58,7 +58,6 @@ test('EQ loads on first open and keeps its settings and selected band', async ({
   await cutoff.press('Tab');
   await gain.fill('-6');
   await gain.press('Tab');
-  await toggle.check();
   await expect(status(popup)).toHaveAttribute('data-phase', 'live');
   await toggle.uncheck();
   await toggle.check();
@@ -80,14 +79,14 @@ test('an EQ controls load failure leaves the rest of the popup usable', async ({
     policy.content = "script-src 'none'";
     document.head.append(policy);
   });
-  await popup.locator('#eq-header').click();
-  await expect(popup.locator('#eq-unit').getByRole('alert')).toBeVisible();
+  await addEffect(popup, 'EQ');
+  await expect(popup.locator('#eq-1-unit').getByRole('alert')).toBeVisible();
   await expect(popup.getByRole('slider', { name: 'Speed' })).toBeEnabled();
 });
 
 test('the EQ graph keeps the player sample rate after power is turned off', async ({ popup }) => {
-  await popup.locator('#eq-header').click();
-  const graph = popup.locator('#eq-response');
+  await addEffect(popup, 'EQ');
+  const graph = popup.locator('#eq-1-response');
   const fallback = await graph.getAttribute('d');
   assert.ok(fallback, 'Expected the fallback EQ response path.');
   await popup.evaluate(() => {
@@ -125,12 +124,11 @@ test('an EQ filter creation failure leaves the other effects active', async ({ m
       },
     });
   }, mediaTab.tabId);
-  await popup.locator('#eq-header').click();
+  await addEffect(popup, 'EQ');
   const gain = popup.getByRole('spinbutton', { name: 'Gain (dB)' });
   await gain.fill('6');
   await gain.press('Tab');
   const toggle = popup.getByRole('checkbox', { name: 'EQ on' });
-  await toggle.check();
   await expect(status(popup)).toHaveAttribute('data-phase', 'eq-error');
   await expect(popup.getByRole('checkbox', { name: 'Reverb on' })).toBeChecked();
   await meter.expectPeak(toneHz * 0.84);

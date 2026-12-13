@@ -52,9 +52,9 @@ export class MediaPlayer {
     return this.update(true);
   }
 
-  readClipScope(): ClipScope | null {
+  readClipScope(unitId: string): ClipScope | null {
     if (!this.enabled || this.mode !== mixMode.full) return null;
-    return this.rack?.readClipScope() ?? null;
+    return this.rack?.readClipScope(unitId) ?? null;
   }
 
   update(speedRequested = false): PlayerState {

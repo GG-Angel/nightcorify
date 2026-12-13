@@ -1,6 +1,6 @@
-import { Context, connectSeries } from 'tone/build/esm/classes.js';
+import { Context, connectSeries, type ToneAudioNode } from 'tone/build/esm/classes.js';
 import { setContext } from 'tone/build/esm/core/Global.js';
-import { isEffectOn, type Effect, type Settings } from '@/domain/mix-settings';
+import type { EffectUnit, Settings } from '@/domain/mix-settings';
 import { playerPhase, type Phase } from '@/domain/player-state';
 import { warn } from '@/lib/log';
 import { EffectChain } from './effect-chain';
@@ -10,7 +10,7 @@ type MediaSource = AudioNode & { readonly mediaElement: HTMLMediaElement };
 
 interface Route {
   source: MediaSource;
-  order: readonly Effect[];
+  order: string;
 }
 
 export class AudioRack {
@@ -43,12 +43,12 @@ export class AudioRack {
     }
   }
 
-  apply(media: HTMLMediaElement, settings: Settings): Phase {
-    const hasEffects = settings.chain.some((effect) => isEffectOn(effect, settings));
-    if (!hasEffects) {
-      const eqFading = this.rack?.tuneEq(settings).fadingOut;
-      const clipperFading = this.rack?.clipper.tune(settings);
-      if ((!eqFading && !clipperFading) || this.route?.source.mediaElement !== media) this.bypass();
+  apply(media: HTMLMediaElement, { chain }: Settings): Phase {
+    if (!chain.some(({ on }) => on)) {
+      // Units that are switched off may still be fading out, so the route stays until they finish.
+      const fading = this.rack?.tune(chain, false).fadingOut;
+      if (!fading || this.route?.source.mediaElement !== media) this.bypass();
+      if (!fading) this.rack?.prune(chain);
       return playerPhase.live;
     }
 
@@ -57,18 +57,17 @@ export class AudioRack {
       return playerPhase.gesture;
     }
 
-    this.rack ??= new EffectChain(this.context, settings.reverbDecay, this.refresh);
-    this.rack.tune(settings);
-    this.rack.clipper.tune(settings);
-    const eqState = this.rack.tuneEq(settings);
-    this.rewire(media, settings.chain, this.rack);
-    return settings.eq.enabled && eqState.failed ? playerPhase.eqError : playerPhase.live;
+    this.rack ??= new EffectChain(this.context, this.refresh);
+    const { failed } = this.rack.tune(chain);
+    this.rewire(media, chain, this.rack);
+    this.rack.prune(chain);
+    return failed ? playerPhase.eqError : playerPhase.live;
   }
 
-  readClipScope(): ClipScope | null {
+  readClipScope(unitId: string): ClipScope | null {
     const media = this.route?.source.mediaElement;
     if (!media || media.paused || media.ended || media.muted || media.volume === 0) return null;
-    return this.rack?.clipper.readScope() ?? null;
+    return this.rack?.readScope(unitId) ?? null;
   }
 
   bypass(): void {
@@ -76,13 +75,14 @@ export class AudioRack {
     const { source } = this.route;
     source.disconnect();
     source.connect(this.context.rawContext.destination);
-    if (this.rack) for (const output of Object.values(this.rack.output)) output.disconnect();
+    this.rack?.disconnect();
     this.route = undefined;
   }
 
-  private rewire(media: HTMLMediaElement, order: readonly Effect[], rack: EffectChain) {
+  private rewire(media: HTMLMediaElement, chain: readonly EffectUnit[], rack: EffectChain) {
+    const order = chain.map(({ id }) => id).join();
     const route = this.route;
-    if (route?.source.mediaElement === media && route.order.join() === order.join()) return;
+    if (route?.source.mediaElement === media && route.order === order) return;
 
     this.bypass();
     let source = this.sources.get(media);
@@ -92,10 +92,12 @@ export class AudioRack {
       this.sources.set(media, source);
     }
 
-    let output: AudioNode | EffectChain['output'][keyof EffectChain['output']] = source;
-    for (const effect of order) {
-      connectSeries(output, rack.input[effect]);
-      output = rack.output[effect];
+    let output: AudioNode | ToneAudioNode = source;
+    for (const { id } of chain) {
+      const nodes = rack.nodes(id);
+      if (!nodes) continue;
+      connectSeries(output, nodes.input);
+      output = nodes.output;
     }
 
     output.connect(this.context.rawContext.destination);

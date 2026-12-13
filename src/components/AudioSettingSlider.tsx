@@ -1,5 +1,4 @@
-import { limits, type SettingKey } from '@/domain/mix-settings';
-import { formatSetting } from '@/lib/format-audio-settings';
+import type { NumberLimits } from '@/lib/number-in-range';
 import { SettingValueOutput } from './SettingValueOutput';
 import { cn } from '@/lib/class-names';
 import type { JSX } from 'react';
@@ -7,30 +6,35 @@ import type { JSX } from 'react';
 const toneStepOctaves = 0.01;
 
 type AudioSettingSliderProps = Readonly<{
-  setting: SettingKey;
+  id: string;
   label: string;
   accessibleLabel?: string;
   value: number;
-  change: (key: SettingKey, value: number) => void;
+  limits: NumberLimits;
+  format: (value: number) => string;
+  // Tone sliders move in octaves, so equal travel is an equal change in pitch.
+  octaves?: boolean;
+  change: (value: number) => void;
   stacked?: boolean;
   disabled?: boolean;
 }>;
 
 export function AudioSettingSlider({
-  setting,
+  id,
   label,
   accessibleLabel,
   value,
+  limits: limit,
+  format,
+  octaves,
   change,
   stacked,
   disabled,
 }: AudioSettingSliderProps): JSX.Element {
-  const limit = limits[setting];
-  const isTone = setting === 'tapeTone' || setting === 'distortionTone';
-  const displayed = formatSetting[setting](value);
+  const displayed = format(value);
   const input = (
     <input
-      id={setting}
+      id={id}
       className={cn(
         'h-5 w-full cursor-pointer appearance-none bg-transparent disabled:cursor-default',
         'slider-track:box-border slider-track:h-1.5 slider-track:border slider-track:border-line slider-track:border-r-shade slider-track:border-b-shade slider-track:bg-groove',
@@ -40,25 +44,25 @@ export function AudioSettingSlider({
       type="range"
       aria-label={accessibleLabel}
       aria-valuetext={displayed}
-      min={isTone ? 0 : limit.min}
-      max={isTone ? Math.log2(limit.max / limit.min) : limit.max}
-      step={isTone ? toneStepOctaves : limit.step}
-      value={isTone ? Math.log2(value / limit.min) : value}
+      min={octaves ? 0 : limit.min}
+      max={octaves ? Math.log2(limit.max / limit.min) : limit.max}
+      step={octaves ? toneStepOctaves : limit.step}
+      value={octaves ? Math.log2(value / limit.min) : value}
       onChange={({ currentTarget: { valueAsNumber } }) =>
-        change(setting, isTone ? limit.min * 2 ** valueAsNumber : valueAsNumber)
+        change(octaves ? limit.min * 2 ** valueAsNumber : valueAsNumber)
       }
       disabled={disabled}
     />
   );
   const output = (
-    <SettingValueOutput id={`${setting}-value`} htmlFor={setting}>
+    <SettingValueOutput id={`${id}-value`} htmlFor={id}>
       {displayed}
     </SettingValueOutput>
   );
   const [beside, below] = stacked ? [output, input] : [input, output];
   return (
     <>
-      <label htmlFor={setting}>{label}</label>
+      <label htmlFor={id}>{label}</label>
       {beside}
       {below}
     </>

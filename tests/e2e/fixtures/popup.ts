@@ -18,6 +18,15 @@ export async function expectNoUserPresets(popup: Page): Promise<void> {
 export const status = (popup: Page): Locator => popup.locator('#status');
 export const unitOrder = (popup: Page): Promise<string[]> =>
   popup.locator('#chain > div').evaluateAll((units) => units.map((unit) => unit.id));
+export const addEffectButton = (popup: Page): Locator => popup.getByRole('button', { name: 'Add effect' });
+export async function addEffect(popup: Page, name: string): Promise<void> {
+  await addEffectButton(popup).click();
+  await popup.getByRole('group', { name: 'Effect types' }).getByRole('button', { name, exact: true }).click();
+  // The added unit animates in, so measuring it before then lands on moving targets.
+  await popup
+    .locator('#chain')
+    .evaluate((chain) => Promise.all(chain.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+}
 
 export async function saveAsPreset(popup: Page, name: string): Promise<string> {
   const picker = presetPicker(popup);

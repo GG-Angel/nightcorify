@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { playerState, reopenPopup, siteSpeed, test } from './fixtures/extension';
 import {
+  addEffect,
   changePitchCheckbox,
   expectNoUserPresets,
   pickPreset,
@@ -78,16 +79,12 @@ test.describe('popup controls', () => {
 
   test('Init resets playback controls and every effect, and Save needs a name', async ({ popup }) => {
     await pickPreset(popup, 'Nostalgic');
-    await popup.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
+    await popup.getByRole('button', { name: 'Move Reverb', exact: true }).press('ArrowUp');
     await saveAsPreset(popup, 'Late night');
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Init preset' }).click();
     await expect(popup.getByRole('slider', { name: 'Speed' })).toHaveValue('1');
-    for (const effect of ['tape', 'distortion', 'eq', 'reverb', 'clipper'])
-      await expect(popup.locator(`#${effect}-on`)).not.toBeChecked();
-    await expect
-      .poll(() => unitOrder(popup))
-      .toEqual(['tape-unit', 'distortion-unit', 'eq-unit', 'reverb-unit', 'clipper-unit']);
+    await expect.poll(() => unitOrder(popup)).toEqual([]);
     await expect(presetPicker(popup)).toHaveAttribute('data-value', 'init');
     await popup.getByRole('button', { name: 'Menu' }).click();
     await expect(popup.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
@@ -144,7 +141,7 @@ test.describe('popup controls', () => {
   });
 
   test('the tape tone slider moves in octaves', async ({ popup }) => {
-    await popup.locator('summary', { hasText: 'Tape' }).click();
+    await addEffect(popup, 'Tape');
     const tone = popup.getByRole('slider', { name: 'Tape tone' });
     await tone.fill('1');
     await expect(tone).toHaveAttribute('aria-valuetext', '5.0 kHz');
