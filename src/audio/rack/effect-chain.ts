@@ -1,5 +1,3 @@
-// The effect chain keeps one set of audio nodes per effect unit, so reordering and retuning reuse them.
-
 import './quiet-tone';
 import type { Context, InputNode, ToneAudioNode } from 'tone/build/esm/classes.js';
 import type { ClipScope } from '@/domain/clipper-scope-trace';
@@ -15,7 +13,6 @@ export type ChainTuneResult = EqTuneResult;
 interface UnitNodes {
   input: InputNode;
   output: ToneAudioNode;
-  // Each node ignores a unit of another type: a unit id never changes type.
   tune: (unit: EffectUnit) => ChainTuneResult;
   dispose: () => void;
   readScope?: () => ClipScope | null;
@@ -93,7 +90,6 @@ export class EffectChain {
     this.refresh = refresh;
   }
 
-  // Tunes every unit, creating nodes for new ones unless only existing units should fade.
   tune(chain: readonly EffectUnit[], create = true): ChainTuneResult {
     const result = { ...steady };
     for (const unit of chain) {
@@ -118,7 +114,6 @@ export class EffectChain {
     for (const { output } of this.units.values()) output.disconnect();
   }
 
-  // Disposes the nodes of units that left the chain. Call it once they are out of the signal path.
   prune(chain: readonly EffectUnit[]): void {
     const kept = new Set(chain.map(({ id }) => id));
     for (const [id, nodes] of this.units) {

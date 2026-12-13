@@ -12,7 +12,6 @@ type AudioSettingSliderProps = Readonly<{
   value: number;
   limits: NumberLimits;
   format: (value: number) => string;
-  // Tone sliders move in octaves, so equal travel is an equal change in pitch.
   octaves?: boolean;
   change: (value: number) => void;
   stacked?: boolean;

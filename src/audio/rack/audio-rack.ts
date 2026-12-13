@@ -45,7 +45,6 @@ export class AudioRack {
 
   apply(media: HTMLMediaElement, { chain }: Settings): Phase {
     if (!chain.some(({ on }) => on)) {
-      // Units that are switched off may still be fading out, so the route stays until they finish.
       const fading = this.rack?.tune(chain, false).fadingOut;
       if (!fading || this.route?.source.mediaElement !== media) this.bypass();
       if (!fading) this.rack?.prune(chain);

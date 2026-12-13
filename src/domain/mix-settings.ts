@@ -3,7 +3,6 @@ import { percentPerUnit } from '@/lib/units';
 import { eqEntries, eqMatches, initEq, type EqSettings } from './equalizer-settings';
 import { numberInRange, type NumberLimits } from '@/lib/number-in-range';
 
-// Reverb and EQ units are expensive to run, so the chain has a hard cap.
 export const maxChainLength = 8;
 
 export const effectType = {
@@ -94,7 +93,6 @@ export function newUnit(type: EffectType, chain: readonly EffectUnit[]): EffectU
 export const initLimitedSettings: LimitedSettings = { speed: 1, preservePitch: false };
 export const initSettings: Settings = { ...initLimitedSettings, chain: [] };
 
-// Unit ids also name DOM elements, so they stay simple enough to use in selectors.
 export const UnitIdSchema: v.GenericSchema<string> = v.pipe(v.string(), v.regex(/^[a-z]+-[1-9]\d{0,3}$/));
 const unitFields = { id: UnitIdSchema, on: v.boolean() };
 const { tape, distortion, reverb, clipper } = unitLimits;
@@ -146,7 +144,6 @@ export function limitedSettingsMatch(a: LimitedSettings, b: LimitedSettings): bo
   return a.speed === b.speed && a.preservePitch === b.preservePitch;
 }
 
-// Units match on their settings alone: an id only tells units apart within one chain.
 function unitsMatch(a: EffectUnit, b: EffectUnit | undefined): boolean {
   if (a.type === effectType.eq) return b?.type === effectType.eq && a.on === b.on && eqMatches(a, b);
   return b !== undefined && Object.entries(a).every(([key, value]) => key === 'id' || value === Reflect.get(b, key));

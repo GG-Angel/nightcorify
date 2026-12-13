@@ -57,7 +57,6 @@ const axisLabels = (
 );
 
 type EqualizerEditorProps = Readonly<{
-  // Prefixes element ids, so several EQ units can share the popup.
   idPrefix: string;
   title: string;
   eq: EqSettings;

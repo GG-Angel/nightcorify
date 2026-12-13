@@ -23,13 +23,11 @@ type EffectRackProps = Readonly<{
 export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, editMix }: EffectRackProps): JSX.Element {
   const chain = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef<{ element: HTMLElement; order: string } | null>(null);
-  // After adding or removing a unit, focus moves to this element, opening the added unit's panel first.
   const focusAfterEdit = useRef<{ focus: string; open?: string } | null>(null);
   const press = useRef<{ id: string; pointer: number; startY: number; dragging: boolean } | null>(null);
   const animator = useRef<AnimationController | null>(null);
   const [dragging, setDragging] = useState(false);
   const [openUnits, setOpenUnits] = useState<ReadonlySet<string>>(new Set());
-  // EQ controls load on first open, then stay mounted to keep their state.
   const [openedEqs, setOpenedEqs] = useState<ReadonlySet<string>>(new Set());
   const titles = unitTitles(settings.chain);
   const order = settings.chain.map((unit) => unit.id).join();
@@ -77,7 +75,6 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     if (element.isConnected && document.activeElement !== element) element.focus();
   }, [order]);
 
-  // Runs after every render, so it acts on the first render of the edited chain.
   useLayoutEffect(() => {
     const pending = focusAfterEdit.current;
     const target = pending && document.getElementById(pending.focus);
@@ -95,8 +92,6 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     return () => animation.destroy?.();
   }, []);
 
-  // Units that join or leave the chain (add, remove, a preset) appear at once; only reordering animates. The
-  // animator reacts to the DOM change in a microtask after this commit, so turning it back on next frame skips it.
   const lastMembers = useRef(members);
   useLayoutEffect(() => {
     if (lastMembers.current === members) return;

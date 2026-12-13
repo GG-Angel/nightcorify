@@ -12,7 +12,6 @@ export const effectTitle: Record<EffectType, string> = {
   clipper: 'Hard Clipper',
 };
 
-// Copies of one effect type are numbered by position, and a lone unit keeps the plain title.
 export function unitTitles(chain: readonly EffectUnit[]): string[] {
   const counts = new Map<EffectType, number>();
   return chain.map(({ type }) => {
