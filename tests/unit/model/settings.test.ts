@@ -5,18 +5,19 @@ import { initSettings, isEffectOn, SettingsSchema } from '@/domain/mix-settings'
 it.each([
   { speed: 2.01 },
   { speed: NaN },
-  { chain: ['pitch', 'tape', 'distortion', 'reverb', 'reverb'] },
-  { chain: ['pitch', 'tape', 'reverb'] },
+  { chain: ['tape', 'distortion', 'reverb', 'reverb'] },
+  { chain: ['tape', 'reverb'] },
+  { chain: ['pitch', 'tape', 'distortion', 'reverb'] },
 ])('rejects invalid saved settings: %o', (overrides) => {
   expect(safeParse(SettingsSchema, { ...initSettings, ...overrides }).success).toBe(false);
 });
 
 it('adds missing effects without undoing a saved nondefault order', () => {
   const { chain } = initSettings;
-  const legacy = { ...initSettings, chain: ['tape', 'reverb', 'distortion', 'pitch'] };
+  const legacy = { ...initSettings, chain: ['tape', 'reverb', 'distortion'] };
   expect(safeParse(SettingsSchema, legacy)).toMatchObject({
     success: true,
-    output: { chain: ['tape', 'eq', 'reverb', 'distortion', 'pitch', 'clipper'] },
+    output: { chain: ['tape', 'eq', 'reverb', 'distortion', 'clipper'] },
   });
   expect(legacy.chain).not.toContain('eq');
   expect(safeParse(SettingsSchema, initSettings)).toMatchObject({ success: true, output: { chain } });

@@ -63,12 +63,12 @@ it('loads a saved Distortion preset without a Preamp setting at unity gain', asy
 it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values while off', async () => {
   const legacy: Partial<Settings> = { ...original };
   delete legacy.eq;
-  get.mockResolvedValueOnce(stored({ ...legacy, chain: ['tape', 'reverb', 'distortion', 'pitch'] }).userPresetsFull);
+  get.mockResolvedValueOnce(stored({ ...legacy, chain: ['tape', 'reverb', 'distortion'] }).userPresetsFull);
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
   const migrated = library.pick(value)?.settings;
   assert.isDefined(migrated, 'Expected the saved preset.');
-  expect(migrated.chain).toEqual(['tape', 'eq', 'reverb', 'distortion', 'pitch', 'clipper']);
+  expect(migrated.chain).toEqual(['tape', 'eq', 'reverb', 'distortion', 'clipper']);
   expect(migrated.eq).toEqual(initEq);
 
   const eqEdited = { ...migrated, eq: { ...initEq, low: { ...initEq.low, gain: 4, slope: 0.6 } } };
@@ -81,16 +81,14 @@ it('inserts a bypassed EQ before Reverb in old presets and keeps saved EQ values
 
 it('adds an off clipper to old presets and treats enabling it as a preset edit', async () => {
   const { clipperEnabled, clipperDrive, clipperCeiling, ...legacy } = original;
-  get.mockResolvedValueOnce(
-    stored({ ...legacy, chain: ['pitch', 'tape', 'distortion', 'reverb', 'eq'] }).userPresetsFull,
-  );
+  get.mockResolvedValueOnce(stored({ ...legacy, chain: ['tape', 'distortion', 'reverb', 'eq'] }).userPresetsFull);
   const library = new PresetLibrary(fullPresetConfig);
   await library.load();
   const migrated = library.pick(value)?.settings;
   assert.isDefined(migrated, 'Expected the saved preset.');
   expect(migrated).toEqual({
     ...legacy,
-    chain: ['pitch', 'tape', 'distortion', 'reverb', 'eq', 'clipper'],
+    chain: ['tape', 'distortion', 'reverb', 'eq', 'clipper'],
     clipperEnabled,
     clipperDrive,
     clipperCeiling,

@@ -3,22 +3,11 @@ import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 
 for (const browser of ['chrome', 'firefox', 'safari']) {
-  test(`the ${browser} build packages only the supported effects`, async () => {
+  test(`the ${browser} build packages the extension files`, async () => {
     const root = resolve(`.output/${browser}-mv3`);
     const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8'));
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
-    const worklet = 'signalsmith-stretch.mjs';
-    const resources = manifest.web_accessible_resources?.flatMap((entry: { resources: string[] }) => entry.resources);
-    const player = await readFile(resolve(root, 'player.js'), 'utf8');
-    if (browser === 'firefox') {
-      expect(resources ?? []).not.toContain(worklet);
-      await expect(access(resolve(root, worklet))).rejects.toMatchObject({ code: 'ENOENT' });
-      expect(player).not.toContain(worklet);
-    } else {
-      expect(resources).toContain(worklet);
-      await access(resolve(root, worklet));
-    }
     await Promise.all(
       [
         'player.js',

@@ -5,7 +5,6 @@ import { summarizeEffect } from '../format-effect-summary';
 import { cn } from '@/lib/class-names';
 
 const panelTitle: Record<Effect, string> = {
-  pitch: 'Pitch Shift',
   tape: 'Tape',
   distortion: 'Distortion',
   eq: 'EQ',
@@ -71,7 +70,6 @@ export function EffectUnit({
       >
         <summary
           id={`${effect}-header`}
-          title={effect === effectId.pitch ? 'Experimental Signalsmith Stretch effect' : undefined}
           className="details-marker:hidden flex h-7 cursor-pointer list-none items-center gap-2 pr-2 pl-11 select-none focus-visible:-outline-offset-3"
           onPointerDown={startPress}
         >

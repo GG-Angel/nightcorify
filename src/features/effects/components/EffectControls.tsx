@@ -88,12 +88,6 @@ export function EffectControls({
   }
 
   switch (effect) {
-    case effectId.pitch:
-      return (
-        <EffectPanel className={sliderPanelClass}>
-          {slider('pitchShift', 'Shift', 'Pitch shift in semitones')}
-        </EffectPanel>
-      );
     case effectId.tape:
       return (
         <EffectPanel className={sliderPanelClass}>

@@ -92,7 +92,7 @@ test('changes signal order without recapturing media', async ({ page }) => {
     (eq) => {
       const clipper = { clipperEnabled: true, clipperDrive: 0, clipperCeiling: -6 };
       return rackHarness.renderRack({ eq, ...clipper }, [
-        { at: 0.256, settings: { eq, ...clipper, chain: ['pitch', 'tape', 'distortion', 'clipper', 'eq', 'reverb'] } },
+        { at: 0.256, settings: { eq, ...clipper, chain: ['tape', 'distortion', 'clipper', 'eq', 'reverb'] } },
       ]);
     },
     { ...initEq, enabled: true, high: { ...initEq.high, frequency: 100, gain: 12 } },

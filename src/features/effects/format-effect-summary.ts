@@ -7,7 +7,6 @@ const summaryKeys: Record<Exclude<Effect, typeof effectId.eq>, SettingKey[]> = {
   reverb: ['reverb', 'reverbDecay'],
   tape: ['tapeTone', 'tapeWow'],
   distortion: ['distortionDrive', 'distortionMix'],
-  pitch: ['pitchShift'],
   clipper: ['clipperCeiling'],
 };
 

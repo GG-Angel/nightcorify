@@ -1,6 +1,5 @@
 import autoAnimate from '@formkit/auto-animate';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type JSX } from 'react';
-import { isEffectAvailable } from '@/domain/effect-availability';
 import { effectBypass, effectId, isSettingKey, type Effect, type Settings } from '@/domain/mix-settings';
 import { mixMode, type EditMix } from '@/domain/player-state';
 import { SectionHeading } from '@/components/SectionHeading';
@@ -11,7 +10,6 @@ const firstTurnedOnSettings: Record<keyof typeof effectBypass, Partial<Settings>
   reverb: { reverb: 30 },
   tape: { tapeTone: 10.7, tapeWow: 30 },
   distortion: { distortionMix: 35 },
-  pitch: { pitchShift: 3 },
 };
 const dragThresholdPx = 4;
 const reorderAnimationMs = 150;
@@ -46,23 +44,13 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   );
 
   const move = useCallback(
-    (effect: Effect, target: (visible: Effect[]) => number) => {
+    (effect: Effect, target: (order: Effect[]) => number) => {
       edit((current) => {
-        const visible = current.chain.filter(isEffectAvailable);
-        const index = target(visible);
-        if (!visible.includes(effect)) return current;
+        const index = target(current.chain);
+        const order = current.chain.filter((item) => item !== effect);
+        order.splice(Math.max(0, index), 0, effect);
+        if (current.chain.every((item, i) => item === order[i])) return current;
 
-        const reordered = visible.filter((item) => item !== effect);
-        reordered.splice(Math.max(0, index), 0, effect);
-        if (visible.every((item, i) => item === reordered[i])) return current;
-
-        const placements = reordered.values();
-        const order = current.chain.map((item) => {
-          if (!isEffectAvailable(item)) return item;
-          const placed = placements.next().value;
-          if (placed === undefined) throw new Error('Reordered effect chain is incomplete.');
-          return placed;
-        });
         const focused = document.activeElement;
         if (focused instanceof HTMLElement && chain.current?.contains(focused)) {
           restoreFocus.current = { element: focused, order };
@@ -186,7 +174,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
         data-dragging={dragging || undefined}
         hidden={hidden}
       >
-        {settings.chain.filter(isEffectAvailable).map((effect) => (
+        {settings.chain.map((effect) => (
           <EffectUnit
             key={effect}
             effect={effect}
@@ -195,7 +183,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
               if (event.button !== 0 || disabled || press.current) return;
               press.current = { effect, pointer: event.pointerId, startY: event.clientY, dragging: false };
             }}
-            moveBy={(step) => move(effect, (visible) => visible.indexOf(effect) + step)}
+            moveBy={(step) => move(effect, (order) => order.indexOf(effect) + step)}
             toggle={(checked) => toggle(effect, checked)}
             changeOpen={openChangeHandler(effect)}
           >

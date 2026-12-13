@@ -7,6 +7,7 @@ const signed = (value: number): string => `${value > 0 ? '+' : ''}${value}`;
 const speedDecimalPlaces = 2;
 
 export const formatDecibels = (db: number): string => `${signed(db)} dB`;
+export const formatSemitones = (semitones: number): string => `${signed(semitones)} st`;
 
 export const formatSetting: Record<SettingKey, (value: number) => string> = {
   speed: (speed: number): string => `${speed.toFixed(speedDecimalPlaces)}x`,
@@ -18,7 +19,6 @@ export const formatSetting: Record<SettingKey, (value: number) => string> = {
   distortionPreamp: formatDecibels,
   distortionDrive: percent,
   distortionTone: kilohertz,
-  pitchShift: (semitones: number): string => `${signed(semitones)} st`,
   clipperDrive: formatDecibels,
   clipperCeiling: formatDecibels,
 };

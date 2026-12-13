@@ -12,8 +12,6 @@ const statusTextByPhase: Record<Phase, string> = {
   [playerPhase.live]: 'Live.',
   [playerPhase.gesture]: 'Click the page to unlock audio effects.',
   [playerPhase.audioError]: 'Audio effects unavailable for this player.',
-  [playerPhase.pitchLoading]: 'Loading pitch shift.',
-  [playerPhase.pitchError]: 'Pitch shift unavailable. Other effects are still active.',
   [playerPhase.eqError]: 'EQ unavailable. Other effects are still active.',
 };
 

@@ -1,59 +1,11 @@
 import { expect } from '@playwright/test';
-import { initSettings, type Settings } from '../../src/domain/mix-settings';
 import { reopenPopup, test } from './fixtures/extension';
-import { changePitchCheckbox, pickPreset, presetPicker, saveAsPreset, status, unitOrder } from './fixtures/popup';
+import { pickPreset, presetPicker, unitOrder } from './fixtures/popup';
 
-declare const chrome: typeof import('wxt/browser').browser;
-
-test.describe('Firefox-targeted build', () => {
-  test.use({ extensionTarget: 'firefox' });
-
-  test('hides Pitch Shift and keeps it in saved presets after reordering', async ({ mediaTab, popup }) => {
-    const legacy: Partial<Settings> = { ...initSettings };
-    delete legacy.eq;
-    const stored = { ...legacy, pitchShift: -3, chain: ['tape', 'distortion', 'pitch', 'reverb'] };
-    await popup.evaluate((legacySettings) => {
-      const id = crypto.randomUUID();
-      return chrome.storage.local.set({
-        userPresetsFull: { order: [id], entries: { [id]: { name: 'Shifted mix', settings: legacySettings } } },
-      });
-    }, stored);
-
-    const reopened = await reopenPopup(popup, mediaTab);
-    await pickPreset(reopened, 'Shifted mix');
-    await expect(status(reopened)).toHaveAttribute('data-phase', 'live');
-    await expect(reopened.locator('#pitch-unit')).toHaveCount(0);
-    await expect(changePitchCheckbox(reopened)).toBeVisible();
-    await reopened.getByRole('button', { name: 'Move Reverb' }).press('ArrowUp');
-    await expect
-      .poll(() => unitOrder(reopened))
-      .toEqual(['tape-unit', 'distortion-unit', 'reverb-unit', 'eq-unit', 'clipper-unit']);
-    await reopened
-      .getByRole('button', { name: 'Move Tape' })
-      .dragTo(reopened.locator('#reverb-unit'), { targetPosition: { x: 40, y: 22 } });
-    await expect
-      .poll(() => unitOrder(reopened))
-      .toEqual(['distortion-unit', 'reverb-unit', 'tape-unit', 'eq-unit', 'clipper-unit']);
-
-    await saveAsPreset(reopened, 'Reordered mix');
-    const settings = await reopened.evaluate(async () => {
-      const { userPresetsFull } = await chrome.storage.local.get<{
-        userPresetsFull: { entries: Record<string, { name: string; settings: unknown }> };
-      }>('userPresetsFull');
-      const { entries } = userPresetsFull;
-      return Object.values(entries).find(({ name }) => name === 'Reordered mix')?.settings;
-    });
-    expect(settings).toMatchObject({
-      pitchShift: -3,
-      chain: ['distortion', 'reverb', 'pitch', 'tape', 'eq', 'clipper'],
-    });
-  });
-});
-
-const defaultOrder = ['pitch-unit', 'tape-unit', 'distortion-unit', 'eq-unit', 'reverb-unit', 'clipper-unit'];
-const reverbBeforeEq = ['pitch-unit', 'tape-unit', 'distortion-unit', 'reverb-unit', 'eq-unit', 'clipper-unit'];
-const tapeAfterDistortion = ['pitch-unit', 'distortion-unit', 'tape-unit', 'eq-unit', 'reverb-unit', 'clipper-unit'];
-const eqBeforeDistortion = ['pitch-unit', 'tape-unit', 'eq-unit', 'distortion-unit', 'reverb-unit', 'clipper-unit'];
+const defaultOrder = ['tape-unit', 'distortion-unit', 'eq-unit', 'reverb-unit', 'clipper-unit'];
+const reverbBeforeEq = ['tape-unit', 'distortion-unit', 'reverb-unit', 'eq-unit', 'clipper-unit'];
+const tapeAfterDistortion = ['distortion-unit', 'tape-unit', 'eq-unit', 'reverb-unit', 'clipper-unit'];
+const eqBeforeDistortion = ['tape-unit', 'eq-unit', 'distortion-unit', 'reverb-unit', 'clipper-unit'];
 
 test.describe('effect chain order', () => {
   test('the chain starts in default signal order', async ({ popup }) => {

@@ -1,17 +1,15 @@
 import './quiet-tone';
 import type { Context, CrossFade, Gain, Reverb } from 'tone/build/esm/classes.js';
-import type { Effect, Settings, effectId } from '@/domain/mix-settings';
+import type { Effect, Settings } from '@/domain/mix-settings';
 import { HardClipper } from '../effects/clipper/hard-clipper';
 import { DistortionEffect } from '../effects/distortion/distortion';
 import { Equalizer, type EqTuneResult } from '../effects/equalizer/web-audio-equalizer';
 import { ReverbEffect } from '../effects/reverb/reverb';
 import { Tape } from '../effects/tape/tape';
 
-type RackEffect = Exclude<Effect, typeof effectId.pitch>;
-
 export class EffectChain {
-  readonly input: Record<RackEffect, Gain | Reverb>;
-  readonly output: Record<RackEffect, CrossFade | Reverb | Gain>;
+  readonly input: Record<Effect, Gain | Reverb>;
+  readonly output: Record<Effect, CrossFade | Reverb | Gain>;
   readonly clipper: HardClipper;
   private readonly eq: Equalizer;
   private readonly tape: Tape;

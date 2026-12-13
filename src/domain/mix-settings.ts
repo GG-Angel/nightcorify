@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { percentPerUnit, semitonesPerOctave } from '@/lib/units';
+import { percentPerUnit } from '@/lib/units';
 import { EqSchema, eqMatches, initEq, type EqSettings } from './equalizer-settings';
 import { numberInRange, type NumberLimits } from '@/lib/number-in-range';
 
@@ -13,7 +13,6 @@ export type SettingKey =
   | 'distortionPreamp'
   | 'distortionDrive'
   | 'distortionTone'
-  | 'pitchShift'
   | 'clipperDrive'
   | 'clipperCeiling';
 
@@ -33,14 +32,11 @@ export const limits: Record<SettingKey, NumberLimits> = {
   distortionDrive: percentSliderLimits,
   distortionTone: { min: 0.5, max: 20, step: 0.1 },
 
-  pitchShift: { min: -semitonesPerOctave, max: semitonesPerOctave, step: 1 },
-
   clipperDrive: { min: 0, max: 24, step: 1 },
   clipperCeiling: { min: -12, max: 0, step: 1 },
 };
 
 export const effectId = {
-  pitch: 'pitch',
   tape: 'tape',
   distortion: 'distortion',
   eq: 'eq',
@@ -73,14 +69,12 @@ interface EffectBypass {
   reverb: Pick<Settings, 'reverb'>;
   tape: Pick<Settings, 'tapeTone' | 'tapeWow'>;
   distortion: Pick<Settings, 'distortionMix'>;
-  pitch: Pick<Settings, 'pitchShift'>;
 }
 
 export const effectBypass: EffectBypass = {
   reverb: { reverb: limits.reverb.min },
   tape: { tapeTone: limits.tapeTone.max, tapeWow: limits.tapeWow.min },
   distortion: { distortionMix: limits.distortionMix.min },
-  pitch: { pitchShift: 0 },
 };
 
 export function isEffectOn(effect: Effect, settings: Settings): boolean {
@@ -105,7 +99,6 @@ export const initSettings: Settings = {
   distortionDrive: 40,
   distortionTone: 8,
 
-  ...effectBypass.pitch,
   eq: initEq,
 
   clipperEnabled: false,
@@ -130,7 +123,6 @@ export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   distortionDrive: v.optional(numberInRange(limits.distortionDrive), initSettings.distortionDrive),
   distortionTone: v.optional(numberInRange(limits.distortionTone), initSettings.distortionTone),
 
-  pitchShift: v.optional(numberInRange(limits.pitchShift), initSettings.pitchShift),
   eq: v.optional(EqSchema, initEq),
 
   clipperEnabled: v.optional(v.boolean(), initSettings.clipperEnabled),

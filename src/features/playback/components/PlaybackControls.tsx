@@ -1,7 +1,7 @@
 import { semitonesPerOctave } from '@/lib/units';
 import type { LimitedSettings } from '@/domain/mix-settings';
 import { mixMode, type EditMix, type Mix, type PlayerState } from '@/domain/player-state';
-import { formatSetting } from '@/lib/format-audio-settings';
+import { formatSemitones } from '@/lib/format-audio-settings';
 import { SectionHeading } from '@/components/SectionHeading';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';
 import { SettingValueOutput } from '@/components/SettingValueOutput';
@@ -59,7 +59,7 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
           aria-label="Resulting pitch"
           title="Playback pitch change before effects"
         >
-          {formatSetting.pitchShift(semitones)}
+          {formatSemitones(semitones)}
         </SettingValueOutput>
       </div>
     </>

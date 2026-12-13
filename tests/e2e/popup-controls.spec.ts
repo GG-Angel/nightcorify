@@ -83,11 +83,11 @@ test.describe('popup controls', () => {
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Init preset' }).click();
     await expect(popup.getByRole('slider', { name: 'Speed' })).toHaveValue('1');
-    for (const effect of ['tape', 'distortion', 'eq', 'reverb', 'pitch', 'clipper'])
+    for (const effect of ['tape', 'distortion', 'eq', 'reverb', 'clipper'])
       await expect(popup.locator(`#${effect}-on`)).not.toBeChecked();
     await expect
       .poll(() => unitOrder(popup))
-      .toEqual(['pitch-unit', 'tape-unit', 'distortion-unit', 'eq-unit', 'reverb-unit', 'clipper-unit']);
+      .toEqual(['tape-unit', 'distortion-unit', 'eq-unit', 'reverb-unit', 'clipper-unit']);
     await expect(presetPicker(popup)).toHaveAttribute('data-value', 'init');
     await popup.getByRole('button', { name: 'Menu' }).click();
     await expect(popup.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();

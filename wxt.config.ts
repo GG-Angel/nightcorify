@@ -2,7 +2,6 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type UserConfig, type UserManifest } from 'wxt';
-import { pitchWorkletPath } from './src/audio/effects/pitch-shift/pitch-worklet-path';
 
 const firefox = 'firefox';
 const minVersions = { chrome: 120, [firefox]: 128, safari: 17 };
@@ -34,8 +33,6 @@ const extensionConfig: UserConfig = defineConfig({
       name: 'Nightcorify',
       permissions: ['activeTab', 'scripting', 'storage'],
       minimum_chrome_version: browser === 'chrome' ? String(minVersions.chrome) : undefined,
-      web_accessible_resources:
-        browser === firefox ? undefined : [{ resources: [pitchWorkletPath], matches: ['*://*/*'] }],
     };
     if (browser === firefox) {
       manifest.browser_specific_settings = {
@@ -55,13 +52,7 @@ const extensionConfig: UserConfig = defineConfig({
     build: { target: Object.entries(minVersions).map(([name, version]) => `${name}${version}`) },
   }),
   hooks: {
-    'build:publicAssets': ({ config }, files) => {
-      if (config.browser !== firefox) {
-        files.push({
-          absoluteSrc: fileURLToPath(import.meta.resolve('signalsmith-stretch')),
-          relativeDest: pitchWorkletPath,
-        });
-      }
+    'build:publicAssets': (_, files) => {
       files.push(
         ...Object.entries(licenses).map(([name, file]) => ({
           absoluteSrc: fileURLToPath(new URL(`./node_modules/${file}`, import.meta.url)),

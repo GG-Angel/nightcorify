@@ -10,8 +10,6 @@ export const playerPhase = {
   live: 'live',
   gesture: 'gesture',
   audioError: 'audio-error',
-  pitchLoading: 'pitch-loading',
-  pitchError: 'pitch-error',
   eqError: 'eq-error',
 } as const;
 
