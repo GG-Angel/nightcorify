@@ -14,7 +14,7 @@ export const formatSpeed = (speed: number): string => `${speed.toFixed(speedDeci
 export const formatUnitSetting: {
   [T in keyof UnitLimits]: Record<keyof UnitLimits[T], (value: number) => string>;
 } = {
-  tape: { tone: kilohertz, wow: percent },
+  tape: { drive: percent, tone: kilohertz, wow: percent },
   distortion: { preamp: formatDecibels, drive: percent, tone: kilohertz, mix: percent },
   reverb: { mix: percent, decay: seconds },
   clipper: { drive: formatDecibels, ceiling: formatDecibels },

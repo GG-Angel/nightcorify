@@ -118,6 +118,7 @@ export function EffectControls({
       const [limits, format] = [unitLimits.tape, formatUnitSetting.tape];
       return (
         <EffectPanel className={sliderPanelClass}>
+          {slider({ setting: 'drive', label: 'Drive', value: unit.drive, limits: limits.drive, format: format.drive })}
           {slider({
             setting: 'tone',
             label: 'Tone',

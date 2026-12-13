@@ -12,7 +12,7 @@ it('formats playback speed and signed pitch for the controls', () => {
 it.each<{ unit: EffectUnit; summary: string }>([
   { unit: { ...unitDefaults.reverb, id: 'reverb-1', on: true, mix: 100, decay: 8 }, summary: '100% · 8.0 s' },
   { unit: newUnit('distortion', []), summary: '40% · 35%' },
-  { unit: newUnit('tape', []), summary: '10.7 kHz · 30%' },
+  { unit: newUnit('tape', []), summary: '40% · 10.7 kHz · 30%' },
   { unit: newUnit('clipper', []), summary: '-1 dB' },
 ])('summarizes $unit.type using the relevant settings', ({ unit, summary }) => {
   expect(summarizeUnit(unit)).toBe(summary);

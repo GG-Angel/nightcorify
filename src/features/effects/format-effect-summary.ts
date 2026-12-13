@@ -29,7 +29,11 @@ export function summarizeUnit(unit: EffectUnit): string {
       return `${adjusted} ${adjusted === 1 ? 'band' : 'bands'} adjusted`;
     }
     case effectType.tape:
-      return [formatUnitSetting.tape.tone(unit.tone), formatUnitSetting.tape.wow(unit.wow)].join(listSeparator);
+      return [
+        formatUnitSetting.tape.drive(unit.drive),
+        formatUnitSetting.tape.tone(unit.tone),
+        formatUnitSetting.tape.wow(unit.wow),
+      ].join(listSeparator);
     case effectType.distortion:
       return [formatUnitSetting.distortion.drive(unit.drive), formatUnitSetting.distortion.mix(unit.mix)].join(
         listSeparator,

@@ -22,6 +22,7 @@ interface UnitFields {
 
 export interface TapeUnit extends UnitFields {
   type: typeof effectType.tape;
+  drive: number;
   tone: number;
   wow: number;
 }
@@ -62,7 +63,7 @@ export type UnitLimits = {
 };
 
 export const unitLimits: UnitLimits = {
-  tape: { tone: { min: 2.5, max: 20, step: 0.1 }, wow: percentLimits },
+  tape: { drive: percentLimits, tone: { min: 2.5, max: 20, step: 0.1 }, wow: percentLimits },
   distortion: {
     preamp: { min: 0, max: 24, step: 1 },
     drive: percentLimits,
@@ -83,7 +84,7 @@ export interface Settings extends LimitedSettings {
 }
 
 export const unitDefaults: { [U in EffectUnit as U['type']]: Omit<U, keyof UnitFields> } = {
-  tape: { type: effectType.tape, tone: 10.7, wow: 30 },
+  tape: { type: effectType.tape, drive: 40, tone: 10.7, wow: 30 },
   distortion: { type: effectType.distortion, preamp: 0, drive: 40, tone: 8, mix: 35 },
   eq: { type: effectType.eq, ...initEq },
   reverb: { type: effectType.reverb, mix: 30, decay: 1.8 },
@@ -108,6 +109,7 @@ const UnitSchema = v.variant('type', [
   v.object({
     ...unitFields,
     type: v.literal(effectType.tape),
+    drive: numberInRange(tape.drive),
     tone: numberInRange(tape.tone),
     wow: numberInRange(tape.wow),
   }),
