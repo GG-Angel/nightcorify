@@ -27,7 +27,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   const focusAfterEdit = useRef<{ focus: string; open?: string } | null>(null);
   const press = useRef<{ id: string; pointer: number; startY: number; dragging: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [openUnit, setOpenUnit] = useState<string>();
+  const [openUnits, setOpenUnits] = useState<ReadonlySet<string>>(new Set());
   // EQ controls load on first open, then stay mounted to keep their state.
   const [openedEqs, setOpenedEqs] = useState<ReadonlySet<string>>(new Set());
   const titles = unitTitles(settings.chain);
@@ -174,9 +174,12 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
       edit((current) => ({ ...current, chain: current.chain.map((unit) => (unit.id === id ? update(unit) : unit)) }));
 
   function changeOpen(id: string, type: EffectType, open: boolean) {
-    setOpenUnit((current) => {
-      if (open) return id;
-      return current === id ? undefined : current;
+    setOpenUnits((current) => {
+      if (open === current.has(id)) return current;
+      const next = new Set(current);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
     });
     if (open && type === effectType.eq)
       setOpenedEqs((current) => (current.has(id) ? current : new Set(current).add(id)));
@@ -190,7 +193,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
       <div
         ref={chain}
         id="chain"
-        className="data-dragging:**:cursor-grabbing"
+        className="overflow-y-clip [overflow-clip-margin:4px] data-dragging:**:cursor-grabbing"
         data-dragging={dragging || undefined}
         hidden={hidden}
       >
@@ -213,7 +216,7 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
                 unit={unit}
                 title={titles[index] ?? ''}
                 disabled={disabled || hidden}
-                tabId={openUnit === unit.id ? tabId : undefined}
+                tabId={openUnits.has(unit.id) ? tabId : undefined}
                 sampleRate={sampleRate}
                 editUnit={editUnit(unit.id)}
               />

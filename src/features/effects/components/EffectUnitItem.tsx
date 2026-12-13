@@ -69,7 +69,6 @@ export function EffectUnitItem({
       </button>
       <details
         className="text-title peer-not-checked:text-shade"
-        name="fx"
         onToggle={({ currentTarget }) => changeOpen(currentTarget.open)}
       >
         <summary

@@ -29,7 +29,7 @@ test.describe('adding and removing effects', () => {
     await expect.poll(() => unitOrder(popup)).toEqual(['reverb-1-unit', 'tape-1-unit']);
     await expect(popup.getByRole('checkbox', { name: 'Tape on' })).toBeChecked();
     await expect(popup.locator('#tape-1-unit details')).toHaveAttribute('open');
-    await expect(popup.locator('#reverb-1-unit details')).not.toHaveAttribute('open');
+    await expect(popup.locator('#reverb-1-unit details')).toHaveAttribute('open');
     await expect(popup.locator('#tape-1-header')).toBeFocused();
     await expect(popup.getByRole('group', { name: 'Effects', exact: true })).toHaveCount(0);
   });
@@ -70,6 +70,10 @@ test.describe('effect chain order', () => {
   test.beforeEach(async ({ popup }) => {
     for (const name of ['Tape', 'Distortion', 'EQ', 'Reverb', 'Hard Clipper']) await addEffect(popup, name);
     await expect.poll(() => unitOrder(popup)).toEqual(defaultOrder);
+    for (const unit of defaultOrder) await popup.locator(`#${unit} summary`).click();
+    await popup
+      .locator('#chain')
+      .evaluate((chain) => Promise.all(chain.getAnimations({ subtree: true }).map((animation) => animation.finished)));
   });
 
   test('arrow keys move a unit and keep focus on its grip', async ({ popup }) => {
