@@ -43,6 +43,7 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
           hint="How fast the audio plays."
           value={speed}
           limits={speedLimits}
+          neutral={1}
           format={formatSpeed}
           change={(value) => update({ speed: value })}
         />
