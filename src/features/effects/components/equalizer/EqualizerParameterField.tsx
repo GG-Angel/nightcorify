@@ -4,6 +4,7 @@ import type { eqLimits } from '@/domain/equalizer-settings';
 type EqualizerParameterFieldProps = Readonly<{
   id: string;
   label: ReactNode;
+  hint: string;
   value: number;
   limits: (typeof eqLimits)[keyof typeof eqLimits];
   change: (value: number) => void;
@@ -12,6 +13,7 @@ type EqualizerParameterFieldProps = Readonly<{
 export function EqualizerParameterField({
   id,
   label,
+  hint,
   value,
   limits,
   change,
@@ -36,7 +38,7 @@ export function EqualizerParameterField({
   }, []);
 
   return (
-    <label htmlFor={id}>
+    <label htmlFor={id} title={hint}>
       {label}
       <input
         ref={inputRef}

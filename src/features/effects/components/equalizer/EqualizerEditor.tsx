@@ -227,6 +227,7 @@ export function EqualizerEditor({
         <EqualizerParameterField
           id={`${idPrefix}-frequency`}
           label="Freq (Hz)"
+          hint="Which sound to change: low is bass, high is treble."
           value={frequency}
           limits={eqLimits.frequency}
           change={(value) =>
@@ -236,6 +237,7 @@ export function EqualizerEditor({
         <EqualizerParameterField
           id={`${idPrefix}-gain`}
           label="Gain (dB)"
+          hint="Turn it up (above 0) or down (below 0)."
           value={gain}
           limits={eqLimits.gain}
           change={(value) => update((current) => ({ ...current, [selected]: { ...current[selected], gain: value } }))}
@@ -243,6 +245,7 @@ export function EqualizerEditor({
         <EqualizerParameterField
           id={`${idPrefix}-shape`}
           label={<span id={`${idPrefix}-shape-label`}>{isMid ? 'Q' : 'Slope'}</span>}
+          hint={isMid ? 'Higher affects a narrower range.' : 'Higher makes a sharper change.'}
           value={shape}
           limits={isMid ? eqLimits.q : eqLimits.slope}
           change={(value) =>

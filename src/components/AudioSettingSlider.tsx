@@ -8,6 +8,7 @@ const toneStepOctaves = 0.01;
 type AudioSettingSliderProps = Readonly<{
   id: string;
   label: string;
+  hint: string;
   accessibleLabel?: string;
   value: number;
   limits: NumberLimits;
@@ -21,6 +22,7 @@ type AudioSettingSliderProps = Readonly<{
 export function AudioSettingSlider({
   id,
   label,
+  hint,
   accessibleLabel,
   value,
   limits: limit,
@@ -42,6 +44,7 @@ export function AudioSettingSlider({
       )}
       type="range"
       aria-label={accessibleLabel}
+      title={hint}
       aria-valuetext={displayed}
       min={octaves ? 0 : limit.min}
       max={octaves ? Math.log2(limit.max / limit.min) : limit.max}
@@ -61,7 +64,9 @@ export function AudioSettingSlider({
   const [beside, below] = stacked ? [output, input] : [input, output];
   return (
     <>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} title={hint}>
+        {label}
+      </label>
       {beside}
       {below}
     </>

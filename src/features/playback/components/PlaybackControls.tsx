@@ -40,12 +40,13 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
         <AudioSettingSlider
           id={speedId}
           label="Speed"
+          hint="How fast the audio plays."
           value={speed}
           limits={speedLimits}
           format={formatSpeed}
           change={(value) => update({ speed: value })}
         />
-        <label className="col-span-2 flex items-center gap-2">
+        <label className="col-span-2 flex items-center gap-2" title="Faster also sounds higher, like a chipmunk.">
           <input
             id={changePitchId}
             className="accent-on size-3.5"

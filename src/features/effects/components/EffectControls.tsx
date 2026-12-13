@@ -84,6 +84,7 @@ function EqualizerControls({ unit, title, sampleRate, disabled, editUnit }: Equa
 type SliderOptions = Readonly<{
   setting: string;
   label: string;
+  hint: string;
   value: number;
   limits: NumberLimits;
   format: (value: number) => string;
@@ -118,16 +119,31 @@ export function EffectControls({
       const [limits, format] = [unitLimits.tape, formatUnitSetting.tape];
       return (
         <EffectPanel className={sliderPanelClass}>
-          {slider({ setting: 'drive', label: 'Drive', value: unit.drive, limits: limits.drive, format: format.drive })}
+          {slider({
+            setting: 'drive',
+            label: 'Drive',
+            hint: 'Warm, gritty cassette sound.',
+            value: unit.drive,
+            limits: limits.drive,
+            format: format.drive,
+          })}
           {slider({
             setting: 'tone',
             label: 'Tone',
+            hint: 'Lower sounds muffled, higher sounds clear.',
             value: unit.tone,
             limits: limits.tone,
             format: format.tone,
             octaves: true,
           })}
-          {slider({ setting: 'wow', label: 'Wow', value: unit.wow, limits: limits.wow, format: format.wow })}
+          {slider({
+            setting: 'wow',
+            label: 'Wow',
+            hint: 'Wobbly pitch, like a worn-out tape.',
+            value: unit.wow,
+            limits: limits.wow,
+            format: format.wow,
+          })}
         </EffectPanel>
       );
     }
@@ -139,20 +155,36 @@ export function EffectControls({
           {slider({
             setting: 'preamp',
             label: 'Preamp',
+            hint: 'Louder input for stronger distortion.',
             value: unit.preamp,
             limits: limits.preamp,
             format: format.preamp,
           })}
-          {slider({ setting: 'drive', label: 'Drive', value: unit.drive, limits: limits.drive, format: format.drive })}
+          {slider({
+            setting: 'drive',
+            label: 'Drive',
+            hint: 'How fuzzy and crunchy it gets.',
+            value: unit.drive,
+            limits: limits.drive,
+            format: format.drive,
+          })}
           {slider({
             setting: 'tone',
             label: 'Tone',
+            hint: 'Lower sounds smoother, higher sounds harsher.',
             value: unit.tone,
             limits: limits.tone,
             format: format.tone,
             octaves: true,
           })}
-          {slider({ setting: 'mix', label: 'Mix', value: unit.mix, limits: limits.mix, format: format.mix })}
+          {slider({
+            setting: 'mix',
+            label: 'Mix',
+            hint: 'Blend of distorted and original sound.',
+            value: unit.mix,
+            limits: limits.mix,
+            format: format.mix,
+          })}
         </EffectPanel>
       );
     }
@@ -166,8 +198,22 @@ export function EffectControls({
       const [limits, format] = [unitLimits.reverb, formatUnitSetting.reverb];
       return (
         <EffectPanel className={sliderPanelClass}>
-          {slider({ setting: 'mix', label: 'Mix', value: unit.mix, limits: limits.mix, format: format.mix })}
-          {slider({ setting: 'decay', label: 'Decay', value: unit.decay, limits: limits.decay, format: format.decay })}
+          {slider({
+            setting: 'mix',
+            label: 'Mix',
+            hint: 'Blend of room echo and original sound.',
+            value: unit.mix,
+            limits: limits.mix,
+            format: format.mix,
+          })}
+          {slider({
+            setting: 'decay',
+            label: 'Decay',
+            hint: 'How long the echo lasts.',
+            value: unit.decay,
+            limits: limits.decay,
+            format: format.decay,
+          })}
         </EffectPanel>
       );
     }
@@ -186,6 +232,7 @@ export function EffectControls({
               {slider({
                 setting: 'drive',
                 label: 'Drive',
+                hint: 'Makes it louder. Too much sounds crunchy.',
                 value: unit.drive,
                 limits: limits.drive,
                 format: format.drive,
@@ -196,6 +243,7 @@ export function EffectControls({
               {slider({
                 setting: 'ceiling',
                 label: 'Ceiling',
+                hint: 'Maximum volume. Anything louder is cut off.',
                 value: unit.ceiling,
                 limits: limits.ceiling,
                 format: format.ceiling,
