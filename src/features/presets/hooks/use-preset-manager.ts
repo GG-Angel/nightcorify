@@ -3,7 +3,7 @@ import type { LimitedSettings, Settings } from '@/domain/mix-settings';
 import { mixMode, type Mode } from '@/domain/player-state';
 import { fullPresetConfig, limitedPresetConfig } from '../preset-library-config';
 import { PresetLibrary } from '../preset-library';
-import { commitPresetChanges, watchPresets } from '../preset-storage';
+import { commitPresetChanges, resetPresets, watchPresets } from '../preset-storage';
 import type { ManagedPreset, PresetFileEntry } from '../preset-types';
 
 const presetKey = (mode: Mode, id: string) => `${mode}:${id}`;
@@ -38,6 +38,7 @@ export interface PresetManagerState {
   rename: (preset: ManagedPreset, name: string) => Promise<boolean>;
   remove: (selection: readonly ManagedPreset[]) => Promise<boolean>;
   add: (entries: readonly PresetFileEntry[]) => Promise<string[]>;
+  reset: () => Promise<void>;
 }
 
 export function usePresetManager(): PresetManagerState {
@@ -96,5 +97,5 @@ export function usePresetManager(): PresetManagerState {
     ];
   }
 
-  return { loaded, presets, rename, remove, add };
+  return { loaded, presets, rename, remove, add, reset: resetPresets };
 }

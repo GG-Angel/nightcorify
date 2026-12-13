@@ -2,7 +2,7 @@
 
 import * as v from 'valibot';
 import { mixMode, presetIdSchema, type Mode } from '@/domain/player-state';
-import { readStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';
+import { readStorage, removeStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';
 import { warn } from '@/lib/log';
 import { presetNameSchema } from './preset-names';
 import type { PresetSnapshot } from './preset-types';
@@ -63,6 +63,12 @@ export function commitPresetChanges(...changes: Array<PresetChange | undefined>)
     await writeStorage(Object.assign({}, ...writes.map(({ items }) => items)));
     for (const { publish } of writes) publish();
     return true;
+  });
+}
+
+export function resetPresets(): Promise<void> {
+  return navigator.locks.request(writeLock, { mode: 'exclusive' }, async () => {
+    await Promise.all(Object.values(storageKeys).map((key) => removeStorage(key)));
   });
 }
 
