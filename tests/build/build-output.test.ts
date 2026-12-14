@@ -11,8 +11,6 @@ for (const browser of ['chrome', 'firefox', 'safari']) {
     await Promise.all(
       [
         'player.js',
-        'neko.png',
-        'miku.png',
         'fonts/DepartureMono-Regular.woff2',
         manifest.action.default_popup,
         manifest.options_ui.page,

@@ -38,6 +38,10 @@ _Avoid_: Default skin, preset skin
 A skin the user made, by duplicating another skin or importing a skin file.
 _Avoid_: User skin, my skin
 
+**Pinned skin**:
+One of up to 5 skins listed in the popup's Skin menu. The built-in skins are pinned by default.
+_Avoid_: Favorite, recent skin
+
 **Color scheme**:
 The colors a skin assigns to every color role.
 _Avoid_: Palette, theme

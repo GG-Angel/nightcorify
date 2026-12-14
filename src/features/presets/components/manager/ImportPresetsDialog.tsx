@@ -164,7 +164,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
               disabled={pending}
               onClick={() => input.current?.click()}
             >
-              Change file&hellip;
+              Change file…
             </Button>
           </div>
           <p className="mt-3">Your saved presets do not change. A preset with a name that exists is added as a copy.</p>
@@ -205,7 +205,7 @@ function ImportForm({ existing, pending, cancel, submit }: ImportFormProps) {
               aria-describedby={error ? errorId : undefined}
               onClick={() => input.current?.click()}
             >
-              Choose file&hellip;
+              Choose file…
             </Button>
           </div>
         </>

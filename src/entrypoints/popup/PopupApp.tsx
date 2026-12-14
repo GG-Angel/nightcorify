@@ -95,7 +95,13 @@ export function PopupApp(): JSX.Element {
         <fieldset id="schemes" disabled={!skin.ready}>
           <MenuLabel as="legend">Skin</MenuLabel>
           {Object.entries(schemes).map(([id, name]) => (
-            <MenuItem key={id} data-scheme={id} aria-pressed={skin.scheme === id} onClick={() => skin.choose(id)}>
+            <MenuItem
+              key={id}
+              data-scheme={id}
+              title={name}
+              aria-pressed={skin.scheme === id}
+              onClick={() => skin.choose(id)}
+            >
               {name}
             </MenuItem>
           ))}
@@ -121,7 +127,7 @@ export function PopupApp(): JSX.Element {
             })
           }
         >
-          Save as&hellip;
+          Save as…
         </MenuItem>
         <MenuItem
           id="init"
@@ -142,29 +148,21 @@ export function PopupApp(): JSX.Element {
         </MenuItem>
         <hr className="border-shade my-1" />
         <MenuItem
-          id="manage-presets"
+          id="open-settings"
           icon="openTab"
           onClick={() =>
             chooseMenuAction(
-              () => void openOptionsPage().catch((error: unknown) => warn('Could not open the preset manager.', error)),
+              () => void openOptionsPage().catch((error: unknown) => warn('Could not open settings.', error)),
             )
           }
         >
-          Manage presets&hellip;
+          Open settings…
         </MenuItem>
       </PopupMenu>
 
       <fieldset id="controls" className="min-w-0" disabled={!available}>
         <legend className="sr-only">Media effects</legend>
-        <div className="border-line bg-panel mt-1 h-20 overflow-hidden border">
-          <img
-            className="object-art size-full object-cover [image-rendering:pixelated]"
-            src="/miku.png"
-            alt=""
-            width="128"
-            height="128"
-          />
-        </div>
+        <div className="border-line bg-panel mt-1 h-20 border" />
         <PresetPicker
           presets={presets}
           available={available}

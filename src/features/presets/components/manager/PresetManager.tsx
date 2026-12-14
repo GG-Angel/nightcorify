@@ -78,7 +78,7 @@ export function PresetManager(): JSX.Element {
       </h2>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button size="large" icon="import" disabled={!ready} onClick={() => setDialog(dialogKind.import)}>
-          Import&hellip;
+          Import…
         </Button>
         <div className="ml-auto flex items-center gap-2">
           {count > 0 && <span>{count} selected</span>}
@@ -126,7 +126,7 @@ export function PresetManager(): JSX.Element {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <NoticeMessage>Couldn’t load presets. Reset them to keep saving.</NoticeMessage>
             <Button size="large" icon="delete" className="ml-auto" onClick={() => setDialog(dialogKind.reset)}>
-              Reset presets&hellip;
+              Reset presets…
             </Button>
           </div>
         )}

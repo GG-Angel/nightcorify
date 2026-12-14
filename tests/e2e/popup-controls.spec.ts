@@ -15,10 +15,12 @@ import {
 declare const chrome: typeof import('wxt/browser').browser;
 
 test.describe('popup controls', () => {
-  test('the popup loads its skin art', async ({ popup }) => {
-    await expect
-      .poll(() => popup.locator('img[src="/miku.png"]').evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBeGreaterThan(0);
+  test('the Skin menu keeps its order when a skin is chosen', async ({ popup }) => {
+    const skins = popup.locator('#schemes button');
+    await popup.getByRole('button', { name: 'Menu' }).click();
+    await popup.getByRole('button', { name: 'Ramune' }).click();
+    await expect(skins).toHaveText(['Cassette', 'Night drive', 'Nightpunk', 'Ramune']);
+    await expect(popup.getByRole('button', { name: 'Ramune' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('a fresh popup starts on Nightcore', async ({ popup }) => {
@@ -329,10 +331,10 @@ test.describe('popup controls', () => {
     await expect(popup.getByRole('button', { name: 'Effects' })).toBeDisabled();
   });
 
-  test('Manage presets opens the preset manager in a tab', async ({ popup }) => {
+  test('Open settings opens the preset manager in a tab', async ({ popup }) => {
     await popup.getByRole('button', { name: 'Menu' }).click();
     const opened = popup.context().waitForEvent('page');
-    await popup.getByRole('button', { name: 'Manage presets…' }).click();
+    await popup.getByRole('button', { name: 'Open settings…' }).click();
     const manager = await opened;
     await expect(manager).toHaveURL(/\/options\.html$/);
     await expect(manager.getByRole('table', { name: 'Saved presets' })).toBeVisible();

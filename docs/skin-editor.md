@@ -57,11 +57,11 @@ The editor replaces the grid inside the Skins section. A "← Skins" link leads 
 
 ## Popup
 
-- The Skin menu lists the 5 most recently used skins, built-in or custom, most recent first. The active skin is therefore always at the top.
-  - A skin counts as used when it becomes the active skin, from the popup or from the grid.
-  - Until 5 skins have been used, the list is filled with built-in skins in their usual order.
-  - A deleted skin leaves the list, and the next one moves up.
-- A new **Edit skins…** item opens the Skins section, where every skin can be found.
+- The Skin menu lists up to 5 pinned skins, in a fixed order, so choosing a skin never shifts the menu.
+  - By default the pinned skins are the built-in skins. Pinning other skins comes later.
+  - The active skin is marked with a check, as today.
+  - Long names are cut off with an ellipsis, and the full name shows as a tooltip on hover.
+- **Manage presets…** becomes **Open settings…**, a single item that opens the settings page, where every skin can be found in the Skins section.
 - The banner strip keeps its 80px height. With no banner it is filled with the skin's panel color, so switching skins never changes the popup's height.
 - The Miku and Neko images are removed from the extension.
 

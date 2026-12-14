@@ -25,9 +25,6 @@ const extensionConfig: UserConfig = defineConfig({
   imports: false,
   manifestVersion: 3,
   modules: ['@wxt-dev/auto-icons'],
-  autoIcons: {
-    baseIconPath: fileURLToPath(new URL('./public/neko.png', import.meta.url)),
-  },
   manifest: ({ browser }) => {
     const manifest: UserManifest = {
       name: 'Nightcorify',
