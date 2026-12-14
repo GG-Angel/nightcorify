@@ -15,7 +15,7 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md). The storage design
 
 - **Toolbar**
   - **New skin** copies the active skin and opens the copy in the editor.
-  - **Import…** accepts one or more skin files.
+  - **Import…** opens an import dialog like the preset one: choose or drop one skin file, then pick which of its skins to import. All are selected at first, and names you already have are marked.
 - **Cards** show built-in skins first, then custom skins in the order they were made.
   - Each card shows the skin's cover, or a shared placeholder when it has none, with the name below.
   - Clicking a card makes that skin the active skin.
@@ -26,8 +26,8 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md). The storage design
   - The button appears on hover and whenever focus is inside the card, and is always visible on touch screens.
 - **At the limit**: with 50 custom skins, New skin, the copy buttons and Import… are disabled, and a notice explains why.
 - **Import results**
-  - If an import would take the user past 50 custom skins, nothing is added and the notice says how many skins would fit.
-  - A file is rejected if it can't be read, isn't a skin file, is larger than 3 MB, or holds an invalid skin.
+  - If the selection would take the user past 50 custom skins, Import is disabled and the dialog says how many skins fit.
+  - The whole file is rejected, and no skin is added, if it can't be read, isn't a skin file, is larger than 3 MB, has no skins, or holds any invalid skin. This matches preset files.
   - A successful import is confirmed with a notice.
 
 ## Editor
@@ -67,14 +67,14 @@ The editor replaces the grid inside the Skins section. A "← Skins" link leads 
 
 ## Skin files
 
-- One skin per file, in JSON.
-- A file holds a format version, the skin's name, a hex color for every color role, and the banner and cover embedded as data URLs.
+- A file holds a format version and a list of skins, in JSON, like a preset file. A single skin is a list of one.
+- Each skin in the list has its name, a hex color for every color role, and its banner and cover embedded as data URLs.
 - A file may be at most 3 MB.
 
 ## Not in this version
 
 - Editing built-in skins in place
-- Exporting several skins to one file
+- Exporting several skins to one file (the file format already allows it)
 - Using images from web URLs
 - A crop or resize tool
 - Transparent colors
