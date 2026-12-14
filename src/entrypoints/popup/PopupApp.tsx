@@ -8,7 +8,9 @@ import { PlayerPowerButton } from '@/features/playback/components/PlayerPowerBut
 import { useTabPlayer } from '@/features/playback/hooks/use-tab-player';
 import { usePresetPicker } from '@/features/presets/hooks/use-preset-picker';
 import { openOptionsPage } from '@/extension/open-options-page';
-import { schemes, useExtensionSkin } from '@/features/skins/hooks/use-extension-skin';
+import { builtInSkins } from '@/features/skins/built-in-skins';
+import { useExtensionSkin } from '@/features/skins/hooks/use-skins';
+import { useSkinImageUrl } from '@/features/skins/hooks/use-skin-image';
 import { AppWindow, TitleBar } from '@/components/AppWindow';
 import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
@@ -30,6 +32,7 @@ export function PopupApp(): JSX.Element {
   const player = useTabPlayer();
   const presets = usePresetPicker(player.mix, player.tabId, player.readMix, player.editMix);
   const skin = useExtensionSkin();
+  const bannerUrl = useSkinImageUrl(skin.active.banner);
 
   const menu = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -92,14 +95,14 @@ export function PopupApp(): JSX.Element {
       </TitleBar>
 
       <PopupMenu ref={menu} id={menuId}>
-        <fieldset id="schemes" disabled={!skin.ready}>
+        <fieldset id="skins" disabled={!skin.ready}>
           <MenuLabel as="legend">Skin</MenuLabel>
-          {Object.entries(schemes).map(([id, name]) => (
+          {builtInSkins.map(({ id, name }) => (
             <MenuItem
               key={id}
-              data-scheme={id}
+              data-skin={id}
               title={name}
-              aria-pressed={skin.scheme === id}
+              aria-pressed={skin.active.id === id}
               onClick={() => skin.choose(id)}
             >
               {name}
@@ -162,7 +165,9 @@ export function PopupApp(): JSX.Element {
 
       <fieldset id="controls" className="min-w-0" disabled={!available}>
         <legend className="sr-only">Media effects</legend>
-        <div className="border-line bg-panel mt-1 h-20 border" />
+        <div className="border-line bg-panel mt-1 h-20 border">
+          {bannerUrl ? <img className="size-full object-cover" src={bannerUrl} alt="" /> : null}
+        </div>
         <PresetPicker
           presets={presets}
           available={available}

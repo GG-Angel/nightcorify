@@ -2,7 +2,7 @@ import { useId, useState, type JSX } from 'react';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
 import { NoticeMessage } from '@/components/StatusLight';
-import { PresetManagerDialog } from './PresetManagerDialog';
+import { Dialog } from '@/components/Dialog';
 
 type ResetPresetsDialogProps = Readonly<{
   open: boolean;
@@ -30,7 +30,7 @@ export function ResetPresetsDialog({ open, reset, close }: ResetPresetsDialogPro
   }
 
   return (
-    <PresetManagerDialog
+    <Dialog
       open={open}
       title="Reset presets"
       role="alertdialog"
@@ -56,6 +56,6 @@ export function ResetPresetsDialog({ open, reset, close }: ResetPresetsDialogPro
           </Button>
         </div>
       </div>
-    </PresetManagerDialog>
+    </Dialog>
   );
 }

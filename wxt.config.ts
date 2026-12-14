@@ -28,7 +28,7 @@ const extensionConfig: UserConfig = defineConfig({
   manifest: ({ browser }) => {
     const manifest: UserManifest = {
       name: 'Nightcorify',
-      permissions: ['activeTab', 'scripting', 'storage'],
+      permissions: ['activeTab', 'scripting', 'storage', 'unlimitedStorage'],
       minimum_chrome_version: browser === 'chrome' ? String(minVersions.chrome) : undefined,
     };
     if (browser === firefox) {

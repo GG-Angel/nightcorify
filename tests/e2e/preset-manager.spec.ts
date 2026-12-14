@@ -69,10 +69,11 @@ test.describe('preset manager', () => {
   });
 
   test('uses the stored skin', async ({ manager }) => {
+    const desk = () => manager.evaluate(() => document.documentElement.style.getPropertyValue('--color-desk'));
     await manager.evaluate(() => chrome.storage.local.set({ scheme: 'ramune' }));
-    await expect(manager.locator('html')).toHaveAttribute('data-scheme', 'ramune');
+    await expect.poll(desk).toBe('#74d4ff');
     await manager.evaluate(() => chrome.storage.local.remove('scheme'));
-    await expect(manager.locator('[data-scheme]')).toHaveCount(0);
+    await expect.poll(desk).toBe('#fb64b6');
   });
 
   test('distinguishes an unavailable library from an empty library', async ({ manager }) => {

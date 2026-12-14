@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { downloadFile } from '@/lib/download-file';
 import { LimitedSettingsSchema, SettingsSchema } from '@/domain/mix-settings';
 import { mixMode } from '@/domain/player-state';
 import { presetNameSchema } from './preset-names';
@@ -55,16 +56,6 @@ export function downloadPresets(presets: readonly PresetFileEntry[]): boolean {
   };
   const blob = new Blob([`${JSON.stringify(file, null, 2)}\n`], { type: 'application/json' });
   if (blob.size > maxFileBytes) return false;
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'nightcorify-presets.json';
-  document.body.append(link);
-  try {
-    link.click();
-  } finally {
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  downloadFile(blob, 'nightcorify-presets.json');
   return true;
 }

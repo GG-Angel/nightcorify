@@ -7,7 +7,7 @@ for (const browser of ['chrome', 'firefox', 'safari']) {
     const root = resolve(`.output/${browser}-mv3`);
     const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8'));
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
+    expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage', 'unlimitedStorage']);
     await Promise.all(
       [
         'player.js',

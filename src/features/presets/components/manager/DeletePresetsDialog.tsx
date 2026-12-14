@@ -3,7 +3,7 @@ import type { ManagedPreset } from '@/features/presets/preset-types';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
 import { NoticeMessage } from '@/components/StatusLight';
-import { PresetManagerDialog } from './PresetManagerDialog';
+import { Dialog } from '@/components/Dialog';
 
 type DeletePresetsDialogProps = Readonly<{
   open: boolean;
@@ -34,7 +34,7 @@ export function DeletePresetsDialog({ open, presets, remove, close, removed }: D
   }
 
   return (
-    <PresetManagerDialog
+    <Dialog
       open={open}
       title="Delete presets"
       role="alertdialog"
@@ -62,6 +62,6 @@ export function DeletePresetsDialog({ open, presets, remove, close, removed }: D
           </Button>
         </div>
       </div>
-    </PresetManagerDialog>
+    </Dialog>
   );
 }

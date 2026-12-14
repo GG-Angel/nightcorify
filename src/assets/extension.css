@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import '../features/skins/skin-palette.css';
 
 @property --fade-left {
   syntax: '<length>';
@@ -48,26 +47,26 @@
 @custom-variant marked (&:is(:checked, :indeterminate));
 
 @theme {
-  --color-desk: var(--color-pink-400);
-  --color-chrome: var(--color-mauve-200);
-  --color-bar: var(--color-fuchsia-950);
-  --color-bar-text: var(--color-pink-50);
-  --color-panel: var(--color-fuchsia-950);
-  --color-text: var(--color-mauve-200);
-  --color-title: var(--color-pink-50);
-  --color-button: var(--color-pink-50);
-  --color-ink: var(--color-fuchsia-950);
-  --color-bevel: var(--color-pink-200);
-  --color-on: var(--color-pink-400);
-  --color-on-ink: var(--color-fuchsia-950);
-  --color-drop: var(--color-pink-900);
-  --color-groove: var(--color-mauve-950);
-  --color-thumb: var(--color-pink-300);
-  --color-focus: var(--color-emerald-200);
-  --color-shade: var(--color-mauve-500);
-  --color-live: var(--color-emerald-300);
-  --color-notice: var(--color-orange-300);
-  --color-line: var(--color-black);
+  --color-desk: #fb64b6;
+  --color-chrome: #e7e4e7;
+  --color-bar: #4b004f;
+  --color-bar-text: #fdf2f8;
+  --color-panel: #4b004f;
+  --color-text: #e7e4e7;
+  --color-title: #fdf2f8;
+  --color-button: #fdf2f8;
+  --color-ink: #4b004f;
+  --color-bevel: #fccee8;
+  --color-on: #fb64b6;
+  --color-on-ink: #4b004f;
+  --color-drop: #861043;
+  --color-groove: #0c090c;
+  --color-thumb: #fda5d5;
+  --color-focus: #a4f4cf;
+  --color-shade: #79697b;
+  --color-live: #5ee9b5;
+  --color-notice: #ffb86a;
+  --color-line: #000000;
   --color-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
   --color-button-hover: color-mix(in srgb, var(--color-on) 12%, var(--color-button));
   --color-on-hover: color-mix(in srgb, var(--color-on) 80%, var(--color-white));
@@ -85,8 +84,6 @@
   --grid-template-columns-slider: 48px minmax(0, 1fr) 72px;
   --grid-template-columns-stacked-slider: minmax(0, 1fr) 72px;
   --grid-template-columns-scope: 96px minmax(0, 1fr);
-
-  --object-position-art: 50% 30%;
 }
 
 body {

@@ -6,7 +6,7 @@ import { cn } from '@/lib/class-names';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
 import { NoticeMessage } from '@/components/StatusLight';
-import { PresetManagerDialog } from './PresetManagerDialog';
+import { Dialog } from '@/components/Dialog';
 import { PresetTable } from './PresetTable';
 import { PresetTableLabel } from './PresetTableLabel';
 
@@ -52,7 +52,7 @@ export function ImportPresetsDialog({ open, existing, add, close, imported }: Im
   }
 
   return (
-    <PresetManagerDialog
+    <Dialog
       open={open}
       title="Import presets"
       busy={pending}
@@ -60,7 +60,7 @@ export function ImportPresetsDialog({ open, existing, add, close, imported }: Im
       onClose={close}
     >
       <ImportForm existing={existing} pending={pending} cancel={close} submit={submit} />
-    </PresetManagerDialog>
+    </Dialog>
   );
 }
 

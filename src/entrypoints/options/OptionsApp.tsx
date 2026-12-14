@@ -2,11 +2,16 @@ import { AppWindow, TitleBar } from '@/components/AppWindow';
 import { PixelIcon } from '@/components/PixelIcon';
 import { Button } from '@/components/Button';
 import { closeOptionsTab } from '@/extension/close-options-tab';
-import { useExtensionSkin } from '@/features/skins/hooks/use-extension-skin';
+import { useExtensionSkin } from '@/features/skins/hooks/use-skins';
+import { holdLeaving } from '@/lib/leave-guard';
 import { warn } from '@/lib/log';
 import { useOptionsSection } from './hooks/use-options-section';
 import { optionsSections } from './sections/options-sections';
 import type { JSX } from 'react';
+
+function closeSettings() {
+  void closeOptionsTab().catch((error: unknown) => warn('Could not close settings.', error));
+}
 
 export function OptionsApp(): JSX.Element {
   useExtensionSkin();
@@ -20,7 +25,9 @@ export function OptionsApp(): JSX.Element {
             size="icon"
             aria-label="Close settings"
             title="Close settings"
-            onClick={() => void closeOptionsTab().catch((error: unknown) => warn('Could not close settings.', error))}
+            onClick={() => {
+              if (!holdLeaving(closeSettings)) closeSettings();
+            }}
           >
             <PixelIcon name="close" />
           </Button>
@@ -39,6 +46,13 @@ export function OptionsApp(): JSX.Element {
               key={id}
               href={`#${id}`}
               aria-current={id === current ? 'page' : undefined}
+              onClick={(event) => {
+                if (id === current) return;
+                const open = () => {
+                  window.location.hash = id;
+                };
+                if (holdLeaving(open)) event.preventDefault();
+              }}
               className="hover:bg-on/12 aria-[current=page]:bg-on aria-[current=page]:text-on-ink aria-[current=page]:shadow-key-pressed aria-[current=page]:inset-ring-line flex h-7 items-center px-2 aria-[current=page]:inset-ring"
             >
               {label}

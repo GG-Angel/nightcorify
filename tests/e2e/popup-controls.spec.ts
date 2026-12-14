@@ -16,7 +16,7 @@ declare const chrome: typeof import('wxt/browser').browser;
 
 test.describe('popup controls', () => {
   test('the Skin menu keeps its order when a skin is chosen', async ({ popup }) => {
-    const skins = popup.locator('#schemes button');
+    const skins = popup.locator('#skins button');
     await popup.getByRole('button', { name: 'Menu' }).click();
     await popup.getByRole('button', { name: 'Ramune' }).click();
     await expect(skins).toHaveText(['Cassette', 'Night drive', 'Nightpunk', 'Ramune']);
