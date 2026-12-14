@@ -23,3 +23,37 @@ _Avoid_: Bypassed, disabled, muted
 **Remove**:
 Taking an effect unit out of the effects chain, along with its settings.
 _Avoid_: Delete, turn off
+
+## Skins
+
+**Skin**:
+A named look for the extension: a color scheme, plus an optional banner and cover.
+_Avoid_: Theme, scheme (when the whole look is meant)
+
+**Built-in skin**:
+A skin that ships with the extension and cannot be changed.
+_Avoid_: Default skin, preset skin
+
+**Custom skin**:
+A skin the user made, by duplicating another skin or importing a skin file.
+_Avoid_: User skin, my skin
+
+**Color scheme**:
+The colors a skin assigns to every color role.
+_Avoid_: Palette, theme
+
+**Color role**:
+A named place where a color appears, such as desk, bar or thumb. Every color scheme sets every color role.
+_Avoid_: Color variable, token
+
+**Banner**:
+The image a skin shows at the top of the popup. Built-in skins have none.
+_Avoid_: Header image, hero
+
+**Cover**:
+The image that stands for a skin in the skin grid. It is separate from the banner.
+_Avoid_: Thumbnail, preview, artwork
+
+**Settings section**:
+One page of the settings, listed in the settings navigation, such as Presets or Skins.
+_Avoid_: Tab (that word means a browser tab)

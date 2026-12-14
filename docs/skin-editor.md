@@ -1,0 +1,81 @@
+# Skin editor
+
+People can make their own skins: they pick a color for every color role, upload a banner and a cover, and share skins as files. The editor is its own settings section, called Skins, listed below Presets.
+
+Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md). The storage design is recorded in [ADR 0002](adr/0002-skin-images-in-indexeddb.md).
+
+## Skins
+
+- A skin has a name, a color scheme that sets all 20 color roles, an optional banner and an optional cover.
+- The 4 built-in skins (Cassette, Night drive, Nightpunk, Ramune) cannot be changed. For now they have no banner and no cover.
+- A user can keep up to 50 custom skins. A custom skin is made by copying another skin or by importing a skin file.
+- Skin names follow the preset name rules: trimmed, the same maximum length, and a number added when a name is already taken.
+
+## Skins section: the grid
+
+- **Toolbar**
+  - **New skin** copies the active skin and opens the copy in the editor.
+  - **Import…** accepts one or more skin files.
+- **Cards** show built-in skins first, then custom skins in the order they were made.
+  - Each card shows the skin's cover, or a shared placeholder when it has none, with the name below.
+  - Clicking a card makes that skin the active skin.
+  - The active skin's card has a check badge and a highlighted border, and assistive technology announces it as selected.
+- **Corner button** on each card
+  - Custom skins show a pencil, which opens the skin in the editor.
+  - Built-in skins show a copy button, which makes a custom copy and opens the copy in the editor.
+  - The button appears on hover and whenever focus is inside the card, and is always visible on touch screens.
+- **At the limit**: with 50 custom skins, New skin, the copy buttons and Import… are disabled, and a notice explains why.
+- **Import results**
+  - If an import would take the user past 50 custom skins, nothing is added and the notice says how many skins would fit.
+  - A file is rejected if it can't be read, isn't a skin file, is larger than 3 MB, or holds an invalid skin.
+  - A successful import is confirmed with a notice.
+
+## Editor
+
+The editor replaces the grid inside the Skins section. A "← Skins" link leads back to the grid.
+
+- **Name** field.
+- **Banner** and **cover** slots
+  - Each accepts a PNG, JPEG, GIF or WebP file up to 1 MB.
+  - Each shows a preview and has a button to remove the image.
+  - Images are kept exactly as uploaded and cropped to fill their frame. There is no crop tool.
+- **Color roles**, in four groups. Each role has the browser's color picker and a hex field, and takes solid colors only.
+  - Window: desk, chrome, bar, bar text, title, line, drop
+  - Panel: panel, text, shade, groove
+  - Controls: button, ink, bevel, on, on-ink, thumb, focus
+  - Status: live, notice
+- **Popup preview**: a non-interactive mockup of the popup in the draft colors, showing the banner strip, title bar, a slider, a button that's switched on and a status light. Several roles, such as thumb, groove and live, never appear on the settings page, so this is the only place to see them.
+- **Actions**: Save, Discard, Export, Delete.
+
+### Drafts
+
+- Changes are a draft until saved.
+- While the editor is open, the settings page shows the draft colors. When the editor closes, the page goes back to the active skin.
+- Saving does not change which skin is active. Saving the active skin updates every open popup right away.
+- Leaving with unsaved changes asks whether to **Save**, **Discard** or **Keep editing**.
+- Deleting a skin asks for confirmation. Deleting the active skin switches to Cassette.
+
+## Popup
+
+- The Skin menu lists the 5 most recently used skins, built-in or custom, most recent first. The active skin is therefore always at the top.
+  - A skin counts as used when it becomes the active skin, from the popup or from the grid.
+  - Until 5 skins have been used, the list is filled with built-in skins in their usual order.
+  - A deleted skin leaves the list, and the next one moves up.
+- A new **Edit skins…** item opens the Skins section, where every skin can be found.
+- The banner strip keeps its 80px height. With no banner it is filled with the skin's panel color, so switching skins never changes the popup's height.
+- The Miku and Neko images are removed from the extension.
+
+## Skin files
+
+- One skin per file, in JSON.
+- A file holds a format version, the skin's name, a hex color for every color role, and the banner and cover embedded as data URLs.
+- A file may be at most 3 MB.
+
+## Not in this version
+
+- Editing built-in skins in place
+- Exporting several skins to one file
+- Using images from web URLs
+- A crop or resize tool
+- Transparent colors
+- Generating a color scheme from a few base colors
