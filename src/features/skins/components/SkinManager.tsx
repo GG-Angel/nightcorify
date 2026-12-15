@@ -9,7 +9,7 @@ import { takenSkinNames, uniqueSkinName } from '../skin-names';
 import { customSkinLimit } from '../skin-storage';
 import type { Skin } from '../skin-types';
 import { ImportSkinsDialog } from './ImportSkinsDialog';
-import { SkinCard, skinCardId } from './SkinCard';
+import { NewSkinCard, SkinCard, skinCardId } from './SkinCard';
 import { SkinEditor, type SkinEditorResult } from './SkinEditor';
 
 interface Editing {
@@ -94,16 +94,6 @@ export function SkinManager(): JSX.Element {
         Skins
       </h2>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button
-          ref={newSkinButton}
-          size="large"
-          icon="add"
-          title={`Starts as a copy of ${skins.active.name}`}
-          disabled={!canAdd}
-          onClick={() => startEditing(skins.active, true)}
-        >
-          New skin
-        </Button>
         <Button size="large" icon="import" disabled={!canAdd} onClick={() => setImporting(true)}>
           Import…
         </Button>
@@ -118,12 +108,14 @@ export function SkinManager(): JSX.Element {
       </div>
       <SuccessNotice>{notice?.text}</SuccessNotice>
       <SkinGroup heading="Built-in">{cards(builtInSkins, true)}</SkinGroup>
-      <SkinGroup
-        heading="Custom skins"
-        count={`${skins.custom.length} of ${customSkinLimit}`}
-        empty={skins.ready && !skins.custom.length ? 'No custom skins yet. Use New skin or import a file.' : undefined}
-      >
+      <SkinGroup heading="Custom skins" count={`${skins.custom.length} of ${customSkinLimit}`}>
         {cards(skins.custom, false)}
+        <NewSkinCard
+          ref={newSkinButton}
+          title={`Starts as a copy of ${skins.active.name}`}
+          disabled={!canAdd}
+          onClick={() => startEditing(skins.active, true)}
+        />
       </SkinGroup>
       <ImportSkinsDialog
         open={importing}
@@ -143,11 +135,10 @@ export function SkinManager(): JSX.Element {
 type SkinGroupProps = Readonly<{
   heading: string;
   count?: string;
-  empty?: string | undefined;
   children: ReactNode;
 }>;
 
-function SkinGroup({ heading, count, empty, children }: SkinGroupProps) {
+function SkinGroup({ heading, count, children }: SkinGroupProps) {
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="mt-4">
@@ -155,11 +146,7 @@ function SkinGroup({ heading, count, empty, children }: SkinGroupProps) {
         {heading}
         {count === undefined ? null : <span className="text-shade">{count}</span>}
       </h3>
-      {empty === undefined ? (
-        <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{children}</ul>
-      ) : (
-        <p className="text-shade mt-2">{empty}</p>
-      )}
+      <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{children}</ul>
     </section>
   );
 }

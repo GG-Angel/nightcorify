@@ -14,9 +14,9 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md). The storage design
 ## Skins section: the grid
 
 - **Toolbar**
-  - **New skin** copies the active skin and opens the copy in the editor.
   - **Import…** opens an import dialog like the preset one: choose or drop one skin file, then pick which of its skins to import. All are selected at first, and names you already have are marked.
 - **Cards** show built-in skins first, then custom skins in the order they were made.
+  - A **New skin** card with a plus sign always ends the custom skins. It copies the active skin and opens the copy in the editor.
   - Each card shows the skin's cover, or a shared placeholder when it has none, with the name below.
   - Clicking a card makes that skin the active skin.
   - The active skin's card has a check badge and a highlighted border, and assistive technology announces it as selected.
@@ -24,7 +24,7 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md). The storage design
   - Custom skins show a pencil, which opens the skin in the editor.
   - Built-in skins show a copy button, which makes a custom copy and opens the copy in the editor.
   - The button appears on hover and whenever focus is inside the card, and is always visible on touch screens.
-- **At the limit**: with 50 custom skins, New skin, the copy buttons and Import… are disabled, and a notice explains why.
+- **At the limit**: with 50 custom skins, the New skin card, the copy buttons and Import… are disabled, and a notice explains why.
 - **Import results**
   - If the selection would take the user past 50 custom skins, Import is disabled and the dialog says how many skins fit.
   - The whole file is rejected, and no skin is added, if it can't be read, isn't a skin file, is larger than 3 MB, has no skins, or holds any invalid skin. This matches preset files.
