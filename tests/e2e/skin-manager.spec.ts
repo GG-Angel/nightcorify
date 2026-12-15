@@ -152,7 +152,7 @@ test.describe('skin manager', () => {
     await skins.getByRole('button', { name: 'More actions' }).click();
     await skins.getByRole('button', { name: 'Delete…' }).click();
     const dialog = skins.getByRole('alertdialog', { name: 'Delete skin' });
-    await expect(dialog).toContainText('It’s your active skin, so Cassette becomes active.');
+    await expect(dialog).toContainText('Cassette becomes your active skin.');
     await dialog.getByRole('button', { name: 'Delete skin' }).click();
     await expect(skins.getByText('Deleted “Neon”.')).toBeVisible();
     await expect.poll(() => deskColor(skins)).toBe(cassette.colors.desk);
@@ -176,7 +176,7 @@ test.describe('skin manager', () => {
     await expect(skins.getByRole('button', { name: 'New skin' })).toBeDisabled();
     await expect(skins.getByRole('button', { name: 'Import…' })).toBeDisabled();
     await expect(skins.getByRole('button', { name: 'Copy Ramune' })).toBeDisabled();
-    await expect(skins.getByRole('alert')).toContainText('You have 50 custom skins');
+    await expect(skins.getByRole('alert')).toContainText('You’ve reached the limit of 50 custom skins.');
   });
 
   test('the popup shows the active skin’s banner', async ({ skins, popup }) => {

@@ -6,9 +6,9 @@ import type { SkinImage } from '../skin-types';
 
 const acceptedTypes = skinImageTypes.join(',');
 
-const imageErrorMessage: Record<SkinImageError, (file: string, slot: string) => string> = {
-  [skinImageError.type]: (file, slot) => `“${file}” isn’t a PNG, JPEG, GIF or WebP image. The ${slot} didn’t change.`,
-  [skinImageError.size]: (file, slot) => `“${file}” is larger than 1 MB. The ${slot} didn’t change.`,
+const imageErrorMessage: Record<SkinImageError, (file: string) => string> = {
+  [skinImageError.type]: (file) => `“${file}” isn’t a PNG, JPEG, GIF or WebP image.`,
+  [skinImageError.size]: (file) => `“${file}” is larger than 1 MB.`,
 };
 
 type SkinImageFieldProps = Readonly<{
@@ -29,7 +29,7 @@ export function SkinImageField({ label, hint, image, change, disabled }: SkinIma
   function choose(file: File) {
     const problem = checkSkinImage(file);
     if (problem) {
-      setError(imageErrorMessage[problem](file.name, label.toLowerCase()));
+      setError(imageErrorMessage[problem](file.name));
       return;
     }
     setError(undefined);

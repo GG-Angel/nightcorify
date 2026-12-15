@@ -23,8 +23,8 @@ import { SkinNameField } from './SkinNameField';
 import { SkinPreviews } from './SkinPreviews';
 import { UnsavedChangesDialog } from './UnsavedChangesDialog';
 
-const coverHint = 'Shown at 132×132, best at 264×264. PNG, JPEG, GIF or WebP, up to 1 MB.';
-const bannerHint = 'Shown at 328×78, best at 656×156. PNG, JPEG, GIF or WebP, up to 1 MB.';
+const coverHint = 'Best at 264×264. PNG, JPEG, GIF or WebP, up to 1 MB.';
+const bannerHint = 'Best at 656×156. PNG, JPEG, GIF or WebP, up to 1 MB.';
 const savedFeedbackMs = 1000;
 const editorColumns = 'grid @min-[34rem]:grid-cols-[minmax(0,1fr)_22.25rem] @min-[34rem]:gap-x-4';
 
@@ -57,7 +57,7 @@ const savedDraft = (skin: Skin, draft: SkinDraft): SkinDraft => ({
 function statusText(saving: boolean, dirty: boolean, unsavedCopy: boolean, justSaved: boolean) {
   if (saving) return 'Saving…';
   if (dirty) return 'Unsaved changes';
-  if (unsavedCopy) return 'New copy, not saved yet';
+  if (unsavedCopy) return 'Unsaved copy';
   if (justSaved) return 'Saved';
   return '';
 }

@@ -27,7 +27,7 @@ export function DeleteSkinDialog({ open, id, name, active, close, deleted }: Del
       close={close}
     >
       <p>Delete “{name}”? You can’t undo this.</p>
-      {active ? <p className="mt-2">It’s your active skin, so {cassetteSkin.name} becomes active.</p> : null}
+      {active ? <p className="mt-2">{cassetteSkin.name} becomes your active skin.</p> : null}
     </ConfirmDialog>
   );
 }

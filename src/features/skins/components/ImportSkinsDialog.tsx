@@ -15,9 +15,9 @@ const fileErrorMessage: Record<JsonFileError, (file: string) => string> = {
 };
 
 function roomMessage(room: number) {
-  if (room === 0) return 'No more skins fit. Delete skins first.';
+  if (room === 0) return 'No more skins fit. Delete some first.';
   const fits = room === 1 ? 'skin fits' : 'skins fit';
-  return `Only ${room} more ${fits}. Select ${room}, or delete skins first.`;
+  return `Only ${room} more ${fits}.`;
 }
 
 type SkinRow = SkinFileEntry & { key: string };
@@ -50,7 +50,7 @@ export function ImportSkinsDialog({
       open={open}
       noun="skin"
       nouns="skins"
-      note="Your saved skins don’t change. A skin with a name that exists is added with a number."
+      note="Your skins stay as they are. Taken names get a number."
       read={readRows}
       selectionProblem={(count) => (count > room ? roomMessage(room) : undefined)}
       renderTable={(table) => (
@@ -68,9 +68,7 @@ export function ImportSkinsDialog({
           renderCells={({ name }) => (
             <td className="wrap-anywhere">
               <span>{name}</span>
-              {existingNames.has(name) && (
-                <TableLabel title="You already have a skin with this name">Exists</TableLabel>
-              )}
+              {existingNames.has(name) && <TableLabel title="You have a skin with this name">Exists</TableLabel>}
             </td>
           )}
         />

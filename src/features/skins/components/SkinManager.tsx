@@ -103,7 +103,7 @@ export function SkinManager(): JSX.Element {
         {skins.failed ? <NoticeMessage className="mt-2">Couldn’t load custom skins.</NoticeMessage> : null}
         {usable && full ? (
           <NoticeMessage className="mt-2">
-            You have {customSkinLimit} custom skins, the most you can keep. Open a skin and delete it to add another.
+            You’ve reached the limit of {customSkinLimit} custom skins. Delete one to add another.
           </NoticeMessage>
         ) : null}
       </div>
@@ -113,7 +113,7 @@ export function SkinManager(): JSX.Element {
         {cards(skins.custom, false)}
         <NewSkinCard
           ref={newSkinButton}
-          title={`Starts as a copy of ${skins.active.name}`}
+          title={`Copies ${skins.active.name}`}
           disabled={!canAdd}
           onClick={() => startEditing(skins.active, true)}
         />
