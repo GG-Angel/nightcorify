@@ -73,7 +73,7 @@ export function PresetTable<Row extends PresetRow>({ rows, renderName, ...table 
       })}
       rowLabel={presetText}
       rowDescriptionId={modeId}
-      cells={(row) => (
+      renderCells={(row) => (
         <>
           <td className="wrap-anywhere">{renderName(row)}</td>
           <td id={modeId(row)}>{controlsLabel[row.mode]}</td>

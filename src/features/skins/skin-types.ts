@@ -21,3 +21,8 @@ export interface SkinDraft {
 }
 
 export type SkinImageSlot = 'banner' | 'cover';
+
+export interface SkinEditorResult {
+  skinId?: string | undefined;
+  deleted?: string | undefined;
+}

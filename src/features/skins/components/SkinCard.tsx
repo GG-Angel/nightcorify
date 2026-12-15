@@ -1,4 +1,4 @@
-import type { JSX, Ref } from 'react';
+import type { JSX } from 'react';
 import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
 import { cn } from '@/lib/class-names';
@@ -10,7 +10,7 @@ export const skinCardId = (id: string): string => `skin-card-${id}`;
 
 const cardClass =
   'border-line bg-button shadow-key aria-pressed:bg-on aria-pressed:text-on-ink aria-pressed:shadow-key-pressed enabled:not-aria-pressed:hover:bg-button-hover block w-full rounded-xs border p-1 text-left';
-const cardNameClass = 'mt-1 line-clamp-2 h-[2lh] wrap-anywhere';
+export const skinCardNameClass = 'mt-1 line-clamp-2 h-[2lh] wrap-anywhere';
 
 type SkinCardProps = Readonly<{
   skin: Skin;
@@ -48,7 +48,7 @@ export function SkinCard({
         onClick={choose}
       >
         <SkinCover colors={skin.colors} url={coverUrl} />
-        <span className={cardNameClass}>{skin.name}</span>
+        <span className={skinCardNameClass}>{skin.name}</span>
         {active ? (
           <span className="border-line bg-on text-on-ink absolute top-2 left-2 grid size-5 place-items-center border">
             <PixelIcon name="check" />
@@ -65,37 +65,6 @@ export function SkinCard({
       >
         <PixelIcon name={builtIn ? 'saveAs' : 'pencil'} />
       </Button>
-    </li>
-  );
-}
-
-type NewSkinCardProps = Readonly<{
-  ref: Ref<HTMLButtonElement>;
-  title: string;
-  disabled: boolean;
-  onClick: () => void;
-}>;
-
-export function NewSkinCard({ ref, title, disabled, onClick }: NewSkinCardProps): JSX.Element {
-  return (
-    <li>
-      <button
-        ref={ref}
-        type="button"
-        className="border-shade text-shade enabled:hover:bg-button-hover enabled:hover:text-ink grid w-full rounded-xs border border-dashed p-1"
-        title={title}
-        disabled={disabled}
-        onClick={onClick}
-      >
-        <span className="invisible col-start-1 row-start-1">
-          <span className="block aspect-square w-full border" />
-          <span className={cardNameClass} />
-        </span>
-        <span className="col-start-1 row-start-1 flex flex-col items-center justify-center gap-2">
-          <PixelIcon name="add" className="size-6" />
-          New skin
-        </span>
-      </button>
     </li>
   );
 }

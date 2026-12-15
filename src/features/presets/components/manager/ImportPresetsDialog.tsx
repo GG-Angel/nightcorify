@@ -45,7 +45,7 @@ export function ImportPresetsDialog({ open, existing, add, close, imported }: Im
       nouns="presets"
       note="Your saved presets do not change. A preset with a name that exists is added as a copy."
       read={readRows}
-      table={(table) => (
+      renderTable={(table) => (
         <PresetTable
           {...table}
           label="Presets in file"

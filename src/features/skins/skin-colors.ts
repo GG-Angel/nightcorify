@@ -39,13 +39,4 @@ export const colorRoles: readonly ColorRole[] = colorRoleGroups.flatMap(({ roles
 
 export const colorRoleLabel = (role: ColorRole): string => role.replace('-', ' ');
 
-const typedHexPattern = /^#?([\da-f]{3}|[\da-f]{6})$/i;
-
-export function parseHexColor(typed: string): string | undefined {
-  const digits = typedHexPattern.exec(typed.trim())?.[1]?.toLowerCase();
-  if (digits === undefined) return;
-  const full = digits.length === 3 ? [...digits].map((digit) => digit + digit).join('') : digits;
-  return `#${full}`;
-}
-
 export const sameColors = (a: ColorScheme, b: ColorScheme): boolean => colorRoles.every((role) => a[role] === b[role]);

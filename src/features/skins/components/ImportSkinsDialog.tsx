@@ -53,7 +53,7 @@ export function ImportSkinsDialog({
       note="Your saved skins don’t change. A skin with a name that exists is added with a number."
       read={readRows}
       selectionProblem={(count) => (count > room ? roomMessage(room) : undefined)}
-      table={(table) => (
+      renderTable={(table) => (
         <CheckTable
           {...table}
           label="Skins in file"
@@ -65,7 +65,7 @@ export function ImportSkinsDialog({
             </th>
           }
           rowLabel={({ name }) => name}
-          cells={({ name }) => (
+          renderCells={({ name }) => (
             <td className="wrap-anywhere">
               <span>{name}</span>
               {existingNames.has(name) && (

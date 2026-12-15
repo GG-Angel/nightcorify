@@ -18,7 +18,7 @@ export function OptionsApp(): JSX.Element {
   const { id: current, Content } = useOptionsSection();
 
   return (
-    <AppWindow className="mx-auto flex min-h-120 max-w-190 flex-col">
+    <AppWindow className="mx-auto flex min-h-120 max-w-240 flex-col">
       <TitleBar
         actions={
           <Button size="icon" aria-label="Close settings" title="Close settings" onClick={() => leave(closeSettings)}>

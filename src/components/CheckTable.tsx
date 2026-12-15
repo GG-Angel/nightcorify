@@ -17,7 +17,7 @@ type CheckTableProps<Row extends { key: string }> = Readonly<{
   columnCount: number;
   rowLabel: (row: Row) => string;
   rowDescriptionId?: ((row: Row) => string) | undefined;
-  cells: (row: Row) => ReactNode;
+  renderCells: (row: Row) => ReactNode;
   empty?: ReactNode;
   highlighted?: ReadonlySet<string> | undefined;
   disabled?: boolean | undefined;
@@ -34,7 +34,7 @@ export function CheckTable<Row extends { key: string }>({
   columnCount,
   rowLabel,
   rowDescriptionId,
-  cells,
+  renderCells,
   empty,
   highlighted,
   disabled,
@@ -117,7 +117,7 @@ export function CheckTable<Row extends { key: string }>({
                     <span className="sr-only">{rowLabel(row)}</span>
                   </label>
                 </td>
-                {cells(row)}
+                {renderCells(row)}
               </tr>
             );
           })}

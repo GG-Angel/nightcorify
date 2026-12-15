@@ -7,10 +7,11 @@ import { useSkins } from '../hooks/use-skins';
 import { importSkins } from '../skin-library';
 import { takenSkinNames, uniqueSkinName } from '../skin-names';
 import { customSkinLimit } from '../skin-storage';
-import type { Skin } from '../skin-types';
+import type { Skin, SkinEditorResult } from '../skin-types';
 import { ImportSkinsDialog } from './ImportSkinsDialog';
-import { NewSkinCard, SkinCard, skinCardId } from './SkinCard';
-import { SkinEditor, type SkinEditorResult } from './SkinEditor';
+import { NewSkinCard } from './NewSkinCard';
+import { SkinCard, skinCardId } from './SkinCard';
+import { SkinEditor } from './SkinEditor';
 
 interface Editing {
   skin: Skin;

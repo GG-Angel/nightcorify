@@ -34,18 +34,19 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md). The storage design
 
 The editor replaces the grid inside the Skins section. A "← Skins" link leads back to the grid.
 
-- **Name** field.
-- **Banner** and **cover** slots
-  - Each accepts a PNG, JPEG, GIF or WebP file up to 1 MB.
-  - Each shows a preview and has a button to remove the image.
-  - Images are kept exactly as uploaded and cropped to fill their frame. There is no crop tool.
-- **Color roles**, in four groups. Each role has the browser's color picker and a hex field, and takes solid colors only.
-  - Window: desk, chrome, bar, bar text, title, line, drop
-  - Panel: panel, text, shade, groove
-  - Controls: button, ink, bevel, on, on-ink, thumb, focus
-  - Status: live, notice
-- **Popup preview**: a non-interactive mockup of the popup in the draft colors, showing the banner strip, title bar, a slider, a button that's switched on and a status light. Several roles, such as thumb, groove and live, never appear on the settings page, so this is the only place to see them.
-- **Actions**: Save, Discard, Export, Delete.
+- **Toolbar**: the name field, then **Discard**, **Save** and a menu with **Export** and **Delete…**.
+  - A dot after the name marks unsaved changes. Save is only enabled when there is something to save, and shows a check for a moment after saving.
+  - An **Active** tag follows the name when the skin is the active one.
+- **Tabs** on the left, with the previews beside them. A tab that is taller than the previews scrolls on its own.
+  - **Colors**: every color role as a swatch with its name, in four groups. Each swatch opens the browser's color picker, and takes solid colors only.
+    - Window: desk, chrome, bar, bar text, title, line, drop
+    - Panel: panel, text, shade, groove
+    - Controls: button, ink, bevel, on, on-ink, thumb, focus
+    - Status: live, notice
+  - **Images**: the banner slot, then the cover slot.
+    - Each accepts a PNG, JPEG, GIF or WebP file up to 1 MB, and has a button to remove the image.
+    - Images are kept exactly as uploaded and cropped to fill their frame. There is no crop tool.
+- **Previews**: a non-interactive mockup of the popup in the draft colors with the banner, and the skin's card with the cover. Several roles, such as thumb, groove and live, never appear on the settings page, so the popup preview is the only place to see them.
 
 ### Drafts
 

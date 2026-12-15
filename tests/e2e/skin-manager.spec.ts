@@ -59,7 +59,7 @@ test.describe('skin manager', () => {
   test('copies a skin, previews the draft colors and saves it', async ({ skins }) => {
     await skins.getByRole('button', { name: 'New skin' }).click();
     await expect(skins.getByRole('heading', { name: 'Edit “Cassette 2”' })).toBeFocused();
-    await skins.getByRole('textbox', { name: 'desk hex' }).fill('#123456');
+    await skins.getByLabel('desk', { exact: true }).fill('#123456');
     await expect.poll(() => deskColor(skins)).toBe('#123456');
 
     await skins.getByRole('button', { name: 'Save', exact: true }).click();
@@ -74,7 +74,7 @@ test.describe('skin manager', () => {
 
   test('asks before leaving unsaved changes', async ({ skins }) => {
     await skins.getByRole('button', { name: 'New skin' }).click();
-    await skins.getByRole('textbox', { name: 'desk hex' }).fill('#123456');
+    await skins.getByLabel('desk', { exact: true }).fill('#123456');
     const dialog = skins.getByRole('alertdialog', { name: 'Unsaved changes' });
 
     await skins.getByRole('link', { name: 'Presets', exact: true }).click();
@@ -123,11 +123,13 @@ test.describe('skin manager', () => {
 
   test('exports a skin with its cover', async ({ skins }) => {
     await skins.getByRole('button', { name: 'New skin' }).click();
+    await skins.getByRole('tab', { name: 'Images' }).click();
     const coverField = skins.getByRole('group', { name: 'Cover' });
     const chooser = skins.waitForEvent('filechooser');
     await coverField.getByRole('button', { name: 'Choose image…' }).click();
     await (await chooser).setFiles({ name: 'cover.png', mimeType: 'image/png', buffer: pixelPng });
     const downloadReady = skins.waitForEvent('download');
+    await skins.getByRole('button', { name: 'More actions' }).click();
     await skins.getByRole('button', { name: 'Export', exact: true }).click();
     const download = await downloadReady;
     expect(download.suggestedFilename()).toBe('Cassette 2.json');
@@ -147,6 +149,7 @@ test.describe('skin manager', () => {
     );
     await expect.poll(() => deskColor(skins)).toBe('#00ff99');
     await skins.getByRole('button', { name: 'Edit Neon' }).click();
+    await skins.getByRole('button', { name: 'More actions' }).click();
     await skins.getByRole('button', { name: 'Delete…' }).click();
     const dialog = skins.getByRole('alertdialog', { name: 'Delete skin' });
     await expect(dialog).toContainText('It’s your active skin, so Cassette becomes active.');
@@ -178,6 +181,7 @@ test.describe('skin manager', () => {
 
   test('the popup shows the active skin’s banner', async ({ skins, popup }) => {
     await skins.getByRole('button', { name: 'New skin' }).click();
+    await skins.getByRole('tab', { name: 'Images' }).click();
     const bannerField = skins.getByRole('group', { name: 'Banner' });
     const chooser = skins.waitForEvent('filechooser');
     await bannerField.getByRole('button', { name: 'Choose image…' }).click();

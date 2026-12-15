@@ -20,7 +20,7 @@ interface ImportFileFormProps<Row> {
   nouns: string;
   note: string;
   read: (file: File) => Promise<ImportFileRows<Row>>;
-  table: (props: ImportFileTableProps<Row>) => ReactNode;
+  renderTable: (props: ImportFileTableProps<Row>) => ReactNode;
   selectionProblem?: ((count: number) => string | undefined) | undefined;
 }
 
@@ -166,7 +166,7 @@ function ImportForm<Row extends { key: string }>({ form, pending, cancel, submit
             </Button>
           </div>
           <p className="mt-3">{form.note}</p>
-          {form.table({
+          {form.renderTable({
             rows: file.rows,
             selected,
             select: setSelected,
