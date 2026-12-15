@@ -27,7 +27,7 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md). The storage design
 - **At the limit**: with 50 custom skins, the New skin card, the copy buttons and Import… are disabled, and a notice explains why.
 - **Import results**
   - If the selection would take the user past 50 custom skins, Import is disabled and the dialog says how many skins fit.
-  - The whole file is rejected, and no skin is added, if it can't be read, isn't a skin file, is larger than 3 MB, has no skins, or holds any invalid skin. This matches preset files.
+  - The whole file is rejected, and no skin is added, if it can't be read, isn't a skin file, is larger than 15 MB, has no skins, or holds any invalid skin. This matches preset files.
   - A successful import is confirmed with a notice.
 
 ## Editor
@@ -44,7 +44,7 @@ The editor replaces the grid inside the Skins section. A "← Skins" link leads 
     - Controls: button, ink, bevel, on, on-ink, thumb, focus
     - Status: live, notice
   - **Images**: the banner slot, then the cover slot.
-    - Each accepts a PNG, JPEG, GIF or WebP file up to 1 MB, and has a button to remove the image.
+    - Each accepts a PNG, JPEG, GIF or WebP file up to 5 MB, and has a button to remove the image.
     - Images are kept exactly as uploaded and cropped to fill their frame. There is no crop tool.
 - **Previews**: a non-interactive mockup of the popup in the draft colors with the banner, and the skin's card with the cover. Several roles, such as thumb, groove and live, never appear on the settings page, so the popup preview is the only place to see them.
 
@@ -70,7 +70,7 @@ The editor replaces the grid inside the Skins section. A "← Skins" link leads 
 
 - A file holds a format version and a list of skins, in JSON, like a preset file. A single skin is a list of one.
 - Each skin in the list has its name, a hex color for every color role, and its banner and cover embedded as data URLs.
-- A file may be at most 3 MB.
+- A file may be at most 15 MB.
 
 ## Not in this version
 

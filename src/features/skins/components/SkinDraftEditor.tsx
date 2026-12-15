@@ -23,8 +23,6 @@ import { SkinNameField } from './SkinNameField';
 import { SkinPreviews } from './SkinPreviews';
 import { UnsavedChangesDialog } from './UnsavedChangesDialog';
 
-const coverHint = 'Best at 264×264. PNG, JPEG, GIF or WebP, up to 1 MB.';
-const bannerHint = 'Best at 656×156. PNG, JPEG, GIF or WebP, up to 1 MB.';
 const savedFeedbackMs = 1000;
 const editorColumns = 'grid @min-[34rem]:grid-cols-[minmax(0,1fr)_22.25rem] @min-[34rem]:gap-x-4';
 
@@ -276,14 +274,12 @@ export function SkinDraftEditor({
                 <div className="flex flex-col gap-4">
                   <SkinImageField
                     label="Banner"
-                    hint={bannerHint}
                     image={draft.banner}
                     disabled={saving}
                     change={(image) => changeImage('banner', image)}
                   />
                   <SkinImageField
                     label="Cover"
-                    hint={coverHint}
                     image={draft.cover}
                     disabled={saving}
                     change={(image) => changeImage('cover', image)}

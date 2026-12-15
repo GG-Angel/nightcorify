@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { cassetteSkin } from '@/features/skins/built-in-skins';
-import { readSkinFile, skinFileBlob } from '@/features/skins/skin-file';
+import { maxSkinFileMegabytes, maxSkinImageMegabytes, readSkinFile, skinFileBlob } from '@/features/skins/skin-file';
 import { jsonFileError } from '@/lib/json-file';
+import { bytesPerMegabyte } from '@/lib/units';
 
 const colors = cassetteSkin.colors;
 const json = (data: unknown) => new Blob([JSON.stringify(data)]);
@@ -39,7 +40,11 @@ it('writes a file that reads back with its images', async () => {
 });
 
 it.each([
-  ['a file over 3 MB', new Blob([' '.repeat(3 * 1024 * 1024 + 1)]), jsonFileError.size],
+  [
+    'a file over the size limit',
+    new Blob([' '.repeat(maxSkinFileMegabytes * bytesPerMegabyte + 1)]),
+    jsonFileError.size,
+  ],
   [
     'an unreadable file',
     Object.assign(new Blob([' ']), { text: () => Promise.reject(new Error('Gone')) }),
@@ -77,8 +82,11 @@ it.each([
     jsonFileError.item,
   ],
   [
-    'a cover over 1 MB',
-    json({ version: 1, skins: [{ name: 'Neon', colors, cover: dataUrl(1024 * 1024 + 1) }] }),
+    'a cover over the size limit',
+    json({
+      version: 1,
+      skins: [{ name: 'Neon', colors, cover: dataUrl(maxSkinImageMegabytes * bytesPerMegabyte + 1) }],
+    }),
     jsonFileError.item,
   ],
   [

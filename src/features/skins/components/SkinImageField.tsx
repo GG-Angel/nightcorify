@@ -1,25 +1,31 @@
 import { useId, useRef, useState, type JSX } from 'react';
 import { Button } from '@/components/Button';
 import { NoticeMessage } from '@/components/StatusLight';
-import { checkSkinImage, skinImageError, skinImageTypes, type SkinImageError } from '../skin-file';
+import {
+  checkSkinImage,
+  maxSkinImageMegabytes,
+  type SkinImageError,
+  skinImageError,
+  skinImageTypeNames,
+  skinImageTypes,
+} from '../skin-file';
 import type { SkinImage } from '../skin-types';
 
 const acceptedTypes = skinImageTypes.join(',');
 
 const imageErrorMessage: Record<SkinImageError, (file: string) => string> = {
-  [skinImageError.type]: (file) => `“${file}” isn’t a PNG, JPEG, GIF or WebP image.`,
-  [skinImageError.size]: (file) => `“${file}” is larger than 1 MB.`,
+  [skinImageError.type]: (file) => `“${file}” isn’t a ${skinImageTypeNames} image.`,
+  [skinImageError.size]: (file) => `“${file}” is larger than ${maxSkinImageMegabytes} MB.`,
 };
 
 type SkinImageFieldProps = Readonly<{
   label: string;
-  hint: string;
   image: SkinImage | undefined;
   change: (image: SkinImage | undefined) => void;
   disabled?: boolean;
 }>;
 
-export function SkinImageField({ label, hint, image, change, disabled }: SkinImageFieldProps): JSX.Element {
+export function SkinImageField({ label, image, change, disabled }: SkinImageFieldProps): JSX.Element {
   const input = useRef<HTMLInputElement>(null);
   const chooser = useRef<HTMLButtonElement>(null);
   const hintId = useId();
@@ -71,7 +77,7 @@ export function SkinImageField({ label, hint, image, change, disabled }: SkinIma
         </Button>
       </div>
       <p id={hintId} className="text-shade">
-        {hint}
+        {skinImageTypeNames}, up to {maxSkinImageMegabytes} MB.
       </p>
       <div role="alert">
         {error ? (

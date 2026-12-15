@@ -3,12 +3,12 @@ import { CheckTable, checkTableHeadingClass } from '@/components/CheckTable';
 import { ImportFileDialog, type ImportFileRows } from '@/components/ImportFileDialog';
 import { TableLabel } from '@/components/TableLabel';
 import { jsonFileError, type JsonFileError } from '@/lib/json-file';
-import { readSkinFile, type SkinFileEntry } from '../skin-file';
+import { maxSkinFileMegabytes, readSkinFile, type SkinFileEntry } from '../skin-file';
 import type { Skin } from '../skin-types';
 
 const fileErrorMessage: Record<JsonFileError, (file: string) => string> = {
   [jsonFileError.read]: (file) => `Couldn’t read “${file}”. Try again.`,
-  [jsonFileError.size]: (file) => `“${file}” is larger than 3 MB.`,
+  [jsonFileError.size]: (file) => `“${file}” is larger than ${maxSkinFileMegabytes} MB.`,
   [jsonFileError.format]: (file) => `“${file}” isn’t a skin file.`,
   [jsonFileError.empty]: (file) => `“${file}” has no skins.`,
   [jsonFileError.item]: (file) => `“${file}” has a damaged skin.`,

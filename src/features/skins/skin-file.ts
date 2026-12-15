@@ -1,12 +1,16 @@
 import * as v from 'valibot';
 import { trimmedPresetNameSchema } from '@/features/presets/preset-names';
 import { jsonFileBlob, readJsonListFile, type JsonFileError } from '@/lib/json-file';
+import { bytesPerMegabyte } from '@/lib/units';
 import { ColorSchemeSchema, type ColorScheme } from './skin-colors';
 
 const fileVersion = 1;
-const maxFileBytes = 3 * 1024 * 1024;
-const maxSkinImageBytes = 1024 * 1024;
+export const maxSkinFileMegabytes = 15;
+export const maxSkinImageMegabytes = 5;
+const maxFileBytes = maxSkinFileMegabytes * bytesPerMegabyte;
+const maxSkinImageBytes = maxSkinImageMegabytes * bytesPerMegabyte;
 export const skinImageTypes: readonly string[] = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+export const skinImageTypeNames = 'PNG, JPEG, GIF or WebP';
 
 export const skinImageError = { type: 'type', size: 'size' } as const;
 export type SkinImageError = (typeof skinImageError)[keyof typeof skinImageError];
