@@ -2,12 +2,28 @@ type LeaveGuard = (leave: () => void) => void;
 
 let guard: LeaveGuard | undefined;
 
-export function guardLeaving(next: LeaveGuard | undefined): void {
-  guard = next;
+const preventUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+
+function releaseGuard() {
+  guard = undefined;
+  window.removeEventListener('beforeunload', preventUnload);
 }
 
-export function holdLeaving(leave: () => void): boolean {
+export function guardLeaving(next: LeaveGuard): () => void {
+  guard = next;
+  window.addEventListener('beforeunload', preventUnload);
+  return releaseGuard;
+}
+
+export function holdLeaving(go: () => void): boolean {
   if (!guard) return false;
-  guard(leave);
+  guard(() => {
+    releaseGuard();
+    go();
+  });
   return true;
+}
+
+export function leave(go: () => void): void {
+  if (!holdLeaving(go)) go();
 }

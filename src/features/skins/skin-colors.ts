@@ -3,27 +3,13 @@ import * as v from 'valibot';
 const hexColorPattern = /^#[\da-f]{6}$/i;
 const HexColorSchema = v.pipe(v.string(), v.regex(hexColorPattern), v.toLowerCase());
 
-export type ColorRole =
-  | 'desk'
-  | 'chrome'
-  | 'bar'
-  | 'bar-text'
-  | 'title'
-  | 'line'
-  | 'drop'
-  | 'panel'
-  | 'text'
-  | 'shade'
-  | 'groove'
-  | 'button'
-  | 'ink'
-  | 'bevel'
-  | 'on'
-  | 'on-ink'
-  | 'thumb'
-  | 'focus'
-  | 'live'
-  | 'notice';
+export const colorRoleGroups = [
+  { name: 'Window', roles: ['desk', 'chrome', 'bar', 'bar-text', 'title', 'line', 'drop'] },
+  { name: 'Panel', roles: ['panel', 'text', 'shade', 'groove'] },
+  { name: 'Controls', roles: ['button', 'ink', 'bevel', 'on', 'on-ink', 'thumb', 'focus'] },
+  { name: 'Status', roles: ['live', 'notice'] },
+] as const;
+export type ColorRole = (typeof colorRoleGroups)[number]['roles'][number];
 export type ColorScheme = Readonly<Record<ColorRole, string>>;
 
 export const ColorSchemeSchema: v.GenericSchema<unknown, ColorScheme> = v.object({
@@ -49,12 +35,6 @@ export const ColorSchemeSchema: v.GenericSchema<unknown, ColorScheme> = v.object
   notice: HexColorSchema,
 });
 
-export const colorRoleGroups: ReadonlyArray<{ name: string; roles: readonly ColorRole[] }> = [
-  { name: 'Window', roles: ['desk', 'chrome', 'bar', 'bar-text', 'title', 'line', 'drop'] },
-  { name: 'Panel', roles: ['panel', 'text', 'shade', 'groove'] },
-  { name: 'Controls', roles: ['button', 'ink', 'bevel', 'on', 'on-ink', 'thumb', 'focus'] },
-  { name: 'Status', roles: ['live', 'notice'] },
-];
 export const colorRoles: readonly ColorRole[] = colorRoleGroups.flatMap(({ roles }) => roles);
 
 export const colorRoleLabel = (role: ColorRole): string => role.replace('-', ' ');

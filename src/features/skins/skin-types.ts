@@ -20,5 +20,4 @@ export interface SkinDraft {
   cover?: SkinImage | undefined;
 }
 
-export const skinImageSlots = ['banner', 'cover'] as const;
-export type SkinImageSlot = (typeof skinImageSlots)[number];
+export type SkinImageSlot = 'banner' | 'cover';

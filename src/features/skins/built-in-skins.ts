@@ -1,34 +1,34 @@
 import type { Skin } from './skin-types';
 
-export const cassetteSkinId = 'cassette';
+export const cassetteSkin: Skin = {
+  id: 'cassette',
+  name: 'Cassette',
+  colors: {
+    desk: '#fb64b6',
+    chrome: '#e7e4e7',
+    bar: '#4b004f',
+    'bar-text': '#fdf2f8',
+    title: '#fdf2f8',
+    line: '#000000',
+    drop: '#861043',
+    panel: '#4b004f',
+    text: '#e7e4e7',
+    shade: '#79697b',
+    groove: '#0c090c',
+    button: '#fdf2f8',
+    ink: '#4b004f',
+    bevel: '#fccee8',
+    on: '#fb64b6',
+    'on-ink': '#4b004f',
+    thumb: '#fda5d5',
+    focus: '#a4f4cf',
+    live: '#5ee9b5',
+    notice: '#ffb86a',
+  },
+};
 
 export const builtInSkins: readonly Skin[] = [
-  {
-    id: cassetteSkinId,
-    name: 'Cassette',
-    colors: {
-      desk: '#fb64b6',
-      chrome: '#e7e4e7',
-      bar: '#4b004f',
-      'bar-text': '#fdf2f8',
-      title: '#fdf2f8',
-      line: '#000000',
-      drop: '#861043',
-      panel: '#4b004f',
-      text: '#e7e4e7',
-      shade: '#79697b',
-      groove: '#0c090c',
-      button: '#fdf2f8',
-      ink: '#4b004f',
-      bevel: '#fccee8',
-      on: '#fb64b6',
-      'on-ink': '#4b004f',
-      thumb: '#fda5d5',
-      focus: '#a4f4cf',
-      live: '#5ee9b5',
-      notice: '#ffb86a',
-    },
-  },
+  cassetteSkin,
   {
     id: 'night-drive',
     name: 'Night drive',
@@ -108,5 +108,3 @@ export const builtInSkins: readonly Skin[] = [
     },
   },
 ];
-
-export const isBuiltInSkin = (id: string): boolean => builtInSkins.some((skin) => skin.id === id);

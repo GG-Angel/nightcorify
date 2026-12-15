@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
-import { builtInSkins } from '../../src/features/skins/built-in-skins';
+import { builtInSkins, cassetteSkin as cassette } from '../../src/features/skins/built-in-skins';
 import { test as extensionTest } from './fixtures/extension';
 
 declare const chrome: typeof import('wxt/browser').browser;
 
-const [cassette, , , ramune] = builtInSkins;
-if (!cassette || !ramune) throw new Error('Missing built-in skins.');
+const ramune = builtInSkins.find(({ id }) => id === 'ramune');
+if (!ramune) throw new Error('Missing the Ramune skin.');
 const pixelPng = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64',
@@ -153,7 +153,8 @@ test.describe('skin manager', () => {
     await dialog.getByRole('button', { name: 'Delete skin' }).click();
     await expect(skins.getByText('Deleted “Neon”.')).toBeVisible();
     await expect.poll(() => deskColor(skins)).toBe(cassette.colors.desk);
-    expect(await stored(skins)).toEqual({ active: cassette.id, custom: [] });
+    await expect(card(skins, 'Cassette')).toHaveAttribute('aria-pressed', 'true');
+    expect((await stored(skins)).custom).toEqual([]);
   });
 
   test('disables adding skins at the limit', async ({ skins }) => {

@@ -1,20 +1,12 @@
 import * as v from 'valibot';
-import { presetNameSchema } from '@/features/presets/preset-names';
+import { trimmedPresetNameSchema } from '@/features/presets/preset-names';
+import { jsonFileBlob, readJsonListFile, type JsonFileError } from '@/lib/json-file';
 import { ColorSchemeSchema, type ColorScheme } from './skin-colors';
 
 const fileVersion = 1;
 const maxFileBytes = 3 * 1024 * 1024;
-export const maxSkinImageBytes: number = 1024 * 1024;
+const maxSkinImageBytes = 1024 * 1024;
 export const skinImageTypes: readonly string[] = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
-
-export const skinFileError = {
-  read: 'read',
-  size: 'size',
-  format: 'format',
-  empty: 'empty',
-  skin: 'skin',
-} as const;
-export type SkinFileError = (typeof skinFileError)[keyof typeof skinFileError];
 
 export const skinImageError = { type: 'type', size: 'size' } as const;
 export type SkinImageError = (typeof skinImageError)[keyof typeof skinImageError];
@@ -32,13 +24,20 @@ export interface SkinFileEntry {
   cover?: Blob | undefined;
 }
 
-const dataUrlPattern = /^data:(image\/(?:png|jpeg|gif|webp));base64,([A-Za-z\d+/]*={0,2})$/;
+const dataUrlPattern = /^data:([^;,]+);base64,([A-Za-z\d+/]*={0,2})$/;
+
+function decodeBase64(base64: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index++) bytes[index] = binary.codePointAt(index) ?? 0;
+  return bytes;
+}
 
 function decodeDataUrl(url: string): Blob | undefined {
   const [, type, base64] = dataUrlPattern.exec(url) ?? [];
   if (type === undefined || base64 === undefined) return;
   try {
-    return new Blob([Uint8Array.from(atob(base64), (character) => character.codePointAt(0) ?? 0)], { type });
+    return new Blob([decodeBase64(base64)], { type });
   } catch {
     return;
   }
@@ -48,43 +47,30 @@ const ImageSchema = v.pipe(
   v.string(),
   v.rawTransform(({ dataset, addIssue, NEVER }) => {
     const blob = decodeDataUrl(dataset.value);
-    if (blob && blob.size <= maxSkinImageBytes) return blob;
+    if (blob && checkSkinImage(blob) === undefined) return blob;
     addIssue({ message: 'Invalid skin image.' });
     return NEVER;
   }),
 );
 
-const FileSchema = v.object({ version: v.literal(fileVersion), skins: v.array(v.unknown()) });
-const SkinsSchema = v.array(
-  v.object({
-    name: v.pipe(v.string(), v.trim(), presetNameSchema),
+const skinFileFormat = {
+  maxBytes: maxFileBytes,
+  list: v.pipe(
+    v.object({ version: v.literal(fileVersion), skins: v.array(v.unknown()) }),
+    v.transform(({ skins }) => skins),
+  ),
+  item: v.object({
+    name: trimmedPresetNameSchema,
     colors: ColorSchemeSchema,
     banner: v.optional(ImageSchema),
     cover: v.optional(ImageSchema),
   }),
-);
+};
 
-export async function readSkinFile(
+export function readSkinFile(
   file: Blob,
-): Promise<{ skins: SkinFileEntry[]; error?: never } | { error: SkinFileError }> {
-  if (file.size > maxFileBytes) return { error: skinFileError.size };
-  let text: string;
-  try {
-    text = await file.text();
-  } catch {
-    return { error: skinFileError.read };
-  }
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return { error: skinFileError.format };
-  }
-  const parsed = v.safeParse(FileSchema, data);
-  if (!parsed.success) return { error: skinFileError.format };
-  if (!parsed.output.skins.length) return { error: skinFileError.empty };
-  const skins = v.safeParse(SkinsSchema, parsed.output.skins);
-  return skins.success ? { skins: skins.output } : { error: skinFileError.skin };
+): Promise<{ items: SkinFileEntry[]; error?: never } | { error: JsonFileError }> {
+  return readJsonListFile(file, skinFileFormat);
 }
 
 const base64ChunkBytes = 0x8000;
@@ -107,8 +93,5 @@ export async function skinFileBlob(skins: readonly SkinFileEntry[]): Promise<Blo
       ...(cover && { cover: await encodeDataUrl(cover) }),
     })),
   );
-  const blob = new Blob([`${JSON.stringify({ version: fileVersion, skins: entries }, null, 2)}\n`], {
-    type: 'application/json',
-  });
-  return blob.size > maxFileBytes ? undefined : blob;
+  return jsonFileBlob({ version: fileVersion, skins: entries }, maxFileBytes);
 }

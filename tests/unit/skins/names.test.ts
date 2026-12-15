@@ -13,7 +13,8 @@ it('shortens a long taken name to fit its number', () => {
 });
 
 it('numbers repeated names within one import', () => {
-  expect(uniqueSkinNames(['Neon', 'Neon', 'Tape'], new Set(['Neon']))).toEqual(['Neon 2', 'Neon 3', 'Tape']);
+  const skins = [{ name: 'Neon' }, { name: 'Neon' }, { name: 'Tape' }];
+  expect(uniqueSkinNames(skins, new Set(['Neon']))).toEqual([{ name: 'Neon 2' }, { name: 'Neon 3' }, { name: 'Tape' }]);
 });
 
 it.each([

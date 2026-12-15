@@ -1,10 +1,9 @@
 import { expect, it } from 'vitest';
-import { builtInSkins } from '@/features/skins/built-in-skins';
-import { readSkinFile, skinFileBlob, skinFileError } from '@/features/skins/skin-file';
+import { cassetteSkin } from '@/features/skins/built-in-skins';
+import { readSkinFile, skinFileBlob } from '@/features/skins/skin-file';
+import { jsonFileError } from '@/lib/json-file';
 
-const [cassette] = builtInSkins;
-if (!cassette) throw new Error('Missing the Cassette skin.');
-const colors = cassette.colors;
+const colors = cassetteSkin.colors;
 const json = (data: unknown) => new Blob([JSON.stringify(data)]);
 const pixel = new Blob([new Uint8Array([137, 80, 78, 71, 0, 255])], { type: 'image/png' });
 const dataUrl = (bytes: number, type = 'image/png') => `data:${type};base64,${Buffer.alloc(bytes).toString('base64')}`;
@@ -19,7 +18,7 @@ it('reads skins, trims names, lowercases colors and decodes images', async () =>
   });
   const result = await readSkinFile(file);
   if (result.error) throw new Error(`Unexpected ${result.error} error.`);
-  const [neon, tape] = result.skins;
+  const [neon, tape] = result.items;
   expect(neon?.name).toBe('Neon arcade');
   expect(neon?.colors.desk).toBe('#abcdef');
   expect(neon?.cover?.type).toBe('image/png');
@@ -33,23 +32,23 @@ it('writes a file that reads back with its images', async () => {
   if (!blob) throw new Error('Expected a skin file.');
   const result = await readSkinFile(blob);
   if (result.error) throw new Error(`Unexpected ${result.error} error.`);
-  const [skin] = result.skins;
+  const [skin] = result.items;
   expect(skin?.colors).toEqual(colors);
   expect(skin?.cover).toBeUndefined();
   expect(new Uint8Array((await skin?.banner?.arrayBuffer()) ?? [])).toEqual(new Uint8Array(await pixel.arrayBuffer()));
 });
 
 it.each([
-  ['a file over 3 MB', new Blob([' '.repeat(3 * 1024 * 1024 + 1)]), skinFileError.size],
+  ['a file over 3 MB', new Blob([' '.repeat(3 * 1024 * 1024 + 1)]), jsonFileError.size],
   [
     'an unreadable file',
     Object.assign(new Blob([' ']), { text: () => Promise.reject(new Error('Gone')) }),
-    skinFileError.read,
+    jsonFileError.read,
   ],
-  ['text that is not JSON', new Blob(['skins']), skinFileError.format],
-  ['another file version', json({ version: 2, skins: [{ name: 'Neon', colors }] }), skinFileError.format],
-  ['a preset file', json({ version: 1, presets: [] }), skinFileError.format],
-  ['a file with no skins', json({ version: 1, skins: [] }), skinFileError.empty],
+  ['text that is not JSON', new Blob(['skins']), jsonFileError.format],
+  ['another file version', json({ version: 2, skins: [{ name: 'Neon', colors }] }), jsonFileError.format],
+  ['a preset file', json({ version: 1, presets: [] }), jsonFileError.format],
+  ['a file with no skins', json({ version: 1, skins: [] }), jsonFileError.empty],
   [
     'a file with one skin missing a color',
     json({
@@ -59,33 +58,33 @@ it.each([
         { name: 'Tape', colors: { ...colors, live: undefined } },
       ],
     }),
-    skinFileError.skin,
+    jsonFileError.item,
   ],
   [
     'a skin with a transparent color',
     json({ version: 1, skins: [{ name: 'Neon', colors: { ...colors, on: '#ff000080' } }] }),
-    skinFileError.skin,
+    jsonFileError.item,
   ],
-  ['a skin with a blank name', json({ version: 1, skins: [{ name: ' ', colors }] }), skinFileError.skin],
+  ['a skin with a blank name', json({ version: 1, skins: [{ name: ' ', colors }] }), jsonFileError.item],
   [
     'a skin with a name over 24 characters',
     json({ version: 1, skins: [{ name: 'N'.repeat(25), colors }] }),
-    skinFileError.skin,
+    jsonFileError.item,
   ],
   [
     'a banner that is not an image',
     json({ version: 1, skins: [{ name: 'Neon', colors, banner: dataUrl(3, 'text/html') }] }),
-    skinFileError.skin,
+    jsonFileError.item,
   ],
   [
     'a cover over 1 MB',
     json({ version: 1, skins: [{ name: 'Neon', colors, cover: dataUrl(1024 * 1024 + 1) }] }),
-    skinFileError.skin,
+    jsonFileError.item,
   ],
   [
     'a cover from the web',
     json({ version: 1, skins: [{ name: 'Neon', colors, cover: 'https://example.com/a.png' }] }),
-    skinFileError.skin,
+    jsonFileError.item,
   ],
 ])('rejects %s', async (_, file, error) => {
   await expect(readSkinFile(file)).resolves.toEqual({ error });

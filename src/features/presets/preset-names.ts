@@ -6,6 +6,7 @@ export const presetNameSchema: v.GenericSchema<string> = v.pipe(
   v.minLength(1),
   v.maxLength(presetNameMaxLength),
 );
+export const trimmedPresetNameSchema: v.GenericSchema<unknown, string> = v.pipe(v.string(), v.trim(), presetNameSchema);
 
 export function numberDuplicateNames<Row>(
   rows: readonly Row[],

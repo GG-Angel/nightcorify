@@ -1,28 +1,29 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type JSX, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type JSX, type ReactNode } from 'react';
 import { Button } from '@/components/Button';
-import { NoticeMessage, StatusLight } from '@/components/StatusLight';
+import { NoticeMessage } from '@/components/StatusLight';
+import { SuccessNotice, useSuccessNotice } from '@/components/SuccessNotice';
 import { builtInSkins } from '../built-in-skins';
 import { useSkins } from '../hooks/use-skins';
 import { importSkins } from '../skin-library';
+import { takenSkinNames, uniqueSkinName } from '../skin-names';
 import { customSkinLimit } from '../skin-storage';
 import type { Skin } from '../skin-types';
 import { ImportSkinsDialog } from './ImportSkinsDialog';
 import { SkinCard, skinCardId } from './SkinCard';
 import { SkinEditor, type SkinEditorResult } from './SkinEditor';
 
-const successNoticeMs = 5000;
-
 interface Editing {
   skin: Skin;
   copy: boolean;
+  name: string;
 }
 
-interface SuccessNotice {
+interface SkinNotice {
   text: string;
   highlighted?: ReadonlySet<string> | undefined;
 }
 
-const importedNotice = (skins: readonly Skin[]): SuccessNotice => ({
+const importedNotice = (skins: readonly Skin[]): SkinNotice => ({
   text: `Imported ${skins.length} ${skins.length === 1 ? 'skin' : 'skins'}.`,
   highlighted: new Set(skins.map(({ id }) => id)),
 });
@@ -34,18 +35,11 @@ export function SkinManager(): JSX.Element {
   const finishedEditing = useRef<SkinEditorResult | undefined>(undefined);
   const [editing, setEditing] = useState<Editing | undefined>();
   const [importing, setImporting] = useState(false);
-  const [notice, setNotice] = useState<SuccessNotice | undefined>();
+  const [notice, setNotice] = useSuccessNotice<SkinNotice>();
 
-  const allSkins = [...builtInSkins, ...skins.custom];
   const usable = skins.ready && !skins.failed;
   const full = skins.custom.length >= customSkinLimit;
   const canAdd = usable && !full;
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(undefined), successNoticeMs);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
 
   useLayoutEffect(() => {
     const finished = finishedEditing.current;
@@ -54,6 +48,11 @@ export function SkinManager(): JSX.Element {
     const card = finished.skinId === undefined ? null : document.getElementById(skinCardId(finished.skinId));
     (card ?? newSkinButton.current)?.focus();
   }, [editing]);
+
+  function startEditing(skin: Skin, copy: boolean) {
+    const name = copy ? uniqueSkinName(skin.name, takenSkinNames(skins.custom)) : skin.name;
+    setEditing({ skin, copy, name });
+  }
 
   function finishEditing(result: SkinEditorResult) {
     finishedEditing.current = result;
@@ -66,8 +65,9 @@ export function SkinManager(): JSX.Element {
       <SkinEditor
         skin={editing.skin}
         copy={editing.copy}
+        name={editing.name}
         activeId={skins.active.id}
-        skins={allSkins}
+        customSkins={skins.custom}
         close={finishEditing}
       />
     );
@@ -84,7 +84,7 @@ export function SkinManager(): JSX.Element {
         disabled={!skins.ready}
         copyDisabled={!canAdd}
         choose={() => skins.choose(skin.id)}
-        edit={() => setEditing({ skin, copy: builtIn })}
+        edit={() => startEditing(skin, builtIn)}
       />
     ));
 
@@ -100,7 +100,7 @@ export function SkinManager(): JSX.Element {
           icon="add"
           title={`Starts as a copy of ${skins.active.name}`}
           disabled={!canAdd}
-          onClick={() => setEditing({ skin: skins.active, copy: true })}
+          onClick={() => startEditing(skins.active, true)}
         >
           New skin
         </Button>
@@ -116,14 +116,7 @@ export function SkinManager(): JSX.Element {
           </NoticeMessage>
         ) : null}
       </div>
-      <output>
-        {notice ? (
-          <span className="border-shade mt-2 flex items-start gap-2 border border-r-white border-b-white px-2 py-1">
-            <StatusLight mode="live" />
-            {notice.text}
-          </span>
-        ) : null}
-      </output>
+      <SuccessNotice>{notice?.text}</SuccessNotice>
       <SkinGroup heading="Built-in">{cards(builtInSkins, true)}</SkinGroup>
       <SkinGroup
         heading="Custom skins"
@@ -134,7 +127,7 @@ export function SkinManager(): JSX.Element {
       </SkinGroup>
       <ImportSkinsDialog
         open={importing}
-        existingNames={new Set(allSkins.map(({ name }) => name))}
+        existingNames={takenSkinNames(skins.custom)}
         room={customSkinLimit - skins.custom.length}
         add={importSkins}
         close={() => setImporting(false)}

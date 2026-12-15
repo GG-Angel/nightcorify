@@ -1,12 +1,12 @@
 import type { JSX } from 'react';
-import { cn } from '@/lib/class-names';
 import type { ColorScheme } from '../skin-colors';
 
-type SkinCoverProps = Readonly<{ colors: ColorScheme; url?: string | undefined; className?: string }>;
+const frameClass = 'border-line block aspect-square w-full border';
 
-export function SkinCover({ colors, url, className }: SkinCoverProps): JSX.Element {
-  const frameClass = cn('border-line block aspect-square w-full border', className);
-  if (url) return <img className={cn(frameClass, 'object-cover')} src={url} alt="" />;
+type SkinCoverProps = Readonly<{ colors: ColorScheme; url?: string | undefined }>;
+
+export function SkinCover({ colors, url }: SkinCoverProps): JSX.Element {
+  if (url) return <img className={`${frameClass} object-cover`} src={url} alt="" />;
 
   return (
     <svg className={frameClass} viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">

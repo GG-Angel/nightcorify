@@ -3,7 +3,7 @@ import { PixelIcon } from '@/components/PixelIcon';
 import { Button } from '@/components/Button';
 import { closeOptionsTab } from '@/extension/close-options-tab';
 import { useExtensionSkin } from '@/features/skins/hooks/use-skins';
-import { holdLeaving } from '@/lib/leave-guard';
+import { holdLeaving, leave } from '@/lib/leave-guard';
 import { warn } from '@/lib/log';
 import { useOptionsSection } from './hooks/use-options-section';
 import { optionsSections } from './sections/options-sections';
@@ -21,14 +21,7 @@ export function OptionsApp(): JSX.Element {
     <AppWindow className="mx-auto flex min-h-120 max-w-190 flex-col">
       <TitleBar
         actions={
-          <Button
-            size="icon"
-            aria-label="Close settings"
-            title="Close settings"
-            onClick={() => {
-              if (!holdLeaving(closeSettings)) closeSettings();
-            }}
-          >
+          <Button size="icon" aria-label="Close settings" title="Close settings" onClick={() => leave(closeSettings)}>
             <PixelIcon name="close" />
           </Button>
         }

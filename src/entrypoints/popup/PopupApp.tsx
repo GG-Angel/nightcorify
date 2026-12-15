@@ -11,6 +11,7 @@ import { openOptionsPage } from '@/extension/open-options-page';
 import { builtInSkins } from '@/features/skins/built-in-skins';
 import { useExtensionSkin } from '@/features/skins/hooks/use-skins';
 import { useSkinImageUrl } from '@/features/skins/hooks/use-skin-image';
+import { SkinBanner } from '@/features/skins/components/SkinBanner';
 import { AppWindow, TitleBar } from '@/components/AppWindow';
 import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
@@ -98,13 +99,7 @@ export function PopupApp(): JSX.Element {
         <fieldset id="skins" disabled={!skin.ready}>
           <MenuLabel as="legend">Skin</MenuLabel>
           {builtInSkins.map(({ id, name }) => (
-            <MenuItem
-              key={id}
-              data-skin={id}
-              title={name}
-              aria-pressed={skin.active.id === id}
-              onClick={() => skin.choose(id)}
-            >
+            <MenuItem key={id} title={name} aria-pressed={skin.active.id === id} onClick={() => skin.choose(id)}>
               {name}
             </MenuItem>
           ))}
@@ -165,9 +160,7 @@ export function PopupApp(): JSX.Element {
 
       <fieldset id="controls" className="min-w-0" disabled={!available}>
         <legend className="sr-only">Media effects</legend>
-        <div className="border-line bg-panel mt-1 h-20 border">
-          {bannerUrl ? <img className="size-full object-cover" src={bannerUrl} alt="" /> : null}
-        </div>
+        <SkinBanner url={bannerUrl} />
         <PresetPicker
           presets={presets}
           available={available}

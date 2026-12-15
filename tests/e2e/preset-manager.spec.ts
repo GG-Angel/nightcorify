@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
 import { initSettings, type LimitedSettings, type Settings } from '../../src/domain/mix-settings';
+import { builtInSkins, cassetteSkin } from '../../src/features/skins/built-in-skins';
 import { test as extensionTest } from './fixtures/extension';
 import { presetPicker, saveAsPreset, selectedPreset } from './fixtures/popup';
 
@@ -70,10 +71,11 @@ test.describe('preset manager', () => {
 
   test('uses the stored skin', async ({ manager }) => {
     const desk = () => manager.evaluate(() => document.documentElement.style.getPropertyValue('--color-desk'));
-    await manager.evaluate(() => chrome.storage.local.set({ scheme: 'ramune' }));
-    await expect.poll(desk).toBe('#74d4ff');
+    const ramune = builtInSkins.find(({ id }) => id === 'ramune');
+    await manager.evaluate((id) => chrome.storage.local.set({ scheme: id }), ramune?.id);
+    await expect.poll(desk).toBe(ramune?.colors.desk);
     await manager.evaluate(() => chrome.storage.local.remove('scheme'));
-    await expect.poll(desk).toBe('#fb64b6');
+    await expect.poll(desk).toBe(cassetteSkin.colors.desk);
   });
 
   test('distinguishes an unavailable library from an empty library', async ({ manager }) => {

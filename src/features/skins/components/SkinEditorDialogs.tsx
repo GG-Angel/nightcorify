@@ -1,8 +1,9 @@
-import { useId, useState, type JSX } from 'react';
+import { useId, type JSX } from 'react';
 import { Button } from '@/components/Button';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Dialog } from '@/components/Dialog';
 import { NoticeMessage } from '@/components/StatusLight';
-import { warn } from '@/lib/log';
+import { cassetteSkin } from '../built-in-skins';
 import { deleteSkin } from '../skin-library';
 
 type DeleteSkinDialogProps = Readonly<{
@@ -15,55 +16,22 @@ type DeleteSkinDialogProps = Readonly<{
 }>;
 
 export function DeleteSkinDialog({ open, id, name, active, close, deleted }: DeleteSkinDialogProps): JSX.Element {
-  const textId = useId();
-  const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  async function confirm() {
-    setPending(true);
-    setFailed(false);
-    try {
-      await deleteSkin(id);
-      deleted();
-    } catch (error) {
-      warn('Could not delete skin.', error);
-      setFailed(true);
-    } finally {
-      setPending(false);
-    }
-  }
-
   return (
-    <Dialog
+    <ConfirmDialog
       open={open}
       title="Delete skin"
-      role="alertdialog"
-      aria-describedby={textId}
-      busy={pending}
-      className="w-80"
-      onClose={() => {
-        setFailed(false);
-        close();
+      action="Delete skin"
+      pendingAction="Deleting…"
+      failure={`Couldn’t delete “${name}”. Try again.`}
+      confirm={async () => {
+        await deleteSkin(id);
+        deleted();
       }}
+      close={close}
     >
-      <div className="p-3">
-        <div id={textId}>
-          <p>Delete “{name}”? You can’t undo this.</p>
-          {active ? <p className="mt-2">It’s your active skin, so Cassette becomes active.</p> : null}
-        </div>
-        <div role="alert">
-          {failed ? <NoticeMessage className="mt-3">Couldn’t delete “{name}”. Try again.</NoticeMessage> : null}
-        </div>
-        <div className="mt-3 flex justify-end gap-2">
-          <Button size="large" disabled={pending} onClick={close}>
-            Cancel
-          </Button>
-          <Button size="large" primary disabled={pending} onClick={() => void confirm()}>
-            {pending ? 'Deleting…' : 'Delete skin'}
-          </Button>
-        </div>
-      </div>
-    </Dialog>
+      <p>Delete “{name}”? You can’t undo this.</p>
+      {active ? <p className="mt-2">It’s your active skin, so {cassetteSkin.name} becomes active.</p> : null}
+    </ConfirmDialog>
   );
 }
 

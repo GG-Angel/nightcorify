@@ -10,9 +10,9 @@ import { useObjectUrl } from '../hooks/use-skin-image';
 import { sameColors, type ColorRole } from '../skin-colors';
 import { skinFileBlob } from '../skin-file';
 import { loadSkinDraft, saveSkin } from '../skin-library';
-import { skinNameMaxLength, uniqueSkinName } from '../skin-names';
+import { skinNameMaxLength, takenSkinNames, uniqueSkinName } from '../skin-names';
 import { showDraftColors } from '../skin-theme';
-import type { Skin, SkinDraft, SkinImage } from '../skin-types';
+import type { Skin, SkinDraft, SkinImage, SkinImageSlot } from '../skin-types';
 import { DeleteSkinDialog, UnsavedChangesDialog } from './SkinEditorDialogs';
 import { PopupPreview } from './PopupPreview';
 import { SkinColorFields } from './SkinColorFields';
@@ -30,8 +30,9 @@ export interface SkinEditorResult {
 type SkinEditorProps = Readonly<{
   skin: Skin;
   copy: boolean;
+  name: string;
   activeId: string;
-  skins: readonly Skin[];
+  customSkins: readonly Skin[];
   close: (result: SkinEditorResult) => void;
 }>;
 
@@ -44,13 +45,6 @@ interface Leaving {
 interface SavedDraft {
   id: string | undefined;
   draft: SkinDraft;
-}
-
-const preventUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-
-function stopGuardingLeave() {
-  guardLeaving(undefined);
-  window.removeEventListener('beforeunload', preventUnload);
 }
 
 const sameDraft = (a: SkinDraft, b: SkinDraft) =>
@@ -88,10 +82,7 @@ async function exportDraft({ name, colors, banner, cover }: SkinDraft): Promise<
   }
 }
 
-export function SkinEditor({ skin, copy, activeId, skins, close }: SkinEditorProps): JSX.Element {
-  const [draftName] = useState(() =>
-    copy ? uniqueSkinName(skin.name, new Set(skins.map(({ name }) => name))) : skin.name,
-  );
+export function SkinEditor({ skin, copy, name, activeId, customSkins, close }: SkinEditorProps): JSX.Element {
   const [loaded, setLoaded] = useState<SkinDraft | undefined>();
   const [loadFailed, setLoadFailed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -101,7 +92,7 @@ export function SkinEditor({ skin, copy, activeId, skins, close }: SkinEditorPro
     let active = true;
     void loadSkinDraft(skin, copy).then(
       (draft) => {
-        if (active) setLoaded({ ...draft, name: draftName });
+        if (active) setLoaded({ ...draft, name });
       },
       (error: unknown) => {
         warn('Could not load skin.', error);
@@ -111,21 +102,18 @@ export function SkinEditor({ skin, copy, activeId, skins, close }: SkinEditorPro
     return () => {
       active = false;
     };
-  }, [skin, copy, draftName]);
+  }, [skin, copy, name]);
 
   if (loaded) {
-    return <DraftEditor initial={loaded} initialId={savedId} activeId={activeId} skins={skins} close={close} />;
+    return (
+      <DraftEditor initial={loaded} initialId={savedId} activeId={activeId} customSkins={customSkins} close={close} />
+    );
   }
 
   return (
-    <EditorFrame
-      heading={heading}
-      title={draftName}
-      active={savedId === activeId}
-      back={() => close({ skinId: savedId })}
-    >
+    <EditorFrame heading={heading} title={name} active={savedId === activeId} back={() => close({ skinId: savedId })}>
       <div role="alert">
-        {loadFailed ? <NoticeMessage className="mt-3">Couldn’t load “{draftName}”.</NoticeMessage> : null}
+        {loadFailed ? <NoticeMessage className="mt-3">Couldn’t load “{name}”.</NoticeMessage> : null}
       </div>
       {loadFailed ? null : <p className="mt-3">Loading…</p>}
     </EditorFrame>
@@ -171,11 +159,11 @@ type DraftEditorProps = Readonly<{
   initial: SkinDraft;
   initialId: string | undefined;
   activeId: string;
-  skins: readonly Skin[];
+  customSkins: readonly Skin[];
   close: (result: SkinEditorResult) => void;
 }>;
 
-function DraftEditor({ initial, initialId, activeId, skins, close }: DraftEditorProps) {
+function DraftEditor({ initial, initialId, activeId, customSkins, close }: DraftEditorProps) {
   const [saved, setSaved] = useState<SavedDraft>({ id: initialId, draft: initial });
   const [draft, setDraft] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -191,7 +179,7 @@ function DraftEditor({ initial, initialId, activeId, skins, close }: DraftEditor
   const unsavedCopy = saved.id === undefined;
   const canSave = named && (dirty || unsavedCopy);
   const title = unsavedCopy ? draft.name : saved.draft.name;
-  const takenNames = new Set(skins.filter(({ id }) => id !== saved.id).map((skin) => skin.name));
+  const takenNames = takenSkinNames(customSkins, saved.id);
   const { colors } = draft;
 
   useEffect(() => {
@@ -201,9 +189,7 @@ function DraftEditor({ initial, initialId, activeId, skins, close }: DraftEditor
 
   useEffect(() => {
     if (!dirty) return;
-    guardLeaving((leave) => setLeaving({ leave }));
-    window.addEventListener('beforeunload', preventUnload);
-    return stopGuardingLeave;
+    return guardLeaving((leave) => setLeaving({ leave }));
   }, [dirty]);
 
   async function save(): Promise<Skin | undefined> {
@@ -226,7 +212,6 @@ function DraftEditor({ initial, initialId, activeId, skins, close }: DraftEditor
 
   function leaveNow(leave: Leave, savedId: string | undefined) {
     setLeaving(undefined);
-    stopGuardingLeave();
     leave(savedId);
   }
 
@@ -246,7 +231,7 @@ function DraftEditor({ initial, initialId, activeId, skins, close }: DraftEditor
     setDraft((current) => ({ ...current, colors: { ...current.colors, [role]: color } }));
   }
 
-  function changeImage(slot: 'banner' | 'cover', image: SkinImage | undefined) {
+  function changeImage(slot: SkinImageSlot, image: SkinImage | undefined) {
     setDraft((current) => ({ ...current, [slot]: image }));
   }
 
@@ -381,7 +366,7 @@ function SkinNameField({ name, taken, readOnly, change }: SkinNameFieldProps) {
 type SkinImagesProps = Readonly<{
   draft: SkinDraft;
   disabled: boolean;
-  change: (slot: 'banner' | 'cover', image: SkinImage | undefined) => void;
+  change: (slot: SkinImageSlot, image: SkinImage | undefined) => void;
   className: string;
 }>;
 

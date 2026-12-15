@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { warn } from '@/lib/log';
-import { builtInSkins, cassetteSkinId } from '../built-in-skins';
+import { builtInSkins, cassetteSkin } from '../built-in-skins';
 import { loadActiveSkinId, loadCustomSkins, storeActiveSkinId, watchSkins } from '../skin-storage';
 import { showSkinColors } from '../skin-theme';
 import type { Skin } from '../skin-types';
@@ -45,7 +45,7 @@ export function useSkins(): SkinCatalog {
         },
         (error: unknown) => {
           warn('Could not load skin.', error);
-          if (active) setStored((current) => current ?? { activeId: cassetteSkinId, custom: [], failed: true });
+          if (active) setStored((current) => current ?? { activeId: cassetteSkin.id, custom: [], failed: true });
         },
       );
     }
@@ -58,16 +58,13 @@ export function useSkins(): SkinCatalog {
   }, []);
 
   const custom = stored?.custom ?? [];
-  const active =
-    [...builtInSkins, ...custom].find(({ id }) => id === stored?.activeId) ??
-    builtInSkins.find(({ id }) => id === cassetteSkinId);
+  const active = [...builtInSkins, ...custom].find(({ id }) => id === stored?.activeId) ?? cassetteSkin;
 
   function choose(id: string) {
     setStored((current) => current && { ...current, activeId: id });
     void storeActiveSkinId(id).catch((error: unknown) => warn('Could not store skin.', error));
   }
 
-  if (!active) throw new Error('Missing the Cassette skin.');
   return { ready: stored !== undefined, failed: stored?.failed ?? false, active, custom, choose };
 }
 
