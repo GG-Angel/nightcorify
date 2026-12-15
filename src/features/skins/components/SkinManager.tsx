@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type JSX, type ReactNode } fr
 import { Button } from '@/components/Button';
 import { NoticeMessage } from '@/components/StatusLight';
 import { SuccessNotice, useSuccessNotice } from '@/components/SuccessNotice';
+import { cn } from '@/lib/class-names';
 import { builtInSkins } from '../built-in-skins';
 import { useSkins } from '../hooks/use-skins';
 import { importSkins } from '../skin-library';
@@ -10,6 +11,7 @@ import { customSkinLimit } from '../skin-storage';
 import type { Skin, SkinEditorResult } from '../skin-types';
 import { ImportSkinsDialog } from './ImportSkinsDialog';
 import { NewSkinCard } from './NewSkinCard';
+import { skinGroupHeadingClass } from './skin-group-heading';
 import { SkinCard, skinCardId } from './SkinCard';
 import { SkinEditor } from './SkinEditor';
 
@@ -143,7 +145,7 @@ function SkinGroup({ heading, count, children }: SkinGroupProps) {
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="mt-4">
-      <h3 id={headingId} className="border-shade flex justify-between border-b pb-0.5">
+      <h3 id={headingId} className={cn(skinGroupHeadingClass, 'flex justify-between')}>
         {heading}
         {count === undefined ? null : <span className="text-shade">{count}</span>}
       </h3>

@@ -1,6 +1,9 @@
 import { useId, useRef, useState, type JSX } from 'react';
 import { Button } from '@/components/Button';
+import { PixelIcon } from '@/components/PixelIcon';
 import { NoticeMessage } from '@/components/StatusLight';
+import { cn } from '@/lib/class-names';
+import { useObjectUrl } from '../hooks/use-skin-image';
 import {
   checkSkinImage,
   maxSkinImageMegabytes,
@@ -10,6 +13,7 @@ import {
   skinImageTypes,
 } from '../skin-file';
 import type { SkinImage } from '../skin-types';
+import { skinGroupHeadingClass } from './skin-group-heading';
 
 const acceptedTypes = skinImageTypes.join(',');
 
@@ -20,17 +24,19 @@ const imageErrorMessage: Record<SkinImageError, (file: string) => string> = {
 
 type SkinImageFieldProps = Readonly<{
   label: string;
+  frameClassName: string;
   image: SkinImage | undefined;
   change: (image: SkinImage | undefined) => void;
   disabled?: boolean;
 }>;
 
-export function SkinImageField({ label, image, change, disabled }: SkinImageFieldProps): JSX.Element {
+export function SkinImageField({ label, frameClassName, image, change, disabled }: SkinImageFieldProps): JSX.Element {
   const input = useRef<HTMLInputElement>(null);
   const chooser = useRef<HTMLButtonElement>(null);
   const hintId = useId();
   const errorId = useId();
   const [error, setError] = useState<string | undefined>();
+  const url = useObjectUrl(image?.blob);
 
   function choose(file: File) {
     const problem = checkSkinImage(file);
@@ -49,8 +55,8 @@ export function SkinImageField({ label, image, change, disabled }: SkinImageFiel
   }
 
   return (
-    <fieldset className="flex min-w-0 flex-col items-start gap-1" disabled={disabled}>
-      <legend className="tracking-heading mb-1 uppercase">{label}</legend>
+    <fieldset className="min-w-0" disabled={disabled}>
+      <legend className={skinGroupHeadingClass}>{label}</legend>
       <input
         ref={input}
         type="file"
@@ -62,29 +68,46 @@ export function SkinImageField({ label, image, change, disabled }: SkinImageFiel
           if (chosen) choose(chosen);
         }}
       />
-      <div className="flex flex-wrap gap-1">
-        <Button
-          ref={chooser}
-          className="whitespace-nowrap"
-          icon="chooseFile"
-          aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-          onClick={() => input.current?.click()}
+      <div className="mt-2 flex flex-col items-start gap-2">
+        <div
+          className={cn(
+            'relative grid flex-none place-items-center overflow-hidden',
+            url ? 'border-line border' : 'border-shade text-shade border border-dashed',
+            frameClassName,
+          )}
         >
-          Choose image…
-        </Button>
-        <Button className="whitespace-nowrap" icon="delete" disabled={!image} onClick={remove}>
-          Remove
-        </Button>
-      </div>
-      <p id={hintId} className="text-shade">
-        {skinImageTypeNames}, up to {maxSkinImageMegabytes} MB.
-      </p>
-      <div role="alert">
-        {error ? (
-          <NoticeMessage id={errorId} className="wrap-anywhere">
-            {error}
-          </NoticeMessage>
-        ) : null}
+          {url ? (
+            <img className="absolute inset-0 size-full object-cover" src={url} alt="" />
+          ) : (
+            <PixelIcon name="chooseFile" />
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          <div className="flex flex-wrap gap-1">
+            <Button
+              ref={chooser}
+              className="whitespace-nowrap"
+              icon="chooseFile"
+              aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+              onClick={() => input.current?.click()}
+            >
+              Choose image…
+            </Button>
+            <Button className="whitespace-nowrap" icon="delete" disabled={!image} onClick={remove}>
+              Remove
+            </Button>
+          </div>
+          <p id={hintId} className="text-shade">
+            {skinImageTypeNames}, up to {maxSkinImageMegabytes} MB.
+          </p>
+          <div role="alert">
+            {error ? (
+              <NoticeMessage id={errorId} className="wrap-anywhere">
+                {error}
+              </NoticeMessage>
+            ) : null}
+          </div>
+        </div>
       </div>
     </fieldset>
   );

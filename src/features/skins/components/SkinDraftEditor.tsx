@@ -271,15 +271,17 @@ export function SkinDraftEditor({
             {
               label: 'Images',
               content: (
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-5">
                   <SkinImageField
                     label="Banner"
+                    frameClassName="aspect-[328/78] w-full"
                     image={draft.banner}
                     disabled={saving}
                     change={(image) => changeImage('banner', image)}
                   />
                   <SkinImageField
                     label="Cover"
+                    frameClassName="size-24"
                     image={draft.cover}
                     disabled={saving}
                     change={(image) => changeImage('cover', image)}
