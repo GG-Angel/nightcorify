@@ -41,9 +41,11 @@ const sameDraft = (a: SkinDraft, b: SkinDraft) =>
   a.name.trim() === b.name.trim() &&
   sameColors(a.colors, b.colors) &&
   a.banner?.blob === b.banner?.blob &&
-  a.cover?.blob === b.cover?.blob;
+  a.banner?.position === b.banner?.position &&
+  a.cover?.blob === b.cover?.blob &&
+  a.cover?.position === b.cover?.position;
 
-const keptImage = (image: SkinImage | undefined, id: string | undefined) => image && { id, blob: image.blob };
+const keptImage = (image: SkinImage | undefined, id: string | undefined) => image && { ...image, id };
 
 const savedDraft = (skin: Skin, draft: SkinDraft): SkinDraft => ({
   name: skin.name,
@@ -69,7 +71,16 @@ function placeBelowTrigger(menu: HTMLElement, trigger: HTMLElement) {
 async function exportDraft({ name, colors, banner, cover }: SkinDraft): Promise<string | undefined> {
   const fileName = name.trim();
   try {
-    const file = await skinFileBlob([{ name: fileName, colors, banner: banner?.blob, cover: cover?.blob }]);
+    const file = await skinFileBlob([
+      {
+        name: fileName,
+        colors,
+        banner: banner?.blob,
+        bannerPosition: banner?.position,
+        cover: cover?.blob,
+        coverPosition: cover?.position,
+      },
+    ]);
     if (!file) return `“${fileName}” is too large to export.`;
     downloadFile(file, `${fileName}.json`);
     return;

@@ -3,6 +3,7 @@ import { trimmedPresetNameSchema } from '@/features/presets/preset-names';
 import { jsonFileBlob, readJsonListFile, type JsonFileError } from '@/lib/json-file';
 import { bytesPerMegabyte } from '@/lib/units';
 import { ColorSchemeSchema, type ColorScheme } from './skin-colors';
+import { ImagePositionSchema } from './image-position';
 
 const fileVersion = 1;
 export const maxSkinFileMegabytes = 15;
@@ -25,7 +26,9 @@ export interface SkinFileEntry {
   name: string;
   colors: ColorScheme;
   banner?: Blob | undefined;
+  bannerPosition?: number | undefined;
   cover?: Blob | undefined;
+  coverPosition?: number | undefined;
 }
 
 const dataUrlPattern = /^data:([^;,]+);base64,([A-Za-z\d+/]*={0,2})$/;
@@ -67,7 +70,9 @@ const skinFileFormat = {
     name: trimmedPresetNameSchema,
     colors: ColorSchemeSchema,
     banner: v.optional(ImageSchema),
+    bannerPosition: v.optional(ImagePositionSchema),
     cover: v.optional(ImageSchema),
+    coverPosition: v.optional(ImagePositionSchema),
   }),
 };
 
@@ -90,11 +95,11 @@ async function encodeDataUrl(blob: Blob): Promise<string> {
 
 export async function skinFileBlob(skins: readonly SkinFileEntry[]): Promise<Blob | undefined> {
   const entries = await Promise.all(
-    skins.map(async ({ name, colors, banner, cover }) => ({
+    skins.map(async ({ name, colors, banner, bannerPosition, cover, coverPosition }) => ({
       name,
       colors,
-      ...(banner && { banner: await encodeDataUrl(banner) }),
-      ...(cover && { cover: await encodeDataUrl(cover) }),
+      ...(banner && { banner: await encodeDataUrl(banner), bannerPosition }),
+      ...(cover && { cover: await encodeDataUrl(cover), coverPosition }),
     })),
   );
   return jsonFileBlob({ version: fileVersion, skins: entries }, maxFileBytes);

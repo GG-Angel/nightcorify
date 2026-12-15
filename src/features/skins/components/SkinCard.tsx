@@ -47,7 +47,7 @@ export function SkinCard({
         disabled={disabled}
         onClick={choose}
       >
-        <SkinCover colors={skin.colors} url={coverUrl} />
+        <SkinCover colors={skin.colors} url={coverUrl} position={skin.coverPosition} />
         <span className={skinCardNameClass}>{skin.name}</span>
         {active ? (
           <span className="border-line bg-on text-on-ink absolute top-2 left-2 grid size-5 place-items-center border">

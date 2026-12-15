@@ -160,7 +160,7 @@ export function PopupApp(): JSX.Element {
 
       <fieldset id="controls" className="min-w-0" disabled={!available}>
         <legend className="sr-only">Media effects</legend>
-        <SkinBanner url={bannerUrl} />
+        <SkinBanner url={bannerUrl} position={skin.active.bannerPosition} />
         <PresetPicker
           presets={presets}
           available={available}

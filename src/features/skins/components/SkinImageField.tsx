@@ -1,9 +1,11 @@
 import { useId, useRef, useState, type JSX } from 'react';
+import { AudioSettingSlider } from '@/components/AudioSettingSlider';
 import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
 import { NoticeMessage } from '@/components/StatusLight';
 import { cn } from '@/lib/class-names';
 import { useObjectUrl } from '../hooks/use-skin-image';
+import { centeredImagePosition, imagePositionLimits, positionImage } from '../image-position';
 import {
   checkSkinImage,
   maxSkinImageMegabytes,
@@ -16,6 +18,7 @@ import type { SkinImage } from '../skin-types';
 import { skinGroupHeadingClass } from './skin-group-heading';
 
 const acceptedTypes = skinImageTypes.join(',');
+const formatPosition = (position: number) => `${position}%`;
 
 const imageErrorMessage: Record<SkinImageError, (file: string) => string> = {
   [skinImageError.type]: (file) => `“${file}” isn’t a ${skinImageTypeNames} image.`,
@@ -35,6 +38,7 @@ export function SkinImageField({ label, frameClassName, image, change, disabled 
   const chooser = useRef<HTMLButtonElement>(null);
   const hintId = useId();
   const errorId = useId();
+  const positionId = useId();
   const [error, setError] = useState<string | undefined>();
   const url = useObjectUrl(image?.blob);
 
@@ -77,11 +81,31 @@ export function SkinImageField({ label, frameClassName, image, change, disabled 
           )}
         >
           {url ? (
-            <img className="absolute inset-0 size-full object-cover" src={url} alt="" />
+            <img
+              ref={positionImage(image?.position)}
+              className="absolute inset-0 size-full object-cover"
+              src={url}
+              alt=""
+            />
           ) : (
             <PixelIcon name="chooseFile" />
           )}
         </div>
+        {image ? (
+          <div className="grid-cols-stacked-slider grid w-full items-center gap-x-2 gap-y-1">
+            <AudioSettingSlider
+              id={positionId}
+              label="Position"
+              hint="Shift the image inside its frame."
+              value={image.position ?? centeredImagePosition}
+              limits={imagePositionLimits}
+              neutral={centeredImagePosition}
+              format={formatPosition}
+              change={(position) => change({ ...image, position })}
+              stacked
+            />
+          </div>
+        ) : null}
         <div className="flex min-w-0 flex-col items-start gap-1">
           <div className="flex flex-wrap gap-1">
             <Button

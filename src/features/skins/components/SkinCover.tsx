@@ -1,12 +1,13 @@
 import type { JSX } from 'react';
 import type { ColorScheme } from '../skin-colors';
+import { positionImage } from '../image-position';
 
 const frameClass = 'border-line block aspect-square w-full border';
 
-type SkinCoverProps = Readonly<{ colors: ColorScheme; url?: string | undefined }>;
+type SkinCoverProps = Readonly<{ colors: ColorScheme; url?: string | undefined; position?: number | undefined }>;
 
-export function SkinCover({ colors, url }: SkinCoverProps): JSX.Element {
-  if (url) return <img className={`${frameClass} object-cover`} src={url} alt="" />;
+export function SkinCover({ colors, url, position }: SkinCoverProps): JSX.Element {
+  if (url) return <img ref={positionImage(position)} className={`${frameClass} object-cover`} src={url} alt="" />;
 
   return (
     <svg className={frameClass} viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">

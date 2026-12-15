@@ -43,7 +43,7 @@ The editor replaces the grid inside the Skins section. A "← Skins" link leads 
     - Panel: panel, text, shade, groove
     - Controls: button, ink, bevel, on, on-ink, thumb, focus
     - Status: live, notice
-  - **Images**: the banner slot, then the cover slot.
+  - **Images**: the banner slot, then the cover slot. Each image is cropped to fill its frame, and a Position slider shifts it inside the frame.
     - Each accepts a PNG, JPEG, GIF or WebP file up to 5 MB, and has a button to remove the image.
     - Images are kept exactly as uploaded and cropped to fill their frame. There is no crop tool.
 - **Previews**: a non-interactive mockup of the popup in the draft colors with the banner, and the skin's card with the cover. Several roles, such as thumb, groove and live, never appear on the settings page, so the popup preview is the only place to see them.
@@ -69,7 +69,7 @@ The editor replaces the grid inside the Skins section. A "← Skins" link leads 
 ## Skin files
 
 - A file holds a format version and a list of skins, in JSON, like a preset file. A single skin is a list of one.
-- Each skin in the list has its name, a hex color for every color role, and its banner and cover embedded as data URLs.
+- Each skin in the list has its name, a hex color for every color role, and its banner and cover embedded as data URLs, each with its position.
 - A file may be at most 15 MB.
 
 ## Not in this version

@@ -12,9 +12,9 @@ export function SkinPreviews({ draft }: SkinPreviewsProps): JSX.Element {
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <PopupPreview bannerUrl={bannerUrl} />
+      <PopupPreview bannerUrl={bannerUrl} bannerPosition={draft.banner?.position} />
       <div className="border-line bg-button shadow-key box-content w-33 rounded-xs border p-1" aria-hidden="true">
-        <SkinCover colors={draft.colors} url={coverUrl} />
+        <SkinCover colors={draft.colors} url={coverUrl} position={draft.cover?.position} />
         <p className="mt-1 line-clamp-2 h-[2lh] wrap-anywhere">{draft.name}</p>
       </div>
     </div>

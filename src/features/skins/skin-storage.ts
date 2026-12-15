@@ -3,6 +3,7 @@ import { presetNameSchema } from '@/features/presets/preset-names';
 import { readStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';
 import { cassetteSkin } from './built-in-skins';
 import { ColorSchemeSchema } from './skin-colors';
+import { ImagePositionSchema } from './image-position';
 import { takenSkinNames, uniqueSkinName, uniqueSkinNames } from './skin-names';
 import type { Skin } from './skin-types';
 
@@ -17,7 +18,9 @@ const CustomSkinsSchema = v.array(
     name: presetNameSchema,
     colors: ColorSchemeSchema,
     banner: v.optional(v.string()),
+    bannerPosition: v.optional(ImagePositionSchema),
     cover: v.optional(v.string()),
+    coverPosition: v.optional(ImagePositionSchema),
   }),
 );
 

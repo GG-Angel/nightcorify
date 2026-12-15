@@ -179,18 +179,20 @@ test.describe('skin manager', () => {
     await expect(skins.getByRole('alert')).toContainText('You’ve reached the limit of 50 custom skins.');
   });
 
-  test('the popup shows the active skin’s banner', async ({ skins, popup }) => {
+  test('the popup shows the active skin’s banner at its position', async ({ skins, popup }) => {
     await skins.getByRole('button', { name: 'New skin' }).click();
     await skins.getByRole('tab', { name: 'Images' }).click();
     const bannerField = skins.getByRole('group', { name: 'Banner' });
     const chooser = skins.waitForEvent('filechooser');
     await bannerField.getByRole('button', { name: 'Choose image…' }).click();
     await (await chooser).setFiles({ name: 'banner.png', mimeType: 'image/png', buffer: pixelPng });
+    await bannerField.getByRole('slider', { name: 'Position' }).fill('20');
     await skins.getByRole('button', { name: 'Save', exact: true }).click();
     await skins.getByRole('button', { name: '← Skins' }).click();
     await card(skins, 'Cassette 2').click();
 
     await expect(popup.locator('#controls img')).toHaveAttribute('src', /^blob:/);
+    await expect(popup.locator('#controls img')).toHaveCSS('object-position', '20% 20%');
     await expect(popup.getByRole('button', { name: 'Menu' })).toBeEnabled();
     await popup.getByRole('button', { name: 'Menu' }).click();
     await expect(popup.locator('#skins [aria-pressed="true"]')).toHaveCount(0);

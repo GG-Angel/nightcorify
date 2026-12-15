@@ -18,9 +18,9 @@ const previewMix: FullMix = {
 };
 const ignoreChange = () => undefined;
 
-type PopupPreviewProps = Readonly<{ bannerUrl?: string | undefined }>;
+type PopupPreviewProps = Readonly<{ bannerUrl?: string | undefined; bannerPosition?: number | undefined }>;
 
-export function PopupPreview({ bannerUrl }: PopupPreviewProps): JSX.Element {
+export function PopupPreview({ bannerUrl, bannerPosition }: PopupPreviewProps): JSX.Element {
   return (
     <div className="bg-desk w-89 p-2" inert aria-hidden="true">
       <div className="border-line bg-chrome shadow-raised border p-1">
@@ -37,7 +37,7 @@ export function PopupPreview({ bannerUrl }: PopupPreviewProps): JSX.Element {
           <span>nightcorify.exe</span>
         </TitleBar>
 
-        <SkinBanner url={bannerUrl} />
+        <SkinBanner url={bannerUrl} position={bannerPosition} />
 
         <div className="mt-1 flex gap-1">
           <Button size="icon">
