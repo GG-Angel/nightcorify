@@ -5,7 +5,7 @@ import { PixelIcon } from '@/components/PixelIcon';
 import { NoticeMessage } from '@/components/StatusLight';
 import { cn } from '@/lib/class-names';
 import { useObjectUrl } from '../hooks/use-skin-image';
-import { centeredImagePosition, imagePositionLimits, positionImage } from '../image-position';
+import { centeredImagePosition, imagePositionLimits } from '../image-position';
 import {
   checkSkinImage,
   maxSkinImageMegabytes,
@@ -15,6 +15,7 @@ import {
   skinImageTypes,
 } from '../skin-file';
 import type { SkinImage } from '../skin-types';
+import { FadeInImage } from './FadeInImage';
 import { skinGroupHeadingClass } from './skin-group-heading';
 
 const acceptedTypes = skinImageTypes.join(',');
@@ -81,12 +82,7 @@ export function SkinImageField({ label, frameClassName, image, change, disabled 
           )}
         >
           {url ? (
-            <img
-              ref={positionImage(image?.position)}
-              className="absolute inset-0 size-full object-cover"
-              src={url}
-              alt=""
-            />
+            <FadeInImage className="absolute inset-0 size-full object-cover" src={url} position={image?.position} />
           ) : (
             <PixelIcon name="chooseFile" />
           )}

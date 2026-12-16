@@ -1,13 +1,13 @@
 import type { JSX } from 'react';
 import type { ColorScheme } from '../skin-colors';
-import { positionImage } from '../image-position';
+import { FadeInImage } from './FadeInImage';
 
 const frameClass = 'border-line block aspect-square w-full border';
 
 type SkinCoverProps = Readonly<{ colors: ColorScheme; url?: string | undefined; position?: number | undefined }>;
 
 export function SkinCover({ colors, url, position }: SkinCoverProps): JSX.Element {
-  if (url) return <img ref={positionImage(position)} className={`${frameClass} object-cover`} src={url} alt="" />;
+  if (url) return <FadeInImage className={`${frameClass} object-cover`} src={url} position={position} />;
 
   return (
     <svg className={frameClass} viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">

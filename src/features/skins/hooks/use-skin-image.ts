@@ -1,18 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { warn } from '@/lib/log';
 import { loadSkinImage } from '../skin-images';
 
 export function useObjectUrl(blob: Blob | undefined): string | undefined {
-  const [object, setObject] = useState<{ blob: Blob; url: string } | undefined>();
+  const url = useMemo(() => blob && URL.createObjectURL(blob), [blob]);
 
   useEffect(() => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    setObject({ blob, url });
+    if (!url) return;
     return () => URL.revokeObjectURL(url);
-  }, [blob]);
+  }, [url]);
 
-  return blob && object?.blob === blob ? object.url : undefined;
+  return url;
 }
 
 export function useSkinImageUrl(id: string | undefined): string | undefined {
