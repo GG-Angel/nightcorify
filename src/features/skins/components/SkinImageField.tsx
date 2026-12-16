@@ -91,21 +91,20 @@ export function SkinImageField({ label, frameClassName, image, change, disabled 
             <PixelIcon name="chooseFile" />
           )}
         </div>
-        {image ? (
-          <div className="grid-cols-stacked-slider grid w-full items-center gap-x-2 gap-y-1">
-            <AudioSettingSlider
-              id={positionId}
-              label="Position"
-              hint="Shift the image inside its frame."
-              value={image.position ?? centeredImagePosition}
-              limits={imagePositionLimits}
-              neutral={centeredImagePosition}
-              format={formatPosition}
-              change={(position) => change({ ...image, position })}
-              stacked
-            />
-          </div>
-        ) : null}
+        <div className="grid-cols-stacked-slider grid w-full items-center gap-x-2 gap-y-1">
+          <AudioSettingSlider
+            id={positionId}
+            label="Position"
+            hint="Shift the image inside its frame."
+            value={image?.position ?? centeredImagePosition}
+            limits={imagePositionLimits}
+            neutral={centeredImagePosition}
+            format={formatPosition}
+            change={(position) => image && change({ ...image, position })}
+            disabled={!image}
+            stacked
+          />
+        </div>
         <div className="flex min-w-0 flex-col items-start gap-1">
           <div className="flex flex-wrap gap-1">
             <Button

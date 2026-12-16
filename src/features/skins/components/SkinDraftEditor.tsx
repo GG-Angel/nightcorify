@@ -126,7 +126,6 @@ export function SkinDraftEditor({
   const title = unsavedCopy ? draft.name : saved.draft.name;
   const takenNames = takenSkinNames(customSkins, saved.id);
   const status = statusText(saving, dirty, unsavedCopy, justSaved);
-  const unsaved = dirty || unsavedCopy;
   const active = saved.id === activeId;
   const { colors } = draft;
 
@@ -204,7 +203,7 @@ export function SkinDraftEditor({
             readOnly={saving}
             change={(next) => setDraft((current) => ({ ...current, name: next }))}
           />
-          <SkinMarks unsaved={unsaved} active={active} status={status} />
+          <SkinMarks active={active} />
           <output className="sr-only">{status}</output>
         </div>
         <div className="flex items-center justify-end gap-2">
