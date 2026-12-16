@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { initSettings, newUnit } from '@/domain/mix-settings';
-import { downloadPresets, presetFileError, readPresetFile } from '@/features/presets/preset-json';
+import { downloadPresets, readPresetFile } from '@/features/presets/preset-json';
+import { jsonFileError } from '@/lib/json-file';
 
 const full = { ...initSettings, speed: 1.26, chain: [newUnit('eq', []), newUnit('reverb', [])] };
 const limited = { speed: 0.9, preservePitch: true };
@@ -15,7 +16,7 @@ it('reads full and limited presets and trims their names', async () => {
     ],
   });
   await expect(readPresetFile(file)).resolves.toEqual({
-    presets: [
+    items: [
       { mode: 'full', name: 'Late night', settings: full },
       { mode: 'limited', name: 'Slow', settings: limited },
     ],
@@ -29,19 +30,19 @@ it('does not offer an export file that exceeds the import size limit', () => {
 });
 
 it.each([
-  ['a file over 1 MB', new Blob([' '.repeat(1024 * 1024 + 1)]), presetFileError.size],
+  ['a file over 1 MB', new Blob([' '.repeat(1024 * 1024 + 1)]), jsonFileError.size],
   [
     'an unreadable file',
     Object.assign(new Blob([' ']), { text: () => Promise.reject(new Error('Gone')) }),
-    presetFileError.read,
+    jsonFileError.read,
   ],
-  ['text that is not JSON', new Blob(['presets']), presetFileError.format],
+  ['text that is not JSON', new Blob(['presets']), jsonFileError.format],
   [
     'another file version',
     json({ version: 2, presets: [{ mode: 'limited', name: 'Slow', settings: limited }] }),
-    presetFileError.format,
+    jsonFileError.format,
   ],
-  ['a file with no presets', json({ version: 1, presets: [] }), presetFileError.empty],
+  ['a file with no presets', json({ version: 1, presets: [] }), jsonFileError.empty],
   [
     'a file with one bad preset',
     json({
@@ -51,7 +52,7 @@ it.each([
         { mode: 'limited', name: ' ', settings: limited },
       ],
     }),
-    presetFileError.preset,
+    jsonFileError.item,
   ],
 ])('rejects %s', async (_, file, error) => {
   await expect(readPresetFile(file)).resolves.toEqual({ error });

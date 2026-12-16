@@ -21,7 +21,7 @@ export function PopupMenu({
   return (
     <div
       {...props}
-      className="border-line bg-chrome text-ink shadow-raised fixed inset-auto top-10.25 right-3.75 m-0 min-w-40 border p-1"
+      className="border-line bg-chrome text-ink shadow-raised fixed inset-auto top-10.25 right-3.75 m-0 w-40 border p-1"
       popover="auto"
       onToggle={fitPageToMenu}
     >

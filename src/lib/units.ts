@@ -1,3 +1,4 @@
+export const bytesPerMegabyte: number = 1024 * 1024;
 export const millisecondsPerSecond = 1000;
 export const hertzPerKilohertz = 1000;
 export const percentPerUnit = 100;

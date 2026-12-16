@@ -4,7 +4,7 @@ import { presetNameMaxLength } from '../../preset-names';
 import type { ManagedPreset } from '@/features/presets/preset-types';
 import { warn } from '@/lib/log';
 import { PixelIcon } from '@/components/PixelIcon';
-import { PresetTableLabel } from './PresetTableLabel';
+import { TableLabel } from '@/components/TableLabel';
 import { controlsLabel, presetText } from './preset-table-labels';
 
 const nameFieldBox = '-mx-1.25 -my-0.75 h-[calc(1lh+0.375rem)]';
@@ -60,7 +60,7 @@ export function RenamePresetField({
       onClick={() => edit(true)}
     >
       <span className="min-w-0 truncate">{preset.name}</span>
-      {preset.duplicateNumber !== undefined && <PresetTableLabel>#{preset.duplicateNumber}</PresetTableLabel>}
+      {preset.duplicateNumber !== undefined && <TableLabel>#{preset.duplicateNumber}</TableLabel>}
       <PixelIcon
         name="pencil"
         className="ml-2 self-center opacity-0 group-focus-visible:opacity-70 group-enabled:group-hover:opacity-70"

@@ -10,7 +10,9 @@ export function MenuItem({ children, icon, ...props }: MenuItemProps): JSX.Eleme
     <button
       {...props}
       type="button"
-      className={cn('enabled:hover:bg-on enabled:hover:text-on-ink relative block w-full py-0.75 pr-2 pl-6 text-left')}
+      className={cn(
+        'enabled:hover:bg-on enabled:hover:text-on-ink relative block w-full truncate py-0.75 pr-2 pl-6 text-left',
+      )}
     >
       {marker ? <PixelIcon name={marker} className="absolute top-1.5 left-2" /> : null}
       {children}

@@ -1,0 +1,63 @@
+import type { JSX } from 'react';
+import { TitleBar } from '@/components/AppWindow';
+import { Button } from '@/components/Button';
+import { PixelIcon } from '@/components/PixelIcon';
+import { effectType, newUnit } from '@/domain/mix-settings';
+import { mixMode, playerPhase, type FullMix } from '@/domain/player-state';
+import { EffectRack } from '@/features/effects/components/EffectRack';
+import { PlaybackControls } from '@/features/playback/components/PlaybackControls';
+import { PlayerPowerButton } from '@/features/playback/components/PlayerPowerButton';
+import { PlayerStatus } from '@/features/playback/components/PlayerStatus';
+import { SkinBanner } from './SkinBanner';
+
+const presetName = 'Late night drive';
+const previewMix: FullMix = {
+  mode: mixMode.full,
+  enabled: true,
+  settings: { speed: 1.25, preservePitch: false, chain: [newUnit(effectType.tape, [])] },
+};
+const ignoreChange = () => undefined;
+
+type PopupPreviewProps = Readonly<{ bannerUrl?: string | undefined; bannerPosition?: number | undefined }>;
+
+export function PopupPreview({ bannerUrl, bannerPosition }: PopupPreviewProps): JSX.Element {
+  return (
+    <div className="bg-desk w-89 p-2" inert aria-hidden="true">
+      <div className="border-line bg-chrome shadow-raised border p-1">
+        <TitleBar
+          actions={
+            <>
+              <Button size="icon">
+                <PixelIcon name="menu" />
+              </Button>
+              <PlayerPowerButton limited={false} enabled disabled={false} toggle={ignoreChange} />
+            </>
+          }
+        >
+          <span>nightcorify.exe</span>
+        </TitleBar>
+
+        <SkinBanner url={bannerUrl} position={bannerPosition} />
+
+        <div className="mt-1 flex gap-1">
+          <Button size="icon">
+            <PixelIcon name="previous" />
+          </Button>
+          <Button className="relative block min-w-0 flex-1">
+            <span className="absolute inset-y-0 right-6 left-2 flex items-center whitespace-nowrap">{presetName}</span>
+            <span className="absolute inset-y-0 right-2 flex items-center">
+              <PixelIcon name="dropdown" />
+            </span>
+          </Button>
+          <Button size="icon">
+            <PixelIcon name="next" />
+          </Button>
+        </div>
+
+        <PlaybackControls mix={previewMix} editMix={ignoreChange} />
+        <EffectRack settings={previewMix.settings} hidden={false} disabled={false} editMix={ignoreChange} />
+        <PlayerStatus player={{ ...previewMix, phase: playerPhase.live }} dismissPresetError={ignoreChange} />
+      </div>
+    </div>
+  );
+}

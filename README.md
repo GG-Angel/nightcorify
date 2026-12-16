@@ -76,7 +76,7 @@ Install dependencies with `bun install --frozen-lockfile`.
 
 - Nightcorify gets access only to the tab where you open the popup.
 - It does not record audio or send browsing or audio data to a different location.
-- The browser keeps your presets and your skin on your computer.
+- The browser keeps your presets and skins on your computer.
 
 ## Licenses
 

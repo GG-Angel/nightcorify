@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Skin editor wireframes</title>
+    <style>
+    :root {
+      --ink: #222;
+      --mute: #777;
+      --line: #333;
+      --soft: #bbb;
+      --note: #1d5fd1;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f4f4;
+      color: var(--ink);
+      font:
+        13px / 1.45 system-ui,
+        sans-serif;
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 8px;
+    }
+    .page h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+    .page p {
+      margin: 0 0 6px;
+      max-width: 70ch;
+    }
+    .legend {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      color: var(--mute);
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .toc {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .toc a {
+      color: var(--note);
+    }
+
+    .screen {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      display: grid;
+      grid-template-columns: 760px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+      border-top: 1px solid #ddd;
+    }
+    .screen > h2 {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-size: 16px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .notes {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 46ch;
+    }
+    .notes p,
+    .notes ol,
+    .notes ul {
+      margin: 0;
+    }
+    .notes ol {
+      padding-left: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .notes ol li {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 6px;
+    }
+    .decide {
+      border-left: 3px solid var(--note);
+      padding: 6px 10px;
+      background: #fff;
+    }
+    .decide ul {
+      padding-left: 18px;
+    }
+    .c {
+      display: inline-flex;
+      flex: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--note);
+      color: #fff;
+      font:
+        600 11px / 1 system-ui,
+        sans-serif;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+    }
+    .pin {
+      position: absolute;
+      right: -9px;
+      bottom: -9px;
+      z-index: 1;
+    }
+
+    .win {
+      width: 760px;
+      background: #fff;
+      border: 2px solid var(--line);
+      font:
+        12px / 1.3 ui-monospace,
+        Menlo,
+        monospace;
+    }
+    .tb {
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 0 10px;
+      background: #d4d4d4;
+      border-bottom: 2px solid var(--line);
+      font-weight: 600;
+    }
+    .ib {
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .cols {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+    }
+    .nav {
+      border-right: 1.5px solid var(--soft);
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav .h {
+      padding: 0 8px 8px;
+      color: var(--mute);
+    }
+    .nav span {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+    }
+    .nav span.cur {
+      background: #333;
+      color: #fff;
+    }
+    .content {
+      padding: 16px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h3.ui {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .lab {
+      font-weight: 700;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .push {
+      margin-left: auto;
+    }
+    .btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn.p {
+      background: #333;
+      color: #fff;
+    }
+    .btn.off {
+      border-style: dashed;
+      border-color: var(--soft);
+      color: #aaa;
+      background: #fff;
+    }
+    .btn.sm {
+      height: 22px;
+      padding: 0 6px;
+    }
+    .link {
+      text-decoration: underline;
+    }
+    .mute {
+      color: var(--mute);
+    }
+    .hint {
+      color: var(--mute);
+      font-size: 11px;
+    }
+    .tag {
+      border: 1.5px solid var(--line);
+      padding: 1px 6px;
+      font-weight: 400;
+    }
+    .notice {
+      border: 1.5px solid var(--soft);
+      padding: 6px 8px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .notice ul {
+      margin: 4px 0 0;
+      padding-left: 16px;
+    }
+    .light {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      margin-top: 2px;
+      border: 1.5px solid var(--line);
+    }
+    .light.live {
+      background: #333;
+    }
+    .x {
+      background-color: #f2f2f2;
+      background-image:
+        linear-gradient(to top right, transparent calc(50% - 0.75px), #bbb 50%, transparent calc(50% + 0.75px)),
+        linear-gradient(to bottom right, transparent calc(50% - 0.75px), #bbb 50%, transparent calc(50% + 0.75px));
+    }
+    .field {
+      height: 26px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      min-width: 0;
+    }
+    .field.bad {
+      border-width: 2.5px;
+    }
+    .err {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .ring {
+      outline: 2px dashed var(--line);
+      outline-offset: 2px;
+    }
+
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      position: relative;
+      border: 1.5px solid var(--soft);
+      background: #fff;
+    }
+    .card .cv {
+      aspect-ratio: 1;
+      border-bottom: 1.5px solid var(--soft);
+    }
+    .card .nm {
+      height: 30px;
+      margin: 5px 8px;
+      line-height: 15px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere;
+    }
+    .card.on {
+      border: 3px solid var(--line);
+    }
+    .card.focus {
+      outline: 2px dashed var(--line);
+      outline-offset: 3px;
+    }
+    .card .badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 22px;
+      height: 22px;
+      background: #333;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card .corner {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card .corner.off {
+      border-style: dashed;
+      border-color: var(--soft);
+      color: #aaa;
+    }
+    .state {
+      position: absolute;
+      top: -18px;
+      right: 0;
+      font:
+        11px system-ui,
+        sans-serif;
+      color: var(--note);
+    }
+    .ph {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+    }
+    .ph i {
+      display: block;
+    }
+    .ph .pb {
+      height: 12px;
+      background: var(--a);
+    }
+    .ph .pp {
+      flex: 1;
+      background: var(--b);
+      border: 1.5px solid var(--a);
+      border-top: 0;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ph .pk {
+      width: 40%;
+      height: 10px;
+      background: var(--c);
+    }
+    .ph .pl {
+      height: 4px;
+      background: var(--a);
+      opacity: 0.5;
+    }
+    .fade {
+      height: 40px;
+      background: linear-gradient(#fff0, #fff);
+      margin-top: -40px;
+      position: relative;
+    }
+
+    .ed {
+      display: grid;
+      grid-template-columns: 196px 356px;
+      gap: 12px;
+      align-items: start;
+    }
+    .roles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .gl {
+      margin-top: 8px;
+      color: var(--mute);
+    }
+    .role {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) 18px 72px;
+      gap: 6px;
+      align-items: center;
+      height: 26px;
+    }
+    .sw {
+      width: 22px;
+      height: 22px;
+      border: 1.5px solid var(--line);
+    }
+    .rv {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .pop {
+      border: 2px solid var(--line);
+      background: #fff;
+      width: 356px;
+    }
+    .pop .tb {
+      height: 28px;
+    }
+    .pop .bd {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slider {
+      display: grid;
+      grid-template-columns: 52px 1fr 40px;
+      align-items: center;
+      gap: 8px;
+    }
+    .groove {
+      height: 6px;
+      background: #999;
+      position: relative;
+    }
+    .groove i {
+      position: absolute;
+      top: -6px;
+      left: 40%;
+      width: 10px;
+      height: 18px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+    }
+    .groove i.hl {
+      outline: 2px dashed var(--note);
+      outline-offset: 2px;
+    }
+    .sticky {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .desk {
+      width: 356px;
+      background: #a8a8a8;
+      padding: 8px;
+    }
+    .aw {
+      background: #e4e4e4;
+      border: 1.5px solid var(--line);
+      padding: 4px;
+      box-shadow: 3px 3px 0 #555;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .aw .tb {
+      height: 26px;
+      border: 1.5px solid var(--line);
+    }
+    .aw .box {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ttl {
+      font-weight: 700;
+    }
+    .status {
+      width: 180px;
+    }
+
+    .dlg {
+      width: 380px;
+      border: 2px solid var(--line);
+      background: #fff;
+      font:
+        12px / 1.3 ui-monospace,
+        Menlo,
+        monospace;
+    }
+    .dlg .bd {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dlg .acts {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .backdrop {
+      background: #c8c8c8;
+      padding: 28px;
+      display: flex;
+      justify-content: center;
+      width: 760px;
+    }
+    .sheet {
+      width: 760px;
+      background: #fff;
+      border: 2px solid var(--line);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      font:
+        12px / 1.3 ui-monospace,
+        Menlo,
+        monospace;
+    }
+    .sheet .lbl {
+      font:
+        11px system-ui,
+        sans-serif;
+      color: var(--note);
+      margin-bottom: 6px;
+    }
+    .sheet p.mute {
+      font-family: system-ui, sans-serif;
+      margin: 8px 0 0;
+    }
+    .inline-width-28px_height-18px_border-1-5px-solid-var-soft {
+      width: 28px;
+      height: 18px;
+      border: 1.5px solid var(--soft);
+    }
+    .inline-width-28px_height-18px_outline-2px-dashed-var-line {
+      width: 28px;
+      height: 18px;
+      outline: 2px dashed var(--line);
+    }
+    .inline-a-555_b-e6e6e6_c-999 {
+      --a: #555;
+      --b: #e6e6e6;
+      --c: #999;
+    }
+    .inline-width-70pct {
+      width: 70%;
+    }
+    .inline-a-222_b-9a9a9a_c-444 {
+      --a: #222;
+      --b: #9a9a9a;
+      --c: #444;
+    }
+    .inline-a-3a3a3a_b-6e6e6e_c-ccc {
+      --a: #3a3a3a;
+      --b: #6e6e6e;
+      --c: #ccc;
+    }
+    .inline-a-777_b-f4f4f4_c-bbb {
+      --a: #777;
+      --b: #f4f4f4;
+      --c: #bbb;
+    }
+    .inline-a-444_b-d0d0d0_c-888 {
+      --a: #444;
+      --b: #d0d0d0;
+      --c: #888;
+    }
+    .inline-font-size-11px_color-var-note {
+      font-size: 11px;
+      color: var(--note);
+    }
+    .inline-width-440px_height-352px_display-flex_flex-direction-column {
+      width: 440px;
+      height: 352px;
+      display: flex;
+      flex-direction: column;
+    }
+    .inline-flex-1_min-height-0 {
+      flex: 1;
+      min-height: 0;
+    }
+    .inline-margin-0 {
+      margin: 0;
+    }
+    .inline-flex-1_border-2px-dashed-var-soft_display-grid_place-content-center_justify-items-center_gap-8px {
+      flex: 1;
+      border: 2px dashed var(--soft);
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 8px;
+    }
+    .inline-height-32px_justify-content-space-between {
+      height: 32px;
+      justify-content: space-between;
+    }
+    .inline-border-1-5px-solid-var-line_flex-1_min-height-0_overflow-hidden {
+      border: 1.5px solid var(--line);
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .inline-height-26px_padding-0-8px_border-bottom-1-5px-solid-var-soft {
+      height: 26px;
+      padding: 0 8px;
+      border-bottom: 1.5px solid var(--soft);
+    }
+    .inline-height-26px_padding-0-8px_border-bottom-1px-solid-eee {
+      height: 26px;
+      padding: 0 8px;
+      border-bottom: 1px solid #eee;
+    }
+    .inline-font-size-11px {
+      font-size: 11px;
+    }
+    .inline-flex-1_border-2px-dashed-var-line_display-grid_place-content-center_justify-items-center_gap-8px {
+      flex: 1;
+      border: 2px dashed var(--line);
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 8px;
+    }
+    .sheet .inline-margin-8px-0-12px {
+      margin: 8px 0 -12px;
+    }
+    .inline-border-1-5px-dashed-var-soft_padding-18px_text-align-center {
+      border: 1.5px dashed var(--soft);
+      padding: 18px;
+      text-align: center;
+    }
+    .inline-gap-14px {
+      gap: 14px;
+    }
+    .inline-gap-4px {
+      gap: 4px;
+    }
+    .inline-background-bdbdbd {
+      background: #bdbdbd;
+    }
+    .inline-background-e1e1e1 {
+      background: #e1e1e1;
+    }
+    .inline-background-272727 {
+      background: #272727;
+    }
+    .inline-background-f6f6f6 {
+      background: #f6f6f6;
+    }
+    .inline-background-000000 {
+      background: #000000;
+    }
+    .inline-background-3d3d3d {
+      background: #3d3d3d;
+    }
+    .inline-background-818181 {
+      background: #818181;
+    }
+    .inline-background-212121 {
+      background: #212121;
+    }
+    .inline-background-dfdfdf {
+      background: #dfdfdf;
+    }
+    .inline-position-relative {
+      position: relative;
+    }
+    .inline-background-a1a1a1 {
+      background: #a1a1a1;
+    }
+    .inline-background-c5c5c5 {
+      background: #c5c5c5;
+    }
+    .inline-background-d8d8d8 {
+      background: #d8d8d8;
+    }
+    .inline-background-c6c6c6 {
+      background: #c6c6c6;
+    }
+    .inline-align-items-flex-start_gap-12px_flex-wrap-nowrap {
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: nowrap;
+    }
+    .inline-width-132px_flex-none {
+      width: 132px;
+      flex: none;
+    }
+    .inline-gap-6px_flex-1_min-width-0_align-items-flex-start {
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      align-items: flex-start;
+    }
+    .inline-height-80px_border-1-5px-solid-var-line {
+      height: 80px;
+      border: 1.5px solid var(--line);
+    }
+    .inline-justify-content-space-between {
+      justify-content: space-between;
+    }
+    .groove i.inline-left-65pct {
+      left: 65%;
+    }
+    .aw .inline-flex-direction-row_align-items-center {
+      flex-direction: row;
+      align-items: center;
+    }
+    .inline-align-items-flex-start_gap-24px {
+      align-items: flex-start;
+      gap: 24px;
+    }
+    .inline-gap-6px_width-132px {
+      gap: 6px;
+      width: 132px;
+    }
+    .inline-gap-6px_align-items-flex-start {
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .inline-gap-6px_width-260px {
+      gap: 6px;
+      width: 260px;
+    }
+    .inline-width-132px {
+      width: 132px;
+    }
+    .inline-padding-bottom-0 {
+      padding-bottom: 0;
+    }
+    .inline-box-shadow-none_border-bottom-0 {
+      box-shadow: none;
+      border-bottom: 0;
+    }
+    .inline-height-80px_border-1-5px-solid-var-line_background-272727_color-ddd_display-flex_align-items-center_justify-content-center {
+      height: 80px;
+      border: 1.5px solid var(--line);
+      background: #272727;
+      color: #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .inline-align-items-flex-start_gap-40px {
+      align-items: flex-start;
+      gap: 40px;
+    }
+    .inline-width-196px {
+      width: 196px;
+    }
+    .inline-margin-top-4px {
+      margin-top: 4px;
+    }
+    .inline-background-2a2a2a {
+      background: #2a2a2a;
+    }
+    .inline-gap-4px_width-196px {
+      gap: 4px;
+      width: 196px;
+    }
+    .inline-margin-top-8px {
+      margin-top: 8px;
+    }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <h1>Skin editor wireframes</h1>
+      <p>
+        The Skins settings section and the skin editor, as described in
+        <a href="../skin-editor.md">docs/skin-editor.md</a>. Frames are drawn at real size: the settings window is 760px
+        wide, so the content column next to the nav is about 564px.
+      </p>
+      <div class="legend">
+        <span><span class="c">1</span> callout, explained in the notes beside the frame</span>
+        <span><span class="btn off sm">Off</span> disabled</span>
+        <span
+          ><span class="x inline-width-28px_height-18px_border-1-5px-solid-var-soft"></span>
+          chosen image</span
+        >
+        <span><span class="inline-width-28px_height-18px_outline-2px-dashed-var-line"></span> keyboard focus</span>
+      </div>
+      <nav class="toc">
+        <a href="#s1">S1 Skins grid</a>
+        <a href="#s2">S2 Grid at the limit</a>
+        <a href="#s3">S3 Import dialog</a>
+        <a href="#s4">S4 Editor</a>
+        <a href="#s5">S5 Editor states</a>
+        <a href="#s6">S6 Dialogs</a>
+      </nav>
+    </div>
+
+    <!-- S1 -->
+    <section class="screen" id="s1">
+      <h2>S1 · Skins grid</h2>
+      <div class="win">
+        <div class="tb"><span>nightcorify.exe — Settings</span><span class="ib">×</span></div>
+        <div class="cols">
+          <div class="nav">
+            <div class="h">Settings</div>
+            <span>Presets</span><span class="cur">Skins</span>
+          </div>
+          <div class="content">
+            <h3 class="ui">Skins</h3>
+            <div class="row">
+              <span class="btn">+ New skin</span><span class="btn">↓ Import…</span><span class="c">1</span>
+            </div>
+
+            <div class="group">
+              <div class="row"><span class="mute">Built-in</span><span class="c">2</span></div>
+              <div class="grid">
+                <div class="card focus">
+                  <span class="state">focus</span>
+                  <div class="cv">
+                    <div class="ph inline-a-555_b-e6e6e6_c-999">
+                      <i class="pb"></i>
+                      <div class="pp">
+                        <i class="pk"></i><i class="pl"></i><i class="pl inline-width-70pct"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nm">Cassette</div>
+                  <span class="corner">⧉</span>
+                </div>
+                <div class="card on">
+                  <div class="cv">
+                    <div class="ph inline-a-222_b-9a9a9a_c-444">
+                      <i class="pb"></i>
+                      <div class="pp">
+                        <i class="pk"></i><i class="pl"></i><i class="pl inline-width-70pct"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nm">Night drive</div>
+                  <span class="badge">✓</span><span class="c pin">4</span>
+                </div>
+                <div class="card">
+                  <div class="cv">
+                    <div class="ph inline-a-3a3a3a_b-6e6e6e_c-ccc">
+                      <i class="pb"></i>
+                      <div class="pp">
+                        <i class="pk"></i><i class="pl"></i><i class="pl inline-width-70pct"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nm">Nightpunk</div>
+                </div>
+                <div class="card">
+                  <div class="cv">
+                    <div class="ph inline-a-777_b-f4f4f4_c-bbb">
+                      <i class="pb"></i>
+                      <div class="pp">
+                        <i class="pk"></i><i class="pl"></i><i class="pl inline-width-70pct"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nm">Ramune</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="group">
+              <div class="row">
+                <span class="mute">Custom skins</span><span class="mute push">4 of 50</span><span class="c">3</span>
+              </div>
+              <div class="grid">
+                <div class="card">
+                  <div class="cv x"></div>
+                  <div class="nm">Ramune 2</div>
+                </div>
+                <div class="card">
+                  <span class="state">hover</span>
+                  <div class="cv x"></div>
+                  <div class="nm">Lo-fi study</div>
+                  <span class="corner">✎</span><span class="c pin">5</span>
+                </div>
+                <div class="card">
+                  <div class="cv x"></div>
+                  <div class="nm" title="Vaporwave sunset at mall">Vaporwave sunset at mall</div>
+                  <span class="c pin">7</span>
+                </div>
+                <div class="card">
+                  <div class="cv">
+                    <div class="ph inline-a-444_b-d0d0d0_c-888">
+                      <i class="pb"></i>
+                      <div class="pp">
+                        <i class="pk"></i><i class="pl"></i><i class="pl inline-width-70pct"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nm">Pink noise</div>
+                  <span class="c pin">6</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <ol>
+          <li>
+            <span class="c">1</span
+            ><span
+              ><b>New skin</b> copies the active skin, here Night drive, and opens the copy in the editor (S4). Its
+              tooltip says “Starts as a copy of Night drive”. <b>Import…</b> opens the import dialog (S3).</span
+            >
+          </li>
+          <li>
+            <span class="c">2</span
+            ><span
+              ><b>Built-in</b> skins come first. Their corner button copies the skin and is named “Copy Cassette”.</span
+            >
+          </li>
+          <li>
+            <span class="c">3</span
+            ><span
+              ><b>Custom skins</b> are listed in the order they were made. The count shows how close the 50 limit
+              is.</span
+            >
+          </li>
+          <li>
+            <span class="c">4</span
+            ><span
+              ><b>Active skin:</b> a thick border and a check badge. Each card is a toggle button. Clicking it makes
+              that skin active, and the page recolors at once. Screen readers announce it as “Night drive, pressed”.
+              Arrow keys don’t change the skin; Tab moves between cards.</span
+            >
+          </li>
+          <li>
+            <span class="c">5</span
+            ><span
+              ><b>Corner button</b> sits beside the card button, not inside it, so it can be reached with the keyboard.
+              On custom skins it’s a pencil named “Edit Lo-fi study”. It shows on hover and focus, and is always visible
+              on touch screens.</span
+            >
+          </li>
+          <li>
+            <span class="c">6</span
+            ><span><b>No cover:</b> a small window drawn in the skin’s own desk, bar and panel colors.</span>
+          </li>
+          <li>
+            <span class="c">7</span
+            ><span
+              ><b>Names</b> wrap to two lines of about 15 characters, which fits nearly every 24-character name. A name
+              that still doesn’t fit ends with an ellipsis, and the full name shows as a tooltip.</span
+            >
+          </li>
+        </ol>
+        <div class="decide">
+          <p><b>Spec changes to confirm</b></p>
+          <ul>
+            <li>
+              The spec says skins without a cover share one placeholder. Built-in skins have no cover, so all four would
+              look the same. Recommended: draw the placeholder in each skin’s own colors, as shown.
+            </li>
+            <li>Add the “Built-in” and “Custom skins” group labels and the “4 of 50” count to the spec.</li>
+            <li>Covers are square: shown at 132×132, best uploaded at 264×264.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- S2 -->
+    <section class="screen" id="s2">
+      <h2>S2 · Grid at the 50-skin limit</h2>
+      <div class="win">
+        <div class="tb"><span>nightcorify.exe — Settings</span><span class="ib">×</span></div>
+        <div class="cols">
+          <div class="nav">
+            <div class="h">Settings</div>
+            <span>Presets</span><span class="cur">Skins</span>
+          </div>
+          <div class="content">
+            <h3 class="ui">Skins</h3>
+            <div class="row">
+              <span class="btn off">+ New skin</span><span class="btn off">↓ Import…</span><span class="c">1</span>
+            </div>
+            <div class="notice">
+              <span class="light"></span
+              ><span>You have 50 custom skins, the most you can keep. Open a skin and delete it to add another.</span
+              ><span class="c">2</span>
+            </div>
+            <div class="group">
+              <div class="row"><span class="mute">Built-in</span></div>
+              <div class="grid">
+                <div class="card focus">
+                  <span class="state">focus</span>
+                  <div class="cv">
+                    <div class="ph inline-a-555_b-e6e6e6_c-999">
+                      <i class="pb"></i>
+                      <div class="pp">
+                        <i class="pk"></i><i class="pl"></i><i class="pl inline-width-70pct"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nm">Cassette</div>
+                  <span class="corner off">⧉</span>
+                </div>
+                <div class="card on">
+                  <div class="cv">
+                    <div class="ph inline-a-222_b-9a9a9a_c-444">
+                      <i class="pb"></i>
+                      <div class="pp">
+                        <i class="pk"></i><i class="pl"></i><i class="pl inline-width-70pct"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nm">Night drive</div>
+                  <span class="badge">✓</span>
+                </div>
+                <div class="card">
+                  <div class="cv">
+                    <div class="ph inline-a-3a3a3a_b-6e6e6e_c-ccc">
+                      <i class="pb"></i>
+                      <div class="pp">
+                        <i class="pk"></i><i class="pl"></i><i class="pl inline-width-70pct"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nm">Nightpunk</div>
+                </div>
+                <div class="card">
+                  <div class="cv">
+                    <div class="ph inline-a-777_b-f4f4f4_c-bbb">
+                      <i class="pb"></i>
+                      <div class="pp">
+                        <i class="pk"></i><i class="pl"></i><i class="pl inline-width-70pct"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nm">Ramune</div>
+                </div>
+              </div>
+            </div>
+            <div class="group">
+              <div class="row">
+                <span class="mute">Custom skins</span><span class="mute push">50 of 50</span><span class="c">3</span>
+              </div>
+              <div class="grid">
+                <div class="card">
+                  <div class="cv x"></div>
+                  <div class="nm">Ramune 2</div>
+                </div>
+                <div class="card">
+                  <div class="cv x"></div>
+                  <div class="nm">Lo-fi study</div>
+                </div>
+                <div class="card">
+                  <div class="cv x"></div>
+                  <div class="nm" title="Vaporwave sunset at mall">Vaporwave sunset at mall</div>
+                </div>
+                <div class="card">
+                  <div class="cv x"></div>
+                  <div class="nm">Pink noise</div>
+                </div>
+              </div>
+              <div class="fade"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <ol>
+          <li>
+            <span class="c">1</span
+            ><span
+              ><b>New skin</b>, <b>Import…</b> and every copy button are disabled. A disabled copy button still shows on
+              focus, so people can see it exists but can’t be used now.</span
+            >
+          </li>
+          <li>
+            <span class="c">2</span
+            ><span
+              >The notice sits under the toolbar, next to the buttons it explains, and stays as long as the limit is
+              reached. It says where deleting happens, because the grid has no delete button.</span
+            >
+          </li>
+          <li>
+            <span class="c">3</span
+            ><span>The count reads “50 of 50”. The page scrolls to show all 50 custom skins (13 rows).</span>
+          </li>
+        </ol>
+        <p>
+          Deleting only from the editor is fine for this version, because unsaved copies no longer pile up (S4). A way
+          to delete from the grid could come later.
+        </p>
+      </div>
+    </section>
+
+    <!-- S3 -->
+    <section class="screen" id="s3">
+      <h2>S3 · Import dialog</h2>
+      <div class="stack">
+        <div class="lbl inline-font-size-11px_color-var-note">a · No file yet</div>
+        <div class="backdrop">
+          <div class="dlg inline-width-440px_height-352px_display-flex_flex-direction-column">
+            <div class="tb"><span>Import skins</span></div>
+            <div class="bd inline-flex-1_min-height-0">
+              <p class="inline-margin-0">Choose a Nightcorify skin file (.json).</p>
+              <div
+                class="inline-flex-1_border-2px-dashed-var-soft_display-grid_place-content-center_justify-items-center_gap-8px"
+              >
+                <span>Drop a file here</span><span class="mute">or</span><span class="btn">Choose file…</span>
+              </div>
+              <div class="dlg-acts acts">
+                <span class="btn">Cancel</span><span class="btn p off">Import</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lbl inline-font-size-11px_color-var-note">
+          b · File read, Ramune unchecked by the user <span class="c">1</span>
+        </div>
+        <div class="backdrop">
+          <div class="dlg inline-width-440px_height-352px_display-flex_flex-direction-column">
+            <div class="tb"><span>Import skins</span></div>
+            <div class="bd inline-flex-1_min-height-0">
+              <div class="field inline-height-32px_justify-content-space-between">
+                <b>night-pack.json</b><span class="btn sm">Change file…</span>
+              </div>
+              <p class="inline-margin-0">
+                Your saved skins don’t change. A skin with a name that exists is added with a number.
+              </p>
+              <div class="inline-border-1-5px-solid-var-line_flex-1_min-height-0_overflow-hidden">
+                <div class="row inline-height-26px_padding-0-8px_border-bottom-1-5px-solid-var-soft">
+                  <span>▣</span><span class="mute">Skins in file</span>
+                </div>
+                <div class="row inline-height-26px_padding-0-8px_border-bottom-1px-solid-eee">
+                  <span>☑</span><span>Neon arcade</span>
+                </div>
+                <div class="row inline-height-26px_padding-0-8px_border-bottom-1px-solid-eee">
+                  <span>☑</span><span>Tape hiss</span>
+                </div>
+                <div class="row inline-height-26px_padding-0-8px_border-bottom-1px-solid-eee">
+                  <span>☐</span><span>Ramune</span
+                  ><span class="tag inline-font-size-11px" title="You already have a skin with this name">Exists</span>
+                </div>
+              </div>
+              <div class="acts">
+                <span class="btn">Cancel</span><span class="btn p">Import 2 skins</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lbl inline-font-size-11px_color-var-note">c · File rejected <span class="c">2</span></div>
+        <div class="backdrop">
+          <div class="dlg inline-width-440px_height-352px_display-flex_flex-direction-column">
+            <div class="tb"><span>Import skins</span></div>
+            <div class="bd inline-flex-1_min-height-0">
+              <p class="inline-margin-0">Choose a Nightcorify skin file (.json).</p>
+              <div
+                class="inline-flex-1_border-2px-dashed-var-line_display-grid_place-content-center_justify-items-center_gap-8px"
+              >
+                <span>Drop a file here</span><span class="mute">or</span><span class="btn">Choose file…</span>
+              </div>
+              <div class="err">
+                <span class="light"></span><span>“night-pack.json” has a damaged skin.</span>
+              </div>
+              <div class="acts">
+                <span class="btn">Cancel</span><span class="btn p off">Import</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lbl inline-font-size-11px_color-var-note">d · More than fit <span class="c">3</span></div>
+        <div class="backdrop">
+          <div class="dlg inline-width-440px_height-352px_display-flex_flex-direction-column">
+            <div class="tb"><span>Import skins</span></div>
+            <div class="bd inline-flex-1_min-height-0">
+              <div class="field inline-height-32px_justify-content-space-between">
+                <b>night-pack.json</b><span class="btn sm">Change file…</span>
+              </div>
+              <div class="inline-border-1-5px-solid-var-line_flex-1_min-height-0_overflow-hidden">
+                <div class="row inline-height-26px_padding-0-8px_border-bottom-1-5px-solid-var-soft">
+                  <span>☑</span><span class="mute">Skins in file</span>
+                </div>
+                <div class="row inline-height-26px_padding-0-8px_border-bottom-1px-solid-eee">
+                  <span>☑</span><span>Neon arcade</span>
+                </div>
+                <div class="row inline-height-26px_padding-0-8px_border-bottom-1px-solid-eee">
+                  <span>☑</span><span>Tape hiss</span>
+                </div>
+                <div class="row inline-height-26px_padding-0-8px_border-bottom-1px-solid-eee">
+                  <span>☑</span><span>Ramune</span
+                  ><span class="tag inline-font-size-11px" title="You already have a skin with this name">Exists</span>
+                </div>
+              </div>
+              <div class="err">
+                <span class="light"></span><span>Only 1 more skin fits. Select 1, or delete skins first.</span>
+              </div>
+              <div class="acts">
+                <span class="btn">Cancel</span><span class="btn p off">Import 3 skins</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lbl inline-font-size-11px_color-var-note">e · Back on the grid</div>
+        <div class="sheet">
+          <div class="row">
+            <span class="btn">+ New skin</span><span class="btn">↓ Import…</span>
+          </div>
+          <div class="notice">
+            <span class="light live"></span><span>Imported “Neon arcade” and “Tape hiss”.</span>
+          </div>
+          <div class="lbl inline-margin-8px-0-12px">f · Empty state, before any custom skins exist</div>
+          <div class="group">
+            <div class="row">
+              <span class="mute">Custom skins</span><span class="mute push">0 of 50</span>
+            </div>
+            <div class="mute inline-border-1-5px-dashed-var-soft_padding-18px_text-align-center">
+              No custom skins yet. Use New skin or import a file.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <p>
+          <b>Import…</b> opens this dialog, built like the preset import dialog: same size (440×352), drop zone, “Choose
+          file…”/“Change file…”, a table of what’s in the file, and Cancel plus a primary button that counts the
+          selection.
+        </p>
+        <ol>
+          <li>
+            <span class="c">1</span
+            ><span
+              >Every skin in the file is selected at first. A name you already have gets an
+              <b>Exists</b> tag and is imported with a number. The button reads “Import 2 skins”, “Reading file…” while
+              reading and “Importing…” while saving.</span
+            >
+          </li>
+          <li>
+            <span class="c">2</span
+            ><span
+              >If any part of the file fails validation, the whole file is rejected, as with preset files: no table, and
+              the error under the drop zone. Other reasons: “Couldn’t read “night-pack.json”. Try again.”, “… is larger
+              than 3 MB.”, “… isn’t a skin file.”, “… has no skins.”</span
+            >
+          </li>
+          <li>
+            <span class="c">3</span
+            ><span
+              >When the selection would pass 50 custom skins, Import is disabled and the dialog says how many fit.
+              Unchecking skins clears it.</span
+            >
+          </li>
+        </ol>
+        <p>
+          (e) After importing, the dialog closes and the grid shows the success notice, naming up to 3 skins (“Imported
+          5 skins.” beyond that). Imported cards are briefly highlighted. The notice hides after 5 seconds.
+        </p>
+        <p>A failed save inside the dialog reads “Couldn’t import skins. Try again.”</p>
+      </div>
+    </section>
+
+    <!-- S4 -->
+    <section class="screen" id="s4">
+      <h2>S4 · Editor</h2>
+      <div class="win">
+        <div class="tb"><span>nightcorify.exe — Settings</span><span class="ib">×</span></div>
+        <div class="cols">
+          <div class="nav">
+            <div class="h">Settings</div>
+            <span>Presets</span><span class="cur">Skins</span>
+          </div>
+          <div class="content">
+            <div class="row"><span class="link">← Skins</span><span class="c">1</span></div>
+            <div class="row">
+              <h3 class="ui">Edit “Ramune 2”</h3>
+              <span class="tag">✓ Active</span><span class="c">2</span>
+            </div>
+            <div class="row">
+              <span class="btn p">Save</span><span class="mute status">● Unsaved changes</span
+              ><span class="btn">Discard</span><span class="c">3</span> <span class="push"></span
+              ><span class="btn">↑ Export</span><span class="btn">Delete…</span>
+            </div>
+            <div class="ed">
+              <div class="stack inline-gap-14px">
+                <div class="stack inline-gap-4px">
+                  <span class="lab">Name</span>
+                  <div class="field">Ramune 2<span class="push hint">8/24</span></div>
+                </div>
+                <div class="roles">
+                  <div class="row"><span class="lab">Colors</span><span class="c">4</span></div>
+                  <div class="gl">Window</div>
+                  <div class="role">
+                    <span class="sw inline-background-bdbdbd"></span><span>desk</span><span></span
+                    ><span class="field">#f2a0c8</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-e1e1e1"></span><span>chrome</span><span></span
+                    ><span class="field">#e8dce8</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-272727"></span><span>bar</span><span></span
+                    ><span class="field">#4a1040</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-f6f6f6"></span><span>bar text</span><span></span
+                    ><span class="field">#fdf2f8</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-f6f6f6"></span><span>title</span><span></span
+                    ><span class="field">#fdf2f8</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-000000"></span><span>line</span><span></span
+                    ><span class="field">#000000</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-3d3d3d"></span><span>drop</span><span></span
+                    ><span class="field">#831843</span>
+                  </div>
+                  <div class="gl">Panel</div>
+                  <div class="role">
+                    <span class="sw inline-background-272727"></span><span>panel</span><span></span
+                    ><span class="field">#4a1040</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-e1e1e1"></span><span>text</span><span></span
+                    ><span class="field">#e8dce8</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-818181"></span><span>shade</span><span></span
+                    ><span class="field">#8a7a8a</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-212121"></span><span>groove</span><span></span
+                    ><span class="field">#2a1a2a</span>
+                  </div>
+                  <div class="gl">Controls</div>
+                  <div class="role">
+                    <span class="sw inline-background-f6f6f6"></span><span>button</span><span></span
+                    ><span class="field">#fdf2f8</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-272727"></span><span>ink</span><span></span
+                    ><span class="field">#4a1040</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-dfdfdf"></span><span>bevel</span><span></span
+                    ><span class="field">#fbcfe8</span>
+                  </div>
+                  <div class="role inline-position-relative">
+                    <span class="sw inline-background-a1a1a1"></span><span>on <span class="c">5</span></span
+                    ><span class="rv">↺</span><span class="field">#f472b6</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-272727"></span><span>on-ink</span><span></span
+                    ><span class="field">#4a1040</span>
+                  </div>
+                  <div class="role inline-position-relative">
+                    <span class="sw inline-background-c5c5c5 ring"></span><span>thumb <span class="c">6</span></span
+                    ><span></span><span class="field">#f9a8d4</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-d8d8d8"></span><span>focus</span><span></span
+                    ><span class="field">#a7f3d0</span>
+                  </div>
+                  <div class="gl">Status</div>
+                  <div class="role">
+                    <span class="sw inline-background-bdbdbd"></span><span>live</span><span></span
+                    ><span class="field">#6ee7b7</span>
+                  </div>
+                  <div class="role">
+                    <span class="sw inline-background-c6c6c6"></span><span>notice</span><span></span
+                    ><span class="field">#fdba74</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stack inline-gap-14px">
+                <div class="row inline-align-items-flex-start_gap-12px_flex-wrap-nowrap">
+                  <div class="card inline-width-132px_flex-none">
+                    <div class="cv x"></div>
+                    <div class="nm">Ramune 2</div>
+                  </div>
+                  <div class="stack inline-gap-6px_flex-1_min-width-0_align-items-flex-start">
+                    <span class="lab">Cover <span class="c">8</span></span><span class="btn sm">Choose image…</span
+                    ><span class="btn sm">Remove</span
+                    ><span class="hint">Shown at 132×132, best at 264×264. PNG, JPEG, GIF or WebP, up to 1 MB.</span>
+                  </div>
+                </div>
+                <div class="sticky">
+                  <div class="row">
+                    <span class="lab">Popup preview</span><span class="c">7</span>
+                  </div>
+                  <div class="row">
+                    <span>Banner</span><span class="push"></span><span class="btn sm">Choose image…</span
+                    ><span class="btn sm">Remove</span>
+                  </div>
+                  <div class="hint">Shown at 328×78, best at 656×156. PNG, JPEG, GIF or WebP, up to 1 MB.</div>
+                  <div class="desk">
+                    <div class="aw">
+                      <div class="tb">
+                        <span>nightcorify.exe</span><span><span class="ib">≡</span> <span class="ib">⏻</span></span>
+                      </div>
+                      <div class="x inline-height-80px_border-1-5px-solid-var-line"></div>
+                      <div class="field inline-justify-content-space-between">
+                        <span>Late night drive</span><span>▾</span>
+                      </div>
+                      <div class="box">
+                        <div class="slider">
+                          <span>Speed</span><span class="groove"><i class="hl"></i></span><span>1.25×</span>
+                        </div>
+                        <div class="slider">
+                          <span>Pitch</span><span class="groove"><i class="hl inline-left-65pct"></i></span
+                          ><span>+4 st</span>
+                        </div>
+                      </div>
+                      <div class="box inline-flex-direction-row_align-items-center">
+                        <span class="ttl">Tape</span><span class="push"></span><span class="btn sm p">On</span>
+                      </div>
+                      <div class="row"><span class="btn sm ring">+ Add effect</span></div>
+                      <div class="row">
+                        <span class="light live"></span><span>Playing this tab</span>
+                      </div>
+                      <div class="row">
+                        <span class="light"></span><span>Couldn’t load presets</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <ol>
+          <li>
+            <span class="c">1</span
+            ><span
+              ><b>← Skins</b> goes back to the grid. Focus returns to the card that was edited. For a dropped copy, it
+              returns to the New skin or copy button that made it. After a delete, it goes to the next card, or to the
+              Custom skins label if none are left. With unsaved changes, ← Skins, the settings nav and the title bar’s ×
+              all open the Unsaved changes dialog first (S6).</span
+            >
+          </li>
+          <li>
+            <span class="c">2</span
+            ><span
+              ><b>Heading</b> names the skin and takes focus when the editor opens.
+              <b>Active</b> shows when this is the active skin, so it’s clear that saving will restyle the open
+              popups.</span
+            >
+          </li>
+          <li>
+            <span class="c">3</span
+            ><span
+              ><b>Toolbar</b>, sticky while the colors scroll. Save and Discard are disabled until something changes.
+              The status text sits between them at a fixed width, so Discard isn’t right next to Save and doesn’t move
+              when the text changes. Discard puts back the last saved version and stays in the editor. Export and
+              Delete… are on the right, like the preset manager’s toolbar.</span
+            >
+          </li>
+          <li>
+            <span class="c">4</span
+            ><span
+              ><b>Colors:</b> 20 roles in four groups. The swatch opens the browser’s color picker; its name is “desk
+              color”. The hex field is named “desk hex” and accepts typed or pasted values.</span
+            >
+          </li>
+          <li>
+            <span class="c">5</span
+            ><span
+              ><b>↺</b> appears only on roles changed since the last save, and puts back the saved color. Its tooltip
+              shows the saved value.</span
+            >
+          </li>
+          <li>
+            <span class="c">6</span
+            ><span
+              ><b>Where a role shows:</b> hovering or focusing a role outlines it in the preview. Here, focusing thumb
+              outlines both slider thumbs. This is how people learn what “on”, “ink” or “bevel” mean.</span
+            >
+          </li>
+          <li>
+            <span class="c">7</span
+            ><span
+              ><b>Popup preview</b> is drawn as the popup is built: desk around the window, a chrome window with a drop
+              shadow, the title bar, then the banner strip, the preset picker, the sliders and an effect unit, whose
+              title uses the title role. A focus ring around + Add effect and a notice light are added, so every role
+              appears somewhere. It isn’t interactive. Only the preview is sticky; it stays in view while the colors
+              scroll.</span
+            >
+          </li>
+          <li>
+            <span class="c">8</span
+            ><span
+              ><b>Both images</b> sit in this column, each next to where it’s shown: the cover as its grid card, the
+              banner as the strip under the preview’s title bar. The cover comes first and scrolls away, which keeps the
+              sticky part short. The card’s name updates as the name is typed.</span
+            >
+          </li>
+        </ol>
+        <p>
+          <b>New copies</b> (from New skin or a copy button) stay drafts until their first save, so a copy that’s never
+          saved isn’t stored and doesn’t count toward the limit. Save is enabled from the start, and the status reads
+          “New copy, not saved yet”. Delete… is hidden until the first save. Discard puts back the copied skin’s colors
+          and stays. Leaving an unchanged copy drops it without asking; leaving a changed one opens S6.
+        </p>
+        <p>
+          <b>Export</b> downloads what’s on screen, unsaved changes included. It’s disabled while the name is empty.
+        </p>
+        <p>
+          <b>Keyboard order:</b> Name, then the image column (cover, banner), then Colors, so the images don’t come
+          after 40 color fields. The page reserves room for the sticky toolbar, so it never covers the focused field.
+        </p>
+        <p>
+          Closing the browser tab shows only the browser’s own “Leave site?” prompt, and only while there are unsaved
+          changes. Below the 640px breakpoint the preview stacks above the colors and stops being sticky.
+        </p>
+        <div class="decide">
+          <p><b>Spec change to confirm</b></p>
+          <ul>
+            <li>
+              The spec has the whole settings page show the draft colors. A draft with text the same color as panel
+              would make Save and the hex fields unreadable. Recommended: draft colors go only to the preview and the
+              window frame (desk, title bar, nav). The form keeps the active skin’s colors. Either way, low-contrast
+              pairs get a warning (S5).
+            </li>
+            <li>Add the focus ring and notice light to the preview’s contents.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- S5 -->
+    <section class="screen" id="s5">
+      <h2>S5 · Editor states</h2>
+      <div class="sheet">
+        <div>
+          <div class="lbl">Cover · no image, image chosen, file rejected</div>
+          <div class="row inline-align-items-flex-start_gap-24px">
+            <div class="stack inline-gap-6px_width-132px">
+              <div class="card">
+                <div class="cv">
+                  <div class="ph inline-a-444_b-d0d0d0_c-888">
+                    <i class="pb"></i>
+                    <div class="pp"><i class="pk"></i><i class="pl"></i></div>
+                  </div>
+                </div>
+                <div class="nm">Pink noise</div>
+              </div>
+              <div class="stack inline-gap-6px_align-items-flex-start">
+                <span class="btn sm">Choose image…</span><span class="btn sm off">Remove</span>
+              </div>
+            </div>
+            <div class="stack inline-gap-6px_width-132px">
+              <div class="card">
+                <div class="cv x"></div>
+                <div class="nm">Ramune 2</div>
+              </div>
+              <div class="stack inline-gap-6px_align-items-flex-start">
+                <span class="btn sm">Choose image…</span><span class="btn sm">Remove</span>
+              </div>
+            </div>
+            <div class="stack inline-gap-6px_width-260px">
+              <div class="card inline-width-132px">
+                <div class="cv x"></div>
+                <div class="nm">Ramune 2</div>
+              </div>
+              <div class="stack inline-gap-6px_align-items-flex-start">
+                <span class="btn sm">Choose image…</span><span class="btn sm">Remove</span>
+              </div>
+              <div class="err">
+                <span class="light"></span><span>“poster.png” is larger than 1 MB. The cover didn’t change.</span>
+              </div>
+            </div>
+          </div>
+          <p class="mute">
+            A rejected file keeps the previous image. Wrong type: “notes.pdf” isn’t a PNG, JPEG, GIF or WebP image. The
+            banner works the same way, with its errors under its own buttons.
+          </p>
+        </div>
+        <div>
+          <div class="lbl">Banner · no image</div>
+          <div class="desk inline-padding-bottom-0">
+            <div class="aw inline-box-shadow-none_border-bottom-0">
+              <div class="tb">
+                <span>nightcorify.exe</span><span><span class="ib">≡</span> <span class="ib">⏻</span></span>
+              </div>
+              <div
+                class="inline-height-80px_border-1-5px-solid-var-line_background-272727_color-ddd_display-flex_align-items-center_justify-content-center"
+              >
+                panel color
+              </div>
+            </div>
+          </div>
+          <p class="mute">
+            With no banner, the strip is filled with the panel color, exactly as in the popup. The popup never changes
+            height.
+          </p>
+        </div>
+        <div>
+          <div class="lbl">Hex field · invalid, and a low-contrast pair</div>
+          <div class="row inline-align-items-flex-start_gap-40px">
+            <div class="inline-width-196px">
+              <div class="role">
+                <span class="sw inline-background-a1a1a1"></span><span>on</span><span></span
+                ><span class="field bad">#f472b</span>
+              </div>
+              <div class="err inline-margin-top-4px">
+                <span class="light"></span><span>Use a hex color like #f472b6.</span>
+              </div>
+            </div>
+            <div class="inline-width-196px">
+              <div class="role">
+                <span class="sw inline-background-2a2a2a"></span><span>text</span><span class="rv">↺</span
+                ><span class="field">#4f1545</span>
+              </div>
+              <div class="err inline-margin-top-4px">
+                <span class="light"></span><span>Text is hard to read on panel.</span>
+              </div>
+            </div>
+          </div>
+          <p class="mute">
+            Accepted: 3 or 6 digits, with or without “#”, any case, spaces around it. On leaving the field the value is
+            shown as 6 lowercase digits, and an invalid value goes back to the last valid one. The contrast warning
+            appears under the role that was changed, for text on panel, bar text on bar, ink on button and on-ink on on.
+            It never blocks saving.
+          </p>
+        </div>
+        <div>
+          <div class="lbl">
+            Name · empty, and taken (editing “Night drive 2”, with Ramune and Ramune 2 already saved)
+          </div>
+          <div class="row inline-align-items-flex-start_gap-40px">
+            <div class="stack inline-gap-4px_width-196px">
+              <span class="lab">Name</span>
+              <div class="field bad"><span class="push hint">0/24</span></div>
+              <div class="err"><span class="light"></span><span>Enter a name to save.</span></div>
+            </div>
+            <div class="stack inline-gap-4px_width-196px">
+              <span class="lab">Name</span>
+              <div class="field">Ramune<span class="push hint">6/24</span></div>
+              <span class="hint">Will be saved as “Ramune 3”.</span>
+            </div>
+          </div>
+          <p class="mute">
+            Save and Export are disabled while the name is empty. The counter shows the 24-character limit, as the
+            preset rename field does. A taken name gets a number when saved, and the hint says so first, so nothing
+            changes silently. The check ignores the skin’s own saved name.
+          </p>
+        </div>
+        <div>
+          <div class="lbl">Save failed</div>
+          <div class="row">
+            <span class="btn p">Save</span><span class="mute status">● Unsaved changes</span
+            ><span class="btn">Discard</span><span class="push"></span><span class="btn">↑ Export</span
+            ><span class="btn">Delete…</span>
+          </div>
+          <div class="notice inline-margin-top-8px">
+            <span class="light"></span><span>Couldn’t save “Ramune 2”. Try again.</span>
+          </div>
+          <p class="mute">
+            Shows under the toolbar and keeps the draft. An export that fails reads “Couldn’t export “Ramune 2”. Try
+            again.”
+          </p>
+        </div>
+      </div>
+      <div class="notes">
+        <p>
+          The states the editor needs besides its default (S4). Every error appears next to what it’s about, with a
+          notice light.
+        </p>
+      </div>
+    </section>
+
+    <!-- S6 -->
+    <section class="screen" id="s6">
+      <h2>S6 · Dialogs</h2>
+      <div class="stack">
+        <div class="backdrop">
+          <div class="dlg">
+            <div class="tb"><span>Unsaved changes</span></div>
+            <div class="bd">
+              <p class="inline-margin-0">Save changes to “Ramune 2” before leaving?</p>
+              <div class="acts">
+                <span class="btn">Keep editing</span><span class="btn">Discard</span><span class="btn p">Save</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="backdrop">
+          <div class="dlg">
+            <div class="tb"><span>Delete skin</span></div>
+            <div class="bd">
+              <p class="inline-margin-0">Delete “Ramune 2”? You can’t undo this.</p>
+              <p class="inline-margin-0">It’s your active skin, so Cassette becomes active.</p>
+              <div class="acts">
+                <span class="btn">Cancel</span><span class="btn p">Delete skin</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <p>
+          <b>Unsaved changes</b> opens from ← Skins, the settings nav and the title bar’s ×, only when something
+          changed. Save and Discard then go where the person was heading. For a new copy, Discard drops the copy. Keep
+          editing, Esc and a click on the backdrop close the dialog and stay.
+        </p>
+        <p>
+          With an empty name, Save is disabled and the dialog adds “Enter a name to save.” If saving fails, the dialog
+          closes and the editor shows “Couldn’t save” (S5).
+        </p>
+        <p>
+          <b>Delete skin</b> opens from Delete… in the editor. The second line shows only when the skin being deleted is
+          the active one. If deleting fails, the dialog stays open and adds “Couldn’t delete “Ramune 2”. Try again.”, as
+          the preset dialogs do. After deleting, the grid shows “Deleted “Ramune 2”.”
+        </p>
+        <p>
+          Both use the preset manager’s dialog style: a title bar, actions on the right, and the primary action last.
+        </p>
+      </div>
+    </section>
+  </body>
+</html>

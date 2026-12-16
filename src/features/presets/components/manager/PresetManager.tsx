@@ -1,19 +1,19 @@
-import { useEffect, useId, useState, type JSX } from 'react';
+import { useId, useState, type JSX } from 'react';
 import { downloadPresets } from '@/features/presets/preset-json';
 import { usePresetManager } from '@/features/presets/hooks/use-preset-manager';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
-import { NoticeMessage, StatusLight } from '@/components/StatusLight';
+import { NoticeMessage } from '@/components/StatusLight';
+import { SuccessNotice, useSuccessNotice } from '@/components/SuccessNotice';
 import { DeletePresetsDialog } from './DeletePresetsDialog';
 import { ImportPresetsDialog } from './ImportPresetsDialog';
 import { PresetTable } from './PresetTable';
 import { RenamePresetField } from './RenamePresetField';
 import { ResetPresetsDialog } from './ResetPresetsDialog';
 
-const successNoticeMs = 5000;
 const dialogKind = { import: 'import', delete: 'delete', reset: 'reset' } as const;
 type DialogKind = (typeof dialogKind)[keyof typeof dialogKind];
-interface SuccessNotice {
+interface PresetNotice {
   action: 'Imported' | 'Exported' | 'Deleted';
   count: number;
   highlighted?: ReadonlySet<string> | undefined;
@@ -31,19 +31,13 @@ export function PresetManager(): JSX.Element {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [editingKey, setEditingKey] = useState<string>();
   const [dialog, setDialog] = useState<DialogKind>();
-  const [notice, setNotice] = useState<SuccessNotice | undefined>();
+  const [notice, setNotice] = useSuccessNotice<PresetNotice>();
   const [exportError, setExportError] = useState<string>();
   const [renameError, setRenameError] = useState<string>();
 
   const ready = loaded === true;
   const selection = presets.filter(({ key }) => selected.has(key));
   const count = selection.length;
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(undefined), successNoticeMs);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
 
   function closeDialog(kind: DialogKind) {
     setDialog((current) => (current === kind ? undefined : current));
@@ -78,7 +72,7 @@ export function PresetManager(): JSX.Element {
       </h2>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button size="large" icon="import" disabled={!ready} onClick={() => setDialog(dialogKind.import)}>
-          Import&hellip;
+          Import…
         </Button>
         <div className="ml-auto flex items-center gap-2">
           {count > 0 && <span>{count} selected</span>}
@@ -113,20 +107,15 @@ export function PresetManager(): JSX.Element {
           />
         )}
       />
-      <output>
-        {notice ? (
-          <span className="border-shade mt-2 flex items-start gap-2 border border-r-white border-b-white px-2 py-1">
-            <StatusLight mode="live" />
-            {notice.action} {notice.count} {notice.count === 1 ? 'preset' : 'presets'}.
-          </span>
-        ) : null}
-      </output>
+      <SuccessNotice>
+        {notice ? `${notice.action} ${notice.count} ${notice.count === 1 ? 'preset' : 'presets'}.` : null}
+      </SuccessNotice>
       <div role="alert">
         {loaded === false && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <NoticeMessage>Couldn’t load presets. Reset them to keep saving.</NoticeMessage>
             <Button size="large" icon="delete" className="ml-auto" onClick={() => setDialog(dialogKind.reset)}>
-              Reset presets&hellip;
+              Reset presets…
             </Button>
           </div>
         )}

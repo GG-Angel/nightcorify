@@ -25,13 +25,10 @@ const extensionConfig: UserConfig = defineConfig({
   imports: false,
   manifestVersion: 3,
   modules: ['@wxt-dev/auto-icons'],
-  autoIcons: {
-    baseIconPath: fileURLToPath(new URL('./public/neko.png', import.meta.url)),
-  },
   manifest: ({ browser }) => {
     const manifest: UserManifest = {
       name: 'Nightcorify',
-      permissions: ['activeTab', 'scripting', 'storage'],
+      permissions: ['activeTab', 'scripting', 'storage', 'unlimitedStorage'],
       minimum_chrome_version: browser === 'chrome' ? String(minVersions.chrome) : undefined,
     };
     if (browser === firefox) {
