@@ -18,7 +18,7 @@ export function OptionsApp(): JSX.Element {
   const { id: current, Content } = useOptionsSection();
 
   return (
-    <AppWindow className="mx-auto flex min-h-120 max-w-240 flex-col">
+    <AppWindow className="mx-auto flex max-h-[calc(100dvh-3rem)] min-h-120 max-w-240 flex-col">
       <TitleBar
         actions={
           <Button size="icon" aria-label="Close settings" title="Close settings" onClick={() => leave(closeSettings)}>
@@ -28,7 +28,7 @@ export function OptionsApp(): JSX.Element {
       >
         <h1>nightcorify.exe — Settings</h1>
       </TitleBar>
-      <div className="grid flex-1 grid-cols-1 grid-rows-[auto_1fr] sm:grid-cols-[160px_minmax(0,1fr)] sm:grid-rows-none">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] sm:grid-cols-[160px_minmax(0,1fr)] sm:grid-rows-none">
         <nav
           aria-label="Settings sections"
           className="border-shade flex flex-col gap-1 border-b px-2 pt-4 pb-2 sm:border-r sm:border-b-0"
@@ -52,7 +52,7 @@ export function OptionsApp(): JSX.Element {
             </a>
           ))}
         </nav>
-        <div className="flex min-w-0 flex-col p-4">
+        <div className="mt-1 flex min-h-0 min-w-0 flex-col overflow-y-auto p-4 pt-3">
           <Content />
         </div>
       </div>

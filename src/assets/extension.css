@@ -97,6 +97,22 @@ body {
     font-synthesis: none;
   }
 
+  @supports (-moz-appearance: none) {
+    :root {
+      scrollbar-color: var(--color-shade) transparent;
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-shade);
+  }
+
   :is(button, select):not(:disabled) {
     @apply cursor-pointer;
   }
