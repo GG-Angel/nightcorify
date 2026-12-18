@@ -12,6 +12,7 @@ import { Download } from 'pixelarticons/react/Download.js';
 import { ExternalLink } from 'pixelarticons/react/ExternalLink.js';
 import { Folder } from 'pixelarticons/react/Folder.js';
 import { MoreVertical } from 'pixelarticons/react/MoreVertical.js';
+import { Music } from 'pixelarticons/react/Music.js';
 import { Plus } from 'pixelarticons/react/Plus.js';
 import { Pencil } from 'pixelarticons/react/Pencil.js';
 import { Power } from 'pixelarticons/react/Power.js';
@@ -58,7 +59,8 @@ export type PixelIconName =
   | 'reset'
   | 'save'
   | 'saveAs'
-  | 'init';
+  | 'init'
+  | 'music';
 
 const icons: Record<PixelIconName, IconEntry> = {
   menu: { icon: TextAlignJustify, gridOffset: { x: 0, y: 1 } },
@@ -85,6 +87,7 @@ const icons: Record<PixelIconName, IconEntry> = {
   save: { icon: Save },
   saveAs: { icon: Copy },
   init: { icon: Refresh, gridOffset: { x: 1, y: 0 } },
+  music: { icon: Music },
 };
 
 type PixelIconProps = Readonly<{ name: PixelIconName; className?: string }>;

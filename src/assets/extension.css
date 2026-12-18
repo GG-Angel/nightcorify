@@ -125,3 +125,11 @@ body {
     @apply outline-2 outline-offset-2 outline-focus outline-dotted;
   }
 }
+
+@utility icon-recycle-bin {
+  mask: url('@hackernoon/pixel-icon-library/icons/SVG/regular/trash-alt.svg') center / contain no-repeat;
+}
+
+@utility icon-github {
+  mask: url('@hackernoon/pixel-icon-library/icons/SVG/brands/github.svg') center / contain no-repeat;
+}

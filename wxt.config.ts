@@ -18,6 +18,7 @@ const licenses = {
   'scheduler.txt': 'scheduler/LICENSE',
   'clsx.txt': 'clsx/license',
   'tailwind-merge.txt': 'tailwind-merge/LICENSE.md',
+  'pixel-icon-library.txt': '@hackernoon/pixel-icon-library/LICENSE',
 };
 
 const extensionConfig: UserConfig = defineConfig({

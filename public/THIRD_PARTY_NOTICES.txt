@@ -37,7 +37,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Artwork and fonts in the popup:
+Artwork and fonts in the popup and settings:
 
 - miku.png: Hatsune Miku, © Crypton Future Media, Inc. 2007, licensed under a
   CC BY-NC (https://creativecommons.org/licenses/by-nc/3.0/). Original
@@ -50,3 +50,7 @@ Artwork and fonts in the popup:
 - fonts/DepartureMono-Regular.woff2: "Departure Mono" 1.500 by Helena Zhang
   (https://departuremono.com), licensed under the SIL Open Font License 1.1.
   Its license is in fonts/DepartureMono-LICENSE.txt.
+- trash-alt.svg and github.svg: from the Pixel Icon Library by HackerNoon
+  (https://github.com/hackernoon/pixel-icon-library), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Its code license is in
+  licenses/pixel-icon-library.txt.
