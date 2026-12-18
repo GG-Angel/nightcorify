@@ -47,6 +47,16 @@ const skinFile = (name: string, contents: unknown) => ({
   buffer: Buffer.from(JSON.stringify(contents)),
 });
 
+async function leaveWithUnsavedChanges(page: Page) {
+  await page.getByRole('button', { name: 'New skin' }).click();
+  await page.getByLabel('desk', { exact: true }).fill('#123456');
+  await page.getByRole('link', { name: 'Presets', exact: true }).click();
+
+  const dialog = page.getByRole('alertdialog', { name: 'Unsaved changes' });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 test.describe('skin manager', () => {
   test('chooses a skin from the grid and recolors the page', async ({ skins }) => {
     await card(skins, 'Ramune').click();
@@ -72,19 +82,18 @@ test.describe('skin manager', () => {
     expect((await stored(skins)).active).toBeUndefined();
   });
 
-  test('asks before leaving unsaved changes', async ({ skins }) => {
-    await skins.getByRole('button', { name: 'New skin' }).click();
-    await skins.getByLabel('desk', { exact: true }).fill('#123456');
-    const dialog = skins.getByRole('alertdialog', { name: 'Unsaved changes' });
-
-    await skins.getByRole('link', { name: 'Presets', exact: true }).click();
-    await expect(dialog).toBeVisible();
+  test('keeps editing when leaving with unsaved changes is cancelled', async ({ skins }) => {
+    const dialog = await leaveWithUnsavedChanges(skins);
     await dialog.getByRole('button', { name: 'Keep editing' }).click();
+
     await expect(dialog).toBeHidden();
     await expect(skins).toHaveURL(/#skins$/);
+  });
 
-    await skins.getByRole('link', { name: 'Presets', exact: true }).click();
+  test('discards unsaved changes when leaving', async ({ skins }) => {
+    const dialog = await leaveWithUnsavedChanges(skins);
     await dialog.getByRole('button', { name: 'Discard', exact: true }).click();
+
     await expect(skins).toHaveURL(/#preset-manager$/);
     await expect.poll(() => deskColor(skins)).toBe(cassette.colors.desk);
     expect((await stored(skins)).custom).toEqual([]);

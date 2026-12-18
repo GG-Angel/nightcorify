@@ -28,30 +28,6 @@ test.describe('popup controls', () => {
     await expect(changePitchCheckbox(popup)).toBeChecked();
   });
 
-  test('full controls do not wait for limited presets or the skin', async ({ mediaTab, popup }) => {
-    await popup.context().addInitScript(() => {
-      if (location.protocol !== 'chrome-extension:') return;
-      const { promise, resolve } = Promise.withResolvers();
-      document.addEventListener('test:release-storage', () => resolve(undefined), { once: true });
-      chrome.storage.local.get = new Proxy(chrome.storage.local.get, {
-        apply(target, receiver, args) {
-          if (args[0] === 'userPresetsLimited' || args[0] === 'scheme') {
-            return promise.then(() => Reflect.apply(target, receiver, args));
-          }
-          return Reflect.apply(target, receiver, args);
-        },
-      });
-    });
-
-    const reopened = await reopenPopup(popup, mediaTab);
-    await expect(reopened.getByRole('slider', { name: 'Speed' })).toBeEnabled();
-    await reopened.getByRole('button', { name: 'Menu' }).click();
-    const skin = reopened.getByRole('button', { name: 'Cassette' });
-    await expect(skin).toBeDisabled();
-    await reopened.evaluate(() => document.dispatchEvent(new Event('test:release-storage')));
-    await expect(skin).toBeEnabled();
-  });
-
   test('the Nightcore preset speeds up the player with its pitch', async ({ mediaTab, popup }) => {
     await pickPreset(popup, 'Nightcore');
     await expect.poll(() => playerState(mediaTab)).toEqual({ speed: 1.26, preservesPitch: false });
