@@ -15,15 +15,13 @@ export function guardLeaving(next: LeaveGuard): () => void {
   return releaseGuard;
 }
 
-export function holdLeaving(go: () => void): boolean {
-  if (!guard) return false;
+export function leave(go: () => void): void {
+  if (!guard) {
+    go();
+    return;
+  }
   guard(() => {
     releaseGuard();
     go();
   });
-  return true;
-}
-
-export function leave(go: () => void): void {
-  if (!holdLeaving(go)) go();
 }

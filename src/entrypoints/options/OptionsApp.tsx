@@ -4,13 +4,13 @@ import { PixelIcon } from '@/components/PixelIcon';
 import { Button } from '@/components/Button';
 import { closeOptionsTab } from '@/extension/close-options-tab';
 import { useExtensionSkin } from '@/features/skins/hooks/use-skins';
-import { holdLeaving, leave } from '@/lib/leave-guard';
+import { leave } from '@/lib/leave-guard';
 import { warn } from '@/lib/log';
-import { useOptionsSection } from './hooks/use-options-section';
 import { optionsSections } from './sections/options-sections';
 import { DesktopIcon } from '@/components/DesktopIcon';
 import { Taskbar } from '@/components/Taskbar';
 import type { JSX } from 'react';
+import { NavLink, Outlet } from 'react-router';
 
 function closeSettings() {
   void closeOptionsTab().catch((error: unknown) => warn('Could not close settings.', error));
@@ -18,7 +18,6 @@ function closeSettings() {
 
 export function OptionsApp(): JSX.Element {
   useExtensionSkin();
-  const { id: current, Content } = useOptionsSection();
 
   return (
     <>
@@ -43,25 +42,17 @@ export function OptionsApp(): JSX.Element {
           >
             <p className="tracking-heading mb-2 px-2 uppercase">Settings</p>
             {optionsSections.map(({ id, label }) => (
-              <a
+              <NavLink
                 key={id}
-                href={`#${id}`}
-                aria-current={id === current ? 'page' : undefined}
-                onClick={(event) => {
-                  if (id === current) return;
-                  const open = () => {
-                    window.location.hash = id;
-                  };
-                  if (holdLeaving(open)) event.preventDefault();
-                }}
+                to={id}
                 className="hover:bg-on/12 aria-[current=page]:bg-on aria-[current=page]:text-on-ink aria-[current=page]:shadow-key-pressed aria-[current=page]:inset-ring-line flex h-7 items-center px-2 aria-[current=page]:inset-ring"
               >
                 {label}
-              </a>
+              </NavLink>
             ))}
           </nav>
           <div className="mt-1 flex min-h-0 min-w-0 flex-col overflow-y-auto p-4 pt-3">
-            <Content />
+            <Outlet />
           </div>
         </div>
       </AppWindow>

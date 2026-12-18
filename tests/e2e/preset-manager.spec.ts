@@ -61,7 +61,7 @@ async function chooseFile(page: Page, name: string, contents: unknown) {
 test.describe('preset manager', () => {
   test('closes only the Settings tab from its title bar', async ({ manager, mediaTab }) => {
     await manager.getByRole('link', { name: 'Presets', exact: true }).click();
-    await expect(manager).toHaveURL(/#preset-manager$/);
+    await expect(manager).toHaveURL(/#\/preset-manager$/);
     await Promise.all([
       manager.waitForEvent('close'),
       manager.getByRole('button', { name: 'Close settings', exact: true }).click(),

@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type JSX } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type JSX } from 'react';
+import { useBlocker } from 'react-router';
 import { Button } from '@/components/Button';
 import { MenuItem } from '@/components/MenuItem';
 import { PixelIcon } from '@/components/PixelIcon';
@@ -95,6 +96,7 @@ type SkinDraftEditorProps = Readonly<{
   initialId: string | undefined;
   activeId: string;
   customSkins: readonly Skin[];
+  saved: (skin: Skin) => void;
   close: (result: SkinEditorResult) => void;
 }>;
 
@@ -103,6 +105,7 @@ export function SkinDraftEditor({
   initialId,
   activeId,
   customSkins,
+  saved: onSaved,
   close,
 }: SkinDraftEditorProps): JSX.Element {
   const [saved, setSaved] = useState<SavedDraft>({ id: initialId, draft: initial });
@@ -117,6 +120,8 @@ export function SkinDraftEditor({
   const moreButton = useRef<HTMLButtonElement>(null);
   const moreMenu = useRef<HTMLDivElement>(null);
   const moreMenuId = useId();
+  const blockingLeave = useRef(false);
+  const blocker = useBlocker(() => blockingLeave.current);
 
   const name = draft.name.trim();
   const named = name !== '';
@@ -128,6 +133,11 @@ export function SkinDraftEditor({
   const status = statusText(saving, dirty, unsavedCopy, justSaved);
   const active = saved.id === activeId;
   const { colors } = draft;
+  const pendingLeave = leaving?.leave ?? (blocker.state === 'blocked' ? blocker.proceed : undefined);
+
+  useLayoutEffect(() => {
+    blockingLeave.current = dirty;
+  }, [dirty]);
 
   useEffect(() => {
     showDraftColors(colors);
@@ -153,6 +163,8 @@ export function SkinDraftEditor({
       const next = savedDraft(skin, draft);
       setSaved({ id: skin.id, draft: next });
       setDraft(next);
+      blockingLeave.current = false;
+      onSaved(skin);
       return skin;
     } catch (error) {
       warn('Could not save skin.', error);
@@ -163,15 +175,21 @@ export function SkinDraftEditor({
     }
   }
 
+  function stay() {
+    setLeaving(undefined);
+    if (blocker.state === 'blocked') blocker.reset();
+  }
+
   function leaveNow(leave: Leave, savedId: string | undefined) {
     setLeaving(undefined);
+    blockingLeave.current = false;
     leave(savedId);
   }
 
   async function saveAndLeave(leave: Leave) {
     const skin = await save();
     if (skin) leaveNow(leave, skin.id);
-    else setLeaving(undefined);
+    else stay();
   }
 
   function back() {
@@ -304,16 +322,16 @@ export function SkinDraftEditor({
         <SkinPreviews draft={draft} />
       </div>
       <UnsavedChangesDialog
-        open={leaving !== undefined}
+        open={pendingLeave !== undefined}
         name={title}
         canSave={named}
         saving={saving}
-        keepEditing={() => setLeaving(undefined)}
+        keepEditing={stay}
         discard={() => {
-          if (leaving) leaveNow(leaving.leave, saved.id);
+          if (pendingLeave) leaveNow(pendingLeave, saved.id);
         }}
         save={() => {
-          if (leaving) void saveAndLeave(leaving.leave);
+          if (pendingLeave) void saveAndLeave(pendingLeave);
         }}
       />
       {saved.id === undefined ? null : (
@@ -326,7 +344,10 @@ export function SkinDraftEditor({
             setDeleting(false);
             moreButton.current?.focus();
           }}
-          deleted={() => close({ deleted: saved.draft.name })}
+          deleted={() => {
+            blockingLeave.current = false;
+            close({ deleted: saved.draft.name });
+          }}
         />
       )}
     </SkinEditorFrame>

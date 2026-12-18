@@ -16,7 +16,7 @@ const neonId = '6f1c1a52-6d1e-4d5c-9a51-2b8e5b1f0c11';
 const test = extensionTest.extend<{ skins: Page }>({
   skins: async ({ mediaTab }, use) => {
     const page = await mediaTab.page.context().newPage();
-    await page.goto(mediaTab.popupUrl.replace(/popup\.html$/, 'options.html#skins'));
+    await page.goto(mediaTab.popupUrl.replace(/popup\.html$/, 'options.html#/skins'));
     await expect(page.getByRole('button', { name: 'New skin' })).toBeEnabled();
     await use(page);
   },
@@ -87,14 +87,14 @@ test.describe('skin manager', () => {
     await dialog.getByRole('button', { name: 'Keep editing' }).click();
 
     await expect(dialog).toBeHidden();
-    await expect(skins).toHaveURL(/#skins$/);
+    await expect(skins).toHaveURL(/#\/skins\/copy\/cassette$/);
   });
 
   test('discards unsaved changes when leaving', async ({ skins }) => {
     const dialog = await leaveWithUnsavedChanges(skins);
     await dialog.getByRole('button', { name: 'Discard', exact: true }).click();
 
-    await expect(skins).toHaveURL(/#preset-manager$/);
+    await expect(skins).toHaveURL(/#\/preset-manager$/);
     await expect.poll(() => deskColor(skins)).toBe(cassette.colors.desk);
     expect((await stored(skins)).custom).toEqual([]);
   });
@@ -103,6 +103,38 @@ test.describe('skin manager', () => {
     await skins.getByRole('button', { name: 'New skin' }).click();
     await skins.getByRole('button', { name: '← Skins' }).click();
     await expect(skins.getByRole('button', { name: 'New skin' })).toBeFocused();
+    expect((await stored(skins)).custom).toEqual([]);
+  });
+
+  test('puts the edited skin in the url so back and forward move between grid and editor', async ({ skins }) => {
+    await skins.getByRole('button', { name: 'New skin' }).click();
+    await expect(skins).toHaveURL(/#\/skins\/copy\/cassette$/);
+    await skins.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.poll(async () => (await stored(skins)).custom.length).toBe(1);
+    const { id } = (await stored(skins)).custom[0] ?? { id: '' };
+    await expect(skins).toHaveURL(new RegExp(`#/skins/edit/${id}$`));
+
+    await skins.goBack();
+    await expect(skins).toHaveURL(/#\/skins$/);
+    await expect(card(skins, 'Cassette 2')).toBeVisible();
+
+    await skins.goForward();
+    await expect(skins.getByRole('heading', { name: 'Edit “Cassette 2”' })).toBeVisible();
+    expect((await stored(skins)).custom).toHaveLength(1);
+  });
+
+  test('asks before going back with unsaved changes', async ({ skins }) => {
+    await skins.getByRole('button', { name: 'New skin' }).click();
+    await skins.getByLabel('desk', { exact: true }).fill('#123456');
+    await skins.goBack();
+
+    const dialog = skins.getByRole('alertdialog', { name: 'Unsaved changes' });
+    await expect(dialog).toBeVisible();
+    await expect(skins).toHaveURL(/#\/skins\/copy\/cassette$/);
+    await dialog.getByRole('button', { name: 'Discard', exact: true }).click();
+
+    await expect(skins).toHaveURL(/#\/skins$/);
+    await expect(skins.getByRole('button', { name: 'New skin' })).toBeVisible();
     expect((await stored(skins)).custom).toEqual([]);
   });
 

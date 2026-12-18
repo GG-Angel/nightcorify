@@ -312,7 +312,7 @@ test.describe('popup controls', () => {
     const opened = popup.context().waitForEvent('page');
     await popup.getByRole('button', { name: 'Open settings…' }).click();
     const manager = await opened;
-    await expect(manager).toHaveURL(/\/options\.html$/);
+    await expect(manager).toHaveURL(/\/options\.html#\/preset-manager$/);
     await expect(manager.getByRole('table', { name: 'Saved presets' })).toBeVisible();
   });
 

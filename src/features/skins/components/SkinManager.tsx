@@ -1,24 +1,29 @@
-import { useId, useLayoutEffect, useRef, useState, type JSX } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type JSX } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import * as v from 'valibot';
 import { Button } from '@/components/Button';
 import { NoticeMessage } from '@/components/NoticeMessage';
 import { SuccessNotice, useSuccessNotice } from '@/components/SuccessNotice';
-import { cn } from '@/lib/class-names';
-import { warn } from '@/lib/log';
 import { builtInSkins } from '../built-in-skins';
 import { useSkins } from '../hooks/use-skins';
-import { importSkins, loadSkinDraft } from '../skin-library';
-import { takenSkinNames, uniqueSkinName } from '../skin-names';
+import { importSkins } from '../skin-library';
+import { takenSkinNames } from '../skin-names';
 import { customSkinLimit } from '../skin-storage';
-import type { Skin, SkinDraft, SkinEditorResult } from '../skin-types';
+import type { Skin, SkinEditorResult } from '../skin-types';
 import { ImportSkinsDialog } from './ImportSkinsDialog';
 import { NewSkinCard } from './NewSkinCard';
 import { SkinCard, skinCardId } from './SkinCard';
-import { SkinDraftEditor } from './SkinDraftEditor';
 import { SkinGroup } from './SkinGroup';
 
-interface Editing {
-  draft: SkinDraft;
-  savedId: string | undefined;
+const SkinEditorResultSchema = v.object({
+  skinId: v.optional(v.string()),
+  deleted: v.optional(v.string()),
+  failed: v.optional(v.string()),
+});
+
+function editorResult(state: unknown): SkinEditorResult | null {
+  const result = v.safeParse(SkinEditorResultSchema, state);
+  return result.success ? result.output : null;
 }
 
 interface SkinNotice {
@@ -33,12 +38,12 @@ const importedNotice = (skins: readonly Skin[]): SkinNotice => ({
 
 export function SkinManager(): JSX.Element {
   const skins = useSkins();
+  const location = useLocation();
+  const navigate = useNavigate();
   const headingId = useId();
   const newSkinButton = useRef<HTMLButtonElement>(null);
-  const finishedEditing = useRef<SkinEditorResult | undefined>(undefined);
-  const [editing, setEditing] = useState<Editing | undefined>();
-  const [loadingSkin, setLoadingSkin] = useState(false);
-  const [failedSkinName, setFailedSkinName] = useState<string | undefined>();
+  const [finished] = useState(() => editorResult(location.state));
+  const focusPending = useRef(finished !== null);
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useSuccessNotice<SkinNotice>();
 
@@ -46,47 +51,21 @@ export function SkinManager(): JSX.Element {
   const full = skins.custom.length >= customSkinLimit;
   const canAdd = usable && !full;
 
+  useEffect(() => {
+    if (!finished) return;
+    if (finished.deleted !== undefined) setNotice({ text: `Deleted “${finished.deleted}”.` });
+    void navigate('.', { replace: true, state: null });
+  }, [finished, navigate, setNotice]);
+
   useLayoutEffect(() => {
-    const finished = finishedEditing.current;
-    if (editing || !finished) return;
-    finishedEditing.current = undefined;
-    const card = finished.skinId === undefined ? null : document.getElementById(skinCardId(finished.skinId));
+    if (!skins.ready || !focusPending.current) return;
+    focusPending.current = false;
+    const card = finished?.skinId === undefined ? null : document.getElementById(skinCardId(finished.skinId));
     (card ?? newSkinButton.current)?.focus();
-  }, [editing]);
+  }, [skins.ready, finished]);
 
-  async function startEditing(skin: Skin, copy: boolean) {
-    if (loadingSkin) return;
-    setLoadingSkin(true);
-    const name = copy ? uniqueSkinName(skin.name, takenSkinNames(skins.custom)) : skin.name;
-
-    try {
-      const draft = await loadSkinDraft(skin, copy);
-      setFailedSkinName(undefined);
-      setEditing({ draft: { ...draft, name }, savedId: copy ? undefined : skin.id });
-    } catch (error) {
-      warn('Could not load skin.', error);
-      setFailedSkinName(name);
-    } finally {
-      setLoadingSkin(false);
-    }
-  }
-
-  function finishEditing(result: SkinEditorResult) {
-    finishedEditing.current = result;
-    setEditing(undefined);
-    if (result.deleted !== undefined) setNotice({ text: `Deleted “${result.deleted}”.` });
-  }
-
-  if (editing) {
-    return (
-      <SkinDraftEditor
-        initial={editing.draft}
-        initialId={editing.savedId}
-        activeId={skins.active.id}
-        customSkins={skins.custom}
-        close={finishEditing}
-      />
-    );
+  function startEditing(skin: Skin, copy: boolean) {
+    void navigate(`${copy ? 'copy' : 'edit'}/${skin.id}`);
   }
 
   const cards = (group: readonly Skin[], builtIn: boolean) =>
@@ -100,19 +79,12 @@ export function SkinManager(): JSX.Element {
         disabled={!skins.ready}
         copyDisabled={!canAdd}
         choose={() => skins.choose(skin.id)}
-        edit={() => void startEditing(skin, builtIn)}
+        edit={() => startEditing(skin, builtIn)}
       />
     ));
 
   return (
-    <section
-      aria-labelledby={headingId}
-      aria-busy={loadingSkin}
-      className={cn(
-        'flex grow flex-col transition-opacity duration-200 motion-reduce:transition-none',
-        loadingSkin && 'pointer-events-none opacity-50',
-      )}
-    >
+    <section aria-labelledby={headingId} className="flex grow flex-col">
       <h2 id={headingId} className="tracking-heading uppercase">
         Skins
       </h2>
@@ -123,8 +95,8 @@ export function SkinManager(): JSX.Element {
       </div>
       <div role="alert">
         {skins.failed ? <NoticeMessage className="mt-2">Couldn’t load custom skins.</NoticeMessage> : null}
-        {failedSkinName === undefined ? null : (
-          <NoticeMessage className="mt-2">Couldn’t load “{failedSkinName}”.</NoticeMessage>
+        {finished?.failed === undefined ? null : (
+          <NoticeMessage className="mt-2">Couldn’t load “{finished.failed}”.</NoticeMessage>
         )}
         {usable && full ? (
           <NoticeMessage className="mt-2">
@@ -140,7 +112,7 @@ export function SkinManager(): JSX.Element {
           ref={newSkinButton}
           title={`Copies ${skins.active.name}`}
           disabled={!canAdd}
-          onClick={() => void startEditing(skins.active, true)}
+          onClick={() => startEditing(skins.active, true)}
         />
       </SkinGroup>
       <ImportSkinsDialog
