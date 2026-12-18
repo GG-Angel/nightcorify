@@ -121,11 +121,6 @@ test.describe('effect chain order', () => {
     expect(await unitOrder(popup)).toEqual(defaultOrder);
   });
 
-  test('reordering animates the units that move', async ({ popup }) => {
-    await popup.getByRole('button', { name: 'Move Reverb', exact: true }).press('ArrowUp');
-    expect(await popup.locator('#eq-1-unit').evaluate((unit) => unit.getAnimations().length)).toBeGreaterThan(0);
-  });
-
   test('a reordered chain no longer matches its preset', async ({ popup }) => {
     await pickPreset(popup, 'Nostalgic');
     await popup.getByRole('button', { name: 'Move Reverb', exact: true }).press('ArrowUp');

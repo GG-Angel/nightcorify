@@ -1,14 +1,15 @@
-import { useEffect, useState, type JSX } from 'react';
-import { eqMatches, type EqSettings } from '@/domain/equalizer-settings';
-import { effectType, unitLimits, type EffectUnit, type EqUnit } from '@/domain/mix-settings';
+import type { JSX } from 'react';
+import { effectType, unitLimits, type EffectUnit } from '@/domain/mix-settings';
 import { formatUnitSetting } from '@/lib/format-audio-settings';
 import type { NumberLimits } from '@/lib/number-in-range';
-import { warn } from '@/lib/log';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';
 import { ClipperScope } from './ClipperScope';
+import { RoomRings } from './RoomRings';
 import { EffectPanel } from './EffectPanel';
+import { EqualizerControls } from './equalizer/EqualizerControls';
 
 const sliderPanelClass = 'grid grid-cols-slider items-center gap-x-2 gap-y-1';
+const reverbPanelClass = 'grid-cols-scope grid items-center gap-2';
 const stackedSliderClass = 'grid grid-cols-stacked-slider items-center gap-x-2 gap-y-0.5';
 
 export type EditUnit = (update: (unit: EffectUnit) => EffectUnit) => void;
@@ -21,65 +22,6 @@ type EffectControlsProps = Readonly<{
   sampleRate?: number | undefined;
   editUnit: EditUnit;
 }>;
-
-type EqualizerLoad =
-  | { status: 'loading' }
-  | { status: 'ready'; component: typeof import('./equalizer/EqualizerEditor').EqualizerEditor }
-  | { status: 'failed' };
-type EqualizerControlsProps = Pick<EffectControlsProps, 'title' | 'sampleRate' | 'disabled' | 'editUnit'> &
-  Readonly<{ unit: EqUnit }>;
-
-function EqualizerControls({ unit, title, sampleRate, disabled, editUnit }: EqualizerControlsProps) {
-  const [load, setLoad] = useState<EqualizerLoad>({ status: 'loading' });
-
-  useEffect(() => {
-    let active = true;
-    void import('./equalizer/EqualizerEditor').then(
-      (editorModule) => {
-        if (active) setLoad({ status: 'ready', component: editorModule.EqualizerEditor });
-      },
-      (error: unknown) => {
-        if (!active) return;
-        warn('Could not load EQ controls.', error);
-        setLoad({ status: 'failed' });
-      },
-    );
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (load.status !== 'ready') {
-    const failed = load.status === 'failed';
-    return (
-      <EffectPanel role={failed ? 'alert' : 'status'}>
-        {failed ? 'Could not load EQ controls. Reopen the popup to try again.' : 'Loading EQ controls…'}
-      </EffectPanel>
-    );
-  }
-
-  function updateEq(update: (eq: EqSettings) => EqSettings) {
-    editUnit((current) => {
-      if (current.type !== effectType.eq) return current;
-      const next = update(current);
-      return eqMatches(next, current) ? current : { ...current, ...next };
-    });
-  }
-
-  const EqualizerEditor = load.component;
-
-  return (
-    <EqualizerEditor
-      idPrefix={unit.id}
-      title={title}
-      eq={unit}
-      sampleRate={sampleRate}
-      disabled={disabled}
-      update={updateEq}
-    />
-  );
-}
 
 type SliderOptions = Readonly<{
   setting: string;
@@ -112,6 +54,10 @@ export function EffectControls({
         disabled={stacked && !unit.on}
       />
     );
+  }
+
+  function stackedSlider(options: SliderOptions) {
+    return <div className={stackedSliderClass}>{slider({ ...options, stacked: true })}</div>;
   }
 
   switch (unit.type) {
@@ -197,23 +143,26 @@ export function EffectControls({
     case effectType.reverb: {
       const [limits, format] = [unitLimits.reverb, formatUnitSetting.reverb];
       return (
-        <EffectPanel className={sliderPanelClass}>
-          {slider({
-            setting: 'mix',
-            label: 'Mix',
-            hint: 'Blend of room echo and original sound.',
-            value: unit.mix,
-            limits: limits.mix,
-            format: format.mix,
-          })}
-          {slider({
-            setting: 'decay',
-            label: 'Decay',
-            hint: 'How long the echo lasts.',
-            value: unit.decay,
-            limits: limits.decay,
-            format: format.decay,
-          })}
+        <EffectPanel className={reverbPanelClass}>
+          <RoomRings unitId={unit.id} mix={unit.on ? unit.mix : 0} decay={unit.decay} />
+          <div className="grid gap-3">
+            {stackedSlider({
+              setting: 'mix',
+              label: 'Mix',
+              hint: 'Blend of room echo and original sound.',
+              value: unit.mix,
+              limits: limits.mix,
+              format: format.mix,
+            })}
+            {stackedSlider({
+              setting: 'decay',
+              label: 'Decay',
+              hint: 'How long the echo lasts.',
+              value: unit.decay,
+              limits: limits.decay,
+              format: format.decay,
+            })}
+          </div>
         </EffectPanel>
       );
     }
