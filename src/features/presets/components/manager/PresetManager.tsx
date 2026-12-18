@@ -3,7 +3,7 @@ import { downloadPresets } from '@/features/presets/preset-json';
 import { usePresetManager } from '@/features/presets/hooks/use-preset-manager';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
-import { NoticeMessage } from '@/components/StatusLight';
+import { NoticeMessage } from '@/components/NoticeMessage';
 import { SuccessNotice, useSuccessNotice } from '@/components/SuccessNotice';
 import { DeletePresetsDialog } from './DeletePresetsDialog';
 import { ImportPresetsDialog } from './ImportPresetsDialog';

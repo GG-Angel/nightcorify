@@ -1,8 +1,7 @@
 // The popup menu hangs from the title bar's bottom edge, flush with the power button, and adjusts the page
 // height to keep the open menu visible.
 
-import type { ComponentProps, JSX, ReactNode, ToggleEvent } from 'react';
-import { cn } from '@/lib/class-names';
+import type { ComponentProps, JSX, ToggleEvent } from 'react';
 
 function fitPageToMenu({ currentTarget: menu, newState }: ToggleEvent<HTMLDivElement>) {
   const page = document.documentElement.style;
@@ -27,18 +26,5 @@ export function PopupMenu({
     >
       {children}
     </div>
-  );
-}
-
-type MenuLabelProps = Readonly<{
-  as?: 'legend' | 'p';
-  children: ReactNode;
-}>;
-
-export function MenuLabel({ as: Label = 'p', children }: MenuLabelProps): JSX.Element {
-  return (
-    <Label className={cn('bg-bar text-bar-text px-2 py-0.75 not-first:mt-1', Label === 'legend' && 'w-full')}>
-      {children}
-    </Label>
   );
 }

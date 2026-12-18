@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 import { CheckTable, checkTableHeadingClass } from '@/components/CheckTable';
-import { ImportFileDialog, type ImportFileRows } from '@/components/ImportFileDialog';
+import { ImportFileDialog } from '@/components/ImportFileDialog';
+import type { ImportFileRows } from '@/components/ImportForm';
 import { TableLabel } from '@/components/TableLabel';
 import { jsonFileError, type JsonFileError } from '@/lib/json-file';
 import { maxSkinFileMegabytes, readSkinFile, type SkinFileEntry } from '../skin-file';

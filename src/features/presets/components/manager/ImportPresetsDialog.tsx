@@ -1,5 +1,6 @@
 import { useMemo, type JSX } from 'react';
-import { ImportFileDialog, type ImportFileRows } from '@/components/ImportFileDialog';
+import { ImportFileDialog } from '@/components/ImportFileDialog';
+import type { ImportFileRows } from '@/components/ImportForm';
 import { TableLabel } from '@/components/TableLabel';
 import { readPresetFile } from '@/features/presets/preset-json';
 import { numberDuplicateNames } from '@/features/presets/preset-names';

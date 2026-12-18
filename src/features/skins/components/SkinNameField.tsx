@@ -1,5 +1,5 @@
 import { useId, type JSX } from 'react';
-import { NoticeMessage } from '@/components/StatusLight';
+import { NoticeMessage } from '@/components/NoticeMessage';
 import { skinNameMaxLength, uniqueSkinName } from '../skin-names';
 
 type SkinNameFieldProps = Readonly<{

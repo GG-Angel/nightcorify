@@ -12,12 +12,14 @@ import { builtInSkins } from '@/features/skins/built-in-skins';
 import { useExtensionSkin } from '@/features/skins/hooks/use-skins';
 import { useSkinImageUrl } from '@/features/skins/hooks/use-skin-image';
 import { SkinBanner } from '@/features/skins/components/SkinBanner';
-import { AppWindow, TitleBar } from '@/components/AppWindow';
+import { AppWindow } from '@/components/AppWindow';
+import { TitleBar } from '@/components/TitleBar';
 import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
 import { PresetPicker } from '@/features/presets/components/picker/PresetPicker';
 import { MenuItem } from '@/components/MenuItem';
-import { MenuLabel, PopupMenu } from './PopupMenu';
+import { MenuLabel } from './MenuLabel';
+import { PopupMenu } from './PopupMenu';
 
 const menuId = 'menu';
 const saveShortcutKey = 's';

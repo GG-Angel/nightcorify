@@ -2,7 +2,7 @@ import { useId, useRef, useState, type JSX } from 'react';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';
 import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
-import { NoticeMessage } from '@/components/StatusLight';
+import { NoticeMessage } from '@/components/NoticeMessage';
 import { cn } from '@/lib/class-names';
 import { useObjectUrl } from '../hooks/use-skin-image';
 import { centeredImagePosition, imagePositionLimits } from '../image-position';

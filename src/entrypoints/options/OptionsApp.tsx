@@ -1,4 +1,5 @@
-import { AppWindow, TitleBar } from '@/components/AppWindow';
+import { AppWindow } from '@/components/AppWindow';
+import { TitleBar } from '@/components/TitleBar';
 import { PixelIcon } from '@/components/PixelIcon';
 import { Button } from '@/components/Button';
 import { closeOptionsTab } from '@/extension/close-options-tab';

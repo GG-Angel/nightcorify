@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, type ComponentProps, type JSX, type PointerEvent } from 'react';
 import { cn } from '@/lib/class-names';
-import { TitleBar } from './AppWindow';
+import { TitleBar } from './TitleBar';
 
 type DialogProps = Readonly<
   Omit<

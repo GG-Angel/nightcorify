@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import { TitleBar } from '@/components/AppWindow';
+import { TitleBar } from '@/components/TitleBar';
 import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
 import { effectType, newUnit } from '@/domain/mix-settings';

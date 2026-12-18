@@ -1,6 +1,6 @@
-import { useId, useLayoutEffect, useRef, useState, type JSX, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type JSX } from 'react';
 import { Button } from '@/components/Button';
-import { NoticeMessage } from '@/components/StatusLight';
+import { NoticeMessage } from '@/components/NoticeMessage';
 import { SuccessNotice, useSuccessNotice } from '@/components/SuccessNotice';
 import { cn } from '@/lib/class-names';
 import { warn } from '@/lib/log';
@@ -12,9 +12,9 @@ import { customSkinLimit } from '../skin-storage';
 import type { Skin, SkinDraft, SkinEditorResult } from '../skin-types';
 import { ImportSkinsDialog } from './ImportSkinsDialog';
 import { NewSkinCard } from './NewSkinCard';
-import { skinGroupHeadingClass } from './skin-group-heading';
 import { SkinCard, skinCardId } from './SkinCard';
 import { SkinDraftEditor } from './SkinDraftEditor';
+import { SkinGroup } from './SkinGroup';
 
 interface Editing {
   draft: SkinDraft;
@@ -154,25 +154,6 @@ export function SkinManager(): JSX.Element {
           setNotice(importedNotice(added));
         }}
       />
-    </section>
-  );
-}
-
-type SkinGroupProps = Readonly<{
-  heading: string;
-  count?: string;
-  children: ReactNode;
-}>;
-
-function SkinGroup({ heading, count, children }: SkinGroupProps) {
-  const headingId = useId();
-  return (
-    <section aria-labelledby={headingId} className="mt-4">
-      <h3 id={headingId} className={cn(skinGroupHeadingClass, 'flex justify-between')}>
-        {heading}
-        {count === undefined ? null : <span className="text-shade">{count}</span>}
-      </h3>
-      <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">{children}</ul>
     </section>
   );
 }

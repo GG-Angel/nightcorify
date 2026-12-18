@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type JSX } from 'react';
 import { Button } from '@/components/Button';
 import { MenuItem } from '@/components/MenuItem';
 import { PixelIcon } from '@/components/PixelIcon';
-import { NoticeMessage } from '@/components/StatusLight';
+import { NoticeMessage } from '@/components/NoticeMessage';
 import { Tabs } from '@/components/Tabs';
 import { cn } from '@/lib/class-names';
 import { downloadFile } from '@/lib/download-file';

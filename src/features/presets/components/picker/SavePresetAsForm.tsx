@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { warn } from '@/lib/log';
 import { presetNameMaxLength } from '../../preset-names';
 import { Button } from '@/components/Button';
-import { NoticeMessage } from '@/components/StatusLight';
+import { NoticeMessage } from '@/components/NoticeMessage';
 
 const saveErrorId = 'save-error';
 

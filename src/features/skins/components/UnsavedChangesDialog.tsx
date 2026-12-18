@@ -1,7 +1,7 @@
 import { useId, type JSX } from 'react';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
-import { NoticeMessage } from '@/components/StatusLight';
+import { NoticeMessage } from '@/components/NoticeMessage';
 
 type UnsavedChangesDialogProps = Readonly<{
   open: boolean;
