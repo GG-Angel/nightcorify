@@ -21,6 +21,8 @@ const licenses = {
   'pixel-icon-library.txt': '@hackernoon/pixel-icon-library/LICENSE',
 };
 
+const workspaceNodeModules = new URL('../../node_modules/', import.meta.url);
+
 const extensionConfig: UserConfig = defineConfig({
   srcDir: 'src',
   imports: false,
@@ -53,7 +55,7 @@ const extensionConfig: UserConfig = defineConfig({
     'build:publicAssets': (_, files) => {
       files.push(
         ...Object.entries(licenses).map(([name, file]) => ({
-          absoluteSrc: fileURLToPath(new URL(`./node_modules/${file}`, import.meta.url)),
+          absoluteSrc: fileURLToPath(new URL(file, workspaceNodeModules)),
           relativeDest: `licenses/${name}`,
         })),
       );

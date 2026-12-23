@@ -23,20 +23,20 @@ bun run build
 
 1. Go to `chrome://extensions`.
 2. Turn on **Developer mode**.
-3. Click **Load unpacked** and select `.output/chrome-mv3`.
+3. Click **Load unpacked** and select `apps/extension/.output/chrome-mv3`.
 
 #### Firefox 128+
 
 1. Go to `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and select `.output/firefox-mv3/manifest.json`.
+2. Click **Load Temporary Add-on** and select `apps/extension/.output/firefox-mv3/manifest.json`.
 
 #### Safari 17+ on macOS
 
 1. Make a macOS app with the Xcode [Safari Web Extension packager](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari):
 
    ```sh
-   xcrun safari-web-extension-packager .output/safari-mv3 \
-     --project-location .output/safari-project \
+   xcrun safari-web-extension-packager apps/extension/.output/safari-mv3 \
+     --project-location apps/extension/.output/safari-project \
      --app-name Nightcorify --bundle-identifier dev.nightcorify.Nightcorify \
      --macos-only --swift --no-prompt
    ```
@@ -50,17 +50,26 @@ bun run build
 
 Install dependencies with `bun install --frozen-lockfile`.
 
-| Command              | Description                                                            |
-| -------------------- | ---------------------------------------------------------------------- |
-| `bun run dev`        | starts the WXT development build                                       |
-| `bun run build`      | checks the types and builds the Chrome, Firefox, and Safari extensions |
-| `bun run lint`       | runs the Biome linter                                                  |
-| `bun run format`     | formats supported files with Biome                                     |
-| `bun run check`      | checks lint and formatting with Biome, as in CI                        |
-| `bun run test:unit`  | runs the unit tests                                                    |
-| `bun run test`       | builds the extensions and runs the browser tests                       |
-| `bun run test:build` | checks the build outputs after a build                                 |
-| `bun run test:all`   | runs the unit, browser, and build-output tests                         |
+The repository is a Bun workspace:
+
+| Folder           | Contents                                |
+| ---------------- | --------------------------------------- |
+| `apps/extension` | the WXT browser extension and its tests |
+
+Run these commands from the repository root:
+
+| Command                 | Description                                                            |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `bun run dev:extension` | starts the WXT development build                                       |
+| `bun run typecheck`     | checks the types of every workspace                                    |
+| `bun run build`         | checks the types and builds the Chrome, Firefox, and Safari extensions |
+| `bun run lint`          | runs the Biome linter                                                  |
+| `bun run format`        | formats supported files with Biome                                     |
+| `bun run check`         | checks lint and formatting with Biome, as in CI                        |
+| `bun run test:unit`     | runs the unit tests                                                    |
+| `bun run test`          | builds the extensions and runs the browser tests                       |
+| `bun run test:build`    | checks the build outputs after a build                                 |
+| `bun run test:all`      | runs the unit, browser, and build-output tests                         |
 
 > [!NOTE]
 > If Chrome is not installed, run `bun run playwright install chrome` before running the browser tests.
@@ -80,4 +89,4 @@ Install dependencies with `bun install --frozen-lockfile`.
 
 ## Licenses
 
-The Hatsune Miku art (Crypton), the pixel cat (stratoavis), and the pixel fonts (Sunnexo) are for non-commercial use only. Credits and licenses are in [`THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt).
+The Hatsune Miku art (Crypton), the pixel cat (stratoavis), and the pixel fonts (Sunnexo) are for non-commercial use only. Credits and licenses are in [`THIRD_PARTY_NOTICES.txt`](apps/extension/public/THIRD_PARTY_NOTICES.txt).
