@@ -20,13 +20,10 @@
     "test:all": "bun run test:unit && bun run test && bun run test:build",
     "lint": "biome lint .",
     "format": "biome format --write .",
-    "check": "biome check .",
-    "sonar": "bun --env-file=.env.local run sonar-scanner-npm",
-    "sonar:setup": "node scripts/sonar-setup.mjs"
+    "check": "biome check ."
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@sonar/scan": "5.1.0",
     "@typescript/native": "npm:typescript@^7.0.2"
   }
 }
