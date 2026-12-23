@@ -1,9 +1,9 @@
 // These schemas define commands, player state, and scope messages across extension contexts.
 
-import * as v from 'valibot';
-import { scopePoints, type ClipScope } from '@/domain/clipper-scope-trace';
 import { UnitIdSchema } from '@nightcorify/formats/domain/mix-settings';
-import { MixSchema, PlayerStatusSchema, type Mix, type PlayerState } from '@nightcorify/formats/domain/player-state';
+import { type Mix, MixSchema, type PlayerState, PlayerStatusSchema } from '@nightcorify/formats/domain/player-state';
+import * as v from 'valibot';
+import { type ClipScope, scopePoints } from '@/domain/clipper-scope-trace';
 
 export const playerMarkerKey = 'nightcorify.player';
 export const playerMessage = {

@@ -1,7 +1,7 @@
 import * as v from 'valibot';
-import { jsonFileBlob, readJsonListFile, type JsonFileError } from '../lib/json-file';
 import { LimitedSettingsSchema, SettingsSchema } from '../domain/mix-settings';
 import { mixMode } from '../domain/player-state';
+import { type JsonFileError, jsonFileBlob, readJsonListFile } from '../lib/json-file';
 import { trimmedPresetNameSchema } from './preset-names';
 import type { PresetFileEntry } from './preset-types';
 

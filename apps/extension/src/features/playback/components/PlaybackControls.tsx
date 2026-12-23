@@ -1,11 +1,11 @@
+import { type LimitedSettings, speedLimits } from '@nightcorify/formats/domain/mix-settings';
+import { type EditMix, type Mix, mixMode, type PlayerState } from '@nightcorify/formats/domain/player-state';
 import { semitonesPerOctave } from '@nightcorify/formats/lib/units';
-import { speedLimits, type LimitedSettings } from '@nightcorify/formats/domain/mix-settings';
-import { mixMode, type EditMix, type Mix, type PlayerState } from '@nightcorify/formats/domain/player-state';
-import { formatSemitones, formatSpeed } from '@/lib/format-audio-settings';
 import { SectionHeading } from '@nightcorify/ui/components/SectionHeading';
+import type { JSX } from 'react';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';
 import { SettingValueOutput } from '@/components/SettingValueOutput';
-import type { JSX } from 'react';
+import { formatSemitones, formatSpeed } from '@/lib/format-audio-settings';
 
 const speedId = 'speed';
 const changePitchId = 'change-pitch';

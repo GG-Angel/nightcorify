@@ -1,5 +1,5 @@
-import type { ComponentProps, JSX } from 'react';
 import { cn } from '@nightcorify/ui/lib/class-names';
+import type { ComponentProps, JSX } from 'react';
 
 export function EffectPanel({ children, className, ...props }: Readonly<ComponentProps<'div'>>): JSX.Element {
   return (

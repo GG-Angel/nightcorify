@@ -1,7 +1,7 @@
-import { useId, useLayoutEffect, useRef, type JSX, type KeyboardEvent } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
 import { presetNameMaxLength } from '@nightcorify/formats/presets/preset-names';
 import { warn } from '@nightcorify/ui/lib/log';
+import { type JSX, type KeyboardEvent, useId, useLayoutEffect, useRef } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 interface RenameFields {
   name: string;

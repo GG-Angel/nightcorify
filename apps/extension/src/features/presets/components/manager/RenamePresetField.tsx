@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, type JSX } from 'react';
 import type { ManagedPreset } from '@nightcorify/formats/presets/preset-types';
 import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 import { TableLabel } from '@nightcorify/ui/components/TableLabel';
+import { type JSX, useLayoutEffect, useRef } from 'react';
 import { controlsLabel, presetText } from './preset-table-labels';
 import { RenameInput } from './RenameInput';
 

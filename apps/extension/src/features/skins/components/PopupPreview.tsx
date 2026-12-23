@@ -1,9 +1,9 @@
-import type { JSX } from 'react';
-import { TitleBar } from '@nightcorify/ui/components/TitleBar';
+import { effectType, newUnit } from '@nightcorify/formats/domain/mix-settings';
+import { type FullMix, mixMode, playerPhase } from '@nightcorify/formats/domain/player-state';
 import { Button } from '@nightcorify/ui/components/Button';
 import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
-import { effectType, newUnit } from '@nightcorify/formats/domain/mix-settings';
-import { mixMode, playerPhase, type FullMix } from '@nightcorify/formats/domain/player-state';
+import { TitleBar } from '@nightcorify/ui/components/TitleBar';
+import type { JSX } from 'react';
 import { EffectRack } from '@/features/effects/components/EffectRack';
 import { PlaybackControls } from '@/features/playback/components/PlaybackControls';
 import { PlayerPowerButton } from '@/features/playback/components/PlayerPowerButton';

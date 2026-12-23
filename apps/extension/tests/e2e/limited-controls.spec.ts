@@ -1,5 +1,5 @@
-import { expect, type Page } from '@playwright/test';
 import { initSettings } from '@nightcorify/formats/domain/mix-settings';
+import { expect, type Page } from '@playwright/test';
 import { origin, playerState, reopenPopup, test } from './fixtures/extension';
 import {
   changePitchCheckbox,

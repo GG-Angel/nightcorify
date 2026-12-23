@@ -1,11 +1,11 @@
-import * as v from 'valibot';
 import { presetNameSchema } from '@nightcorify/formats/presets/preset-names';
-import { readStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';
 import { cassetteSkin } from '@nightcorify/formats/skins/built-in-skins';
-import { ColorSchemeSchema } from '@nightcorify/formats/skins/skin-colors';
 import { ImagePositionSchema } from '@nightcorify/formats/skins/image-position';
+import { ColorSchemeSchema } from '@nightcorify/formats/skins/skin-colors';
 import { takenSkinNames, uniqueSkinName, uniqueSkinNames } from '@nightcorify/formats/skins/skin-names';
 import type { Skin } from '@nightcorify/formats/skins/skin-types';
+import * as v from 'valibot';
+import { readStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';
 
 const activeKey = 'scheme';
 const customKey = 'customSkins';

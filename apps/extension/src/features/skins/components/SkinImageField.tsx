@@ -1,10 +1,3 @@
-import { useId, useRef, useState, type JSX } from 'react';
-import { AudioSettingSlider } from '@/components/AudioSettingSlider';
-import { Button } from '@nightcorify/ui/components/Button';
-import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
-import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
-import { cn } from '@nightcorify/ui/lib/class-names';
-import { useObjectUrl } from '../hooks/use-skin-image';
 import { centeredImagePosition, imagePositionLimits } from '@nightcorify/formats/skins/image-position';
 import {
   checkSkinImage,
@@ -15,6 +8,13 @@ import {
   skinImageTypes,
 } from '@nightcorify/formats/skins/skin-file';
 import type { SkinImage } from '@nightcorify/formats/skins/skin-types';
+import { Button } from '@nightcorify/ui/components/Button';
+import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
+import { cn } from '@nightcorify/ui/lib/class-names';
+import { type JSX, useId, useRef, useState } from 'react';
+import { AudioSettingSlider } from '@/components/AudioSettingSlider';
+import { useObjectUrl } from '../hooks/use-skin-image';
 import { FadeInImage } from './FadeInImage';
 import { skinGroupHeadingClass } from './skin-group-heading';
 

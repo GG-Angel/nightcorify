@@ -1,14 +1,14 @@
 // The popup client injects the player into the active tab and validates its replies.
 
+import type { PlayerState } from '@nightcorify/formats/domain/player-state';
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import type { PlayerState } from '@nightcorify/formats/domain/player-state';
 import {
   ClipScopeSchema,
+  type Command,
+  PlayerStateSchema,
   playerMarkerKey,
   playerMessage,
-  PlayerStateSchema,
-  type Command,
 } from '../player-message-protocol';
 
 const playerScript = '/player.js';

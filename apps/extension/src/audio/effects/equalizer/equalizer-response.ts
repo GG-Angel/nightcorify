@@ -1,5 +1,5 @@
-import { highshelf, lowshelf, magnitude, peaking, type BiquadCoef } from '@audio/biquad';
-import { eqBandId, flatEqGainDb, type EqBand, type EqSettings } from '@nightcorify/formats/domain/equalizer-settings';
+import { type BiquadCoef, highshelf, lowshelf, magnitude, peaking } from '@audio/biquad';
+import { type EqBand, type EqSettings, eqBandId, flatEqGainDb } from '@nightcorify/formats/domain/equalizer-settings';
 import { amplitudeToDb, dbToAmplitude } from '@nightcorify/formats/lib/units';
 
 const maxCutoffFractionOfSampleRate = 0.499;

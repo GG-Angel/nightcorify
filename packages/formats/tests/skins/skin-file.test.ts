@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { cassetteSkin } from '../../src/skins/built-in-skins';
-import { maxSkinFileMegabytes, maxSkinImageMegabytes, readSkinFile, skinFileBlob } from '../../src/skins/skin-file';
 import { jsonFileError } from '../../src/lib/json-file';
 import { bytesPerMegabyte } from '../../src/lib/units';
+import { cassetteSkin } from '../../src/skins/built-in-skins';
+import { maxSkinFileMegabytes, maxSkinImageMegabytes, readSkinFile, skinFileBlob } from '../../src/skins/skin-file';
 
 const colors = cassetteSkin.colors;
 const json = (data: unknown) => new Blob([JSON.stringify(data)]);

@@ -1,4 +1,3 @@
-import type { JSX, SVGProps } from 'react';
 import { ArrowDown } from 'pixelarticons/react/ArrowDown.js';
 import { ArrowUp } from 'pixelarticons/react/ArrowUp.js';
 import { Check } from 'pixelarticons/react/Check.js';
@@ -13,8 +12,8 @@ import { ExternalLink } from 'pixelarticons/react/ExternalLink.js';
 import { Folder } from 'pixelarticons/react/Folder.js';
 import { MoreVertical } from 'pixelarticons/react/MoreVertical.js';
 import { Music } from 'pixelarticons/react/Music.js';
-import { Plus } from 'pixelarticons/react/Plus.js';
 import { Pencil } from 'pixelarticons/react/Pencil.js';
+import { Plus } from 'pixelarticons/react/Plus.js';
 import { Power } from 'pixelarticons/react/Power.js';
 import { Refresh } from 'pixelarticons/react/Refresh.js';
 import { Save } from 'pixelarticons/react/Save.js';
@@ -22,6 +21,7 @@ import { TextAlignJustify } from 'pixelarticons/react/TextAlignJustify.js';
 import { Trash } from 'pixelarticons/react/Trash.js';
 import { Undo } from 'pixelarticons/react/Undo.js';
 import { Upload } from 'pixelarticons/react/Upload.js';
+import type { JSX, SVGProps } from 'react';
 import { cn } from '../lib/class-names';
 
 type PixelArtIcon = (props: SVGProps<SVGSVGElement>) => JSX.Element;

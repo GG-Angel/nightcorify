@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type JSX, type ReactNode } from 'react';
+import { type JSX, type ReactNode, useId, useLayoutEffect, useRef } from 'react';
 import { cn } from '../lib/class-names';
 
 const cellsClass = '*:h-8 *:border-b *:border-rule *:px-2 *:py-1.5';

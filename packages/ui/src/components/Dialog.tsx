@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type ComponentProps, type JSX, type PointerEvent } from 'react';
+import { type ComponentProps, type JSX, type PointerEvent, useId, useLayoutEffect, useRef } from 'react';
 import { cn } from '../lib/class-names';
 import { TitleBar } from './TitleBar';
 

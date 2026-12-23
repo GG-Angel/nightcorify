@@ -1,6 +1,6 @@
-import { CrossFade, Filter, Gain, Vibrato, WaveShaper, connectSeries, type Context } from 'tone/build/esm/classes.js';
-import { unitLimits, type TapeUnit } from '@nightcorify/formats/domain/mix-settings';
+import { type TapeUnit, unitLimits } from '@nightcorify/formats/domain/mix-settings';
 import { hertzPerKilohertz, percentPerUnit } from '@nightcorify/formats/lib/units';
+import { type Context, CrossFade, connectSeries, Filter, Gain, Vibrato, WaveShaper } from 'tone/build/esm/classes.js';
 import { glide } from '../audio-param-automation';
 
 const tapeWowFrequencyHz = 0.5;

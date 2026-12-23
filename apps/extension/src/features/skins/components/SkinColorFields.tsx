@@ -1,10 +1,10 @@
-import type { JSX } from 'react';
 import {
-  colorRoleGroups,
-  colorRoleLabel,
   type ColorRole,
   type ColorScheme,
+  colorRoleGroups,
+  colorRoleLabel,
 } from '@nightcorify/formats/skins/skin-colors';
+import type { JSX } from 'react';
 import { skinGroupHeadingClass } from './skin-group-heading';
 
 type SkinColorFieldsProps = Readonly<{

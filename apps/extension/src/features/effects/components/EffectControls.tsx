@@ -1,12 +1,12 @@
-import type { JSX } from 'react';
-import { effectType, unitLimits, type EffectUnit } from '@nightcorify/formats/domain/mix-settings';
-import { formatUnitSetting } from '@/lib/format-audio-settings';
+import { type EffectUnit, effectType, unitLimits } from '@nightcorify/formats/domain/mix-settings';
 import type { NumberLimits } from '@nightcorify/formats/lib/number-in-range';
+import type { JSX } from 'react';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';
+import { formatUnitSetting } from '@/lib/format-audio-settings';
 import { ClipperScope } from './ClipperScope';
-import { RoomRings } from './RoomRings';
 import { EffectPanel } from './EffectPanel';
 import { EqualizerControls } from './equalizer/EqualizerControls';
+import { RoomRings } from './RoomRings';
 
 const sliderPanelClass = 'grid grid-cols-slider items-center gap-x-2 gap-y-1';
 const reverbPanelClass = 'grid-cols-scope grid items-center gap-2';

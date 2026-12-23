@@ -1,7 +1,7 @@
 import { limitedSettingsMatch, settingsMatch } from '@nightcorify/formats/domain/mix-settings';
-import { mixMode, type Mix, type PlayerState } from '@nightcorify/formats/domain/player-state';
+import { type Mix, mixMode, type PlayerState } from '@nightcorify/formats/domain/player-state';
+import { type Command, playerMessage } from '@/features/playback/player-message-protocol';
 import { defaultMix } from '../default-player-mix';
-import { playerMessage, type Command } from '@/features/playback/player-message-protocol';
 
 interface MixSyncOptions {
   openTab: () => Promise<number>;

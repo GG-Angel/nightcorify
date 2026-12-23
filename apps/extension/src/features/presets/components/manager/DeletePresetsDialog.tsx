@@ -1,6 +1,6 @@
-import type { JSX } from 'react';
-import { ConfirmDialog } from '@nightcorify/ui/components/ConfirmDialog';
 import type { ManagedPreset } from '@nightcorify/formats/presets/preset-types';
+import { ConfirmDialog } from '@nightcorify/ui/components/ConfirmDialog';
+import type { JSX } from 'react';
 
 type DeletePresetsDialogProps = Readonly<{
   open: boolean;

@@ -1,9 +1,9 @@
 import * as v from 'valibot';
-import { trimmedPresetNameSchema } from '../presets/preset-names';
-import { jsonFileBlob, readJsonListFile, type JsonFileError } from '../lib/json-file';
+import { type JsonFileError, jsonFileBlob, readJsonListFile } from '../lib/json-file';
 import { bytesPerMegabyte } from '../lib/units';
-import { ColorSchemeSchema, type ColorScheme } from './skin-colors';
+import { trimmedPresetNameSchema } from '../presets/preset-names';
 import { ImagePositionSchema } from './image-position';
+import { type ColorScheme, ColorSchemeSchema } from './skin-colors';
 
 const fileVersion = 1;
 export const maxSkinFileMegabytes = 15;

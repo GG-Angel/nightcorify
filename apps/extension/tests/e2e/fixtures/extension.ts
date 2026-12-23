@@ -1,6 +1,5 @@
 import { resolve } from 'node:path';
 import {
-  test as playwright,
   chromium,
   expect,
   type Page,
@@ -8,6 +7,7 @@ import {
   type PlaywrightTestOptions,
   type PlaywrightWorkerArgs,
   type PlaywrightWorkerOptions,
+  test as playwright,
   type TestType,
 } from '@playwright/test';
 import wavefile from 'wavefile';

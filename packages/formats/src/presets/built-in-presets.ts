@@ -1,9 +1,9 @@
 import {
   initLimitedSettings,
   initSettings,
-  unitDefaults,
   type LimitedSettings,
   type Settings,
+  unitDefaults,
 } from '../domain/mix-settings';
 
 type SharedPresetName = 'sped up' | 'nightcore' | 'hyper nightcore' | 'slowed' | 'ultra slowed';

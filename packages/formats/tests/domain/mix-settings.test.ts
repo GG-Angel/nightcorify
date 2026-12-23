@@ -4,8 +4,8 @@ import {
   initSettings,
   maxChainLength,
   newUnit,
-  settingsMatch,
   SettingsSchema,
+  settingsMatch,
   unitDefaults,
 } from '../../src/domain/mix-settings';
 

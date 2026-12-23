@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { LimitedSettingsSchema, SettingsSchema, type LimitedSettings, type Settings } from './mix-settings';
+import { type LimitedSettings, LimitedSettingsSchema, type Settings, SettingsSchema } from './mix-settings';
 
 export type EditMix = (edit: (mix: Mix) => Mix) => void;
 

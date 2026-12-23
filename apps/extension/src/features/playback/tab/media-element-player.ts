@@ -1,12 +1,12 @@
 // The tab player applies the mix to the selected media element and falls back to limited mode when necessary.
 
 import { initLimitedSettings, type Settings } from '@nightcorify/formats/domain/mix-settings';
-import { mixMode, playerPhase, type Mix, type Mode, type PlayerState } from '@nightcorify/formats/domain/player-state';
-import { defaultMix } from '../default-player-mix';
+import { type Mix, type Mode, mixMode, type PlayerState, playerPhase } from '@nightcorify/formats/domain/player-state';
 import { warn } from '@nightcorify/ui/lib/log';
-import { canRouteAudio, markEncrypted, MediaSelection } from '@/audio/playback/media-element-selection';
+import { canRouteAudio, MediaSelection, markEncrypted } from '@/audio/playback/media-element-selection';
 import { AudioRack } from '@/audio/rack/audio-rack';
 import type { ClipScope } from '@/domain/clipper-scope-trace';
+import { defaultMix } from '../default-player-mix';
 
 const speedReapplyEvents = new Set(['play', 'loadedmetadata']);
 const encryptedEvent = 'encrypted';

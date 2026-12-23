@@ -1,11 +1,11 @@
-import { useMemo, type JSX } from 'react';
-import { ImportFileDialog } from '@nightcorify/ui/components/ImportFileDialog';
-import type { ImportFileRows } from '@nightcorify/ui/components/ImportForm';
-import { TableLabel } from '@nightcorify/ui/components/TableLabel';
+import { type JsonFileError, jsonFileError } from '@nightcorify/formats/lib/json-file';
 import { readPresetFile } from '@nightcorify/formats/presets/preset-json';
 import { numberDuplicateNames } from '@nightcorify/formats/presets/preset-names';
 import type { PresetFileEntry, PresetName } from '@nightcorify/formats/presets/preset-types';
-import { jsonFileError, type JsonFileError } from '@nightcorify/formats/lib/json-file';
+import { ImportFileDialog } from '@nightcorify/ui/components/ImportFileDialog';
+import type { ImportFileRows } from '@nightcorify/ui/components/ImportForm';
+import { TableLabel } from '@nightcorify/ui/components/TableLabel';
+import { type JSX, useMemo } from 'react';
 import { PresetTable } from './PresetTable';
 
 const fileErrorMessage: Record<JsonFileError, (file: string) => string> = {

@@ -1,21 +1,21 @@
-import { useLayoutEffect, useMemo, useRef, useState, type JSX, type PointerEvent } from 'react';
-import { eqParameters } from '@/audio/effects/equalizer/equalizer-response';
 import {
+  type EqBand,
+  type EqSettings,
   eqBandId,
   eqBands,
   eqLimits,
   flatEqGainDb,
   initEq,
-  type EqBand,
-  type EqSettings,
 } from '@nightcorify/formats/domain/equalizer-settings';
 import { hertzPerKilohertz } from '@nightcorify/formats/lib/units';
-import { formatDecibels } from '@/lib/format-audio-settings';
 import { Button } from '@nightcorify/ui/components/Button';
-import { EffectPanel } from '../EffectPanel';
-import { fromPlot, plot, toX, toY, traceResponse } from './equalizer-response-plot';
-import { EqualizerParameterField } from './EqualizerParameterField';
 import { cn } from '@nightcorify/ui/lib/class-names';
+import { type JSX, type PointerEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { eqParameters } from '@/audio/effects/equalizer/equalizer-response';
+import { formatDecibels } from '@/lib/format-audio-settings';
+import { EffectPanel } from '../EffectPanel';
+import { EqualizerParameterField } from './EqualizerParameterField';
+import { fromPlot, plot, toX, toY, traceResponse } from './equalizer-response-plot';
 
 const bandLabel = { low: 'Low shelf', mid: 'Mid bell', high: 'High shelf' } satisfies Record<EqBand, string>;
 const graphFallbackSampleRateHz = 48_000;

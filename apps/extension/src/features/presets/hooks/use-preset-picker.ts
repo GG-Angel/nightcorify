@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { mixMode, type EditMix, type Mix, type Mode } from '@nightcorify/formats/domain/player-state';
-import { fullPresetConfig, limitedPresetConfig } from '../preset-library-config';
-import { PresetLibrary, type PresetView } from '../preset-library';
+import { type EditMix, type Mix, type Mode, mixMode } from '@nightcorify/formats/domain/player-state';
 import type { PresetName } from '@nightcorify/formats/presets/preset-types';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { PresetLibrary, type PresetView } from '../preset-library';
+import { fullPresetConfig, limitedPresetConfig } from '../preset-library-config';
 import { watchPresets } from '../preset-storage';
 
 const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);

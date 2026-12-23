@@ -1,8 +1,8 @@
-import { Context, connectSeries } from 'tone/build/esm/classes.js';
-import { EffectChain } from '@/audio/rack/effect-chain';
-import { AudioRack } from '@/audio/rack/audio-rack';
-import { initSettings, unitDefaults, type EffectUnit } from '@nightcorify/formats/domain/mix-settings';
+import { type EffectUnit, initSettings, unitDefaults } from '@nightcorify/formats/domain/mix-settings';
 import type { Phase } from '@nightcorify/formats/domain/player-state';
+import { Context, connectSeries } from 'tone/build/esm/classes.js';
+import { AudioRack } from '@/audio/rack/audio-rack';
+import { EffectChain } from '@/audio/rack/effect-chain';
 
 const sampleRate = 48000;
 const makeContext = () => new OfflineAudioContext(1, sampleRate, sampleRate);

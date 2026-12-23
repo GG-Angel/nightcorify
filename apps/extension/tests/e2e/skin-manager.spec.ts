@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, type Page } from '@playwright/test';
 import { builtInSkins, cassetteSkin as cassette } from '@nightcorify/formats/skins/built-in-skins';
+import { expect, type Page } from '@playwright/test';
 import { test as extensionTest } from './fixtures/extension';
 
 declare const chrome: typeof import('wxt/browser').browser;

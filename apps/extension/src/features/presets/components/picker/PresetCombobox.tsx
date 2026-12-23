@@ -1,10 +1,10 @@
-import { useLayoutEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent, type RefObject } from 'react';
-import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
-import { PresetDuplicateNumber } from '@/features/presets/components/PresetDuplicateNumber';
 import type { PresetName } from '@nightcorify/formats/presets/preset-types';
-import type { PresetPickerState } from '../../hooks/use-preset-picker';
 import { Button } from '@nightcorify/ui/components/Button';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
+import { type JSX, type KeyboardEvent, type RefObject, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { PresetDuplicateNumber } from '@/features/presets/components/PresetDuplicateNumber';
 import { placeFloatingList } from '@/lib/place-floating-list';
+import type { PresetPickerState } from '../../hooks/use-preset-picker';
 import { SelectedPresetLabel, unsavedPresetMarker } from './SelectedPresetLabel';
 
 const listId = 'preset-options';

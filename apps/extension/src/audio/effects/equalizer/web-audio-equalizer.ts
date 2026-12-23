@@ -1,13 +1,13 @@
-import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
 import {
+  type EqSettings,
   eqBands,
   eqMatches,
   flatEqGainDb,
   initEq,
-  type EqSettings,
 } from '@nightcorify/formats/domain/equalizer-settings';
-import { warn } from '@nightcorify/ui/lib/log';
 import { millisecondsPerSecond } from '@nightcorify/formats/lib/units';
+import { warn } from '@nightcorify/ui/lib/log';
+import { type Context, connectSeries, Gain } from 'tone/build/esm/classes.js';
 import { holdRampPoint } from '../audio-param-automation';
 import { bypassFadeSeconds } from '../effect-transition-timing';
 import { eqCoefficients, eqParameters } from './equalizer-response';

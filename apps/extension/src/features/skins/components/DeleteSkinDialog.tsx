@@ -1,6 +1,6 @@
-import type { JSX } from 'react';
-import { ConfirmDialog } from '@nightcorify/ui/components/ConfirmDialog';
 import { cassetteSkin } from '@nightcorify/formats/skins/built-in-skins';
+import { ConfirmDialog } from '@nightcorify/ui/components/ConfirmDialog';
+import type { JSX } from 'react';
 import { deleteSkin } from '../skin-library';
 
 type DeleteSkinDialogProps = Readonly<{

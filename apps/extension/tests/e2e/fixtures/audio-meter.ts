@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { test as extensionTest, type ExtensionTest } from './extension';
+import { type ExtensionTest, test as extensionTest } from './extension';
 
 declare const chrome: typeof import('wxt/browser').browser;
 

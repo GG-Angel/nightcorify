@@ -1,6 +1,6 @@
-import { useState, type JSX } from 'react';
-import { cn } from '@nightcorify/ui/lib/class-names';
 import { positionImage } from '@nightcorify/formats/skins/image-position';
+import { cn } from '@nightcorify/ui/lib/class-names';
+import { type JSX, useState } from 'react';
 
 type FadeInImageProps = Readonly<{ className: string; src: string; position?: number | undefined }>;
 

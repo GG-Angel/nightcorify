@@ -1,17 +1,17 @@
 import autoAnimate, { type AnimationController } from '@formkit/auto-animate';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type JSX } from 'react';
 import {
+  type EffectType,
   effectType,
   maxChainLength,
   newUnit,
-  type EffectType,
   type Settings,
 } from '@nightcorify/formats/domain/mix-settings';
-import { mixMode, type EditMix } from '@nightcorify/formats/domain/player-state';
+import { type EditMix, mixMode } from '@nightcorify/formats/domain/player-state';
 import { SectionHeading } from '@nightcorify/ui/components/SectionHeading';
+import { type JSX, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { unitTitles } from '../format-effect-summary';
 import { AddEffectMenu, addEffectButtonId } from './AddEffectMenu';
-import { EffectControls, type EditUnit } from './EffectControls';
+import { type EditUnit, EffectControls } from './EffectControls';
 import { EffectUnitItem, removeButtonId, unitElementId, unitHeaderId } from './EffectUnitItem';
 
 const dragThresholdPx = 4;

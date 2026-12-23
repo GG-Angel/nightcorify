@@ -1,6 +1,6 @@
+import type { SkinDraft } from '@nightcorify/formats/skins/skin-types';
 import type { JSX } from 'react';
 import { useObjectUrl } from '../hooks/use-skin-image';
-import type { SkinDraft } from '@nightcorify/formats/skins/skin-types';
 import { PopupPreview } from './PopupPreview';
 import { SkinCover } from './SkinCover';
 

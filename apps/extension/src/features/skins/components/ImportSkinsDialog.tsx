@@ -1,11 +1,11 @@
-import type { JSX } from 'react';
+import { type JsonFileError, jsonFileError } from '@nightcorify/formats/lib/json-file';
+import { maxSkinFileMegabytes, readSkinFile, type SkinFileEntry } from '@nightcorify/formats/skins/skin-file';
+import type { Skin } from '@nightcorify/formats/skins/skin-types';
 import { CheckTable, checkTableHeadingClass } from '@nightcorify/ui/components/CheckTable';
 import { ImportFileDialog } from '@nightcorify/ui/components/ImportFileDialog';
 import type { ImportFileRows } from '@nightcorify/ui/components/ImportForm';
 import { TableLabel } from '@nightcorify/ui/components/TableLabel';
-import { jsonFileError, type JsonFileError } from '@nightcorify/formats/lib/json-file';
-import { maxSkinFileMegabytes, readSkinFile, type SkinFileEntry } from '@nightcorify/formats/skins/skin-file';
-import type { Skin } from '@nightcorify/formats/skins/skin-types';
+import type { JSX } from 'react';
 
 const fileErrorMessage: Record<JsonFileError, (file: string) => string> = {
   [jsonFileError.read]: (file) => `Couldn’t read “${file}”. Try again.`,

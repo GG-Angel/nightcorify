@@ -1,9 +1,9 @@
 // The clipper applies input drive and a hard output ceiling, with taps for the scope.
 
-import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
-import { scopePoints, type ClipScope } from '@/domain/clipper-scope-trace';
 import type { ClipperUnit } from '@nightcorify/formats/domain/mix-settings';
 import { dbToAmplitude, millisecondsPerSecond } from '@nightcorify/formats/lib/units';
+import { type Context, connectSeries, Gain } from 'tone/build/esm/classes.js';
+import { type ClipScope, scopePoints } from '@/domain/clipper-scope-trace';
 import { holdRampPoint } from '../audio-param-automation';
 import { bypassFadeSeconds } from '../effect-transition-timing';
 

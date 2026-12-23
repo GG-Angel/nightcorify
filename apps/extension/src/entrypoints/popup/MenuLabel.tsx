@@ -1,5 +1,5 @@
-import type { JSX, ReactNode } from 'react';
 import { cn } from '@nightcorify/ui/lib/class-names';
+import type { JSX, ReactNode } from 'react';
 
 type MenuLabelProps = Readonly<{
   as?: 'legend' | 'p';

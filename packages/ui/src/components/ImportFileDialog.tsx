@@ -1,6 +1,6 @@
-import { useState, type JSX } from 'react';
+import { type JSX, useState } from 'react';
 import { Dialog } from './Dialog';
-import { ImportForm, type ImportFileFormProps } from './ImportForm';
+import { type ImportFileFormProps, ImportForm } from './ImportForm';
 
 type ImportFileDialogProps<Row, Result> = Readonly<
   ImportFileFormProps<Row> & {

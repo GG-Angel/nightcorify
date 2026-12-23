@@ -1,6 +1,6 @@
 // This module stores limited-mode flags by origin and uses full mode by default.
 
-import { mixMode, type Mode } from '@nightcorify/formats/domain/player-state';
+import { type Mode, mixMode } from '@nightcorify/formats/domain/player-state';
 import { warn } from '@nightcorify/ui/lib/log';
 import { readStorage, removeStorage, writeStorage } from '@/extension/browser-local-storage';
 

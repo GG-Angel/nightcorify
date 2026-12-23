@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, type JSX, type ReactNode, type RefObject } from 'react';
+import { type JSX, type ReactNode, type RefObject, useId, useLayoutEffect } from 'react';
 
 type SkinEditorFrameProps = Readonly<{
   heading: RefObject<HTMLHeadingElement | null>;

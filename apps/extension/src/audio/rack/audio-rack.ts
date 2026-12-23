@@ -1,10 +1,10 @@
+import type { EffectUnit, Settings } from '@nightcorify/formats/domain/mix-settings';
+import { type Phase, playerPhase } from '@nightcorify/formats/domain/player-state';
+import { warn } from '@nightcorify/ui/lib/log';
 import { Context, connectSeries, type ToneAudioNode } from 'tone/build/esm/classes.js';
 import { setContext } from 'tone/build/esm/core/Global.js';
-import type { EffectUnit, Settings } from '@nightcorify/formats/domain/mix-settings';
-import { playerPhase, type Phase } from '@nightcorify/formats/domain/player-state';
-import { warn } from '@nightcorify/ui/lib/log';
-import { EffectChain } from './effect-chain';
 import type { ClipScope } from '@/domain/clipper-scope-trace';
+import { EffectChain } from './effect-chain';
 
 type MediaSource = AudioNode & { readonly mediaElement: HTMLMediaElement };
 

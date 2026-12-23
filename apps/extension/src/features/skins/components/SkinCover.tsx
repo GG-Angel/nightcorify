@@ -1,5 +1,5 @@
-import type { JSX } from 'react';
 import type { ColorScheme } from '@nightcorify/formats/skins/skin-colors';
+import type { JSX } from 'react';
 import { FadeInImage } from './FadeInImage';
 
 const frameClass = 'border-line block aspect-square w-full border';

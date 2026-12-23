@@ -1,5 +1,5 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, type JSX, type ReactNode } from 'react';
 import type { eqLimits } from '@nightcorify/formats/domain/equalizer-settings';
+import { type JSX, type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 
 type EqualizerParameterFieldProps = Readonly<{
   id: string;

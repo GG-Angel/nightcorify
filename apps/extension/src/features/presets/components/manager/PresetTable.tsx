@@ -1,9 +1,9 @@
-import { useId, useMemo, useState, type JSX, type ReactNode } from 'react';
-import { CheckTable, checkTableHeadingClass } from '@nightcorify/ui/components/CheckTable';
-import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 import type { Mode } from '@nightcorify/formats/domain/player-state';
 import type { PresetName } from '@nightcorify/formats/presets/preset-types';
+import { CheckTable, checkTableHeadingClass } from '@nightcorify/ui/components/CheckTable';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 import { cn } from '@nightcorify/ui/lib/class-names';
+import { type JSX, type ReactNode, useId, useMemo, useState } from 'react';
 import { controlsLabel, presetText } from './preset-table-labels';
 
 const sortIcon = { ascending: 'sortAscending', descending: 'sortDescending', none: 'sortNone' } as const;

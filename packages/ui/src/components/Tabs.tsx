@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react';
+import { type JSX, type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
 
 type Tab = Readonly<{ label: string; content: ReactNode }>;
 

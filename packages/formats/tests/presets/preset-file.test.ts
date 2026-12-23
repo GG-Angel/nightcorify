@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { initSettings, newUnit } from '../../src/domain/mix-settings';
-import { presetFileBlob, readPresetFile } from '../../src/presets/preset-json';
 import { jsonFileError } from '../../src/lib/json-file';
+import { presetFileBlob, readPresetFile } from '../../src/presets/preset-json';
 
 const full = { ...initSettings, speed: 1.26, chain: [newUnit('eq', []), newUnit('reverb', [])] };
 const limited = { speed: 0.9, preservePitch: true };

@@ -1,16 +1,16 @@
-import type { GenericSchema } from 'valibot';
-import { mixMode, type Mode } from '@nightcorify/formats/domain/player-state';
 import {
   initLimitedSettings,
   initSettings,
-  limitedSettingsMatch,
-  LimitedSettingsSchema,
-  settingsMatch,
-  SettingsSchema,
   type LimitedSettings,
+  LimitedSettingsSchema,
+  limitedSettingsMatch,
   type Settings,
+  SettingsSchema,
+  settingsMatch,
 } from '@nightcorify/formats/domain/mix-settings';
+import { type Mode, mixMode } from '@nightcorify/formats/domain/player-state';
 import { limitedPresets, presets } from '@nightcorify/formats/presets/built-in-presets';
+import type { GenericSchema } from 'valibot';
 
 export interface PresetConfig<T> {
   initial: T;

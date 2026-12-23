@@ -1,4 +1,4 @@
-import { colorRoles, type ColorScheme } from '@nightcorify/formats/skins/skin-colors';
+import { type ColorScheme, colorRoles } from '@nightcorify/formats/skins/skin-colors';
 
 let skinColors: ColorScheme | undefined;
 let draftColors: ColorScheme | undefined;

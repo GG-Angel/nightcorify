@@ -1,7 +1,7 @@
-import { PresetDuplicateNumber } from '@/features/presets/components/PresetDuplicateNumber';
 import type { PresetName } from '@nightcorify/formats/presets/preset-types';
-import { usePresetMarquee } from '../../hooks/use-preset-marquee';
 import type { JSX } from 'react';
+import { PresetDuplicateNumber } from '@/features/presets/components/PresetDuplicateNumber';
+import { usePresetMarquee } from '../../hooks/use-preset-marquee';
 
 export const unsavedPresetMarker = ' *';
 

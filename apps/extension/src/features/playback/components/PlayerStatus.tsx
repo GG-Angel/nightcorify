@@ -1,8 +1,8 @@
-import { mixMode, playerPhase, type Phase, type PlayerState } from '@nightcorify/formats/domain/player-state';
-import { formatSpeed } from '@/lib/format-audio-settings';
+import { mixMode, type Phase, type PlayerState, playerPhase } from '@nightcorify/formats/domain/player-state';
 import { Button } from '@nightcorify/ui/components/Button';
 import { StatusLight } from '@nightcorify/ui/components/StatusLight';
 import type { JSX } from 'react';
+import { formatSpeed } from '@/lib/format-audio-settings';
 
 const noticeLight = 'notice';
 const noEffectsText = 'Effects aren’t available on this page';

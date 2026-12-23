@@ -1,10 +1,10 @@
 import './quiet-tone';
+import { type EffectUnit, effectType } from '@nightcorify/formats/domain/mix-settings';
 import type { Context, InputNode, ToneAudioNode } from 'tone/build/esm/classes.js';
 import type { ClipScope } from '@/domain/clipper-scope-trace';
-import { effectType, type EffectUnit } from '@nightcorify/formats/domain/mix-settings';
 import { HardClipper } from '../effects/clipper/hard-clipper';
 import { DistortionEffect } from '../effects/distortion/distortion';
-import { Equalizer, type EqTuneResult } from '../effects/equalizer/web-audio-equalizer';
+import { type EqTuneResult, Equalizer } from '../effects/equalizer/web-audio-equalizer';
 import { ReverbEffect } from '../effects/reverb/reverb';
 import { Tape } from '../effects/tape/tape';
 

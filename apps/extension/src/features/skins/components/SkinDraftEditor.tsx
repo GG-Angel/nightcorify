@@ -1,19 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type JSX } from 'react';
-import { useBlocker } from 'react-router';
-import { Button } from '@nightcorify/ui/components/Button';
-import { MenuItem } from '@nightcorify/ui/components/MenuItem';
-import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
-import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
-import { Tabs } from '@nightcorify/ui/components/Tabs';
-import { cn } from '@nightcorify/ui/lib/class-names';
-import { downloadFile } from '@/lib/download-file';
-import { guardLeaving } from '@/lib/leave-guard';
-import { warn } from '@nightcorify/ui/lib/log';
-import { sameColors, type ColorRole } from '@nightcorify/formats/skins/skin-colors';
+import { type ColorRole, sameColors } from '@nightcorify/formats/skins/skin-colors';
 import { skinFileBlob } from '@nightcorify/formats/skins/skin-file';
-import { saveSkin } from '../skin-library';
 import { takenSkinNames } from '@nightcorify/formats/skins/skin-names';
-import { showDraftColors } from '../skin-theme';
 import type {
   Skin,
   SkinDraft,
@@ -21,6 +8,19 @@ import type {
   SkinImage,
   SkinImageSlot,
 } from '@nightcorify/formats/skins/skin-types';
+import { Button } from '@nightcorify/ui/components/Button';
+import { MenuItem } from '@nightcorify/ui/components/MenuItem';
+import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
+import { Tabs } from '@nightcorify/ui/components/Tabs';
+import { cn } from '@nightcorify/ui/lib/class-names';
+import { warn } from '@nightcorify/ui/lib/log';
+import { type JSX, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useBlocker } from 'react-router';
+import { downloadFile } from '@/lib/download-file';
+import { guardLeaving } from '@/lib/leave-guard';
+import { saveSkin } from '../skin-library';
+import { showDraftColors } from '../skin-theme';
 import { DeleteSkinDialog } from './DeleteSkinDialog';
 import { SkinColorFields } from './SkinColorFields';
 import { SkinEditorFrame } from './SkinEditorFrame';

@@ -1,9 +1,9 @@
 // The tab handler installs the player once and dispatches valid extension messages to it.
 
+import { warn } from '@nightcorify/ui/lib/log';
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
 import { MediaPlayer } from '@/features/playback/tab/media-element-player';
-import { warn } from '@nightcorify/ui/lib/log';
 import { ClipScopeRequestSchema, CommandSchema, playerMarkerKey, playerMessage } from '../player-message-protocol';
 import { siteMode } from './site-playback-mode-storage';
 

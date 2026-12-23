@@ -1,7 +1,7 @@
 import * as v from 'valibot';
+import { type NumberLimits, numberInRange } from '../lib/number-in-range';
 import { percentPerUnit } from '../lib/units';
-import { eqEntries, eqMatches, initEq, type EqSettings } from './equalizer-settings';
-import { numberInRange, type NumberLimits } from '../lib/number-in-range';
+import { type EqSettings, eqEntries, eqMatches, initEq } from './equalizer-settings';
 
 export const maxChainLength = 8;
 

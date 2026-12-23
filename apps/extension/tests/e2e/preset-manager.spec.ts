@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, type Page } from '@playwright/test';
 import { initSettings, type LimitedSettings, type Settings } from '@nightcorify/formats/domain/mix-settings';
 import { builtInSkins, cassetteSkin } from '@nightcorify/formats/skins/built-in-skins';
+import { expect, type Page } from '@playwright/test';
 import { test as extensionTest } from './fixtures/extension';
 import { presetPicker, saveAsPreset, selectedPreset } from './fixtures/popup';
 

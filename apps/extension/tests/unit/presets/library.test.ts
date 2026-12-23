@@ -1,9 +1,9 @@
-import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest';
 import { initSettings, newUnit, type Settings } from '@nightcorify/formats/domain/mix-settings';
-import { fullPresetConfig } from '@/features/presets/preset-library-config';
-import { PresetLibrary } from '@/features/presets/preset-library';
-import { commitPresetChanges } from '@/features/presets/preset-storage';
 import type { SavedPreset } from '@nightcorify/formats/presets/preset-types';
+import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest';
+import { PresetLibrary } from '@/features/presets/preset-library';
+import { fullPresetConfig } from '@/features/presets/preset-library-config';
+import { commitPresetChanges } from '@/features/presets/preset-storage';
 
 const { get, set } = vi.hoisted(() => ({
   get: vi.fn<(key: string) => Promise<unknown>>(),

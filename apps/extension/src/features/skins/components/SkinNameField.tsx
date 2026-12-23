@@ -1,6 +1,6 @@
-import { useId, type JSX } from 'react';
-import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
 import { skinNameMaxLength, uniqueSkinName } from '@nightcorify/formats/skins/skin-names';
+import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
+import { type JSX, useId } from 'react';
 
 type SkinNameFieldProps = Readonly<{
   name: string;
