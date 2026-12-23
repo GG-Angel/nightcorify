@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from 'react';
-import { cn } from '@/lib/class-names';
+import { cn } from '../lib/class-names';
 
 type TitleBarProps = Readonly<{
   children: ReactNode;

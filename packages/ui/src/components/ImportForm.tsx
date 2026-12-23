@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type JSX, type ReactNode } from 'react';
-import { cn } from '@/lib/class-names';
-import { warn } from '@/lib/log';
+import { cn } from '../lib/class-names';
+import { warn } from '../lib/log';
 import { Button } from './Button';
 import { NoticeMessage } from './NoticeMessage';
 

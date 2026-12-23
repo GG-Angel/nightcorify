@@ -1,4 +1,4 @@
-import { cn } from '@/lib/class-names';
+import { cn } from '@nightcorify/ui/lib/class-names';
 import type { JSX } from 'react';
 
 type PresetDuplicateNumberProps = Readonly<{

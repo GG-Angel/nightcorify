@@ -1,6 +1,6 @@
 import type { NumberLimits } from '@nightcorify/formats/lib/number-in-range';
 import { SettingValueOutput } from './SettingValueOutput';
-import { cn } from '@/lib/class-names';
+import { cn } from '@nightcorify/ui/lib/class-names';
 import { percentPerUnit } from '@nightcorify/formats/lib/units';
 import type { JSX } from 'react';
 

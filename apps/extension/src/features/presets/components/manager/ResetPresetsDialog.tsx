@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ConfirmDialog } from '@nightcorify/ui/components/ConfirmDialog';
 
 type ResetPresetsDialogProps = Readonly<{
   open: boolean;

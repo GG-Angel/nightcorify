@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ClipScope } from '@/domain/clipper-scope-trace';
 import { readClipScope } from '@/features/playback/popup/popup-player-client';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { millisecondsPerSecond } from '@nightcorify/formats/lib/units';
 
 const intervalMs = 50;

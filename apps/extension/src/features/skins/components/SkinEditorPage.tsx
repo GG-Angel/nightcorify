@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { builtInSkins } from '@nightcorify/formats/skins/built-in-skins';
 import { useSkins } from '../hooks/use-skins';
 import { loadSkinDraft } from '../skin-library';

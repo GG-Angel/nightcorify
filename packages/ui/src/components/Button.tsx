@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from 'react';
-import { cn } from '@/lib/class-names';
+import { cn } from '../lib/class-names';
 import { PixelIcon, type PixelIconName } from './PixelIcon';
 
 const sizeClass = {

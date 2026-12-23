@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
-import { Button } from '@/components/Button';
-import { PixelIcon } from '@/components/PixelIcon';
-import { cn } from '@/lib/class-names';
+import { Button } from '@nightcorify/ui/components/Button';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
+import { cn } from '@nightcorify/ui/lib/class-names';
 import { useSkinImageUrl } from '../hooks/use-skin-image';
 import type { Skin } from '@nightcorify/formats/skins/skin-types';
 import { SkinCover } from './SkinCover';

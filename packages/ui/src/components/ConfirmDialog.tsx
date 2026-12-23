@@ -1,5 +1,5 @@
 import { useId, useState, type JSX, type ReactNode } from 'react';
-import { warn } from '@/lib/log';
+import { warn } from '../lib/log';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
 import { NoticeMessage } from './NoticeMessage';

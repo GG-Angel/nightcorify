@@ -1,7 +1,7 @@
 import { useMemo, type JSX } from 'react';
-import { ImportFileDialog } from '@/components/ImportFileDialog';
-import type { ImportFileRows } from '@/components/ImportForm';
-import { TableLabel } from '@/components/TableLabel';
+import { ImportFileDialog } from '@nightcorify/ui/components/ImportFileDialog';
+import type { ImportFileRows } from '@nightcorify/ui/components/ImportForm';
+import { TableLabel } from '@nightcorify/ui/components/TableLabel';
 import { readPresetFile } from '@nightcorify/formats/presets/preset-json';
 import { numberDuplicateNames } from '@nightcorify/formats/presets/preset-names';
 import type { PresetFileEntry, PresetName } from '@nightcorify/formats/presets/preset-types';

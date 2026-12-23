@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { injectPlayerIntoActiveTab, sendCommandToPlayer } from '@/features/playback/popup/popup-player-client';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import type { Settings } from '@nightcorify/formats/domain/mix-settings';
 import { mixMode, type EditMix, type Mix, type PlayerState } from '@nightcorify/formats/domain/player-state';
 import { defaultMix } from '../default-player-mix';

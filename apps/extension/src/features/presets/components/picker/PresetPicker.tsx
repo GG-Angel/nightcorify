@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type JSX } from 'react';
-import { PixelIcon } from '@/components/PixelIcon';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 import type { PresetPickerState } from '@/features/presets/hooks/use-preset-picker';
-import { Button } from '@/components/Button';
+import { Button } from '@nightcorify/ui/components/Button';
 import { PresetCombobox } from './PresetCombobox';
 import { SavePresetAsForm } from './SavePresetAsForm';
 

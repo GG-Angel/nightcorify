@@ -1,9 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type JSX } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import * as v from 'valibot';
-import { Button } from '@/components/Button';
-import { NoticeMessage } from '@/components/NoticeMessage';
-import { SuccessNotice, useSuccessNotice } from '@/components/SuccessNotice';
+import { Button } from '@nightcorify/ui/components/Button';
+import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
+import { SuccessNotice, useSuccessNotice } from '@nightcorify/ui/components/SuccessNotice';
 import { builtInSkins } from '@nightcorify/formats/skins/built-in-skins';
 import { useSkins } from '../hooks/use-skins';
 import { importSkins } from '../skin-library';

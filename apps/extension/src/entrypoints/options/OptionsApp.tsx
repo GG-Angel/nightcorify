@@ -1,14 +1,14 @@
-import { AppWindow } from '@/components/AppWindow';
-import { TitleBar } from '@/components/TitleBar';
-import { PixelIcon } from '@/components/PixelIcon';
-import { Button } from '@/components/Button';
+import { AppWindow } from '@nightcorify/ui/components/AppWindow';
+import { TitleBar } from '@nightcorify/ui/components/TitleBar';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
+import { Button } from '@nightcorify/ui/components/Button';
 import { closeOptionsTab } from '@/extension/close-options-tab';
 import { useExtensionSkin } from '@/features/skins/hooks/use-skins';
 import { leave } from '@/lib/leave-guard';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { optionsSections } from './sections/options-sections';
-import { DesktopIcon } from '@/components/DesktopIcon';
-import { Taskbar } from '@/components/Taskbar';
+import { DesktopIcon } from '@nightcorify/ui/components/DesktopIcon';
+import { Taskbar } from '@nightcorify/ui/components/Taskbar';
 import type { JSX } from 'react';
 import { NavLink, Outlet } from 'react-router';
 

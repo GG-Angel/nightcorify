@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { loadSkinImage } from '../skin-images';
 
 export function useObjectUrl(blob: Blob | undefined): string | undefined {

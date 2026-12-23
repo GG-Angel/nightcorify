@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, type JSX, type KeyboardEvent } from 'react';
-import { PixelIcon } from '@/components/PixelIcon';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 import { useForm } from 'react-hook-form';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { presetNameMaxLength } from '@nightcorify/formats/presets/preset-names';
-import { Button } from '@/components/Button';
-import { NoticeMessage } from '@/components/NoticeMessage';
+import { Button } from '@nightcorify/ui/components/Button';
+import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
 
 const saveErrorId = 'save-error';
 

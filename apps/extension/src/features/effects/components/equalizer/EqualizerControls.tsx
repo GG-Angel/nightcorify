@@ -1,7 +1,7 @@
 import { useEffect, useState, type JSX } from 'react';
 import { eqMatches, type EqSettings } from '@nightcorify/formats/domain/equalizer-settings';
 import { effectType, type EqUnit } from '@nightcorify/formats/domain/mix-settings';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import type { EditUnit } from '../EffectControls';
 import { EffectPanel } from '../EffectPanel';
 

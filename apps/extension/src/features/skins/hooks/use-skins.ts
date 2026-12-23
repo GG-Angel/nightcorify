@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { builtInSkins, cassetteSkin } from '@nightcorify/formats/skins/built-in-skins';
 import { loadActiveSkinId, loadCustomSkins, storeActiveSkinId, watchSkins } from '../skin-storage';
 import { showSkinColors } from '../skin-theme';

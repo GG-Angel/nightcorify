@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ConfirmDialog } from '@nightcorify/ui/components/ConfirmDialog';
 import { cassetteSkin } from '@nightcorify/formats/skins/built-in-skins';
 import { deleteSkin } from '../skin-library';
 

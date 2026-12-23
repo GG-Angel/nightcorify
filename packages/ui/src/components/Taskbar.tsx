@@ -1,6 +1,6 @@
 import type { JSX } from 'react';
-import { Button } from '@/components/Button';
-import { useCurrentTime } from '@/hooks/use-current-time';
+import { Button } from './Button';
+import { useCurrentTime } from '../hooks/use-current-time';
 
 export function Taskbar(): JSX.Element {
   const now = useCurrentTime();

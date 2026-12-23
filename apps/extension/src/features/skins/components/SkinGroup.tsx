@@ -1,5 +1,5 @@
 import { useId, type JSX, type ReactNode } from 'react';
-import { cn } from '@/lib/class-names';
+import { cn } from '@nightcorify/ui/lib/class-names';
 import { skinGroupHeadingClass } from './skin-group-heading';
 
 type SkinGroupProps = Readonly<{

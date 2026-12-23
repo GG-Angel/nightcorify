@@ -1,8 +1,8 @@
 import type { JSX, PointerEvent, ReactNode } from 'react';
-import { PixelIcon } from '@/components/PixelIcon';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 import type { EffectUnit } from '@nightcorify/formats/domain/mix-settings';
 import { summarizeUnit } from '../format-effect-summary';
-import { cn } from '@/lib/class-names';
+import { cn } from '@nightcorify/ui/lib/class-names';
 
 export const unitElementId = (id: string) => `${id}-unit`;
 export const removeButtonId = (id: string) => `${id}-remove`;

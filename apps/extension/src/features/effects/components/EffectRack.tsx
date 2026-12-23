@@ -8,7 +8,7 @@ import {
   type Settings,
 } from '@nightcorify/formats/domain/mix-settings';
 import { mixMode, type EditMix } from '@nightcorify/formats/domain/player-state';
-import { SectionHeading } from '@/components/SectionHeading';
+import { SectionHeading } from '@nightcorify/ui/components/SectionHeading';
 import { unitTitles } from '../format-effect-summary';
 import { AddEffectMenu, addEffectButtonId } from './AddEffectMenu';
 import { EffectControls, type EditUnit } from './EffectControls';

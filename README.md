@@ -56,6 +56,7 @@ The repository is a Bun workspace:
 | ------------------ | ------------------------------------------------------- |
 | `apps/extension`   | the WXT browser extension and its tests                 |
 | `packages/formats` | the settings model and the preset and skin file formats |
+| `packages/ui`      | the pixel desktop theme, fonts, and shared components   |
 
 Run these commands from the repository root:
 

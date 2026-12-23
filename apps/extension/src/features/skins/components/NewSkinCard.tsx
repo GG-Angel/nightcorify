@@ -1,5 +1,5 @@
 import type { JSX, Ref } from 'react';
-import { PixelIcon } from '@/components/PixelIcon';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 import { skinCardNameClass } from './SkinCard';
 
 type NewSkinCardProps = Readonly<{

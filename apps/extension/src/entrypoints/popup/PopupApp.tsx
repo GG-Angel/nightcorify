@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, type JSX } from 'react';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { mixMode, type Mode } from '@nightcorify/formats/domain/player-state';
 import { EffectRack } from '@/features/effects/components/EffectRack';
 import { PlaybackControls } from '@/features/playback/components/PlaybackControls';
@@ -12,12 +12,12 @@ import { builtInSkins } from '@nightcorify/formats/skins/built-in-skins';
 import { useExtensionSkin } from '@/features/skins/hooks/use-skins';
 import { useSkinImageUrl } from '@/features/skins/hooks/use-skin-image';
 import { SkinBanner } from '@/features/skins/components/SkinBanner';
-import { AppWindow } from '@/components/AppWindow';
-import { TitleBar } from '@/components/TitleBar';
-import { Button } from '@/components/Button';
-import { PixelIcon } from '@/components/PixelIcon';
+import { AppWindow } from '@nightcorify/ui/components/AppWindow';
+import { TitleBar } from '@nightcorify/ui/components/TitleBar';
+import { Button } from '@nightcorify/ui/components/Button';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 import { PresetPicker } from '@/features/presets/components/picker/PresetPicker';
-import { MenuItem } from '@/components/MenuItem';
+import { MenuItem } from '@nightcorify/ui/components/MenuItem';
 import { MenuLabel } from './MenuLabel';
 import { PopupMenu } from './PopupMenu';
 

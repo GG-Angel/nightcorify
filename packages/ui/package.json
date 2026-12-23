@@ -1,0 +1,26 @@
+{
+  "name": "@nightcorify/ui",
+  "private": true,
+  "type": "module",
+  "description": "Nightcorify's pixel desktop theme and the components built on it.",
+  "exports": {
+    "./theme.css": "./src/theme.css",
+    "./components/*": "./src/components/*.tsx",
+    "./hooks/*": "./src/hooks/*.ts",
+    "./lib/*": "./src/lib/*.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../node_modules/@typescript/native/bin/tsc --noEmit"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "pixelarticons": "2.4.2",
+    "tailwind-merge": "3.7.3"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3"
+  }
+}

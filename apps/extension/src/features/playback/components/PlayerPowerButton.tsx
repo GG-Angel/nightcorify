@@ -1,5 +1,5 @@
-import { Button } from '@/components/Button';
-import { PixelIcon } from '@/components/PixelIcon';
+import { Button } from '@nightcorify/ui/components/Button';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 import type { JSX } from 'react';
 
 type PlayerPowerButtonProps = Readonly<{

@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from 'react';
-import { cn } from '@/lib/class-names';
+import { cn } from '../lib/class-names';
 import { StatusLight } from './StatusLight';
 
 export function NoticeMessage({ children, className, ...props }: Readonly<ComponentProps<'p'>>): JSX.Element {

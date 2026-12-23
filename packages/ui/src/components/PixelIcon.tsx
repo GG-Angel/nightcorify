@@ -22,7 +22,7 @@ import { TextAlignJustify } from 'pixelarticons/react/TextAlignJustify.js';
 import { Trash } from 'pixelarticons/react/Trash.js';
 import { Undo } from 'pixelarticons/react/Undo.js';
 import { Upload } from 'pixelarticons/react/Upload.js';
-import { cn } from '@/lib/class-names';
+import { cn } from '../lib/class-names';
 
 type PixelArtIcon = (props: SVGProps<SVGSVGElement>) => JSX.Element;
 type GridUnit = 0 | 1;

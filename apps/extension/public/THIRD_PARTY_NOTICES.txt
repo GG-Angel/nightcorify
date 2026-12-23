@@ -47,9 +47,9 @@ Artwork and fonts in the popup and settings:
   (https://opengameart.org/content/catgolden-cat), licensed under CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/). One frame, cropped, with a
   1px outline added, and scaled 4x. The toolbar icons are resized from it.
-- fonts/DepartureMono-Regular.woff2: "Departure Mono" 1.500 by Helena Zhang
-  (https://departuremono.com), licensed under the SIL Open Font License 1.1.
-  Its license is in fonts/DepartureMono-LICENSE.txt.
+- assets/DepartureMono-Regular-*.woff2: "Departure Mono" 1.500 by Helena
+  Zhang (https://departuremono.com), licensed under the SIL Open Font License
+  1.1. Its license is in licenses/departure-mono.txt.
 - trash-alt.svg and github.svg: from the Pixel Icon Library by HackerNoon
   (https://github.com/hackernoon/pixel-icon-library), licensed under CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/). Its code license is in

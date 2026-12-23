@@ -11,11 +11,11 @@ import {
 } from '@nightcorify/formats/domain/equalizer-settings';
 import { hertzPerKilohertz } from '@nightcorify/formats/lib/units';
 import { formatDecibels } from '@/lib/format-audio-settings';
-import { Button } from '@/components/Button';
+import { Button } from '@nightcorify/ui/components/Button';
 import { EffectPanel } from '../EffectPanel';
 import { fromPlot, plot, toX, toY, traceResponse } from './equalizer-response-plot';
 import { EqualizerParameterField } from './EqualizerParameterField';
-import { cn } from '@/lib/class-names';
+import { cn } from '@nightcorify/ui/lib/class-names';
 
 const bandLabel = { low: 'Low shelf', mid: 'Mid bell', high: 'High shelf' } satisfies Record<EqBand, string>;
 const graphFallbackSampleRateHz = 48_000;

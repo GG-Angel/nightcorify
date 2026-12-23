@@ -1,6 +1,8 @@
-import { access, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
+
+const pixelFontFile = /^DepartureMono-Regular-[\w-]+\.woff2$/;
 
 for (const browser of ['chrome', 'firefox', 'safari']) {
   test(`the ${browser} build packages the extension files`, async () => {
@@ -11,11 +13,14 @@ for (const browser of ['chrome', 'firefox', 'safari']) {
     await Promise.all(
       [
         'player.js',
-        'fonts/DepartureMono-Regular.woff2',
+        'licenses/departure-mono.txt',
         manifest.action.default_popup,
         manifest.options_ui.page,
         manifest.icons['128'],
       ].map((file) => access(resolve(root, file))),
     );
+
+    const assets = await readdir(resolve(root, 'assets'));
+    expect(assets.some((file) => pixelFontFile.test(file))).toBe(true);
   });
 }

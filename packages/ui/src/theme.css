@@ -1,0 +1,127 @@
+@source './components';
+
+@property --fade-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-right {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@font-face {
+  font-family: 'Departure Mono';
+  src: url('./fonts/DepartureMono-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+@custom-variant webkit-slider-track (&::-webkit-slider-runnable-track);
+@custom-variant moz-slider-track (&::-moz-range-track);
+@custom-variant moz-slider-thumb (&::-moz-range-thumb);
+
+@custom-variant slider-track {
+  @variant webkit-slider-track {
+    @slot;
+  }
+  @variant moz-slider-track {
+    @slot;
+  }
+}
+
+@custom-variant slider-thumb {
+  @variant webkit-slider-thumb {
+    @slot;
+  }
+  @variant moz-slider-thumb {
+    @slot;
+  }
+}
+
+@custom-variant webkit-slider-thumb (&::-webkit-slider-thumb);
+
+@custom-variant details-marker (&::-webkit-details-marker);
+
+@custom-variant marked (&:is(:checked, :indeterminate));
+
+@theme {
+  --color-desk: #fb64b6;
+  --color-chrome: #e7e4e7;
+  --color-bar: #4b004f;
+  --color-bar-text: #fdf2f8;
+  --color-panel: #4b004f;
+  --color-text: #e7e4e7;
+  --color-title: #fdf2f8;
+  --color-button: #fdf2f8;
+  --color-ink: #4b004f;
+  --color-bevel: #fccee8;
+  --color-on: #fb64b6;
+  --color-on-ink: #4b004f;
+  --color-drop: #861043;
+  --color-groove: #0c090c;
+  --color-thumb: #fda5d5;
+  --color-focus: #a4f4cf;
+  --color-shade: #79697b;
+  --color-live: #5ee9b5;
+  --color-notice: #ffb86a;
+  --color-line: #000000;
+  --color-rule: color-mix(in srgb, var(--color-shade) 35%, var(--color-button));
+  --color-button-hover: color-mix(in srgb, var(--color-on) 12%, var(--color-button));
+  --color-on-hover: color-mix(in srgb, var(--color-on) 80%, var(--color-white));
+
+  --font-pixel: 'Departure Mono', ui-monospace, monospace;
+
+  --text-pixel: 11px;
+  --tracking-heading: 1px;
+
+  --shadow-raised: inset 1px 1px var(--color-white), inset -1px -1px var(--color-shade), 3px 3px var(--color-drop);
+  --shadow-key: inset 1px 1px var(--color-white), inset -1px -2px var(--color-bevel);
+  --shadow-key-pressed: inset 1px 2px var(--color-drop);
+  --shadow-thumb: inset -1px -1px var(--color-thumb);
+
+  --grid-template-columns-slider: 48px minmax(0, 1fr) 72px;
+  --grid-template-columns-stacked-slider: minmax(0, 1fr) 72px;
+  --grid-template-columns-scope: 96px minmax(0, 1fr);
+}
+
+body {
+  font-family: inherit;
+  @apply text-pixel/4.5;
+}
+
+@layer base {
+  :root {
+    @apply scrollbar-none font-pixel text-ink antialiased scheme-light;
+    font-synthesis: none;
+  }
+
+  @supports (-moz-appearance: none) {
+    :root {
+      scrollbar-color: var(--color-shade) transparent;
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-shade);
+  }
+
+  :is(button, select):not(:disabled) {
+    @apply cursor-pointer;
+  }
+
+  :is(button, input, select):disabled {
+    @apply cursor-default opacity-55;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus outline-dotted;
+  }
+}

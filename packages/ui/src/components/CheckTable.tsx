@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, type JSX, type ReactNode } from 'react';
-import { cn } from '@/lib/class-names';
+import { cn } from '../lib/class-names';
 
 const cellsClass = '*:h-8 *:border-b *:border-rule *:px-2 *:py-1.5';
 export const checkTableHeadingClass = 'sticky top-0 z-3 bg-chrome';

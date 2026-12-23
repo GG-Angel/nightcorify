@@ -18,13 +18,11 @@
         "@formkit/auto-animate": "0.10.2",
         "@hackernoon/pixel-icon-library": "1.1.0",
         "@nightcorify/formats": "workspace:*",
-        "clsx": "2.1.1",
-        "pixelarticons": "2.4.2",
+        "@nightcorify/ui": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "react-hook-form": "7.92.0",
         "react-router": "8.5.5",
-        "tailwind-merge": "3.7.3",
         "tone": "15.1.22",
         "valibot": "1.5.0",
       },
@@ -52,6 +50,20 @@
       "devDependencies": {
         "@types/node": "^24.0.0",
         "vitest": "^5.1.2",
+      },
+    },
+    "packages/ui": {
+      "name": "@nightcorify/ui",
+      "dependencies": {
+        "clsx": "2.1.1",
+        "pixelarticons": "2.4.2",
+        "tailwind-merge": "3.7.3",
+      },
+      "devDependencies": {
+        "@types/react": "^19.3.3",
+      },
+      "peerDependencies": {
+        "react": "19.3.1",
       },
     },
   },
@@ -203,6 +215,8 @@
     "@nightcorify/extension": ["@nightcorify/extension@workspace:apps/extension"],
 
     "@nightcorify/formats": ["@nightcorify/formats@workspace:packages/formats"],
+
+    "@nightcorify/ui": ["@nightcorify/ui@workspace:packages/ui"],
 
     "@oxc-project/types": ["@oxc-project/types@0.160.0", "", {}, "sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA=="],
 

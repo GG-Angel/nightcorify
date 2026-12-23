@@ -19,6 +19,7 @@ const licenses = {
   'clsx.txt': 'clsx/license',
   'tailwind-merge.txt': 'tailwind-merge/LICENSE.md',
   'pixel-icon-library.txt': '@hackernoon/pixel-icon-library/LICENSE',
+  'departure-mono.txt': '@nightcorify/ui/src/fonts/DepartureMono-LICENSE.txt',
 };
 
 const workspaceNodeModules = new URL('../../node_modules/', import.meta.url);

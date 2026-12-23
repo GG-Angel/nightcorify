@@ -1,9 +1,9 @@
 import { useId, useRef, useState, type JSX } from 'react';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';
-import { Button } from '@/components/Button';
-import { PixelIcon } from '@/components/PixelIcon';
-import { NoticeMessage } from '@/components/NoticeMessage';
-import { cn } from '@/lib/class-names';
+import { Button } from '@nightcorify/ui/components/Button';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
+import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
+import { cn } from '@nightcorify/ui/lib/class-names';
 import { useObjectUrl } from '../hooks/use-skin-image';
 import { centeredImagePosition, imagePositionLimits } from '@nightcorify/formats/skins/image-position';
 import {

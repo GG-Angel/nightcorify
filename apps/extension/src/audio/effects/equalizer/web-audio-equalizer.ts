@@ -6,7 +6,7 @@ import {
   initEq,
   type EqSettings,
 } from '@nightcorify/formats/domain/equalizer-settings';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { millisecondsPerSecond } from '@nightcorify/formats/lib/units';
 import { holdRampPoint } from '../audio-param-automation';
 import { bypassFadeSeconds } from '../effect-transition-timing';

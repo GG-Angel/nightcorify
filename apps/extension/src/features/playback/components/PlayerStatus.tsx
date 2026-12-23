@@ -1,7 +1,7 @@
 import { mixMode, playerPhase, type Phase, type PlayerState } from '@nightcorify/formats/domain/player-state';
 import { formatSpeed } from '@/lib/format-audio-settings';
-import { Button } from '@/components/Button';
-import { StatusLight } from '@/components/StatusLight';
+import { Button } from '@nightcorify/ui/components/Button';
+import { StatusLight } from '@nightcorify/ui/components/StatusLight';
 import type { JSX } from 'react';
 
 const noticeLight = 'notice';

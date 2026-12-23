@@ -1,7 +1,7 @@
 import { useId, type JSX } from 'react';
-import { Button } from '@/components/Button';
-import { Dialog } from '@/components/Dialog';
-import { NoticeMessage } from '@/components/NoticeMessage';
+import { Button } from '@nightcorify/ui/components/Button';
+import { Dialog } from '@nightcorify/ui/components/Dialog';
+import { NoticeMessage } from '@nightcorify/ui/components/NoticeMessage';
 
 type UnsavedChangesDialogProps = Readonly<{
   open: boolean;

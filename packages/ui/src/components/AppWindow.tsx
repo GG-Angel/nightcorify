@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from 'react';
-import { cn } from '@/lib/class-names';
+import { cn } from '../lib/class-names';
 
 export function AppWindow({ children, className, ...props }: Readonly<ComponentProps<'main'>>): JSX.Element {
   return (

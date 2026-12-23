@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import { PixelIcon } from '@/components/PixelIcon';
+import { PixelIcon } from '@nightcorify/ui/components/PixelIcon';
 
 type SkinMarksProps = Readonly<{ active: boolean }>;
 

@@ -3,7 +3,7 @@
 import { initLimitedSettings, type Settings } from '@nightcorify/formats/domain/mix-settings';
 import { mixMode, playerPhase, type Mix, type Mode, type PlayerState } from '@nightcorify/formats/domain/player-state';
 import { defaultMix } from '../default-player-mix';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { canRouteAudio, markEncrypted, MediaSelection } from '@/audio/playback/media-element-selection';
 import { AudioRack } from '@/audio/rack/audio-rack';
 import type { ClipScope } from '@/domain/clipper-scope-trace';

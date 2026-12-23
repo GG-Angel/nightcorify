@@ -3,7 +3,7 @@
 import * as v from 'valibot';
 import { mixMode, presetIdSchema, type Mode } from '@nightcorify/formats/domain/player-state';
 import { readStorage, removeStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { presetNameSchema } from '@nightcorify/formats/presets/preset-names';
 import type { PresetSnapshot } from '@nightcorify/formats/presets/preset-types';
 

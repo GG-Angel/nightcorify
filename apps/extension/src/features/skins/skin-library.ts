@@ -1,4 +1,4 @@
-import { warn } from '@/lib/log';
+import { warn } from '@nightcorify/ui/lib/log';
 import { deleteSkinImages, loadSkinImage, storeSkinImages } from './skin-images';
 import type { SkinFileEntry } from '@nightcorify/formats/skins/skin-file';
 import { addCustomSkins, removeCustomSkin, writeCustomSkin } from './skin-storage';
