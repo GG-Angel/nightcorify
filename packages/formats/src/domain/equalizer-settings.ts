@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { numberInRange, type NumberLimits } from '@/lib/number-in-range';
+import { numberInRange, type NumberLimits } from '../lib/number-in-range';
 
 export interface ShelfBandSettings {
   frequency: number;

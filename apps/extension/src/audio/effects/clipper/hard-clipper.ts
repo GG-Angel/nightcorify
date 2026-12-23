@@ -2,8 +2,8 @@
 
 import { Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
 import { scopePoints, type ClipScope } from '@/domain/clipper-scope-trace';
-import type { ClipperUnit } from '@/domain/mix-settings';
-import { dbToAmplitude, millisecondsPerSecond } from '@/lib/units';
+import type { ClipperUnit } from '@nightcorify/formats/domain/mix-settings';
+import { dbToAmplitude, millisecondsPerSecond } from '@nightcorify/formats/lib/units';
 import { holdRampPoint } from '../audio-param-automation';
 import { bypassFadeSeconds } from '../effect-transition-timing';
 

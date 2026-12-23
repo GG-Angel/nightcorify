@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { warn } from '@/lib/log';
-import { builtInSkins } from '../built-in-skins';
+import { builtInSkins } from '@nightcorify/formats/skins/built-in-skins';
 import { useSkins } from '../hooks/use-skins';
 import { loadSkinDraft } from '../skin-library';
-import { takenSkinNames, uniqueSkinName } from '../skin-names';
-import type { Skin, SkinDraft, SkinEditorResult } from '../skin-types';
+import { takenSkinNames, uniqueSkinName } from '@nightcorify/formats/skins/skin-names';
+import type { Skin, SkinDraft, SkinEditorResult } from '@nightcorify/formats/skins/skin-types';
 import { SkinDraftEditor } from './SkinDraftEditor';
 
 interface Editing {

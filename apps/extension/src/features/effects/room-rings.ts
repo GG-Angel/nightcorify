@@ -1,5 +1,5 @@
-import { unitLimits } from '@/domain/mix-settings';
-import { percentPerUnit } from '@/lib/units';
+import { unitLimits } from '@nightcorify/formats/domain/mix-settings';
+import { percentPerUnit } from '@nightcorify/formats/lib/units';
 
 const fewestRings = 2;
 const mostRings = 6;

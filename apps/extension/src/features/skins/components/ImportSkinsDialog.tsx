@@ -3,9 +3,9 @@ import { CheckTable, checkTableHeadingClass } from '@/components/CheckTable';
 import { ImportFileDialog } from '@/components/ImportFileDialog';
 import type { ImportFileRows } from '@/components/ImportForm';
 import { TableLabel } from '@/components/TableLabel';
-import { jsonFileError, type JsonFileError } from '@/lib/json-file';
-import { maxSkinFileMegabytes, readSkinFile, type SkinFileEntry } from '../skin-file';
-import type { Skin } from '../skin-types';
+import { jsonFileError, type JsonFileError } from '@nightcorify/formats/lib/json-file';
+import { maxSkinFileMegabytes, readSkinFile, type SkinFileEntry } from '@nightcorify/formats/skins/skin-file';
+import type { Skin } from '@nightcorify/formats/skins/skin-types';
 
 const fileErrorMessage: Record<JsonFileError, (file: string) => string> = {
   [jsonFileError.read]: (file) => `Couldn’t read “${file}”. Try again.`,

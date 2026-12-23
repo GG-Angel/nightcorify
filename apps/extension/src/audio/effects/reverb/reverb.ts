@@ -1,7 +1,7 @@
 import { Reverb, type Context } from 'tone/build/esm/classes.js';
-import type { ReverbUnit } from '@/domain/mix-settings';
+import type { ReverbUnit } from '@nightcorify/formats/domain/mix-settings';
 import { warn } from '@/lib/log';
-import { percentPerUnit } from '@/lib/units';
+import { percentPerUnit } from '@nightcorify/formats/lib/units';
 import { glide } from '../audio-param-automation';
 
 export class ReverbEffect {

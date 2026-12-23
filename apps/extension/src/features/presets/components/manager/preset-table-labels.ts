@@ -1,5 +1,5 @@
-import { mixMode, type Mode } from '@/domain/player-state';
-import type { PresetName } from '../../preset-types';
+import { mixMode, type Mode } from '@nightcorify/formats/domain/player-state';
+import type { PresetName } from '@nightcorify/formats/presets/preset-types';
 
 export const controlsLabel: Record<Mode, string> = { [mixMode.full]: 'Full', [mixMode.limited]: 'Limited' };
 

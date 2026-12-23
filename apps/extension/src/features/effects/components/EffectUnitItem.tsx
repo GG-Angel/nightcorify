@@ -1,6 +1,6 @@
 import type { JSX, PointerEvent, ReactNode } from 'react';
 import { PixelIcon } from '@/components/PixelIcon';
-import type { EffectUnit } from '@/domain/mix-settings';
+import type { EffectUnit } from '@nightcorify/formats/domain/mix-settings';
 import { summarizeUnit } from '../format-effect-summary';
 import { cn } from '@/lib/class-names';
 

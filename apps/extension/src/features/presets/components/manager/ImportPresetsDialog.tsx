@@ -2,10 +2,10 @@ import { useMemo, type JSX } from 'react';
 import { ImportFileDialog } from '@/components/ImportFileDialog';
 import type { ImportFileRows } from '@/components/ImportForm';
 import { TableLabel } from '@/components/TableLabel';
-import { readPresetFile } from '@/features/presets/preset-json';
-import { numberDuplicateNames } from '@/features/presets/preset-names';
-import type { PresetFileEntry, PresetName } from '@/features/presets/preset-types';
-import { jsonFileError, type JsonFileError } from '@/lib/json-file';
+import { readPresetFile } from '@nightcorify/formats/presets/preset-json';
+import { numberDuplicateNames } from '@nightcorify/formats/presets/preset-names';
+import type { PresetFileEntry, PresetName } from '@nightcorify/formats/presets/preset-types';
+import { jsonFileError, type JsonFileError } from '@nightcorify/formats/lib/json-file';
 import { PresetTable } from './PresetTable';
 
 const fileErrorMessage: Record<JsonFileError, (file: string) => string> = {

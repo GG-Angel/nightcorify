@@ -1,4 +1,4 @@
-import { presetNameMaxLength } from '@/features/presets/preset-names';
+import { presetNameMaxLength } from '../presets/preset-names';
 import { builtInSkins } from './built-in-skins';
 import type { Skin } from './skin-types';
 

@@ -1,11 +1,11 @@
 // Preset storage validates stored data and writes changes by playback mode.
 
 import * as v from 'valibot';
-import { mixMode, presetIdSchema, type Mode } from '@/domain/player-state';
+import { mixMode, presetIdSchema, type Mode } from '@nightcorify/formats/domain/player-state';
 import { readStorage, removeStorage, watchStorage, writeStorage } from '@/extension/browser-local-storage';
 import { warn } from '@/lib/log';
-import { presetNameSchema } from './preset-names';
-import type { PresetSnapshot } from './preset-types';
+import { presetNameSchema } from '@nightcorify/formats/presets/preset-names';
+import type { PresetSnapshot } from '@nightcorify/formats/presets/preset-types';
 
 const loadFailureMessage = 'Could not load presets.';
 const writeLock = 'nightcorify:presets';

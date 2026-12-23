@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { initSettings, newUnit } from '@/domain/mix-settings';
-import { downloadPresets, readPresetFile } from '@/features/presets/preset-json';
-import { jsonFileError } from '@/lib/json-file';
+import { initSettings, newUnit } from '../../src/domain/mix-settings';
+import { presetFileBlob, readPresetFile } from '../../src/presets/preset-json';
+import { jsonFileError } from '../../src/lib/json-file';
 
 const full = { ...initSettings, speed: 1.26, chain: [newUnit('eq', []), newUnit('reverb', [])] };
 const limited = { speed: 0.9, preservePitch: true };
@@ -26,7 +26,7 @@ it('reads full and limited presets and trims their names', async () => {
 it('does not offer an export file that exceeds the import size limit', () => {
   const preset = { mode: 'full', name: 'Late night', settings: full } as const;
   const presets = Array.from({ length: 10_000 }, () => preset);
-  expect(downloadPresets(presets)).toBe(false);
+  expect(presetFileBlob(presets)).toBeUndefined();
 });
 
 it.each([

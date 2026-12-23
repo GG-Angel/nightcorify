@@ -7,7 +7,7 @@ import {
   settingsMatch,
   SettingsSchema,
   unitDefaults,
-} from '@/domain/mix-settings';
+} from '../../src/domain/mix-settings';
 
 const tape = newUnit('tape', []);
 const reverb = newUnit('reverb', []);

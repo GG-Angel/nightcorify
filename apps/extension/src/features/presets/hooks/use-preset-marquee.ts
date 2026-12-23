@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { millisecondsPerSecond } from '@/lib/units';
+import { millisecondsPerSecond } from '@nightcorify/formats/lib/units';
 
 const scrollPixelsPerSecond = 25;
 const pauseMs = 3000;

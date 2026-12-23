@@ -9,12 +9,18 @@ import { cn } from '@/lib/class-names';
 import { downloadFile } from '@/lib/download-file';
 import { guardLeaving } from '@/lib/leave-guard';
 import { warn } from '@/lib/log';
-import { sameColors, type ColorRole } from '../skin-colors';
-import { skinFileBlob } from '../skin-file';
+import { sameColors, type ColorRole } from '@nightcorify/formats/skins/skin-colors';
+import { skinFileBlob } from '@nightcorify/formats/skins/skin-file';
 import { saveSkin } from '../skin-library';
-import { takenSkinNames } from '../skin-names';
+import { takenSkinNames } from '@nightcorify/formats/skins/skin-names';
 import { showDraftColors } from '../skin-theme';
-import type { Skin, SkinDraft, SkinEditorResult, SkinImage, SkinImageSlot } from '../skin-types';
+import type {
+  Skin,
+  SkinDraft,
+  SkinEditorResult,
+  SkinImage,
+  SkinImageSlot,
+} from '@nightcorify/formats/skins/skin-types';
 import { DeleteSkinDialog } from './DeleteSkinDialog';
 import { SkinColorFields } from './SkinColorFields';
 import { SkinEditorFrame } from './SkinEditorFrame';

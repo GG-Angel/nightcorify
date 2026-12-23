@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent, type RefObject } from 'react';
 import { PixelIcon } from '@/components/PixelIcon';
 import { PresetDuplicateNumber } from '@/features/presets/components/PresetDuplicateNumber';
-import type { PresetName } from '../../preset-types';
+import type { PresetName } from '@nightcorify/formats/presets/preset-types';
 import type { PresetPickerState } from '../../hooks/use-preset-picker';
 import { Button } from '@/components/Button';
 import { placeFloatingList } from '@/lib/place-floating-list';

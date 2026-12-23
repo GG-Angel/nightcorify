@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { eqCoefficients, eqMagnitudeDb, type EqParameters } from '@/audio/effects/equalizer/equalizer-response';
-import type { EqBand } from '@/domain/equalizer-settings';
+import type { EqBand } from '@nightcorify/formats/domain/equalizer-settings';
 
 const sampleRate = 48000;
 const response = (band: EqBand, parameters: EqParameters, frequency: number) =>

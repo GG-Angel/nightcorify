@@ -1,5 +1,5 @@
 import { eqCoefficients, eqMagnitudeDb, eqParameters } from '@/audio/effects/equalizer/equalizer-response';
-import { eqBands, eqLimits, type EqSettings } from '@/domain/equalizer-settings';
+import { eqBands, eqLimits, type EqSettings } from '@nightcorify/formats/domain/equalizer-settings';
 import { formatSvgCoordinate } from '../../format-svg-coordinate';
 
 export const plot = { x: 37, y: 14, width: 249, height: 112 };

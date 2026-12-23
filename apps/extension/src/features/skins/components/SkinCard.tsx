@@ -3,7 +3,7 @@ import { Button } from '@/components/Button';
 import { PixelIcon } from '@/components/PixelIcon';
 import { cn } from '@/lib/class-names';
 import { useSkinImageUrl } from '../hooks/use-skin-image';
-import type { Skin } from '../skin-types';
+import type { Skin } from '@nightcorify/formats/skins/skin-types';
 import { SkinCover } from './SkinCover';
 
 export const skinCardId = (id: string): string => `skin-card-${id}`;

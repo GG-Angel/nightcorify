@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { newUnit, unitDefaults, type EffectUnit } from '@/domain/mix-settings';
+import { newUnit, unitDefaults, type EffectUnit } from '@nightcorify/formats/domain/mix-settings';
 import { summarizeUnit, unitTitles } from '@/features/effects/format-effect-summary';
 import { formatSemitones, formatSpeed } from '@/lib/format-audio-settings';
 

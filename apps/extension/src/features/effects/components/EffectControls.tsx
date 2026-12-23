@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
-import { effectType, unitLimits, type EffectUnit } from '@/domain/mix-settings';
+import { effectType, unitLimits, type EffectUnit } from '@nightcorify/formats/domain/mix-settings';
 import { formatUnitSetting } from '@/lib/format-audio-settings';
-import type { NumberLimits } from '@/lib/number-in-range';
+import type { NumberLimits } from '@nightcorify/formats/lib/number-in-range';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';
 import { ClipperScope } from './ClipperScope';
 import { RoomRings } from './RoomRings';

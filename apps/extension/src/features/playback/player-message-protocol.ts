@@ -2,8 +2,8 @@
 
 import * as v from 'valibot';
 import { scopePoints, type ClipScope } from '@/domain/clipper-scope-trace';
-import { UnitIdSchema } from '@/domain/mix-settings';
-import { MixSchema, PlayerStatusSchema, type Mix, type PlayerState } from '@/domain/player-state';
+import { UnitIdSchema } from '@nightcorify/formats/domain/mix-settings';
+import { MixSchema, PlayerStatusSchema, type Mix, type PlayerState } from '@nightcorify/formats/domain/player-state';
 
 export const playerMarkerKey = 'nightcorify.player';
 export const playerMessage = {

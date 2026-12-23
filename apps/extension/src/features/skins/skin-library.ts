@@ -1,8 +1,8 @@
 import { warn } from '@/lib/log';
 import { deleteSkinImages, loadSkinImage, storeSkinImages } from './skin-images';
-import type { SkinFileEntry } from './skin-file';
+import type { SkinFileEntry } from '@nightcorify/formats/skins/skin-file';
 import { addCustomSkins, removeCustomSkin, writeCustomSkin } from './skin-storage';
-import type { Skin, SkinDraft, SkinImage } from './skin-types';
+import type { Skin, SkinDraft, SkinImage } from '@nightcorify/formats/skins/skin-types';
 
 type ImageFields = Pick<Skin, 'banner' | 'bannerPosition' | 'cover' | 'coverPosition'>;
 

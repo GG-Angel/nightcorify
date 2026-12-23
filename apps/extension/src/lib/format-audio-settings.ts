@@ -1,4 +1,4 @@
-import type { UnitLimits } from '@/domain/mix-settings';
+import type { UnitLimits } from '@nightcorify/formats/domain/mix-settings';
 
 const percent = (value: number): string => `${value}%`;
 const tenths = (value: number): string => value.toFixed(1);

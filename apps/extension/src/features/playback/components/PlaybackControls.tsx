@@ -1,6 +1,6 @@
-import { semitonesPerOctave } from '@/lib/units';
-import { speedLimits, type LimitedSettings } from '@/domain/mix-settings';
-import { mixMode, type EditMix, type Mix, type PlayerState } from '@/domain/player-state';
+import { semitonesPerOctave } from '@nightcorify/formats/lib/units';
+import { speedLimits, type LimitedSettings } from '@nightcorify/formats/domain/mix-settings';
+import { mixMode, type EditMix, type Mix, type PlayerState } from '@nightcorify/formats/domain/player-state';
 import { formatSemitones, formatSpeed } from '@/lib/format-audio-settings';
 import { SectionHeading } from '@/components/SectionHeading';
 import { AudioSettingSlider } from '@/components/AudioSettingSlider';

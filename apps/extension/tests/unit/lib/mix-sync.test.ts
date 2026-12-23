@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
-import { initLimitedSettings } from '@/domain/mix-settings';
-import type { PlayerState } from '@/domain/player-state';
+import { initLimitedSettings } from '@nightcorify/formats/domain/mix-settings';
+import type { PlayerState } from '@nightcorify/formats/domain/player-state';
 import { defaultMix } from '@/features/playback/default-player-mix';
 import { createMixSync } from '@/features/playback/popup/player-mix-sync';
 import type { Command } from '@/features/playback/player-message-protocol';

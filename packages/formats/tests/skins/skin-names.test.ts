@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { uniqueSkinName, uniqueSkinNames } from '@/features/skins/skin-names';
+import { uniqueSkinName, uniqueSkinNames } from '../../src/skins/skin-names';
 
 it('keeps a free name and numbers a taken one', () => {
   expect(uniqueSkinName('Neon', new Set(['Ramune']))).toBe('Neon');

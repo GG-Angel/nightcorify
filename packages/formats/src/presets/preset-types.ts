@@ -1,4 +1,4 @@
-import type { LimitedSettings, Settings } from '@/domain/mix-settings';
+import type { LimitedSettings, Settings } from '../domain/mix-settings';
 
 export interface SavedPreset<T> {
   name: string;

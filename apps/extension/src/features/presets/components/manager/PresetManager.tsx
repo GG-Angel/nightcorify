@@ -1,6 +1,7 @@
 import { useId, useState, type JSX } from 'react';
-import { downloadPresets } from '@/features/presets/preset-json';
+import { presetFileBlob } from '@nightcorify/formats/presets/preset-json';
 import { usePresetManager } from '@/features/presets/hooks/use-preset-manager';
+import { downloadFile } from '@/lib/download-file';
 import { warn } from '@/lib/log';
 import { Button } from '@/components/Button';
 import { NoticeMessage } from '@/components/NoticeMessage';
@@ -10,6 +11,8 @@ import { ImportPresetsDialog } from './ImportPresetsDialog';
 import { PresetTable } from './PresetTable';
 import { RenamePresetField } from './RenamePresetField';
 import { ResetPresetsDialog } from './ResetPresetsDialog';
+
+const exportFileName = 'nightcorify-presets.json';
 
 const dialogKind = { import: 'import', delete: 'delete', reset: 'reset' } as const;
 type DialogKind = (typeof dialogKind)[keyof typeof dialogKind];
@@ -53,10 +56,13 @@ export function PresetManager(): JSX.Element {
   function exportSelection() {
     setExportError(undefined);
     try {
-      if (downloadPresets(selection)) {
+      const file = presetFileBlob(selection);
+      if (file) {
+        downloadFile(file, exportFileName);
         setNotice({ action: 'Exported', count });
         return;
       }
+
       setExportError('Too many to export. Select fewer.');
     } catch (error) {
       warn('Could not export presets.', error);

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "skins": [
+    {
+      "name": "Neon arcade",
+      "colors": {
+        "desk": "#1a1a2e",
+        "chrome": "#e7e4e7",
+        "bar": "#4b004f",
+        "bar-text": "#fdf2f8",
+        "title": "#fdf2f8",
+        "line": "#000000",
+        "drop": "#861043",
+        "panel": "#4b004f",
+        "text": "#e7e4e7",
+        "shade": "#79697b",
+        "groove": "#0c090c",
+        "button": "#fdf2f8",
+        "ink": "#4b004f",
+        "bevel": "#fccee8",
+        "on": "#00f5d4",
+        "on-ink": "#4b004f",
+        "thumb": "#fda5d5",
+        "focus": "#a4f4cf",
+        "live": "#5ee9b5",
+        "notice": "#ffb86a"
+      },
+      "banner": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "bannerPosition": 20,
+      "cover": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "coverPosition": 75
+    },
+    {
+      "name": "Cassette copy",
+      "colors": {
+        "desk": "#fb64b6",
+        "chrome": "#e7e4e7",
+        "bar": "#4b004f",
+        "bar-text": "#fdf2f8",
+        "title": "#fdf2f8",
+        "line": "#000000",
+        "drop": "#861043",
+        "panel": "#4b004f",
+        "text": "#e7e4e7",
+        "shade": "#79697b",
+        "groove": "#0c090c",
+        "button": "#fdf2f8",
+        "ink": "#4b004f",
+        "bevel": "#fccee8",
+        "on": "#fb64b6",
+        "on-ink": "#4b004f",
+        "thumb": "#fda5d5",
+        "focus": "#a4f4cf",
+        "live": "#5ee9b5",
+        "notice": "#ffb86a"
+      }
+    }
+  ]
+}

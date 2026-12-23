@@ -1,7 +1,7 @@
-import type { NumberLimits } from '@/lib/number-in-range';
+import type { NumberLimits } from '@nightcorify/formats/lib/number-in-range';
 import { SettingValueOutput } from './SettingValueOutput';
 import { cn } from '@/lib/class-names';
-import { percentPerUnit } from '@/lib/units';
+import { percentPerUnit } from '@nightcorify/formats/lib/units';
 import type { JSX } from 'react';
 
 const toneStepOctaves = 0.01;

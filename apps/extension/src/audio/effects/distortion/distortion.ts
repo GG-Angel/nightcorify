@@ -1,6 +1,6 @@
 import { CrossFade, Distortion, Filter, Gain, connectSeries, type Context } from 'tone/build/esm/classes.js';
-import type { DistortionUnit } from '@/domain/mix-settings';
-import { hertzPerKilohertz, percentPerUnit } from '@/lib/units';
+import type { DistortionUnit } from '@nightcorify/formats/domain/mix-settings';
+import { hertzPerKilohertz, percentPerUnit } from '@nightcorify/formats/lib/units';
 import { glide } from '../audio-param-automation';
 
 const distortionOversampling = '2x';

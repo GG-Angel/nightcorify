@@ -1,9 +1,9 @@
 // Each preset library provides built-in and saved presets for one mode and matches them against the mix.
 
 import type { PresetConfig } from './preset-library-config';
-import { numberDuplicateNames } from './preset-names';
+import { numberDuplicateNames } from '@nightcorify/formats/presets/preset-names';
 import { commitPresetChanges, loadPresetSnapshot, preparePresetChange, type PresetChange } from './preset-storage';
-import type { PresetName, PresetSnapshot, SavedPreset } from './preset-types';
+import type { PresetName, PresetSnapshot, SavedPreset } from '@nightcorify/formats/presets/preset-types';
 
 const builtinOptionValue = (name: string) => `b:${name}`;
 const userOptionValue = (id: string) => `m:${id}`;

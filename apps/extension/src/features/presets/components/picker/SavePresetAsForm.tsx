@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type JSX, type KeyboardEvent } from 'react';
 import { PixelIcon } from '@/components/PixelIcon';
 import { useForm } from 'react-hook-form';
 import { warn } from '@/lib/log';
-import { presetNameMaxLength } from '../../preset-names';
+import { presetNameMaxLength } from '@nightcorify/formats/presets/preset-names';
 import { Button } from '@/components/Button';
 import { NoticeMessage } from '@/components/NoticeMessage';
 

@@ -8,8 +8,8 @@ import {
   initEq,
   type EqBand,
   type EqSettings,
-} from '@/domain/equalizer-settings';
-import { hertzPerKilohertz } from '@/lib/units';
+} from '@nightcorify/formats/domain/equalizer-settings';
+import { hertzPerKilohertz } from '@nightcorify/formats/lib/units';
 import { formatDecibels } from '@/lib/format-audio-settings';
 import { Button } from '@/components/Button';
 import { EffectPanel } from '../EffectPanel';

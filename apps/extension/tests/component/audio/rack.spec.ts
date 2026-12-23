@@ -1,7 +1,12 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test as playwright } from '@playwright/test';
 import { build } from 'vite';
-import { unitDefaults, type ClipperUnit, type DistortionUnit, type EqUnit } from '../../../src/domain/mix-settings';
+import {
+  unitDefaults,
+  type ClipperUnit,
+  type DistortionUnit,
+  type EqUnit,
+} from '@nightcorify/formats/domain/mix-settings';
 
 declare const rackHarness: typeof import('./rack-harness');
 

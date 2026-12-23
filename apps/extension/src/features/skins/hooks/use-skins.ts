@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { warn } from '@/lib/log';
-import { builtInSkins, cassetteSkin } from '../built-in-skins';
+import { builtInSkins, cassetteSkin } from '@nightcorify/formats/skins/built-in-skins';
 import { loadActiveSkinId, loadCustomSkins, storeActiveSkinId, watchSkins } from '../skin-storage';
 import { showSkinColors } from '../skin-theme';
-import type { Skin } from '../skin-types';
+import type { Skin } from '@nightcorify/formats/skins/skin-types';
 
 export interface SkinCatalog {
   ready: boolean;

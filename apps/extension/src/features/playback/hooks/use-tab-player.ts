@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { injectPlayerIntoActiveTab, sendCommandToPlayer } from '@/features/playback/popup/popup-player-client';
 import { warn } from '@/lib/log';
-import type { Settings } from '@/domain/mix-settings';
-import { mixMode, type EditMix, type Mix, type PlayerState } from '@/domain/player-state';
+import type { Settings } from '@nightcorify/formats/domain/mix-settings';
+import { mixMode, type EditMix, type Mix, type PlayerState } from '@nightcorify/formats/domain/player-state';
 import { defaultMix } from '../default-player-mix';
 import { createMixSync, type MixSync } from '../popup/player-mix-sync';
 

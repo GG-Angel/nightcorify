@@ -1,7 +1,13 @@
 import autoAnimate, { type AnimationController } from '@formkit/auto-animate';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type JSX } from 'react';
-import { effectType, maxChainLength, newUnit, type EffectType, type Settings } from '@/domain/mix-settings';
-import { mixMode, type EditMix } from '@/domain/player-state';
+import {
+  effectType,
+  maxChainLength,
+  newUnit,
+  type EffectType,
+  type Settings,
+} from '@nightcorify/formats/domain/mix-settings';
+import { mixMode, type EditMix } from '@nightcorify/formats/domain/player-state';
 import { SectionHeading } from '@/components/SectionHeading';
 import { unitTitles } from '../format-effect-summary';
 import { AddEffectMenu, addEffectButtonId } from './AddEffectMenu';

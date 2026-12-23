@@ -52,9 +52,10 @@ Install dependencies with `bun install --frozen-lockfile`.
 
 The repository is a Bun workspace:
 
-| Folder           | Contents                                |
-| ---------------- | --------------------------------------- |
-| `apps/extension` | the WXT browser extension and its tests |
+| Folder             | Contents                                                |
+| ------------------ | ------------------------------------------------------- |
+| `apps/extension`   | the WXT browser extension and its tests                 |
+| `packages/formats` | the settings model and the preset and skin file formats |
 
 Run these commands from the repository root:
 

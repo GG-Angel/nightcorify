@@ -1,8 +1,8 @@
 import { useId, useMemo, useState, type JSX, type ReactNode } from 'react';
 import { CheckTable, checkTableHeadingClass } from '@/components/CheckTable';
 import { PixelIcon } from '@/components/PixelIcon';
-import type { Mode } from '@/domain/player-state';
-import type { PresetName } from '@/features/presets/preset-types';
+import type { Mode } from '@nightcorify/formats/domain/player-state';
+import type { PresetName } from '@nightcorify/formats/presets/preset-types';
 import { cn } from '@/lib/class-names';
 import { controlsLabel, presetText } from './preset-table-labels';
 

@@ -1,5 +1,5 @@
 import type * as v from 'valibot';
-import { numberInRange, type NumberLimits } from '@/lib/number-in-range';
+import { numberInRange, type NumberLimits } from '../lib/number-in-range';
 
 export const imagePositionLimits: NumberLimits = { min: 0, max: 100, step: 1 };
 export const centeredImagePosition = 50;

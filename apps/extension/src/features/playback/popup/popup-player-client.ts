@@ -2,7 +2,7 @@
 
 import * as v from 'valibot';
 import { browser } from 'wxt/browser';
-import type { PlayerState } from '@/domain/player-state';
+import type { PlayerState } from '@nightcorify/formats/domain/player-state';
 import {
   ClipScopeSchema,
   playerMarkerKey,

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { LimitedSettings, Settings } from '@/domain/mix-settings';
-import { mixMode, type Mode } from '@/domain/player-state';
+import type { LimitedSettings, Settings } from '@nightcorify/formats/domain/mix-settings';
+import { mixMode, type Mode } from '@nightcorify/formats/domain/player-state';
 import { fullPresetConfig, limitedPresetConfig } from '../preset-library-config';
 import { PresetLibrary } from '../preset-library';
 import { commitPresetChanges, resetPresets, watchPresets } from '../preset-storage';
-import type { ManagedPreset, PresetFileEntry } from '../preset-types';
+import type { ManagedPreset, PresetFileEntry } from '@nightcorify/formats/presets/preset-types';
 
 const presetKey = (mode: Mode, id: string) => `${mode}:${id}`;
 

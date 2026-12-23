@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "presets": [
+    {
+      "mode": "full",
+      "name": "Late night",
+      "settings": {
+        "speed": 1.26,
+        "preservePitch": false,
+        "chain": [
+          {
+            "type": "tape",
+            "drive": 40,
+            "tone": 10.7,
+            "wow": 30,
+            "id": "tape-1",
+            "on": true
+          },
+          {
+            "type": "distortion",
+            "preamp": 0,
+            "drive": 40,
+            "tone": 8,
+            "mix": 35,
+            "id": "distortion-1",
+            "on": false
+          },
+          {
+            "type": "eq",
+            "low": {
+              "frequency": 120,
+              "gain": 0,
+              "slope": 1
+            },
+            "mid": {
+              "frequency": 1000,
+              "gain": 0,
+              "q": 1
+            },
+            "high": {
+              "frequency": 6000,
+              "gain": 0,
+              "slope": 1
+            },
+            "id": "eq-1",
+            "on": true
+          },
+          {
+            "type": "reverb",
+            "mix": 30,
+            "decay": 1.8,
+            "id": "reverb-1",
+            "on": true
+          },
+          {
+            "type": "clipper",
+            "drive": 6,
+            "ceiling": -1,
+            "id": "clipper-1",
+            "on": true
+          },
+          {
+            "type": "reverb",
+            "mix": 30,
+            "decay": 1.8,
+            "id": "reverb-2",
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "mode": "limited",
+      "name": "Slow walk",
+      "settings": {
+        "speed": 0.85,
+        "preservePitch": true
+      }
+    }
+  ]
+}

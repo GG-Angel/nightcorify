@@ -1,6 +1,6 @@
 import { useId, type JSX } from 'react';
 import { NoticeMessage } from '@/components/NoticeMessage';
-import { skinNameMaxLength, uniqueSkinName } from '../skin-names';
+import { skinNameMaxLength, uniqueSkinName } from '@nightcorify/formats/skins/skin-names';
 
 type SkinNameFieldProps = Readonly<{
   name: string;

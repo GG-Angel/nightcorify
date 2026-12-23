@@ -1,5 +1,5 @@
-import { limitedSettingsMatch, settingsMatch } from '@/domain/mix-settings';
-import { mixMode, type Mix, type PlayerState } from '@/domain/player-state';
+import { limitedSettingsMatch, settingsMatch } from '@nightcorify/formats/domain/mix-settings';
+import { mixMode, type Mix, type PlayerState } from '@nightcorify/formats/domain/player-state';
 import { defaultMix } from '../default-player-mix';
 import { playerMessage, type Command } from '@/features/playback/player-message-protocol';
 

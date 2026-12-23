@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type JSX } from 'react';
 import { warn } from '@/lib/log';
-import { mixMode, type Mode } from '@/domain/player-state';
+import { mixMode, type Mode } from '@nightcorify/formats/domain/player-state';
 import { EffectRack } from '@/features/effects/components/EffectRack';
 import { PlaybackControls } from '@/features/playback/components/PlaybackControls';
 import { PlayerStatus } from '@/features/playback/components/PlayerStatus';
@@ -8,7 +8,7 @@ import { PlayerPowerButton } from '@/features/playback/components/PlayerPowerBut
 import { useTabPlayer } from '@/features/playback/hooks/use-tab-player';
 import { usePresetPicker } from '@/features/presets/hooks/use-preset-picker';
 import { openOptionsPage } from '@/extension/open-options-page';
-import { builtInSkins } from '@/features/skins/built-in-skins';
+import { builtInSkins } from '@nightcorify/formats/skins/built-in-skins';
 import { useExtensionSkin } from '@/features/skins/hooks/use-skins';
 import { useSkinImageUrl } from '@/features/skins/hooks/use-skin-image';
 import { SkinBanner } from '@/features/skins/components/SkinBanner';

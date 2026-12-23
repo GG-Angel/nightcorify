@@ -1,6 +1,6 @@
 import { scopePoints } from '@/domain/clipper-scope-trace';
 import { useClipperScope } from '@/features/effects/hooks/use-clipper-scope';
-import { dbToAmplitude } from '@/lib/units';
+import { dbToAmplitude } from '@nightcorify/formats/lib/units';
 import { formatSvgCoordinate } from '../format-svg-coordinate';
 import type { JSX } from 'react';
 

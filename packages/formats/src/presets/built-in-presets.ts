@@ -4,7 +4,7 @@ import {
   unitDefaults,
   type LimitedSettings,
   type Settings,
-} from '@/domain/mix-settings';
+} from '../domain/mix-settings';
 
 type SharedPresetName = 'sped up' | 'nightcore' | 'hyper nightcore' | 'slowed' | 'ultra slowed';
 type FullPresetName = SharedPresetName | 'daycore' | 'nostalgic';

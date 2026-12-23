@@ -5,7 +5,7 @@ import { PixelIcon } from '@/components/PixelIcon';
 import { NoticeMessage } from '@/components/NoticeMessage';
 import { cn } from '@/lib/class-names';
 import { useObjectUrl } from '../hooks/use-skin-image';
-import { centeredImagePosition, imagePositionLimits } from '../image-position';
+import { centeredImagePosition, imagePositionLimits } from '@nightcorify/formats/skins/image-position';
 import {
   checkSkinImage,
   maxSkinImageMegabytes,
@@ -13,8 +13,8 @@ import {
   skinImageError,
   skinImageTypeNames,
   skinImageTypes,
-} from '../skin-file';
-import type { SkinImage } from '../skin-types';
+} from '@nightcorify/formats/skins/skin-file';
+import type { SkinImage } from '@nightcorify/formats/skins/skin-types';
 import { FadeInImage } from './FadeInImage';
 import { skinGroupHeadingClass } from './skin-group-heading';
 

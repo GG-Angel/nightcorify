@@ -1,7 +1,7 @@
 import * as v from 'valibot';
-import { trimmedPresetNameSchema } from '@/features/presets/preset-names';
-import { jsonFileBlob, readJsonListFile, type JsonFileError } from '@/lib/json-file';
-import { bytesPerMegabyte } from '@/lib/units';
+import { trimmedPresetNameSchema } from '../presets/preset-names';
+import { jsonFileBlob, readJsonListFile, type JsonFileError } from '../lib/json-file';
+import { bytesPerMegabyte } from '../lib/units';
 import { ColorSchemeSchema, type ColorScheme } from './skin-colors';
 import { ImagePositionSchema } from './image-position';
 

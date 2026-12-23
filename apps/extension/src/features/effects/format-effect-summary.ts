@@ -1,5 +1,5 @@
-import { eqBands, flatEqGainDb } from '@/domain/equalizer-settings';
-import { effectType, type EffectType, type EffectUnit } from '@/domain/mix-settings';
+import { eqBands, flatEqGainDb } from '@nightcorify/formats/domain/equalizer-settings';
+import { effectType, type EffectType, type EffectUnit } from '@nightcorify/formats/domain/mix-settings';
 import { formatUnitSetting } from '@/lib/format-audio-settings';
 
 const listSeparator = ' · ';

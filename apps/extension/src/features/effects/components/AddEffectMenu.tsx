@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type JSX } from 'react';
 import { Button } from '@/components/Button';
 import { MenuItem } from '@/components/MenuItem';
-import { effectTypes, type EffectType } from '@/domain/mix-settings';
+import { effectTypes, type EffectType } from '@nightcorify/formats/domain/mix-settings';
 import { placeFloatingList } from '@/lib/place-floating-list';
 import { effectTitle } from '../format-effect-summary';
 

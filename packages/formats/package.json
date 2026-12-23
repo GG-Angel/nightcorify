@@ -1,0 +1,20 @@
+{
+  "name": "@nightcorify/formats",
+  "private": true,
+  "type": "module",
+  "description": "Nightcorify's settings model and its preset and skin file formats.",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../node_modules/@typescript/native/bin/tsc --noEmit",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "valibot": "1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "vitest": "^5.1.2"
+  }
+}

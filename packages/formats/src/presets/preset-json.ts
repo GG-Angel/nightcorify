@@ -1,8 +1,7 @@
 import * as v from 'valibot';
-import { downloadFile } from '@/lib/download-file';
-import { jsonFileBlob, readJsonListFile, type JsonFileError } from '@/lib/json-file';
-import { LimitedSettingsSchema, SettingsSchema } from '@/domain/mix-settings';
-import { mixMode } from '@/domain/player-state';
+import { jsonFileBlob, readJsonListFile, type JsonFileError } from '../lib/json-file';
+import { LimitedSettingsSchema, SettingsSchema } from '../domain/mix-settings';
+import { mixMode } from '../domain/player-state';
 import { trimmedPresetNameSchema } from './preset-names';
 import type { PresetFileEntry } from './preset-types';
 
@@ -27,13 +26,10 @@ export function readPresetFile(
   return readJsonListFile(file, presetFileFormat);
 }
 
-export function downloadPresets(presets: readonly PresetFileEntry[]): boolean {
+export function presetFileBlob(presets: readonly PresetFileEntry[]): Blob | undefined {
   const file = {
     version: fileVersion,
     presets: presets.map(({ mode, name, settings }) => ({ mode, name, settings })),
   };
-  const blob = jsonFileBlob(file, maxFileBytes);
-  if (!blob) return false;
-  downloadFile(blob, 'nightcorify-presets.json');
-  return true;
+  return jsonFileBlob(file, maxFileBytes);
 }
