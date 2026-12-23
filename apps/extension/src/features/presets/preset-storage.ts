@@ -28,7 +28,10 @@ export async function loadPresetSnapshot<T>(
   try {
     return await navigator.locks.request(writeLock, { mode: 'shared' }, async () => {
       const stored = await readPresets(storageKeys[mode], schema);
-      if (stored === undefined) return false;
+      if (stored === undefined) {
+        return false;
+      }
+
       publish(stored);
       return true;
     });
@@ -47,21 +50,36 @@ export function preparePresetChange<T>(
   return async () => {
     const key = storageKeys[mode];
     const current = await readPresets(key, schema);
-    if (current === undefined) throw new Error('Could not load presets before saving changes.');
+    if (current === undefined) {
+      throw new Error('Could not load presets before saving changes.');
+    }
+
     const next = change(current);
-    if (!next) return;
+    if (!next) {
+      return;
+    }
+
     return { items: { [key]: { order: Object.keys(next), entries: next } }, publish: () => publish(next) };
   };
 }
 
 export function commitPresetChanges(...changes: Array<PresetChange | undefined>): Promise<boolean> {
   const pending = changes.filter((change) => change !== undefined);
-  if (!pending.length) return Promise.resolve(false);
+  if (!pending.length) {
+    return Promise.resolve(false);
+  }
+
   return navigator.locks.request(writeLock, { mode: 'exclusive' }, async () => {
     const writes = (await Promise.all(pending.map((change) => change()))).filter((write) => write !== undefined);
-    if (!writes.length) return false;
+    if (!writes.length) {
+      return false;
+    }
+
     await writeStorage(Object.assign({}, ...writes.map(({ items }) => items)));
-    for (const { publish } of writes) publish();
+    for (const { publish } of writes) {
+      publish();
+    }
+
     return true;
   });
 }
@@ -80,7 +98,10 @@ async function readPresets<T>(key: string, schema: v.GenericSchema<unknown, T>) 
     warn(loadFailureMessage, error);
     return;
   }
-  if (stored === undefined) return {};
+  if (stored === undefined) {
+    return {};
+  }
+
   const entry = v.object({
     name: presetNameSchema,
     settings: schema,

@@ -58,7 +58,10 @@ export const test: ExtensionTest<MeterFixtures> = extensionTest.extend<MeterFixt
             return Math.sqrt(pcm.reduce((sum, sample) => sum + sample ** 2, 0) / pcm.length);
           }
           Reflect.set(globalThis, Symbol.for('nightcorify.testPeak'), () => {
-            if (!analyser || rootMeanSquare(analyser) <= 0.02) return null;
+            if (!analyser || rootMeanSquare(analyser) <= 0.02) {
+              return null;
+            }
+
             return (loudestBin(analyser) * analyser.context.sampleRate) / analyser.fftSize;
           });
         },

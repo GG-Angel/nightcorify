@@ -46,13 +46,17 @@ export function PopupApp(): JSX.Element {
   const limited = mode === mixMode.limited;
   const available = player.tabId !== undefined && presets.ready;
 
-  if (saveAs && saveAs.mode !== mode) setSaveAs(undefined);
+  if (saveAs && saveAs.mode !== mode) {
+    setSaveAs(undefined);
+  }
 
   function updatePresets(action: PresetAction) {
     const operation = action === presetAction.save ? presets.save : presets.deletePreset;
     void operation().then(
       (success) => {
-        if (success) setPresetError((current) => (current === action ? undefined : current));
+        if (success) {
+          setPresetError((current) => (current === action ? undefined : current));
+        }
       },
       (error: unknown) => {
         warn(presetErrorMessage[action], error);
@@ -62,9 +66,14 @@ export function PopupApp(): JSX.Element {
   }
 
   const shortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key.toLowerCase() !== saveShortcutKey || !(event.ctrlKey || event.metaKey)) return;
+    if (event.key.toLowerCase() !== saveShortcutKey || !(event.ctrlKey || event.metaKey)) {
+      return;
+    }
+
     event.preventDefault();
-    if (presets.view.unsavedValue !== undefined) updatePresets(presetAction.save);
+    if (presets.view.unsavedValue !== undefined) {
+      updatePresets(presetAction.save);
+    }
   });
   useEffect(() => {
     const handle = (event: KeyboardEvent) => shortcut(event);
@@ -168,7 +177,10 @@ export function PopupApp(): JSX.Element {
           available={available}
           saveAs={saveAs?.mode === mode ? saveAs : undefined}
           closeSaveAs={() => {
-            if (player.readMix().mode !== saveAs?.mode) return false;
+            if (player.readMix().mode !== saveAs?.mode) {
+              return false;
+            }
+
             setSaveAs((current) => (current === saveAs ? undefined : current));
             return true;
           }}

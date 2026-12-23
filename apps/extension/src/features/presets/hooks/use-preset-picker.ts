@@ -37,7 +37,10 @@ function pick<T>(
   id: string | undefined,
   action: PickAction,
 ): { settings: T; userPresetId: string | undefined } | undefined {
-  if (action === 'init') return { settings: library.init(), userPresetId: undefined };
+  if (action === 'init') {
+    return { settings: library.init(), userPresetId: undefined };
+  }
+
   const option =
     'step' in action
       ? library.pickNeighbor(library.view(settings, id).selectedValue, action.step)
@@ -81,7 +84,9 @@ export function usePresetPicker(
   useEffect(() => {
     let active = true;
     function showLoaded(mode: Mode, success: boolean) {
-      if (active) setLoaded((current) => ({ ...current, [mode]: success }));
+      if (active) {
+        setLoaded((current) => ({ ...current, [mode]: success }));
+      }
     }
     const unwatchFull = watchLibrary(mixMode.full, () => full.load(), showLoaded);
     const unwatchLimited = watchLibrary(mixMode.limited, () => limited.load(), showLoaded);
@@ -93,7 +98,10 @@ export function usePresetPicker(
   }, [full, limited]);
 
   useEffect(() => {
-    if (tabId === undefined || !loadedForMode || !missingPreset) return;
+    if (tabId === undefined || !loadedForMode || !missingPreset) {
+      return;
+    }
+
     const mode = mix.mode;
     editMix((current) =>
       current.mode === mode && current.userPresetId === id ? { ...current, userPresetId: undefined } : current,
@@ -112,16 +120,25 @@ export function usePresetPicker(
 
   function choose(action: PickAction) {
     editMix((current) => {
-      if (current.mode !== mix.mode) return current;
+      if (current.mode !== mix.mode) {
+        return current;
+      }
+
       const next = pickMix(current, action);
-      if (!next) return current;
+      if (!next) {
+        return current;
+      }
+
       selectionVersions.current[current.mode]++;
       return next;
     });
   }
 
   async function overwrite(current: Mix) {
-    if (id === undefined || current.userPresetId !== id || !view.canDelete) return false;
+    if (id === undefined || current.userPresetId !== id || !view.canDelete) {
+      return false;
+    }
+
     return current.mode === mixMode.full
       ? await full.save(id, current.settings)
       : await limited.save(id, current.settings);
@@ -146,17 +163,29 @@ export function usePresetPicker(
 
   async function save(name?: string) {
     const current = readMix();
-    if (current.mode !== mix.mode || !loadedForMode) return false;
+    if (current.mode !== mix.mode || !loadedForMode) {
+      return false;
+    }
+
     const saved = name === undefined ? await overwrite(current) : await saveAsNew(current, name);
-    if (!saved) return false;
+    if (!saved) {
+      return false;
+    }
+
     refresh();
     return true;
   }
 
   async function deletePreset() {
     const current = readMix();
-    if (current.mode !== mix.mode || id === undefined || current.userPresetId !== id || !view.canDelete) return false;
-    if (!(await library.delete(id))) return false;
+    if (current.mode !== mix.mode || id === undefined || current.userPresetId !== id || !view.canDelete) {
+      return false;
+    }
+
+    if (!(await library.delete(id))) {
+      return false;
+    }
+
     refresh();
     return true;
   }

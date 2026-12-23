@@ -15,7 +15,10 @@ const needsHoldFallback = () =>
 const targets = new WeakMap<object, number>();
 
 export function glide(param: Parameters<typeof rampEffect>[0], value: number): void {
-  if (targets.get(param) === value) return;
+  if (targets.get(param) === value) {
+    return;
+  }
+
   rampEffect(param, value);
   targets.set(param, value);
 }
@@ -25,7 +28,10 @@ export function holdRampPoint<T extends RampPoint>(param: T, time: number): T {
     const held = param.getValueAtTime(time);
     param.cancelScheduledValues(time);
     param.setValueAtTime(held, time);
-  } else param.setRampPoint(time);
+  } else {
+    param.setRampPoint(time);
+  }
+
   return param;
 }
 
@@ -46,6 +52,9 @@ export function rampEffect(
   const start = param.now();
   holdRampPoint(param, start);
   const end = start + effectRampSeconds;
-  if (param.units === 'frequency' || param.units === 'decibels') param.exponentialRampToValueAtTime(value, end);
-  else param.linearRampToValueAtTime(value, end);
+  if (param.units === 'frequency' || param.units === 'decibels') {
+    param.exponentialRampToValueAtTime(value, end);
+  } else {
+    param.linearRampToValueAtTime(value, end);
+  }
 }

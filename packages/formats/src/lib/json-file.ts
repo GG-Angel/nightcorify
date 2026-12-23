@@ -19,7 +19,10 @@ export async function readJsonListFile<Item>(
   file: Blob,
   { maxBytes, list, item }: JsonListFormat<Item>,
 ): Promise<{ items: Item[]; error?: never } | { error: JsonFileError }> {
-  if (file.size > maxBytes) return { error: jsonFileError.size };
+  if (file.size > maxBytes) {
+    return { error: jsonFileError.size };
+  }
+
   let text: string;
   try {
     text = await file.text();
@@ -33,8 +36,14 @@ export async function readJsonListFile<Item>(
     return { error: jsonFileError.format };
   }
   const parsed = v.safeParse(list, data);
-  if (!parsed.success) return { error: jsonFileError.format };
-  if (!parsed.output.length) return { error: jsonFileError.empty };
+  if (!parsed.success) {
+    return { error: jsonFileError.format };
+  }
+
+  if (!parsed.output.length) {
+    return { error: jsonFileError.empty };
+  }
+
   const items = v.safeParse(v.array(item), parsed.output);
   return items.success ? { items: items.output } : { error: jsonFileError.item };
 }

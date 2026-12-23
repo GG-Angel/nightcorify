@@ -183,7 +183,10 @@ test.describe('popup controls', () => {
       chrome.storage.local.set = new Proxy(chrome.storage.local.set, {
         apply(target, receiver, args) {
           const order = args[0]?.userPresetsFull?.order;
-          if (order?.length === 0) return Promise.reject(new Error('Test preset delete failure'));
+          if (order?.length === 0) {
+            return Promise.reject(new Error('Test preset delete failure'));
+          }
+
           if (order && failSave) {
             failSave = false;
             return Promise.reject(new Error('Test preset save failure'));
@@ -195,7 +198,10 @@ test.describe('popup controls', () => {
       chrome.tabs.sendMessage = new Proxy(chrome.tabs.sendMessage, {
         apply(target, receiver, args) {
           return Reflect.apply(target, receiver, args).then((state: unknown) => {
-            if (args[1]?.type === 'nightcorify:get') document.body.dataset.testPolls = String(++polls);
+            if (args[1]?.type === 'nightcorify:get') {
+              document.body.dataset.testPolls = String(++polls);
+            }
+
             return state;
           });
         },
@@ -295,7 +301,10 @@ test.describe('popup controls', () => {
     await popup.evaluate(() => {
       chrome.tabs.sendMessage = new Proxy(chrome.tabs.sendMessage, {
         apply(target, receiver, args) {
-          if (args[1]?.type === 'nightcorify:get') return Promise.reject(new Error('Test player disconnected'));
+          if (args[1]?.type === 'nightcorify:get') {
+            return Promise.reject(new Error('Test player disconnected'));
+          }
+
           return Reflect.apply(target, receiver, args);
         },
       });

@@ -28,12 +28,17 @@ export class MediaPlayer {
   constructor(mode: Mode, rememberMode: (mode: Mode) => void) {
     this.mode = mode;
     this.rememberMode = rememberMode;
-    for (const type of mediaEvents) document.addEventListener(type, (event) => this.onMediaEvent(event), true);
+    for (const type of mediaEvents) {
+      document.addEventListener(type, (event) => this.onMediaEvent(event), true);
+    }
+
     for (const type of ['click', 'keydown']) {
       document.addEventListener(
         type,
         (event) => {
-          if (event.isTrusted) this.rack?.resume();
+          if (event.isTrusted) {
+            this.rack?.resume();
+          }
         },
         { capture: true, passive: true },
       );
@@ -53,14 +58,20 @@ export class MediaPlayer {
   }
 
   readClipScope(unitId: string): ClipScope | null {
-    if (!this.enabled || this.mode !== mixMode.full) return null;
+    if (!this.enabled || this.mode !== mixMode.full) {
+      return null;
+    }
+
     return this.rack?.readClipScope(unitId) ?? null;
   }
 
   update(speedRequested = false): PlayerState {
     const { media, changed } = this.selection.refresh(this.enabled);
     let mode = this.mode;
-    if (media) mode = canRouteAudio(media) ? mixMode.full : mixMode.limited;
+    if (media) {
+      mode = canRouteAudio(media) ? mixMode.full : mixMode.limited;
+    }
+
     const shouldApplySpeed = speedRequested || changed || mode !== this.mode;
     this.mode = mode;
 
@@ -73,11 +84,18 @@ export class MediaPlayer {
       mode === mixMode.limited
         ? { enabled: this.enabled, mode, settings: this.limitedSettings, userPresetId: this.limitedPresetId }
         : { enabled: this.enabled, mode, settings: this.fullSettings, userPresetId: this.fullPresetId };
-    if (!this.enabled) return { ...mix, phase: playerPhase.off };
-    if (!media) return { ...mix, phase: playerPhase.waiting };
+    if (!this.enabled) {
+      return { ...mix, phase: playerPhase.off };
+    }
+
+    if (!media) {
+      return { ...mix, phase: playerPhase.waiting };
+    }
 
     media.preservesPitch = mix.settings.preservePitch;
-    if (shouldApplySpeed && media.playbackRate !== mix.settings.speed) media.playbackRate = mix.settings.speed;
+    if (shouldApplySpeed && media.playbackRate !== mix.settings.speed) {
+      media.playbackRate = mix.settings.speed;
+    }
 
     const actual = { speed: media.playbackRate };
     if (mix.mode === mixMode.full) {
@@ -90,8 +108,14 @@ export class MediaPlayer {
   }
 
   private onMediaEvent({ target, type }: Event) {
-    if (!(target instanceof HTMLMediaElement)) return;
-    if (type === encryptedEvent) markEncrypted(target);
+    if (!(target instanceof HTMLMediaElement)) {
+      return;
+    }
+
+    if (type === encryptedEvent) {
+      markEncrypted(target);
+    }
+
     this.update(speedReapplyEvents.has(type));
   }
 
@@ -101,7 +125,10 @@ export class MediaPlayer {
         this.rack ??= new AudioRack(() => {
           this.update();
         });
-        if (shouldResumeAudio) this.rack.resume();
+        if (shouldResumeAudio) {
+          this.rack.resume();
+        }
+
         return this.rack.apply(media, settings);
       } catch (error) {
         this.unroutableMedia.add(media);

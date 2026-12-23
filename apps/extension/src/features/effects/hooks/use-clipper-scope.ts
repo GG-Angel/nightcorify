@@ -19,7 +19,10 @@ export function useClipperScope(unitId: string, tabId?: number): ClipScope | nul
   }
 
   useEffect(() => {
-    if (tabId === undefined) return;
+    if (tabId === undefined) {
+      return;
+    }
+
     const tab = tabId;
     let active = true;
     let generation = 0;
@@ -27,8 +30,9 @@ export function useClipperScope(unitId: string, tabId?: number): ClipScope | nul
     let timer: ReturnType<typeof setTimeout>;
 
     function schedule() {
-      if (active && !document.hidden)
+      if (active && !document.hidden) {
         timer = setTimeout(() => void sample(), failed ? millisecondsPerSecond : intervalMs);
+      }
     }
 
     const isCurrent = (request: number) => active && request === generation;
@@ -39,7 +43,10 @@ export function useClipperScope(unitId: string, tabId?: number): ClipScope | nul
     }
 
     function showFailure(error: unknown) {
-      if (!failed) warn('Could not update the clip scope.', error);
+      if (!failed) {
+        warn('Could not update the clip scope.', error);
+      }
+
       failed = true;
       setScope(null);
     }
@@ -49,9 +56,13 @@ export function useClipperScope(unitId: string, tabId?: number): ClipScope | nul
       inFlight.current = pending;
       try {
         const next = await pending;
-        if (isCurrent(request)) showScope(next);
+        if (isCurrent(request)) {
+          showScope(next);
+        }
       } catch (error) {
-        if (isCurrent(request)) showFailure(error);
+        if (isCurrent(request)) {
+          showFailure(error);
+        }
       } finally {
         inFlight.current = null;
       }
@@ -68,7 +79,9 @@ export function useClipperScope(unitId: string, tabId?: number): ClipScope | nul
           () => undefined,
         );
       }
-      if (isCurrent(request)) schedule();
+      if (isCurrent(request)) {
+        schedule();
+      }
     }
 
     function refresh() {

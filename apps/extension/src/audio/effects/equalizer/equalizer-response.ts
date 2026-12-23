@@ -12,9 +12,14 @@ export function eqParameters(eq: EqSettings, band: EqBand): readonly [number, nu
 }
 
 export function eqCoefficients(band: EqBand, [frequency, gain, shape]: EqParameters, sampleRate: number): BiquadCoef {
-  if (gain === flatEqGainDb) return { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0 };
+  if (gain === flatEqGainDb) {
+    return { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0 };
+  }
+
   const cutoff = Math.min(frequency, sampleRate * maxCutoffFractionOfSampleRate);
-  if (band === eqBandId.mid) return peaking(cutoff, shape, sampleRate, gain);
+  if (band === eqBandId.mid) {
+    return peaking(cutoff, shape, sampleRate, gain);
+  }
 
   const a = dbToAmplitude(gain / 2);
   const q = 1 / Math.sqrt((a + 1 / a) * (1 / shape - 1) + 2);

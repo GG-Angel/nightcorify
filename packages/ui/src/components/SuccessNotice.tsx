@@ -7,7 +7,10 @@ export function useSuccessNotice<T>(): [T | undefined, Dispatch<SetStateAction<T
   const [notice, setNotice] = useState<T | undefined>();
 
   useEffect(() => {
-    if (notice === undefined) return;
+    if (notice === undefined) {
+      return;
+    }
+
     const timer = window.setTimeout(() => setNotice(undefined), successNoticeMs);
     return () => window.clearTimeout(timer);
   }, [notice]);

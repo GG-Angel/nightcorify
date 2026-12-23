@@ -18,7 +18,9 @@ export function AddEffectMenu({ hidden, add }: AddEffectMenuProps): JSX.Element 
   const list = useRef<HTMLFieldSetElement>(null);
 
   useLayoutEffect(() => {
-    if (hidden) list.current?.hidePopover();
+    if (hidden) {
+      list.current?.hidePopover();
+    }
   }, [hidden]);
 
   return (
@@ -39,8 +41,9 @@ export function AddEffectMenu({ hidden, add }: AddEffectMenuProps): JSX.Element 
         aria-label="Effects"
         className="border-line bg-button text-ink fixed inset-auto m-0 scrollbar-none overflow-y-auto overscroll-contain border"
         onBeforeToggle={(event) => {
-          if (event.newState === 'open' && trigger.current)
+          if (event.newState === 'open' && trigger.current) {
             placeFloatingList(event.currentTarget, trigger.current, 'above');
+          }
         }}
       >
         <div className="bg-bar text-bar-text px-2 py-0.75" aria-hidden="true">

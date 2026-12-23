@@ -456,7 +456,10 @@ test.describe('preset manager', () => {
     await manager.evaluate(() => {
       const text = Blob.prototype.text;
       File.prototype.text = function (this: File) {
-        if (this.name !== 'replacement.json') return text.call(this);
+        if (this.name !== 'replacement.json') {
+          return text.call(this);
+        }
+
         const read = Promise.withResolvers<string>();
         document.addEventListener('complete-test-read', () => void text.call(this).then(read.resolve, read.reject), {
           once: true,

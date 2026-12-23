@@ -58,13 +58,18 @@ export function usePresetMarquee(): PresetMarquee {
   useEffect(() => {
     const text = textRef.current;
     const frame = frameRef.current;
-    if (!text || !frame) return;
+    if (!text || !frame) {
+      return;
+    }
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let animations: Animation[] = [];
 
     function cancel() {
-      for (const animation of animations) animation.cancel();
+      for (const animation of animations) {
+        animation.cancel();
+      }
+
       animations = [];
     }
 
@@ -72,7 +77,9 @@ export function usePresetMarquee(): PresetMarquee {
       const overflow = text.offsetWidth - frame.clientWidth;
       cancel();
       frame.style.setProperty(fadeRightProperty, overflow > 0 ? fade : noFade);
-      if (overflow > 0 && !reducedMotion.matches) animations = animateMarquee(text, frame, overflow);
+      if (overflow > 0 && !reducedMotion.matches) {
+        animations = animateMarquee(text, frame, overflow);
+      }
     };
 
     const observer = new ResizeObserver(update);

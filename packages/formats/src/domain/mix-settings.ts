@@ -94,7 +94,10 @@ export const unitDefaults: { [U in EffectUnit as U['type']]: Omit<U, keyof UnitF
 export function newUnit(type: EffectType, chain: readonly EffectUnit[]): EffectUnit {
   const taken = new Set(chain.map(({ id }) => id));
   let number = 1;
-  while (taken.has(`${type}-${number}`)) number++;
+  while (taken.has(`${type}-${number}`)) {
+    number++;
+  }
+
   return { ...unitDefaults[type], id: `${type}-${number}`, on: true };
 }
 
@@ -154,7 +157,10 @@ export function limitedSettingsMatch(a: LimitedSettings, b: LimitedSettings): bo
 }
 
 function unitsMatch(a: EffectUnit, b: EffectUnit | undefined): boolean {
-  if (a.type === effectType.eq) return b?.type === effectType.eq && a.on === b.on && eqMatches(a, b);
+  if (a.type === effectType.eq) {
+    return b?.type === effectType.eq && a.on === b.on && eqMatches(a, b);
+  }
+
   return b !== undefined && Object.entries(a).every(([key, value]) => key === 'id' || value === Reflect.get(b, key));
 }
 

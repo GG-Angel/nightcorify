@@ -21,17 +21,24 @@ export function EqualizerParameterField({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useLayoutEffect(() => {
-    if (inputRef.current) inputRef.current.value = String(value);
+    if (inputRef.current) {
+      inputRef.current.value = String(value);
+    }
   }, [value]);
 
   const commit = (input: HTMLInputElement) => {
-    if (input.reportValidity()) change(input.valueAsNumber);
+    if (input.reportValidity()) {
+      change(input.valueAsNumber);
+    }
   };
 
   const commitNativeChange = useEffectEvent(commit);
   useEffect(() => {
     const input = inputRef.current;
-    if (!input) return;
+    if (!input) {
+      return;
+    }
+
     const onChange = () => commitNativeChange(input);
     input.addEventListener('change', onChange);
     return () => input.removeEventListener('change', onChange);
@@ -49,7 +56,9 @@ export function EqualizerParameterField({
         {...limits}
         defaultValue={value}
         onKeyDown={(event) => {
-          if (event.key === 'Enter') commit(event.currentTarget);
+          if (event.key === 'Enter') {
+            commit(event.currentTarget);
+          }
         }}
       />
     </label>

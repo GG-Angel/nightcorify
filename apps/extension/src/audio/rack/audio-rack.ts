@@ -46,8 +46,14 @@ export class AudioRack {
   apply(media: HTMLMediaElement, { chain }: Settings): Phase {
     if (!chain.some(({ on }) => on)) {
       const fading = this.rack?.tune(chain, false).fadingOut;
-      if (!fading || this.route?.source.mediaElement !== media) this.bypass();
-      if (!fading) this.rack?.prune(chain);
+      if (!fading || this.route?.source.mediaElement !== media) {
+        this.bypass();
+      }
+
+      if (!fading) {
+        this.rack?.prune(chain);
+      }
+
       return playerPhase.live;
     }
 
@@ -65,12 +71,18 @@ export class AudioRack {
 
   readClipScope(unitId: string): ClipScope | null {
     const media = this.route?.source.mediaElement;
-    if (!media || media.paused || media.ended || media.muted || media.volume === 0) return null;
+    if (!media || media.paused || media.ended || media.muted || media.volume === 0) {
+      return null;
+    }
+
     return this.rack?.readScope(unitId) ?? null;
   }
 
   bypass(): void {
-    if (!this.route) return;
+    if (!this.route) {
+      return;
+    }
+
     const { source } = this.route;
     source.disconnect();
     source.connect(this.context.rawContext.destination);
@@ -81,12 +93,15 @@ export class AudioRack {
   private rewire(media: HTMLMediaElement, chain: readonly EffectUnit[], rack: EffectChain) {
     const order = chain.map(({ id }) => id).join();
     const route = this.route;
-    if (route?.source.mediaElement === media && route.order === order) return;
+    if (route?.source.mediaElement === media && route.order === order) {
+      return;
+    }
 
     this.bypass();
     let source = this.sources.get(media);
-    if (source) source.disconnect();
-    else {
+    if (source) {
+      source.disconnect();
+    } else {
       source = this.createSource(media);
       this.sources.set(media, source);
     }
@@ -94,7 +109,10 @@ export class AudioRack {
     let output: AudioNode | ToneAudioNode = source;
     for (const { id } of chain) {
       const nodes = rack.nodes(id);
-      if (!nodes) continue;
+      if (!nodes) {
+        continue;
+      }
+
       connectSeries(output, nodes.input);
       output = nodes.output;
     }

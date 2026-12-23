@@ -124,7 +124,10 @@ test.describe('limited controls', () => {
       }
       chrome.tabs.sendMessage = new Proxy(send, {
         apply(target, receiver, args) {
-          if (args[1]?.type !== 'nightcorify:get') return Reflect.apply(target, receiver, args);
+          if (args[1]?.type !== 'nightcorify:get') {
+            return Reflect.apply(target, receiver, args);
+          }
+
           chrome.tabs.sendMessage = send;
           const reply = Promise.withResolvers();
           setTimeout(() => void replyThenSave(reply.resolve), 0);
@@ -159,7 +162,10 @@ test.describe('limited controls', () => {
     await popup.evaluate(() => {
       chrome.storage.local.set = new Proxy(chrome.storage.local.set, {
         apply(target, receiver, args) {
-          if (!args[0]?.userPresetsLimited) return Reflect.apply(target, receiver, args);
+          if (!args[0]?.userPresetsLimited) {
+            return Reflect.apply(target, receiver, args);
+          }
+
           const write = Promise.withResolvers();
           document.addEventListener(
             'complete-test-save',

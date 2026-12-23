@@ -60,7 +60,10 @@ export const test: ExtensionTest = playwright.extend<ExtensionFixtures>({
     try {
       const browser = context.browser();
       const [page] = context.pages();
-      if (!browser || !page) throw new Error('Chrome did not create an extension test tab.');
+      if (!browser || !page) {
+        throw new Error('Chrome did not create an extension test tab.');
+      }
+
       const cdp = await browser.newBrowserCDPSession();
       const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('.output/chrome-mv3') });
       const source = `${crossOriginMedia ? mediaOrigin : origin}/tone.wav`;
@@ -79,7 +82,10 @@ export const test: ExtensionTest = playwright.extend<ExtensionFixtures>({
       await page.goto(`${origin}/`);
       await page.evaluate((speed) => {
         const media = document.querySelector('audio,video');
-        if (!(media instanceof HTMLMediaElement)) throw new Error('Missing test media.');
+        if (!(media instanceof HTMLMediaElement)) {
+          throw new Error('Missing test media.');
+        }
+
         media.playbackRate = speed;
         document.querySelector('button')?.addEventListener('click', () => {
           void media.play();
@@ -92,7 +98,10 @@ export const test: ExtensionTest = playwright.extend<ExtensionFixtures>({
 
       const { targetInfos } = await cdp.send('Target.getTargets', { filter: [{ type: 'tab' }] });
       const target = targetInfos.find(({ url }) => url === `${origin}/`);
-      if (!target) throw new Error('Chrome did not expose the media tab.');
+      if (!target) {
+        throw new Error('Chrome did not expose the media tab.');
+      }
+
       await cdp.send('Extensions.triggerAction', { id, targetId: target.targetId });
 
       const popupUrl = `chrome-extension://${id}/popup.html`;
@@ -100,7 +109,10 @@ export const test: ExtensionTest = playwright.extend<ExtensionFixtures>({
       const tabId = await popup.evaluate(
         async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.id,
       );
-      if (tabId === undefined) throw new Error('No active test tab.');
+      if (tabId === undefined) {
+        throw new Error('No active test tab.');
+      }
+
       await popup.close();
       await use({ page, popupUrl, tabId });
     } finally {

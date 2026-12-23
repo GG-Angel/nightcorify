@@ -62,10 +62,22 @@ const savedDraft = (skin: Skin, draft: SkinDraft): SkinDraft => ({
 });
 
 function statusText(saving: boolean, dirty: boolean, unsavedCopy: boolean, justSaved: boolean) {
-  if (saving) return 'Saving…';
-  if (dirty) return 'Unsaved changes';
-  if (unsavedCopy) return 'Unsaved copy';
-  if (justSaved) return 'Saved';
+  if (saving) {
+    return 'Saving…';
+  }
+
+  if (dirty) {
+    return 'Unsaved changes';
+  }
+
+  if (unsavedCopy) {
+    return 'Unsaved copy';
+  }
+
+  if (justSaved) {
+    return 'Saved';
+  }
+
   return '';
 }
 
@@ -88,7 +100,10 @@ async function exportDraft({ name, colors, banner, cover }: SkinDraft): Promise<
         coverPosition: cover?.position,
       },
     ]);
-    if (!file) return `“${fileName}” is too large to export.`;
+    if (!file) {
+      return `“${fileName}” is too large to export.`;
+    }
+
     downloadFile(file, `${fileName}.json`);
     return;
   } catch (error) {
@@ -151,12 +166,18 @@ export function SkinDraftEditor({
   }, [colors]);
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty) {
+      return;
+    }
+
     return guardLeaving((leave) => setLeaving({ leave }));
   }, [dirty]);
 
   useEffect(() => {
-    if (!justSaved) return;
+    if (!justSaved) {
+      return;
+    }
+
     const timer = setTimeout(() => setJustSaved(false), savedFeedbackMs);
     return () => clearTimeout(timer);
   }, [justSaved]);
@@ -183,7 +204,9 @@ export function SkinDraftEditor({
 
   function stay() {
     setLeaving(undefined);
-    if (blocker.state === 'blocked') blocker.reset();
+    if (blocker.state === 'blocked') {
+      blocker.reset();
+    }
   }
 
   function leaveNow(leave: Leave, savedId: string | undefined) {
@@ -194,14 +217,20 @@ export function SkinDraftEditor({
 
   async function saveAndLeave(leave: Leave) {
     const skin = await save();
-    if (skin) leaveNow(leave, skin.id);
-    else stay();
+    if (skin) {
+      leaveNow(leave, skin.id);
+    } else {
+      stay();
+    }
   }
 
   function back() {
     const toGrid: Leave = (savedId) => close({ skinId: savedId });
-    if (dirty) setLeaving({ leave: toGrid });
-    else toGrid(saved.id);
+    if (dirty) {
+      setLeaving({ leave: toGrid });
+    } else {
+      toGrid(saved.id);
+    }
   }
 
   function changeColor(role: ColorRole, color: string) {
@@ -240,7 +269,10 @@ export function SkinDraftEditor({
             disabled={saving || !canSave}
             onClick={() =>
               void save().then((skin) => {
-                if (!skin) return;
+                if (!skin) {
+                  return;
+                }
+
                 setJustSaved(true);
                 heading.current?.focus();
               })
@@ -264,8 +296,9 @@ export function SkinDraftEditor({
             popover="auto"
             className="border-line bg-button text-ink fixed inset-auto m-0 min-w-32 border"
             onBeforeToggle={(event) => {
-              if (event.newState === 'open' && moreButton.current)
+              if (event.newState === 'open' && moreButton.current) {
                 placeBelowTrigger(event.currentTarget, moreButton.current);
+              }
             }}
           >
             <MenuItem
@@ -334,10 +367,14 @@ export function SkinDraftEditor({
         saving={saving}
         keepEditing={stay}
         discard={() => {
-          if (pendingLeave) leaveNow(pendingLeave, saved.id);
+          if (pendingLeave) {
+            leaveNow(pendingLeave, saved.id);
+          }
         }}
         save={() => {
-          if (pendingLeave) void saveAndLeave(pendingLeave);
+          if (pendingLeave) {
+            void saveAndLeave(pendingLeave);
+          }
         }}
       />
       {saved.id === undefined ? null : (

@@ -28,7 +28,10 @@ export function PlaybackControls({ mix, player, editMix }: PlaybackControlsProps
 
   function update(settings: Partial<LimitedSettings>) {
     editMix((current) => {
-      if (current.mode === mixMode.full) return { ...current, settings: { ...current.settings, ...settings } };
+      if (current.mode === mixMode.full) {
+        return { ...current, settings: { ...current.settings, ...settings } };
+      }
+
       return { ...current, settings: { ...current.settings, ...settings } };
     });
   }

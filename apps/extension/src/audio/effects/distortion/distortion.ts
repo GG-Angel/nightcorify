@@ -26,12 +26,17 @@ export class DistortionEffect {
   tune({ on, preamp, drive, tone, mix }: DistortionUnit): void {
     glide(this.preamp.gain, preamp);
     const amount = drive / percentPerUnit;
-    if (this.distortion.distortion !== amount) this.distortion.distortion = amount;
+    if (this.distortion.distortion !== amount) {
+      this.distortion.distortion = amount;
+    }
+
     glide(this.tone.frequency, tone * hertzPerKilohertz);
     glide(this.output.fade, on ? mix / percentPerUnit : 0);
   }
 
   dispose(): void {
-    for (const node of [this.input, this.preamp, this.distortion, this.tone, this.output]) node.dispose();
+    for (const node of [this.input, this.preamp, this.distortion, this.tone, this.output]) {
+      node.dispose();
+    }
   }
 }

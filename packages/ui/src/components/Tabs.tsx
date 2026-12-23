@@ -23,7 +23,10 @@ export function Tabs({ label, tabs, className, panelClassName }: TabsProps): JSX
       End: last,
     };
     const next = keyTargets[event.key];
-    if (next === undefined) return;
+    if (next === undefined) {
+      return;
+    }
+
     event.preventDefault();
     setSelected(next);
     tabButtons.current[next]?.focus();

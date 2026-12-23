@@ -61,6 +61,8 @@ export class Tape {
 
   dispose(): void {
     const nodes = [this.input, this.lowCut, this.drive, this.saturation, this.makeup, this.filter, this.wobble];
-    for (const node of [...nodes, this.output]) node.dispose();
+    for (const node of [...nodes, this.output]) {
+      node.dispose();
+    }
   }
 }

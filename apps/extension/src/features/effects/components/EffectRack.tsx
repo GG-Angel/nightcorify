@@ -47,7 +47,10 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   const edit = useCallback(
     (update: (settings: Settings) => Settings) => {
       editMix((mix) => {
-        if (mix.mode !== mixMode.full) return mix;
+        if (mix.mode !== mixMode.full) {
+          return mix;
+        }
+
         const next = update(mix.settings);
         return next === mix.settings ? mix : { ...mix, settings: next };
       });
@@ -60,10 +63,15 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
       edit((current) => {
         const index = target(current.chain.map((item) => item.id));
         const unit = current.chain.find((item) => item.id === id);
-        if (!unit) return current;
+        if (!unit) {
+          return current;
+        }
+
         const moved = current.chain.filter((item) => item !== unit);
         moved.splice(Math.max(0, index), 0, unit);
-        if (current.chain.every((item, i) => item === moved[i])) return current;
+        if (current.chain.every((item, i) => item === moved[i])) {
+          return current;
+        }
 
         const focused = document.activeElement;
         if (focused instanceof HTMLElement && chain.current?.contains(focused)) {
@@ -78,24 +86,38 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
   useLayoutEffect(() => {
     const pending = restoreFocus.current;
     restoreFocus.current = null;
-    if (pending?.order !== order) return;
+    if (pending?.order !== order) {
+      return;
+    }
+
     const { element } = pending;
-    if (element.isConnected && document.activeElement !== element) element.focus();
+    if (element.isConnected && document.activeElement !== element) {
+      element.focus();
+    }
   }, [order]);
 
   useLayoutEffect(() => {
     const pending = focusAfterEdit.current;
     const target = pending && document.getElementById(pending.focus);
-    if (!target) return;
+    if (!target) {
+      return;
+    }
+
     focusAfterEdit.current = null;
 
     const panel = pending.open && document.querySelector(`#${unitElementId(pending.open)} details`);
-    if (panel instanceof HTMLDetailsElement) panel.open = true;
+    if (panel instanceof HTMLDetailsElement) {
+      panel.open = true;
+    }
+
     target.focus();
   });
 
   useEffect(() => {
-    if (!chain.current) return;
+    if (!chain.current) {
+      return;
+    }
+
     const animation = autoAnimate(chain.current, { duration: reorderAnimationMs });
     animator.current = animation;
     return () => animation.destroy?.();
@@ -103,7 +125,10 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
 
   const lastMembers = useRef(members);
   useLayoutEffect(() => {
-    if (lastMembers.current === members) return;
+    if (lastMembers.current === members) {
+      return;
+    }
+
     lastMembers.current = members;
 
     animator.current?.disable();
@@ -120,17 +145,29 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     }
 
     function onMove(event: PointerEvent) {
-      if (press.current?.pointer !== event.pointerId) return;
-      if (!event.buttons) return cancel();
+      if (press.current?.pointer !== event.pointerId) {
+        return;
+      }
+
+      if (!event.buttons) {
+        return cancel();
+      }
+
       const { id, startY, dragging: active } = press.current;
-      if (!active && Math.abs(event.clientY - startY) < dragThresholdPx) return;
+      if (!active && Math.abs(event.clientY - startY) < dragThresholdPx) {
+        return;
+      }
+
       if (!active) {
         press.current.dragging = true;
         setDragging(true);
       }
 
       const index = Array.from(chain.current?.children ?? []).filter((item) => {
-        if (item.id === unitElementId(id)) return false;
+        if (item.id === unitElementId(id)) {
+          return false;
+        }
+
         const { top, height } = item.getBoundingClientRect();
         return top + height / 2 < event.clientY;
       }).length;
@@ -138,7 +175,10 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     }
 
     function onUp(event: PointerEvent) {
-      if (press.current?.pointer !== event.pointerId) return;
+      if (press.current?.pointer !== event.pointerId) {
+        return;
+      }
+
       if (press.current.dragging) {
         afterDrag = true;
         timer = setTimeout(() => {
@@ -149,7 +189,10 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
     }
 
     function onClick(event: MouseEvent) {
-      if (!afterDrag) return;
+      if (!afterDrag) {
+        return;
+      }
+
       afterDrag = false;
       event.preventDefault();
       event.stopPropagation();
@@ -176,7 +219,10 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
 
   function add(type: EffectType) {
     edit((current) => {
-      if (current.chain.length >= maxChainLength) return current;
+      if (current.chain.length >= maxChainLength) {
+        return current;
+      }
+
       const unit = newUnit(type, current.chain);
       focusAfterEdit.current = { focus: unitHeaderId(unit.id), open: unit.id };
       return { ...current, chain: [...current.chain, unit] };
@@ -196,15 +242,23 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
 
   function changeOpen(id: string, type: EffectType, open: boolean) {
     setOpenUnits((current) => {
-      if (open === current.has(id)) return current;
+      if (open === current.has(id)) {
+        return current;
+      }
+
       const next = new Set(current);
-      if (open) next.add(id);
-      else next.delete(id);
+      if (open) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+
       return next;
     });
 
-    if (open && type === effectType.eq)
+    if (open && type === effectType.eq) {
       setOpenedEqs((current) => (current.has(id) ? current : new Set(current).add(id)));
+    }
   }
 
   return (
@@ -225,7 +279,10 @@ export function EffectRack({ settings, hidden, disabled, tabId, sampleRate, edit
             unit={unit}
             title={titles[index] ?? ''}
             startPress={(event) => {
-              if (event.button !== 0 || disabled || press.current) return;
+              if (event.button !== 0 || disabled || press.current) {
+                return;
+              }
+
               press.current = { id: unit.id, pointer: event.pointerId, startY: event.clientY, dragging: false };
             }}
             moveBy={(step) => move(unit.id, (ids) => ids.indexOf(unit.id) + step)}

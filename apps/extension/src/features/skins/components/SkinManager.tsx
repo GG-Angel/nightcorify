@@ -52,13 +52,22 @@ export function SkinManager(): JSX.Element {
   const canAdd = usable && !full;
 
   useEffect(() => {
-    if (!finished) return;
-    if (finished.deleted !== undefined) setNotice({ text: `Deleted “${finished.deleted}”.` });
+    if (!finished) {
+      return;
+    }
+
+    if (finished.deleted !== undefined) {
+      setNotice({ text: `Deleted “${finished.deleted}”.` });
+    }
+
     void navigate('.', { replace: true, state: null });
   }, [finished, navigate, setNotice]);
 
   useLayoutEffect(() => {
-    if (!skins.ready || !focusPending.current) return;
+    if (!skins.ready || !focusPending.current) {
+      return;
+    }
+
     focusPending.current = false;
     const card = finished?.skinId === undefined ? null : document.getElementById(skinCardId(finished.skinId));
     (card ?? newSkinButton.current)?.focus();

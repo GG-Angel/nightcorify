@@ -27,7 +27,10 @@ export function RenamePresetField({
   const label = presetText(preset);
 
   useLayoutEffect(() => {
-    if (editing || !refocus.current) return;
+    if (editing || !refocus.current) {
+      return;
+    }
+
     refocus.current = false;
     button.current?.focus();
   }, [editing]);

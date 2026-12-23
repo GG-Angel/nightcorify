@@ -53,14 +53,20 @@ export class Equalizer {
     this.transition = undefined;
 
     const filters = this.wet?.filters ?? [];
-    for (const filter of filters) filter.disconnect();
+    for (const filter of filters) {
+      filter.disconnect();
+    }
 
     const gains = [this.input, this.dry, this.output, this.wet?.level];
-    for (const gain of gains) gain?.dispose();
+    for (const gain of gains) {
+      gain?.dispose();
+    }
   }
 
   private apply() {
-    if (this.transition !== undefined || this.failed || targetsMatch(this.target, this.applied)) return;
+    if (this.transition !== undefined || this.failed || targetsMatch(this.target, this.applied)) {
+      return;
+    }
 
     const previous = this.wet;
     const target = this.target;
@@ -72,7 +78,9 @@ export class Equalizer {
       this.wet = undefined;
       warn('The equalizer could not run.', error);
     }
-    if (!previous && !this.wet) return;
+    if (!previous && !this.wet) {
+      return;
+    }
 
     const start = this.context.immediate();
     const end = start + bypassFadeSeconds;
@@ -89,18 +97,26 @@ export class Equalizer {
       this.transition = undefined;
       if (previous) {
         this.input.disconnect(previous.filters[0]);
-        for (const filter of previous.filters) filter.disconnect();
+        for (const filter of previous.filters) {
+          filter.disconnect();
+        }
+
         previous.level.dispose();
       }
       this.apply();
-      if (!this.target.on || this.failed) this.refresh();
+      if (!this.target.on || this.failed) {
+        this.refresh();
+      }
     };
     this.transition = setTimeout(finish, bypassFadeSeconds * millisecondsPerSecond);
   }
 
   private createWet(eq: EqTarget) {
     const bands = eq.on ? eqBands.filter((band) => eq[band].gain !== flatEqGainDb) : [];
-    if (!bands.length) return;
+    if (!bands.length) {
+      return;
+    }
+
     const filters = bands.map((band) => {
       const { b0, b1, b2, a1, a2 } = eqCoefficients(band, eqParameters(eq, band), this.context.sampleRate);
       return this.context.rawContext.createIIRFilter([b0, b1, b2], [1, a1, a2]);

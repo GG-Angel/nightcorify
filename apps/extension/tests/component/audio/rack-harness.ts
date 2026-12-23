@@ -12,7 +12,10 @@ const skipRefresh = () => undefined;
 function tone(context: OfflineAudioContext, frequency: number, until = 1) {
   const buffer = context.createBuffer(1, Math.round(until * sampleRate), sampleRate);
   const samples = buffer.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) samples[i] = 0.2 * Math.sin((2 * Math.PI * frequency * i) / sampleRate);
+  for (let i = 0; i < samples.length; i++) {
+    samples[i] = 0.2 * Math.sin((2 * Math.PI * frequency * i) / sampleRate);
+  }
+
   const source = context.createBufferSource();
   source.buffer = buffer;
   source.start();
@@ -92,7 +95,10 @@ export async function renderReverb(scenario: 'tail' | 'toggle'): Promise<number[
   const dry = { ...wet, on: false };
   chain.tune([wet]);
   const reverb = chain.nodes(wet.id);
-  if (!reverb || !('ready' in reverb.output)) throw new Error('Expected reverb output.');
+  if (!reverb || !('ready' in reverb.output)) {
+    throw new Error('Expected reverb output.');
+  }
+
   await reverb.output.ready;
 
   connectSeries(tone(audio, 500, scenario === 'tail' ? 0.256 : 1), reverb.input);

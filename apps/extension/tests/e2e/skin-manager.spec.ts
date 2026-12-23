@@ -6,7 +6,10 @@ import { test as extensionTest } from './fixtures/extension';
 declare const chrome: typeof import('wxt/browser').browser;
 
 const ramune = builtInSkins.find(({ id }) => id === 'ramune');
-if (!ramune) throw new Error('Missing the Ramune skin.');
+if (!ramune) {
+  throw new Error('Missing the Ramune skin.');
+}
+
 const pixelPng = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64',

@@ -36,7 +36,9 @@ export class HardClipper {
   }
 
   tune({ on, drive, ceiling }: ClipperUnit): boolean {
-    if (!on && !this.enabled) return this.fadeOut !== undefined;
+    if (!on && !this.enabled) {
+      return this.fadeOut !== undefined;
+    }
 
     this.wet ??= this.createWet(drive, ceiling);
     const wet = this.wet;
@@ -56,7 +58,10 @@ export class HardClipper {
 
     if (on !== this.enabled) {
       this.enabled = on;
-      if (on && this.fadeOut === undefined) this.input.connect(wet.drive);
+      if (on && this.fadeOut === undefined) {
+        this.input.connect(wet.drive);
+      }
+
       holdRampPoint(this.dry.gain, start).linearRampToValueAtTime(Number(!on), end);
       holdRampPoint(wet.level.gain, start).linearRampToValueAtTime(Number(on), end);
       clearTimeout(this.fadeOut);
@@ -86,14 +91,21 @@ export class HardClipper {
     this.fadeOut = undefined;
 
     const taps = this.taps ?? [];
-    for (const tap of taps) tap.disconnect();
+    for (const tap of taps) {
+      tap.disconnect();
+    }
 
     const gains = [this.input, this.dry, this.output, ...(this.wet ? Object.values(this.wet) : [])];
-    for (const gain of gains) gain.dispose();
+    for (const gain of gains) {
+      gain.dispose();
+    }
   }
 
   readScope(): ClipScope | null {
-    if (!this.enabled || !this.wet || this.context.state !== 'running') return null;
+    if (!this.enabled || !this.wet || this.context.state !== 'running') {
+      return null;
+    }
+
     this.taps ??= [this.createTap(this.wet.drive), this.createTap(this.wet.restore)];
 
     this.samples ??= new Float32Array(scopeWindowSamples);
@@ -130,7 +142,9 @@ function peakSample(samples: Float32Array, start: number): number {
   const block = samples.subarray(start, start + samplesPerScopePoint);
   let peak = 0;
   for (const sample of block) {
-    if (Math.abs(sample) > Math.abs(peak)) peak = sample;
+    if (Math.abs(sample) > Math.abs(peak)) {
+      peak = sample;
+    }
   }
   return peak;
 }

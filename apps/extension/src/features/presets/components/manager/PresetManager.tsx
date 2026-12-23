@@ -23,8 +23,14 @@ interface PresetNotice {
 }
 
 function presetTableEmptyMessage(loaded: boolean | undefined) {
-  if (loaded === undefined) return 'Loading…';
-  if (loaded) return 'No presets yet. Create one or import a file.';
+  if (loaded === undefined) {
+    return 'Loading…';
+  }
+
+  if (loaded) {
+    return 'No presets yet. Create one or import a file.';
+  }
+
   return 'No presets.';
 }
 
@@ -48,7 +54,10 @@ export function PresetManager(): JSX.Element {
 
   function setPresetEditing(key: string, editing: boolean) {
     setEditingKey((current) => {
-      if (editing) return key;
+      if (editing) {
+        return key;
+      }
+
       return current === key ? undefined : current;
     });
   }
@@ -148,7 +157,9 @@ export function PresetManager(): JSX.Element {
         removed={(deletedCount) => {
           closeDialog(dialogKind.delete);
           setSelected(new Set());
-          if (deletedCount) setNotice({ action: 'Deleted', count: deletedCount });
+          if (deletedCount) {
+            setNotice({ action: 'Deleted', count: deletedCount });
+          }
         }}
       />
       <ResetPresetsDialog

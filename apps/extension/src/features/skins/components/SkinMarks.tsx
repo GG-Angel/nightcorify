@@ -4,7 +4,9 @@ import type { JSX } from 'react';
 type SkinMarksProps = Readonly<{ active: boolean }>;
 
 export function SkinMarks({ active }: SkinMarksProps): JSX.Element | null {
-  if (!active) return null;
+  if (!active) {
+    return null;
+  }
 
   return (
     <div className="flex h-6 items-center">

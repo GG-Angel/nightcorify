@@ -28,9 +28,15 @@ async function bundleRackHarness() {
     },
   });
   const bundle = Array.isArray(result) ? result[0] : result;
-  if (!bundle || !('output' in bundle)) throw new Error('Expected one audio test bundle.');
+  if (!bundle || !('output' in bundle)) {
+    throw new Error('Expected one audio test bundle.');
+  }
+
   const script = bundle.output.find((file) => file.type === 'chunk');
-  if (!script) throw new Error('Missing audio test bundle.');
+  if (!script) {
+    throw new Error('Missing audio test bundle.');
+  }
+
   return script.code;
 }
 

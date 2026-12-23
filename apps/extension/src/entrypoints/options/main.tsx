@@ -21,5 +21,8 @@ const router = createHashRouter([
 ]);
 
 const container = document.getElementById('root');
-if (!container) throw new Error('Missing options root.');
+if (!container) {
+  throw new Error('Missing options root.');
+}
+
 createRoot(container).render(<RouterProvider router={router} />);

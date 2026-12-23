@@ -11,7 +11,10 @@ export function markEncrypted(media: HTMLMediaElement): void {
 }
 
 export function canRouteAudio(media: HTMLMediaElement): boolean {
-  if (encryptedMedia.has(media) || media.mediaKeys || media.srcObject || !media.currentSrc) return false;
+  if (encryptedMedia.has(media) || media.mediaKeys || media.srcObject || !media.currentSrc) {
+    return false;
+  }
+
   const url = new URL(media.currentSrc);
   return (
     !/\.m3u8?$/i.test(url.pathname) &&
@@ -23,7 +26,10 @@ function findMedia(current?: HTMLMediaElement) {
   const loaded = Array.from(document.querySelectorAll<HTMLMediaElement>('video, audio')).filter(isLoaded);
   const audible = loaded.filter(isAudible);
   const [firstAudible] = audible;
-  if (current && (audible.includes(current) || (!firstAudible && loaded.includes(current)))) return current;
+  if (current && (audible.includes(current) || (!firstAudible && loaded.includes(current)))) {
+    return current;
+  }
+
   return firstAudible ?? loaded[0];
 }
 
@@ -47,15 +53,19 @@ export class MediaSelection {
     const changed = media !== this.active?.media;
     if (!enabled || changed) {
       this.release();
-      if (enabled && media)
+      if (enabled && media) {
         this.active = { media, originalSpeed: media.playbackRate, originalPreservesPitch: media.preservesPitch };
+      }
     }
     return { media, changed };
   }
 
   private release() {
     this.bypassAudio();
-    if (!this.active) return;
+    if (!this.active) {
+      return;
+    }
+
     const { media, originalSpeed, originalPreservesPitch } = this.active;
     this.active = undefined;
     media.playbackRate = originalSpeed;

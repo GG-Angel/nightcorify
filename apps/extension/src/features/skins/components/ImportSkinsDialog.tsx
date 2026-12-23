@@ -16,7 +16,10 @@ const fileErrorMessage: Record<JsonFileError, (file: string) => string> = {
 };
 
 function roomMessage(room: number) {
-  if (room === 0) return 'No more skins fit. Delete some first.';
+  if (room === 0) {
+    return 'No more skins fit. Delete some first.';
+  }
+
   const fits = room === 1 ? 'skin fits' : 'skins fit';
   return `Only ${room} more ${fits}.`;
 }
@@ -25,7 +28,10 @@ type SkinRow = SkinFileEntry & { key: string };
 
 async function readRows(file: File): Promise<ImportFileRows<SkinRow>> {
   const result = await readSkinFile(file);
-  if (result.error) return { error: fileErrorMessage[result.error](file.name) };
+  if (result.error) {
+    return { error: fileErrorMessage[result.error](file.name) };
+  }
+
   return { rows: result.items.map((skin, index) => ({ ...skin, key: String(index) })) };
 }
 

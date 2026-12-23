@@ -31,10 +31,15 @@ export function EqualizerControls({
     let active = true;
     void import('./EqualizerEditor').then(
       (editorModule) => {
-        if (active) setLoad({ status: 'ready', component: editorModule.EqualizerEditor });
+        if (active) {
+          setLoad({ status: 'ready', component: editorModule.EqualizerEditor });
+        }
       },
       (error: unknown) => {
-        if (!active) return;
+        if (!active) {
+          return;
+        }
+
         warn('Could not load EQ controls.', error);
         setLoad({ status: 'failed' });
       },
@@ -56,7 +61,10 @@ export function EqualizerControls({
 
   function updateEq(update: (eq: EqSettings) => EqSettings) {
     editUnit((current) => {
-      if (current.type !== effectType.eq) return current;
+      if (current.type !== effectType.eq) {
+        return current;
+      }
+
       const next = update(current);
       return eqMatches(next, current) ? current : { ...current, ...next };
     });

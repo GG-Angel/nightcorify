@@ -27,8 +27,9 @@ function playerStatesMatch(a: PlayerState, b: PlayerState): boolean {
     a.phase !== b.phase ||
     a.actual?.speed !== b.actual?.speed ||
     a.actual?.sampleRate !== b.actual?.sampleRate
-  )
+  ) {
     return false;
+  }
 
   return a.mode === mixMode.full
     ? b.mode === mixMode.full && settingsMatch(a.settings, b.settings)
@@ -63,7 +64,9 @@ export function createMixSync({ openTab, sendCommand, onEdit, onPlayerState, onU
   }
 
   async function sync() {
-    if (tabId === undefined || isRequestInFlight) return;
+    if (tabId === undefined || isRequestInFlight) {
+      return;
+    }
 
     const command: Command = hasUnsentChanges ? { type: playerMessage.set, ...mix } : { type: playerMessage.get };
     isRequestInFlight = true;
@@ -73,13 +76,18 @@ export function createMixSync({ openTab, sendCommand, onEdit, onPlayerState, onU
     try {
       tabState = await sendCommand(tabId, command);
     } catch (error) {
-      if (!stopped) markUnavailable(error);
+      if (!stopped) {
+        markUnavailable(error);
+      }
+
       return;
     } finally {
       isRequestInFlight = false;
     }
 
-    if (!stopped) handleReply(command, tabState);
+    if (!stopped) {
+      handleReply(command, tabState);
+    }
   }
 
   return {
@@ -90,13 +98,22 @@ export function createMixSync({ openTab, sendCommand, onEdit, onPlayerState, onU
       return mix;
     },
     async connect() {
-      if (stopped) return false;
+      if (stopped) {
+        return false;
+      }
+
       try {
         const openedTab = await openTab();
-        if (stopped) return false;
+        if (stopped) {
+          return false;
+        }
+
         tabId = openedTab;
       } catch (error) {
-        if (!stopped) markUnavailable(error);
+        if (!stopped) {
+          markUnavailable(error);
+        }
+
         return false;
       }
       await sync();
@@ -108,7 +125,10 @@ export function createMixSync({ openTab, sendCommand, onEdit, onPlayerState, onU
     },
     sync,
     commit(nextMix: Mix) {
-      if (stopped) return;
+      if (stopped) {
+        return;
+      }
+
       mix = nextMix;
       hasUnsentChanges = true;
       onEdit(mix);

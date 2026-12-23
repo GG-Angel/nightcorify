@@ -41,36 +41,58 @@ export function RenameInput({ initialName, rename, close, reportFailure }: Renam
   }, [setFocus]);
 
   useLayoutEffect(() => {
-    if (errorMessage) notice.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (errorMessage) {
+      notice.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   }, [errorMessage]);
 
   async function save(restoreFocus: boolean) {
-    if (saving.current) return;
+    if (saving.current) {
+      return;
+    }
+
     saving.current = true;
     try {
       await handleSubmit(async ({ name }) => {
         const next = name.trim();
-        if (next === defaultValues?.name) return close(restoreFocus);
+        if (next === defaultValues?.name) {
+          return close(restoreFocus);
+        }
+
         await rename(next);
-        if (active.current) close(restoreFocus);
+        if (active.current) {
+          close(restoreFocus);
+        }
       })();
     } catch (error) {
       warn('Could not rename preset.', error);
-      if (active.current) setError('root', { type: 'storage', message: 'Couldn’t rename preset. Try again.' });
-      else reportFailure();
+      if (active.current) {
+        setError('root', { type: 'storage', message: 'Couldn’t rename preset. Try again.' });
+      } else {
+        reportFailure();
+      }
     } finally {
       saving.current = false;
     }
   }
 
   function saveOnBlur() {
-    if (!active.current || saving.current) return;
-    if (getValues('name').trim()) void save(false);
-    else close(false);
+    if (!active.current || saving.current) {
+      return;
+    }
+
+    if (getValues('name').trim()) {
+      void save(false);
+    } else {
+      close(false);
+    }
   }
 
   function cancelOnEscape(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || saving.current) return;
+    if (event.key !== 'Escape' || saving.current) {
+      return;
+    }
+
     event.preventDefault();
     close(true);
   }

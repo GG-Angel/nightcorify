@@ -62,7 +62,9 @@ export function useTabPlayer(): TabPlayer {
       sync.stop();
     };
     void sync.connect().then((connected) => {
-      if (connected && sync.tabId !== undefined) timer = setInterval(() => void sync.sync(), tabPollIntervalMs);
+      if (connected && sync.tabId !== undefined) {
+        timer = setInterval(() => void sync.sync(), tabPollIntervalMs);
+      }
     });
     window.addEventListener('pagehide', stop);
     return () => {
@@ -75,10 +77,15 @@ export function useTabPlayer(): TabPlayer {
   const readMix = useCallback(() => syncRef.current?.mix ?? defaultMix, []);
   const editMix: EditMix = useCallback((edit) => {
     const sync = syncRef.current;
-    if (!sync) return;
+    if (!sync) {
+      return;
+    }
+
     const current = sync.mix;
     const next = edit(current);
-    if (next !== current) sync.commit(next);
+    if (next !== current) {
+      sync.commit(next);
+    }
   }, []);
   return { ...view, readMix, editMix };
 }

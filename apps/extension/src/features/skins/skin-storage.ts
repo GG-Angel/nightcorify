@@ -31,7 +31,10 @@ export async function loadActiveSkinId(): Promise<string> {
 
 export async function loadCustomSkins(): Promise<Skin[]> {
   const stored = await readStorage(customKey);
-  if (stored === undefined) return [];
+  if (stored === undefined) {
+    return [];
+  }
+
   return v.parse(CustomSkinsSchema, stored);
 }
 
@@ -54,7 +57,10 @@ function changeCustomSkins<T>(change: (current: Skin[]) => { next: Skin[]; resul
 export function writeCustomSkin(skin: Skin): Promise<{ saved: Skin; replaced?: Skin | undefined }> {
   return changeCustomSkins((current) => {
     const replaced = current.find(({ id }) => id === skin.id);
-    if (!replaced && current.length >= customSkinLimit) throw new Error('Too many custom skins.');
+    if (!replaced && current.length >= customSkinLimit) {
+      throw new Error('Too many custom skins.');
+    }
+
     const saved = { ...skin, name: uniqueSkinName(skin.name, takenSkinNames(current, skin.id)) };
     const next = replaced ? current.map((entry) => (entry.id === skin.id ? saved : entry)) : [...current, saved];
     return { next, result: { saved, replaced } };
@@ -63,7 +69,10 @@ export function writeCustomSkin(skin: Skin): Promise<{ saved: Skin; replaced?: S
 
 export function addCustomSkins(skins: readonly Skin[]): Promise<Skin[]> {
   return changeCustomSkins((current) => {
-    if (current.length + skins.length > customSkinLimit) throw new Error('Too many custom skins.');
+    if (current.length + skins.length > customSkinLimit) {
+      throw new Error('Too many custom skins.');
+    }
+
     const added = uniqueSkinNames(skins, takenSkinNames(current));
     return { next: [...current, ...added], result: added };
   });

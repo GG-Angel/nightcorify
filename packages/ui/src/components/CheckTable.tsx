@@ -48,13 +48,19 @@ export function CheckTable<Row extends { key: string }>({
   const bulkLabel = `${allSelected ? 'Deselect' : 'Select'} all ${nouns}`;
 
   useLayoutEffect(() => {
-    if (all.current) all.current.indeterminate = count > 0 && !allSelected;
+    if (all.current) {
+      all.current.indeterminate = count > 0 && !allSelected;
+    }
   }, [count, allSelected]);
 
   function toggle(key: string, checked: boolean) {
     const next = new Set(selected);
-    if (checked) next.add(key);
-    else next.delete(key);
+    if (checked) {
+      next.add(key);
+    } else {
+      next.delete(key);
+    }
+
     select(next);
   }
 

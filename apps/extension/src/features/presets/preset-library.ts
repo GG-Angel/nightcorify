@@ -130,7 +130,10 @@ export class PresetLibrary<T> {
   }
 
   prepareDelete(ids: readonly string[]): PresetChange | undefined {
-    if (!ids.length) return;
+    if (!ids.length) {
+      return;
+    }
+
     const removed = new Set(ids);
     return this.prepare((current) => {
       const remaining = Object.fromEntries(Object.entries(current).filter(([id]) => !removed.has(id)));

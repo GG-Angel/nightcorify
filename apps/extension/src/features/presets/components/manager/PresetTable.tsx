@@ -38,13 +38,19 @@ export function PresetTable<Row extends PresetRow>({ rows, renderName, ...table 
   const sorted = useMemo(() => {
     const direction = sort.descending ? -1 : 1;
     return [...rows].sort((a, b) => {
-      if (sort.by === sortColumn.name) return direction * a.name.localeCompare(b.name);
+      if (sort.by === sortColumn.name) {
+        return direction * a.name.localeCompare(b.name);
+      }
+
       return direction * a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name);
     });
   }, [rows, sort]);
 
   function sortDirection(by: SortColumn) {
-    if (sort.by !== by) return;
+    if (sort.by !== by) {
+      return;
+    }
+
     return sort.descending ? 'descending' : 'ascending';
   }
 

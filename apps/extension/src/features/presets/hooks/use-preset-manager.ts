@@ -53,7 +53,10 @@ export function usePresetManager(): PresetManagerState {
     let active = true;
     function load() {
       void Promise.all([full.load(), limited.load()]).then((results) => {
-        if (!active) return;
+        if (!active) {
+          return;
+        }
+
         setLoaded(results.every(Boolean));
         setPresets(listPresets(full, limited));
       });

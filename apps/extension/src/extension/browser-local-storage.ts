@@ -15,7 +15,9 @@ export function removeStorage(key: string): Promise<void> {
 
 export function watchStorage(keys: readonly string[], listener: () => void) {
   const handle = (changes: Record<string, unknown>, area: string) => {
-    if (area === 'local' && keys.some((key) => Object.hasOwn(changes, key))) listener();
+    if (area === 'local' && keys.some((key) => Object.hasOwn(changes, key))) {
+      listener();
+    }
   };
   browser.storage.onChanged.addListener(handle);
   return (): void => browser.storage.onChanged.removeListener(handle);

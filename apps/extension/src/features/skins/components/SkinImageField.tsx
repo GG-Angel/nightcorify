@@ -70,7 +70,9 @@ export function SkinImageField({ label, frameClassName, image, change, disabled 
         onChange={({ currentTarget }) => {
           const chosen = currentTarget.files?.[0];
           currentTarget.value = '';
-          if (chosen) choose(chosen);
+          if (chosen) {
+            choose(chosen);
+          }
         }}
       />
       <div className="mt-2 flex flex-col items-start gap-2">

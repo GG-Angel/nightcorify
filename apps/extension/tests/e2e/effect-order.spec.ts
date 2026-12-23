@@ -57,8 +57,10 @@ test.describe('adding and removing effects', () => {
   });
 
   test('the Add button is hidden while the chain holds 8 units', async ({ popup }) => {
-    for (const name of ['Tape', 'Distortion', 'EQ', 'Reverb', 'Hard Clipper', 'Tape', 'EQ', 'Reverb'])
+    for (const name of ['Tape', 'Distortion', 'EQ', 'Reverb', 'Hard Clipper', 'Tape', 'EQ', 'Reverb']) {
       await addEffect(popup, name);
+    }
+
     await expect(popup.locator('#chain > div')).toHaveCount(8);
     await expect(addEffectButton(popup)).toBeHidden();
     await popup.getByRole('button', { name: 'Remove Reverb 2' }).click();
@@ -68,9 +70,15 @@ test.describe('adding and removing effects', () => {
 
 test.describe('effect chain order', () => {
   test.beforeEach(async ({ popup }) => {
-    for (const name of ['Tape', 'Distortion', 'EQ', 'Reverb', 'Hard Clipper']) await addEffect(popup, name);
+    for (const name of ['Tape', 'Distortion', 'EQ', 'Reverb', 'Hard Clipper']) {
+      await addEffect(popup, name);
+    }
+
     await expect.poll(() => unitOrder(popup)).toEqual(defaultOrder);
-    for (const unit of defaultOrder) await popup.locator(`#${unit} summary`).click();
+    for (const unit of defaultOrder) {
+      await popup.locator(`#${unit} summary`).click();
+    }
+
     await popup
       .locator('#chain')
       .evaluate((chain) => Promise.all(chain.getAnimations({ subtree: true }).map((animation) => animation.finished)));
@@ -107,7 +115,10 @@ test.describe('effect chain order', () => {
 
   test("a short drag on a unit's row doesn't fold it open", async ({ popup }) => {
     const box = await popup.locator('#tape-1-header').boundingBox();
-    if (!box) throw new Error('Missing tape header.');
+    if (!box) {
+      throw new Error('Missing tape header.');
+    }
+
     await popup.mouse.move(box.x + box.width / 2, box.y + 4);
     await popup.mouse.down();
     await popup.mouse.move(box.x + box.width / 2, box.y + 12);

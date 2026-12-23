@@ -18,7 +18,10 @@ it('reads skins, trims names, lowercases colors and decodes images', async () =>
     ],
   });
   const result = await readSkinFile(file);
-  if (result.error) throw new Error(`Unexpected ${result.error} error.`);
+  if (result.error) {
+    throw new Error(`Unexpected ${result.error} error.`);
+  }
+
   const [neon, tape] = result.items;
   expect(neon?.name).toBe('Neon arcade');
   expect(neon?.colors.desk).toBe('#abcdef');
@@ -30,9 +33,15 @@ it('reads skins, trims names, lowercases colors and decodes images', async () =>
 
 it('writes a file that reads back with its images and their positions', async () => {
   const blob = await skinFileBlob([{ name: 'Neon arcade', colors, banner: pixel, bannerPosition: 20 }]);
-  if (!blob) throw new Error('Expected a skin file.');
+  if (!blob) {
+    throw new Error('Expected a skin file.');
+  }
+
   const result = await readSkinFile(blob);
-  if (result.error) throw new Error(`Unexpected ${result.error} error.`);
+  if (result.error) {
+    throw new Error(`Unexpected ${result.error} error.`);
+  }
+
   const [skin] = result.items;
   expect(skin?.colors).toEqual(colors);
   expect(skin?.cover).toBeUndefined();

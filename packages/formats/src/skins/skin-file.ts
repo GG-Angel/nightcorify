@@ -17,8 +17,14 @@ export const skinImageError = { type: 'type', size: 'size' } as const;
 export type SkinImageError = (typeof skinImageError)[keyof typeof skinImageError];
 
 export function checkSkinImage(file: Blob): SkinImageError | undefined {
-  if (!skinImageTypes.includes(file.type)) return skinImageError.type;
-  if (file.size > maxSkinImageBytes) return skinImageError.size;
+  if (!skinImageTypes.includes(file.type)) {
+    return skinImageError.type;
+  }
+
+  if (file.size > maxSkinImageBytes) {
+    return skinImageError.size;
+  }
+
   return undefined;
 }
 
@@ -36,13 +42,19 @@ const dataUrlPattern = /^data:([^;,]+);base64,([A-Za-z\d+/]*={0,2})$/;
 function decodeBase64(base64: string): Uint8Array<ArrayBuffer> {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index++) bytes[index] = binary.codePointAt(index) ?? 0;
+  for (let index = 0; index < binary.length; index++) {
+    bytes[index] = binary.codePointAt(index) ?? 0;
+  }
+
   return bytes;
 }
 
 function decodeDataUrl(url: string): Blob | undefined {
   const [, type, base64] = dataUrlPattern.exec(url) ?? [];
-  if (type === undefined || base64 === undefined) return;
+  if (type === undefined || base64 === undefined) {
+    return;
+  }
+
   try {
     return new Blob([decodeBase64(base64)], { type });
   } catch {
@@ -54,7 +66,10 @@ const ImageSchema = v.pipe(
   v.string(),
   v.rawTransform(({ dataset, addIssue, NEVER }) => {
     const blob = decodeDataUrl(dataset.value);
-    if (blob && checkSkinImage(blob) === undefined) return blob;
+    if (blob && checkSkinImage(blob) === undefined) {
+      return blob;
+    }
+
     addIssue({ message: 'Invalid skin image.' });
     return NEVER;
   }),

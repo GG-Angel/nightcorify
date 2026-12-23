@@ -21,7 +21,10 @@ export function numberDuplicateNames<Row>(
   return rows.map((row) => {
     const key = keyOf(row);
     const duplicateNumber = counts.get(key) === 1 ? undefined : (numbers.get(key) ?? 0) + 1;
-    if (duplicateNumber !== undefined) numbers.set(key, duplicateNumber);
+    if (duplicateNumber !== undefined) {
+      numbers.set(key, duplicateNumber);
+    }
+
     return { ...row, duplicateNumber };
   });
 }

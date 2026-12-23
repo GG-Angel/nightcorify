@@ -23,7 +23,10 @@ type ExistingPreset = PresetName & Pick<PresetFileEntry, 'mode'>;
 
 async function readRows(file: File): Promise<ImportFileRows<ImportRow>> {
   const result = await readPresetFile(file);
-  if (result.error) return { error: fileErrorMessage[result.error](file.name) };
+  if (result.error) {
+    return { error: fileErrorMessage[result.error](file.name) };
+  }
+
   const rows = result.items.map((preset, index) => ({ ...preset, key: String(index) }));
   return { rows: numberDuplicateNames(rows, nameKey) };
 }

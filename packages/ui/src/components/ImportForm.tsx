@@ -24,9 +24,18 @@ export interface ImportFileFormProps<Row> {
 }
 
 function importButtonLabel(pending: boolean, reading: boolean, count: number, noun: string) {
-  if (pending) return 'Importing…';
-  if (reading) return 'Reading file…';
-  if (count === 0) return 'Import';
+  if (pending) {
+    return 'Importing…';
+  }
+
+  if (reading) {
+    return 'Reading file…';
+  }
+
+  if (count === 0) {
+    return 'Import';
+  }
+
   return `Import ${count} ${noun}`;
 }
 
@@ -59,7 +68,9 @@ export function ImportForm<Row extends { key: string }>({
   const problem = form.selectionProblem?.(count);
 
   useLayoutEffect(() => {
-    if (!reading && (file || error)) chooser.current?.focus();
+    if (!reading && (file || error)) {
+      chooser.current?.focus();
+    }
   }, [file, error, reading]);
 
   async function read(chosen: File) {
@@ -68,7 +79,10 @@ export function ImportForm<Row extends { key: string }>({
     setError(undefined);
     setFailed(false);
     const result = await form.read(chosen);
-    if (attempt !== reads.current) return;
+    if (attempt !== reads.current) {
+      return;
+    }
+
     setReading(false);
     if (result.error !== undefined) {
       setFile(undefined);
@@ -98,13 +112,17 @@ export function ImportForm<Row extends { key: string }>({
         setDragging(!pending);
       }}
       onDragLeave={({ currentTarget, relatedTarget }) => {
-        if (!(relatedTarget instanceof Node && currentTarget.contains(relatedTarget))) setDragging(false);
+        if (!(relatedTarget instanceof Node && currentTarget.contains(relatedTarget))) {
+          setDragging(false);
+        }
       }}
       onDrop={(event) => {
         event.preventDefault();
         setDragging(false);
         const dropped = event.dataTransfer.files[0];
-        if (dropped && !pending) void read(dropped);
+        if (dropped && !pending) {
+          void read(dropped);
+        }
       }}
     >
       <legend className="sr-only">File to import</legend>
@@ -116,7 +134,9 @@ export function ImportForm<Row extends { key: string }>({
         onChange={({ currentTarget }) => {
           const chosen = currentTarget.files?.[0];
           currentTarget.value = '';
-          if (chosen && !pending) void read(chosen);
+          if (chosen && !pending) {
+            void read(chosen);
+          }
         }}
       />
       {file ? (

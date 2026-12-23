@@ -11,7 +11,9 @@ export function siteMode(origin: string) {
   return {
     async load(): Promise<Mode> {
       try {
-        if ((await readStorage(key)) === true) return mixMode.limited;
+        if ((await readStorage(key)) === true) {
+          return mixMode.limited;
+        }
       } catch (error) {
         warn('Could not load the site playback mode.', error);
       }

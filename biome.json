@@ -103,6 +103,7 @@
         "noYodaExpression": "error",
         "useAsConstAssertion": "error",
         "useAtIndex": "error",
+        "useBlockStatements": "error",
         "useCollapsedElseIf": "error",
         "useCollapsedIf": "error",
         "useConsistentArrowReturn": "error",

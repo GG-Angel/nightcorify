@@ -35,8 +35,12 @@ it.each(['get', 'set'] as const)(
     sendCommand.mockReturnValueOnce(pending.promise).mockReturnValueOnce(resent.promise);
 
     const firstEdit = { ...defaultMix, enabled: true };
-    if (kind === 'get') void sync.sync();
-    else sync.commit(firstEdit);
+    if (kind === 'get') {
+      void sync.sync();
+    } else {
+      sync.commit(firstEdit);
+    }
+
     const secondEdit = { ...firstEdit, settings: { ...firstEdit.settings, preservePitch: true } };
     const latestEdit = { ...secondEdit, settings: { ...secondEdit.settings, speed: 1.5 } };
     sync.commit(secondEdit);

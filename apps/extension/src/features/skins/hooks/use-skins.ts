@@ -41,11 +41,15 @@ export function useSkins(): SkinCatalog {
     function load() {
       void loadSkins().then(
         (loaded) => {
-          if (active) setStored(loaded);
+          if (active) {
+            setStored(loaded);
+          }
         },
         (error: unknown) => {
           warn('Could not load skin.', error);
-          if (active) setStored((current) => current ?? { activeId: cassetteSkin.id, custom: [], failed: true });
+          if (active) {
+            setStored((current) => current ?? { activeId: cassetteSkin.id, custom: [], failed: true });
+          }
         },
       );
     }

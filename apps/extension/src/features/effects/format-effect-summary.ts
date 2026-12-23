@@ -25,7 +25,10 @@ export function summarizeUnit(unit: EffectUnit): string {
   switch (unit.type) {
     case effectType.eq: {
       const adjusted = eqBands.filter((band) => unit[band].gain !== flatEqGainDb).length;
-      if (adjusted === 0) return 'flat';
+      if (adjusted === 0) {
+        return 'flat';
+      }
+
       return `${adjusted} ${adjusted === 1 ? 'band' : 'bands'} adjusted`;
     }
     case effectType.tape:

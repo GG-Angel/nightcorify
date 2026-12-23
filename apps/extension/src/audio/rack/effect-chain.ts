@@ -28,7 +28,10 @@ function createNodes(unit: EffectUnit, context: Context, refresh: () => void): U
         input: tape.input,
         output: tape.output,
         tune: (next) => {
-          if (next.type === effectType.tape) tape.tune(next);
+          if (next.type === effectType.tape) {
+            tape.tune(next);
+          }
+
           return steady;
         },
         dispose: () => tape.dispose(),
@@ -41,7 +44,10 @@ function createNodes(unit: EffectUnit, context: Context, refresh: () => void): U
         input: distortion.input,
         output: distortion.output,
         tune: (next) => {
-          if (next.type === effectType.distortion) distortion.tune(next);
+          if (next.type === effectType.distortion) {
+            distortion.tune(next);
+          }
+
           return steady;
         },
         dispose: () => distortion.dispose(),
@@ -64,7 +70,10 @@ function createNodes(unit: EffectUnit, context: Context, refresh: () => void): U
         input: reverb.node,
         output: reverb.node,
         tune: (next) => {
-          if (next.type === effectType.reverb) reverb.tune(next);
+          if (next.type === effectType.reverb) {
+            reverb.tune(next);
+          }
+
           return steady;
         },
         dispose: () => reverb.dispose(),
@@ -102,7 +111,9 @@ export class EffectChain {
         nodes = createNodes(unit, this.context, this.refresh);
         this.units.set(unit.id, nodes);
       }
-      if (!nodes) continue;
+      if (!nodes) {
+        continue;
+      }
 
       const { failed, fadingOut } = nodes.tune(unit);
       result.failed ||= unit.on && failed;
@@ -117,13 +128,18 @@ export class EffectChain {
   }
 
   disconnect(): void {
-    for (const { output } of this.units.values()) output.disconnect();
+    for (const { output } of this.units.values()) {
+      output.disconnect();
+    }
   }
 
   prune(chain: readonly EffectUnit[]): void {
     const kept = new Set(chain.map(({ id }) => id));
     for (const [id, nodes] of this.units) {
-      if (kept.has(id)) continue;
+      if (kept.has(id)) {
+        continue;
+      }
+
       nodes.dispose();
       this.units.delete(id);
     }

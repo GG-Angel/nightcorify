@@ -38,16 +38,22 @@ export function SavePresetAsForm({ initialName, save, close }: SavePresetAsFormP
   }, [setFocus]);
 
   function closeOnEscape(event: KeyboardEvent) {
-    if (event.key === 'Escape') close();
+    if (event.key === 'Escape') {
+      close();
+    }
   }
 
   async function submit({ name }: SaveAsFields) {
     try {
       const saved = await save(name.trim());
-      if (saved && active.current) close();
+      if (saved && active.current) {
+        close();
+      }
     } catch (error) {
       warn('Could not store presets.', error);
-      if (active.current) setError('root', { type: 'storage', message: 'Couldn’t save preset. Try again.' });
+      if (active.current) {
+        setError('root', { type: 'storage', message: 'Couldn’t save preset. Try again.' });
+      }
     }
   }
 

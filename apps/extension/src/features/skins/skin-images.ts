@@ -35,7 +35,10 @@ async function withStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectSto
 }
 
 export function storeSkinImages(blobs: readonly Blob[]): Promise<string[]> {
-  if (!blobs.length) return Promise.resolve([]);
+  if (!blobs.length) {
+    return Promise.resolve([]);
+  }
+
   return withStore('readwrite', (store) =>
     Promise.all(blobs.map((blob) => settle(store.add(blob, crypto.randomUUID())).then(String))),
   );
@@ -49,7 +52,10 @@ export function loadSkinImage(id: string): Promise<Blob | undefined> {
 }
 
 export function deleteSkinImages(ids: readonly string[]): Promise<void> {
-  if (!ids.length) return Promise.resolve();
+  if (!ids.length) {
+    return Promise.resolve();
+  }
+
   return withStore('readwrite', async (store) => {
     await Promise.all(ids.map((id) => settle(store.delete(id))));
   });

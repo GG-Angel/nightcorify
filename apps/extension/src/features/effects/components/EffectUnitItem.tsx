@@ -42,7 +42,10 @@ export function EffectUnitItem({
         title="Drag, or press ↑ ↓, to reorder"
         onPointerDown={startPress}
         onKeyDown={(event) => {
-          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+            return;
+          }
+
           event.preventDefault();
           moveBy(event.key === 'ArrowUp' ? -1 : 1);
         }}

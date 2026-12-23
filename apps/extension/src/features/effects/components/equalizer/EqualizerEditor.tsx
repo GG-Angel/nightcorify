@@ -104,7 +104,9 @@ export function EqualizerEditor({
   useLayoutEffect(() => {
     const handle = refocus.current;
     refocus.current = null;
-    if (handle?.dataset.band === front && document.activeElement === document.body) handle.focus();
+    if (handle?.dataset.band === front && document.activeElement === document.body) {
+      handle.focus();
+    }
   }, [front]);
 
   function point(event: PointerEvent<SVGGElement>) {
@@ -114,10 +116,15 @@ export function EqualizerEditor({
 
   function finishDrag(event: PointerEvent<SVGGElement>) {
     const active = drag.current;
-    if (active?.id !== event.pointerId) return;
+    if (active?.id !== event.pointerId) {
+      return;
+    }
 
     drag.current = null;
-    if (front !== active.band && document.activeElement === event.currentTarget) refocus.current = event.currentTarget;
+    if (front !== active.band && document.activeElement === event.currentTarget) {
+      refocus.current = event.currentTarget;
+    }
+
     setFront(active.band);
   }
 
@@ -158,9 +165,14 @@ export function EqualizerEditor({
                 tabIndex={-1}
                 transform={`translate(${toX(values.frequency)} ${toY(values.gain)})`}
                 onPointerDown={(event) => {
-                  if (disabled || !event.isPrimary || event.button !== 0 || drag.current) return;
+                  if (disabled || !event.isPrimary || event.button !== 0 || drag.current) {
+                    return;
+                  }
+
                   const start = point(event);
-                  if (!start) return;
+                  if (!start) {
+                    return;
+                  }
 
                   drag.current = {
                     id: event.pointerId,
@@ -175,9 +187,15 @@ export function EqualizerEditor({
                 }}
                 onPointerMove={(event) => {
                   const active = drag.current;
-                  if (disabled || active?.id !== event.pointerId || active.band !== band) return;
+                  if (disabled || active?.id !== event.pointerId || active.band !== band) {
+                    return;
+                  }
+
                   const position = point(event);
-                  if (!position) return;
+                  if (!position) {
+                    return;
+                  }
+
                   const next = fromPlot(position.x - active.x, position.y - active.y);
                   update((current) => ({ ...current, [band]: { ...current[band], ...next } }));
                 }}

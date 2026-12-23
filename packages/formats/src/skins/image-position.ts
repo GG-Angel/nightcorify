@@ -8,5 +8,7 @@ export const ImagePositionSchema: v.GenericSchema<number> = numberInRange(imageP
 export const positionImage =
   (position: number = centeredImagePosition) =>
   (image: HTMLImageElement | null): void => {
-    if (image) image.style.objectPosition = `${position}% ${position}%`;
+    if (image) {
+      image.style.objectPosition = `${position}% ${position}%`;
+    }
   };

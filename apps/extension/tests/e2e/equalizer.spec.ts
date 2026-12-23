@@ -40,7 +40,9 @@ test('EQ loads on first open and keeps its settings and selected band', async ({
   const cdp = await popup.context().newCDPSession(popup);
   let loads = 0;
   cdp.on('Debugger.scriptParsed', ({ url }) => {
-    if (equalizerChunk.test(url)) loads++;
+    if (equalizerChunk.test(url)) {
+      loads++;
+    }
   });
   await cdp.send('Debugger.enable');
 

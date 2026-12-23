@@ -47,7 +47,9 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
   function show(index: number) {
     const trigger = selector.current;
     const popup = list.current;
-    if (inactive || !trigger || !popup || !options.length) return;
+    if (inactive || !trigger || !popup || !options.length) {
+      return;
+    }
 
     placeFloatingList(popup, trigger, 'below');
     search.current.text = '';
@@ -61,14 +63,20 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
     setOpen(false);
   }
 
-  if (inactive && open) setOpen(false);
+  if (inactive && open) {
+    setOpen(false);
+  }
 
   useLayoutEffect(() => {
-    if (inactive) list.current?.hidePopover();
+    if (inactive) {
+      list.current?.hidePopover();
+    }
   }, [inactive]);
 
   useLayoutEffect(() => {
-    if (open && activeValue) document.getElementById(optionId(activeValue))?.scrollIntoView({ block: 'nearest' });
+    if (open && activeValue) {
+      document.getElementById(optionId(activeValue))?.scrollIntoView({ block: 'nearest' });
+    }
   }, [open, activeValue]);
 
   function select(value: string) {
@@ -78,11 +86,17 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
 
   function onClosedKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const { key } = event;
-    if (key !== 'ArrowDown' && key !== 'ArrowUp' && !isActivationKey(key)) return;
+    if (key !== 'ArrowDown' && key !== 'ArrowUp' && !isActivationKey(key)) {
+      return;
+    }
+
     event.preventDefault();
     const selectedIndex = options.findIndex(({ value }) => value === selectedValue);
-    if (selectedIndex >= 0) show(selectedIndex);
-    else show(key === 'ArrowUp' ? options.length - 1 : 0);
+    if (selectedIndex >= 0) {
+      show(selectedIndex);
+    } else {
+      show(key === 'ArrowUp' ? options.length - 1 : 0);
+    }
   }
 
   function navigationTarget(key: string): number | undefined {
@@ -110,20 +124,28 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
     const match = [...options.slice(start), ...options.slice(0, start)].find(({ name }) =>
       name.toLowerCase().startsWith(text),
     );
-    if (match) setActiveValue(match.value);
+    if (match) {
+      setActiveValue(match.value);
+    }
   }
 
   function onOpenKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const { key } = event;
     if (key === 'Tab' || key === 'Escape') {
-      if (key === 'Escape') event.preventDefault();
+      if (key === 'Escape') {
+        event.preventDefault();
+      }
+
       hide();
       return;
     }
 
     if (isActivationKey(key)) {
       event.preventDefault();
-      if (activeOption) select(activeOption.value);
+      if (activeOption) {
+        select(activeOption.value);
+      }
+
       return;
     }
 
@@ -138,9 +160,15 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (open) onOpenKeyDown(event);
-    else onClosedKeyDown(event);
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
+    if (open) {
+      onOpenKeyDown(event);
+    } else {
+      onClosedKeyDown(event);
+    }
   }
 
   return (
@@ -158,8 +186,11 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
         className="relative block min-w-0 flex-1"
         onClick={(event) => {
           event.preventDefault();
-          if (open) hide();
-          else show(options.findIndex(({ value }) => value === selectedValue));
+          if (open) {
+            hide();
+          } else {
+            show(options.findIndex(({ value }) => value === selectedValue));
+          }
         }}
         onKeyDown={onKeyDown}
       >
@@ -196,7 +227,10 @@ export function PresetCombobox({ presets, selector, inactive }: PresetComboboxPr
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => select(option.value)}
                       onKeyDown={(event) => {
-                        if (!isActivationKey(event.key)) return;
+                        if (!isActivationKey(event.key)) {
+                          return;
+                        }
+
                         event.preventDefault();
                         select(option.value);
                       }}

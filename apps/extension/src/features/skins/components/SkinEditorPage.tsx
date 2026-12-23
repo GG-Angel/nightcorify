@@ -32,18 +32,24 @@ export function SkinEditorPage(): JSX.Element | null {
   const missing = !validMode || (skins.ready && !skin && !loaded);
 
   useEffect(() => {
-    if (!skin || loaded) return;
+    if (!skin || loaded) {
+      return;
+    }
 
     let current = true;
     const name = copy ? uniqueSkinName(skin.name, takenSkinNames(skins.custom)) : skin.name;
     loadSkinDraft(skin, copy).then(
       (draft) => {
-        if (current) setEditing({ route, draft: { ...draft, name }, savedId: copy ? undefined : skin.id });
+        if (current) {
+          setEditing({ route, draft: { ...draft, name }, savedId: copy ? undefined : skin.id });
+        }
       },
       (error: unknown) => {
         warn('Could not load skin.', error);
         const result: SkinEditorResult = { failed: name };
-        if (current) void navigate(skinsPath, { replace: true, state: result });
+        if (current) {
+          void navigate(skinsPath, { replace: true, state: result });
+        }
       },
     );
     return () => {
@@ -51,11 +57,19 @@ export function SkinEditorPage(): JSX.Element | null {
     };
   }, [skin, loaded, copy, route, skins.custom, navigate]);
 
-  if (missing) return <Navigate to={skinsPath} replace />;
-  if (!loaded || !editing) return null;
+  if (missing) {
+    return <Navigate to={skinsPath} replace />;
+  }
+
+  if (!loaded || !editing) {
+    return null;
+  }
 
   function rememberSaved(saved: Skin) {
-    if (!copy) return;
+    if (!copy) {
+      return;
+    }
+
     const savedRoute = `edit/${saved.id}`;
     savedCopyRoute.current = savedRoute;
     void navigate(`${skinsPath}/${savedRoute}`, { replace: true });

@@ -16,15 +16,28 @@ const statusTextByPhase: Record<Phase, string> = {
 };
 
 function statusMessage(player?: PlayerState, unavailable?: boolean) {
-  if (unavailable) return { text: 'Effects don’t work on this page.', light: noticeLight };
-  if (!player) return { text: 'Connecting…' };
+  if (unavailable) {
+    return { text: 'Effects don’t work on this page.', light: noticeLight };
+  }
+
+  if (!player) {
+    return { text: 'Connecting…' };
+  }
+
   const { phase, actual, settings, mode } = player;
-  if (mode === mixMode.limited) return { text: 'Effects aren’t available on this site.', light: noticeLight };
+  if (mode === mixMode.limited) {
+    return { text: 'Effects aren’t available on this site.', light: noticeLight };
+  }
 
   let text = statusTextByPhase[phase];
-  if (actual && phase === playerPhase.live && actual.speed !== settings.speed)
+  if (actual && phase === playerPhase.live && actual.speed !== settings.speed) {
     text += ` Player set to ${formatSpeed(actual.speed)}.`;
-  if (actual && phase === playerPhase.audioError) text = `${noEffectsText} (${formatSpeed(actual.speed)}).`;
+  }
+
+  if (actual && phase === playerPhase.audioError) {
+    text = `${noEffectsText} (${formatSpeed(actual.speed)}).`;
+  }
+
   return { text, light: phase === playerPhase.off || phase === playerPhase.live ? phase : noticeLight };
 }
 

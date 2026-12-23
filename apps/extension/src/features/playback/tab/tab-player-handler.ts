@@ -14,11 +14,16 @@ async function loadPlayer() {
 
 export function installPlayer(): void {
   const installed = Symbol.for(playerMarkerKey);
-  if (Reflect.has(globalThis, installed)) return;
+  if (Reflect.has(globalThis, installed)) {
+    return;
+  }
+
   const playerReady = loadPlayer();
 
   browser.runtime.onMessage.addListener((message: unknown, sender, respond) => {
-    if (sender.id !== browser.runtime.id) return;
+    if (sender.id !== browser.runtime.id) {
+      return;
+    }
 
     if (v.is(ClipScopeRequestSchema, message)) {
       void playerReady
