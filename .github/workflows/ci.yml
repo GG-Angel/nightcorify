@@ -31,17 +31,24 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Check lint and formatting
-        run: bun run check
+      - parallel:
+          - name: Check lint and formatting
+            run: bun run check
 
-      - name: Check types
-        run: bun run typecheck
+          - name: Check types
+            run: bun run typecheck
 
-      - name: Install Chrome and system dependencies
-        run: bun run playwright install --with-deps chrome
+          - name: Run unit tests
+            run: bun run test:unit
 
-      - name: Run all tests
-        run: bun run test:all
+          - name: Install Chrome and system dependencies
+            run: bun run playwright install --with-deps chrome
+
+      - name: Run browser tests
+        run: bun run test
+
+      - name: Check build outputs
+        run: bun run test:build
 
       - name: Upload Playwright traces
         if: ${{ !cancelled() }}
