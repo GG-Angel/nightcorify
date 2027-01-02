@@ -82,7 +82,7 @@ Run these commands from the repository root:
 
 The marketplace needs Docker for its PostgreSQL database and its RustFS object storage.
 
-1. Copy `apps/marketplace/.env.example` to `apps/marketplace/.env`. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`, and replace each `change-me`. `DATABASE_URL` must contain the same password as `POSTGRES_PASSWORD`.
+1. Copy `apps/marketplace/.env.example` to `apps/marketplace/.env`. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`, and replace each `hack_me`. `DATABASE_URL` must contain the same password as `POSTGRES_PASSWORD`. `RESEND_API_KEY` is an API key from [Resend](https://resend.com/api-keys), which sends the verification emails.
 2. Start the database and the object storage, then apply the migrations:
 
    ```sh
@@ -93,6 +93,8 @@ The marketplace needs Docker for its PostgreSQL database and its RustFS object s
 3. Run `bun run dev:marketplace`.
 
 The RustFS console is at `http://localhost:9001/rustfs/console/`. Sign in with `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY` from the `.env` file.
+
+The `onboarding@resend.dev` sender in `RESEND_EMAIL_FROM` delivers only to the email address of your Resend account. To send to other addresses, verify a domain in Resend and use a sender on that domain.
 
 `bun run build` also needs this `.env` file.
 
