@@ -1,0 +1,8 @@
+{
+  "rules": [
+    {
+      "allowedOrigins": ["http://localhost:3000"],
+      "allowedMethods": ["GET"]
+    }
+  ]
+}

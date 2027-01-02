@@ -2,12 +2,11 @@ name: nightcorify
 services:
   postgres:
     image: postgres:18.7-alpine3.25
+    env_file: apps/marketplace/.env
     environment:
       POSTGRES_USER: nightcorify
-      POSTGRES_PASSWORD: nightcorify
-      POSTGRES_DB: nightcorify
     ports:
-      - '127.0.0.1:5433:5432'
+      - '127.0.0.1:5432:5432'
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
@@ -16,5 +15,23 @@ services:
       timeout: 5s
       retries: 15
 
+  rustfs:
+    image: rustfs/rustfs:1.1.0
+    env_file: apps/marketplace/.env
+    environment:
+      RUSTFS_BOOTSTRAP_ENDPOINT: http://localhost:9000
+    ports:
+      - '127.0.0.1:9000:9000' # S3 API
+      - '127.0.0.1:9001:9001' # Web console
+    volumes:
+      - rustfs-data:/data
+      - ./apps/marketplace/rustfs:/etc/rustfs/bootstrap:ro
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:9000/health/ready']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
 volumes:
   postgres-data:
+  rustfs-data:

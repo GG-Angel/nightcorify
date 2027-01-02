@@ -80,10 +80,10 @@ Run these commands from the repository root:
 
 ### Marketplace
 
-The marketplace needs Docker for its PostgreSQL database.
+The marketplace needs Docker for its PostgreSQL database and its RustFS object storage.
 
-1. Copy `apps/marketplace/.env.example` to `apps/marketplace/.env`. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`.
-2. Start the database and apply the migrations:
+1. Copy `apps/marketplace/.env.example` to `apps/marketplace/.env`. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`, and replace each `change-me`. `DATABASE_URL` must contain the same password as `POSTGRES_PASSWORD`.
+2. Start the database and the object storage, then apply the migrations:
 
    ```sh
    docker compose up -d --wait
@@ -91,6 +91,8 @@ The marketplace needs Docker for its PostgreSQL database.
    ```
 
 3. Run `bun run dev:marketplace`.
+
+The RustFS console is at `http://localhost:9001/rustfs/console/`. Sign in with `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY` from the `.env` file.
 
 `bun run build` also needs this `.env` file.
 
