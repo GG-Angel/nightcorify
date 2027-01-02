@@ -82,7 +82,7 @@ Run these commands from the repository root:
 
 The marketplace needs Docker for its PostgreSQL database and its RustFS object storage.
 
-1. Copy `apps/marketplace/.env.example` to `apps/marketplace/.env`. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`, and replace each `hack_me`. `DATABASE_URL` must contain the same password as `POSTGRES_PASSWORD`. `RESEND_API_KEY` is an API key from [Resend](https://resend.com/api-keys), which sends the verification emails.
+1. Copy `apps/marketplace/.env.example` to `apps/marketplace/.env`. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`, and replace each `hack_me`. `DATABASE_URL` must contain the same password as `POSTGRES_PASSWORD`. `RESEND_API_KEY` is an API key from [Resend](https://resend.com/api-keys), which sends the verification and password reset emails.
 2. Start the database and the object storage, then apply the migrations:
 
    ```sh
