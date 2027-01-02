@@ -14,7 +14,7 @@ Real-time nightcore, slowed, and reverb for the audio and video in your browser 
 
 ```sh
 bun install --frozen-lockfile
-bun run build
+bun run --filter @nightcorify/extension build
 ```
 
 ### 2. Load the extension in your browser
@@ -55,26 +55,44 @@ The repository is a Bun workspace:
 | Folder             | Contents                                                |
 | ------------------ | ------------------------------------------------------- |
 | `apps/extension`   | the WXT browser extension and its tests                 |
+| `apps/marketplace` | the Next.js website for sharing presets and skins       |
 | `packages/formats` | the settings model and the preset and skin file formats |
 | `packages/ui`      | the pixel desktop theme, fonts, and shared components   |
 
 Run these commands from the repository root:
 
-| Command                 | Description                                                            |
-| ----------------------- | ---------------------------------------------------------------------- |
-| `bun run dev:extension` | starts the WXT development build                                       |
-| `bun run typecheck`     | checks the types of every workspace                                    |
-| `bun run build`         | checks the types and builds the Chrome, Firefox, and Safari extensions |
-| `bun run lint`          | runs the Biome linter                                                  |
-| `bun run format`        | formats supported files with Biome                                     |
-| `bun run check`         | checks lint and formatting with Biome, as in CI                        |
-| `bun run test:unit`     | runs the unit tests                                                    |
-| `bun run test`          | builds the extensions and runs the browser tests                       |
-| `bun run test:build`    | checks the build outputs after a build                                 |
-| `bun run test:all`      | runs the unit, browser, and build-output tests                         |
+| Command                   | Description                                                    |
+| ------------------------- | -------------------------------------------------------------- |
+| `bun run dev:extension`   | starts the WXT development build                               |
+| `bun run dev:marketplace` | starts the marketplace website at `http://localhost:3000`      |
+| `bun run typecheck`       | checks the types of every workspace                            |
+| `bun run build`           | checks the types and builds the extensions and the marketplace |
+| `bun run lint`            | runs the Biome linter                                          |
+| `bun run format`          | formats supported files with Biome                             |
+| `bun run check`           | checks lint and formatting with Biome, as in CI                |
+| `bun run test:unit`       | runs the unit tests                                            |
+| `bun run test`            | builds the extensions and runs the browser tests               |
+| `bun run test:build`      | checks the build outputs after a build                         |
+| `bun run test:all`        | runs the unit, browser, and build-output tests                 |
 
 > [!NOTE]
 > If Chrome is not installed, run `bun run playwright install chrome` before running the browser tests.
+
+### Marketplace
+
+The marketplace needs Docker for its PostgreSQL database.
+
+1. Copy `apps/marketplace/.env.example` to `apps/marketplace/.env`. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`.
+2. Start the database and apply the migrations:
+
+   ```sh
+   docker compose up -d --wait
+   bun run --filter @nightcorify/marketplace db:migrate
+   ```
+
+3. Run `bun run dev:marketplace`.
+
+`bun run build` also needs this `.env` file.
 
 ## Privacy
 

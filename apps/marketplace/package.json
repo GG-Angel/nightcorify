@@ -1,0 +1,32 @@
+{
+  "name": "@nightcorify/marketplace",
+  "private": true,
+  "type": "module",
+  "description": "The website for sharing Nightcorify presets and skins.",
+  "scripts": {
+    "postinstall": "prisma generate",
+    "dev": "next dev",
+    "typecheck": "next typegen && node ../../node_modules/@typescript/native/bin/tsc --noEmit",
+    "build": "next build",
+    "start": "next start",
+    "db:migrate": "prisma migrate dev"
+  },
+  "dependencies": {
+    "@nightcorify/ui": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.32",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "prisma": "7.10.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.2"
+  }
+}

@@ -4,3 +4,8 @@ node_modules/
 playwright-report/
 test-results/
 .DS_Store
+.next/
+*.tsbuildinfo
+next-env.d.ts
+.env
+apps/marketplace/src/generated/

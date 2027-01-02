@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "dev:extension": "bun run --filter @nightcorify/extension dev",
+    "dev:marketplace": "bun run --filter @nightcorify/marketplace dev",
     "typecheck": "bun run --filter '@nightcorify/*' typecheck",
     "build": "bun run typecheck && bun run --filter './apps/*' build",
     "test": "bun run --filter '@nightcorify/*' test",
