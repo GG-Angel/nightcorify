@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -9,15 +8,17 @@ datasource db {
 }
 
 model User {
-  id            String    @id
+  id            String       @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean      @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
   sessions      Session[]
   accounts      Account[]
+  presets       Preset[]
+  presetLikes   PresetLike[]
 
   @@unique([email])
   @@map("user")
@@ -69,4 +70,47 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+enum PresetMode {
+  full
+  limited
+
+  @@map("preset_mode")
+}
+
+model Preset {
+  id        String           @id @default(uuid(7))
+  authorId  String
+  author    User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  name      String
+  mode      PresetMode
+  settings  Json
+  createdAt DateTime         @default(now())
+  likes     PresetLike[]
+  downloads PresetDownload[]
+
+  @@index([authorId])
+  @@map("preset")
+}
+
+model PresetLike {
+  presetId String
+  preset   Preset @relation(fields: [presetId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([presetId, userId])
+  @@index([userId])
+  @@map("preset_like")
+}
+
+model PresetDownload {
+  presetId    String
+  preset      Preset   @relation(fields: [presetId], references: [id], onDelete: Cascade)
+  visitorHash String
+  createdAt   DateTime @default(now())
+
+  @@id([presetId, visitorHash])
+  @@map("preset_download")
 }
