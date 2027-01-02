@@ -1,9 +1,0 @@
-{
-  "editor.defaultFormatter": "biomejs.biome",
-  "[html][javascript][javascriptreact][typescript][typescriptreact][json][jsonc][markdown][yaml]": {
-    "editor.defaultFormatter": "biomejs.biome"
-  },
-  "[dockercompose][github-actions-workflow]": {
-    "editor.formatOnSave": false
-  }
-}
