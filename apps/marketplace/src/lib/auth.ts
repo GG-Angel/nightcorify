@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
 import { sendEmailAfterResponse } from '@/lib/email';
+import { env } from '@/lib/env';
 import { prisma } from '@/lib/prisma';
 
 export const auth = betterAuth({
@@ -26,6 +27,24 @@ export const auth = betterAuth({
         subject: 'Verify your email for Nightcorify',
         text: `Open this link to verify your email address:\n\n${url}\n\nThe link works for one hour. If you did not create a Nightcorify account, ignore this email.`,
       }),
+  },
+  account: { encryptOAuthTokens: true },
+  socialProviders: {
+    google: {
+      clientId: env.googleClientId,
+      clientSecret: env.googleClientSecret,
+      requireEmailVerification: true,
+    },
+    discord: {
+      clientId: env.discordClientId,
+      clientSecret: env.discordClientSecret,
+      requireEmailVerification: true,
+    },
+    github: {
+      clientId: env.githubClientId,
+      clientSecret: env.githubClientSecret,
+      requireEmailVerification: true,
+    },
   },
   plugins: [nextCookies()],
 });

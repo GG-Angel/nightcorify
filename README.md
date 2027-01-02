@@ -82,7 +82,7 @@ Run these commands from the repository root:
 
 The marketplace needs Docker for its PostgreSQL database and its RustFS object storage.
 
-1. Copy `apps/marketplace/.env.example` to `apps/marketplace/.env`. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`, and replace each `hack_me`. `DATABASE_URL` must contain the same password as `POSTGRES_PASSWORD`. `RESEND_API_KEY` is an API key from [Resend](https://resend.com/api-keys), which sends the verification and password reset emails.
+1. Copy `apps/marketplace/.env.example` to `apps/marketplace/.env`. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`, and fill in the other empty values. In `DATABASE_URL`, replace `CHANGE_ME` with the value of `POSTGRES_PASSWORD`. `RESEND_API_KEY` is an API key from [Resend](https://resend.com/api-keys), which sends the verification and password reset emails.
 2. Start the database and the object storage, then apply the migrations:
 
    ```sh
@@ -95,6 +95,14 @@ The marketplace needs Docker for its PostgreSQL database and its RustFS object s
 The RustFS console is at `http://localhost:9001/rustfs/console/`. Sign in with `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY` from the `.env` file.
 
 The `onboarding@resend.dev` sender in `RESEND_EMAIL_FROM` delivers only to the email address of your Resend account. To send to other addresses, verify a domain in Resend and use a sender on that domain.
+
+To sign in with Google, Discord, or GitHub, create an app with that provider and put its client ID and secret in the `.env` file. The website does not start while any of these values is empty. If you do not need a provider, use any text as its values. Sign-in with that provider then fails.
+
+| Provider | Create the app in                                                                                            | Callback URL                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| Google   | [Google Cloud Console](https://console.cloud.google.com/apis/credentials), as a web application OAuth client | `http://localhost:3000/api/auth/callback/google`  |
+| Discord  | [Discord Developer Portal](https://discord.com/developers/applications), under OAuth2                        | `http://localhost:3000/api/auth/callback/discord` |
+| GitHub   | [GitHub developer settings](https://github.com/settings/developers), as an OAuth App                         | `http://localhost:3000/api/auth/callback/github`  |
 
 `bun run build` also needs this `.env` file.
 
